@@ -68,6 +68,21 @@ interface ProductDao {
     @Query("DELETE FROM products WHERE id = :id")
     suspend fun deletePermanently(id: String)
 
+    /**
+     * Clears the pending flag only if the row is unchanged since it was read for the push.
+     * A row edited (new updatedAt) or deleted while the push was in flight stays pending,
+     * so the newer local change is never overwritten or lost.
+     */
+    @Query("""
+        UPDATE products SET isPendingSync = 0
+        WHERE id = :id AND updatedAt = :pushedUpdatedAt AND isDeleted = 0 AND isDeletedLocally = 0
+    """)
+    suspend fun markSyncedIfUnchanged(id: String, pushedUpdatedAt: String): Int
+
+    /** Removes a tombstone after its deletion reached the cloud, only if it is still deleted. */
+    @Query("DELETE FROM products WHERE id = :id AND (isDeleted = 1 OR isDeletedLocally = 1)")
+    suspend fun deleteTombstone(id: String): Int
+
     @Query("DELETE FROM products WHERE isPendingSync = 0")
     suspend fun clearSyncedProducts()
 

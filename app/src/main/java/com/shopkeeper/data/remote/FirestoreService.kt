@@ -23,6 +23,28 @@ class FirestoreService(
         private const val SUBCOLLECTION_PRODUCTS = "products"
         private const val REMOTE_TIMEOUT_MS = 15000L
         private const val GET_TIMEOUT_MS = 15000L
+
+        /**
+         * Single source of truth for the product document written to Cloud Firestore.
+         * Every key here must be allowed by `isValidProductData` in firestore.rules;
+         * FirestoreRulesSchemaTest enforces that.
+         */
+        internal fun Product.toFirestoreMap(): Map<String, Any?> = hashMapOf(
+            "id" to id,
+            "code" to code.trim(),
+            "name" to name.trim(),
+            "category" to category.trim().ifEmpty { "General" },
+            "purchasePriceMinor" to purchasePriceMinor,
+            "salesPriceMinor" to salesPriceMinor,
+            "purchasePrice" to purchasePrice,
+            "salesPrice" to salesPrice,
+            "quantity" to quantity,
+            "unit" to unit.ifBlank { "pcs" },
+            "lowStockThreshold" to lowStockThreshold,
+            "isDeleted" to isDeleted,
+            "deletedAt" to deletedAt,
+            "updatedAt" to updatedAt.ifEmpty { System.currentTimeMillis().toString() }
+        )
     }
 
     /**
@@ -212,22 +234,7 @@ class FirestoreService(
                 .collection(SUBCOLLECTION_PRODUCTS)
                 .document(product.id)
 
-            val data = hashMapOf(
-                "id" to product.id,
-                "code" to product.code.trim(),
-                "name" to product.name.trim(),
-                "category" to product.category.trim().ifEmpty { "General" },
-                "purchasePriceMinor" to product.purchasePriceMinor,
-                "salesPriceMinor" to product.salesPriceMinor,
-                "purchasePrice" to product.purchasePrice,
-                "salesPrice" to product.salesPrice,
-                "quantity" to product.quantity,
-                "unit" to product.unit.ifBlank { "pcs" },
-                "lowStockThreshold" to product.lowStockThreshold,
-                "isDeleted" to product.isDeleted,
-                "deletedAt" to product.deletedAt,
-                "updatedAt" to product.updatedAt.ifEmpty { System.currentTimeMillis().toString() }
-            )
+            val data = product.toFirestoreMap()
 
             withTimeout(REMOTE_TIMEOUT_MS) {
                 productRef.set(data).await()
@@ -307,22 +314,7 @@ class FirestoreService(
                         is BatchOp.Delete -> batch.delete(productsColl.document(op.id))
                         is BatchOp.SetProduct -> {
                             val product = op.product
-                            val data = hashMapOf(
-                                "id" to product.id,
-                                "code" to product.code.trim(),
-                                "name" to product.name.trim(),
-                                "category" to product.category.trim().ifEmpty { "General" },
-                                "purchasePriceMinor" to product.purchasePriceMinor,
-                                "salesPriceMinor" to product.salesPriceMinor,
-                                "purchasePrice" to product.purchasePrice,
-                                "salesPrice" to product.salesPrice,
-                                "quantity" to product.quantity,
-                                "unit" to product.unit.ifBlank { "pcs" },
-                                "lowStockThreshold" to product.lowStockThreshold,
-                                "isDeleted" to product.isDeleted,
-                                "deletedAt" to product.deletedAt,
-                                "updatedAt" to product.updatedAt.ifEmpty { System.currentTimeMillis().toString() }
-                            )
+                            val data = product.toFirestoreMap()
                             batch.set(productsColl.document(product.id), data)
                         }
                     }

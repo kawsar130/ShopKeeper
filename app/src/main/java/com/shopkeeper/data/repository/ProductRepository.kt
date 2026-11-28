@@ -300,15 +300,26 @@ class ProductRepository(
                     val res = firestoreService.batchSyncProducts(shopId, delIds, updateDomains)
 
                     if (res.isSuccess) {
+                        // Conditional write-backs: never replace rows with the pre-push snapshot.
+                        // Rows edited or deleted during the network call keep their newer state
+                        // and stay pending for the next push.
                         for (del in pendingDeletions) {
-                            productDao.deletePermanently(del.id)
+                            productDao.deleteTombstone(del.id)
                         }
                         for (item in pendingUpdates) {
-                            productDao.insertProduct(item.copy(isPendingSync = false))
+                            productDao.markSyncedIfUnchanged(item.id, item.updatedAt)
                         }
                         userSession.updateLastSyncTime()
-                        Log.d(TAG, "pushPendingChanges: Successfully synced all pending changes to Firestore")
-                        _syncStatus.value = SyncStatus.Success("Synced with Cloud Database")
+                        val remainingAfterPush = getPendingCount()
+                        if (remainingAfterPush == 0) {
+                            Log.d(TAG, "pushPendingChanges: Successfully synced all pending changes to Firestore")
+                            _syncStatus.value = SyncStatus.Success("Synced with Cloud Database")
+                        } else {
+                            // Changes made during this push are still queued; the push that saved
+                            // them (or the scheduled SyncWorker) uploads them next.
+                            Log.d(TAG, "pushPendingChanges: $remainingAfterPush change(s) made during push remain pending")
+                            _syncStatus.value = SyncStatus.PendingSync(remainingAfterPush)
+                        }
                         true
                     } else {
                         val remaining = getPendingCount()
