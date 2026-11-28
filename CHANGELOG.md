@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Firestore rules rejected every product write**: `isValidProductData` now allows the `unit`, `lowStockThreshold`, `isDeleted` and `deletedAt` fields written since Room schema v4. `FirestoreRulesSchemaTest` fails the build if the client writes a key the rules do not allow.
+- **Edits lost during a cloud push**: `pushPendingChanges` no longer writes the pre-push copy back over the row. Edits or deletions made while a push is in flight stay pending and are uploaded next (`ProductRepositorySyncRaceTest`).
+- **Google Play target API**: `compileSdk` and `targetSdk` raised from 34 to 36; `versionCode` 2, `versionName` 1.1.0.
+
 ### Added
 - **Open-Source Governance & Community Standards**:
   - `SECURITY.md`: Vulnerability disclosure policy, response timeline, and core security invariants.

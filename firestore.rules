@@ -32,6 +32,12 @@ service cloud.firestore {
     //   - salesPriceMinor: int (optional, 0 to 100,000,000,000) - Sales price in minor currency units
     //   - purchasePrice: number (optional, 0 to 1,000,000,000) - Legacy purchase price in major units
     //   - salesPrice: number (optional, 0 to 1,000,000,000) - Legacy sales price in major units
+    //   - unit: string (optional, 1-30 chars) - Stock unit (e.g., "pcs", "kg"); added in Room schema v4
+    //   - lowStockThreshold: int (optional, 0 to 1,000,000) - Low-stock alert threshold (0 = disabled)
+    //   - isDeleted: bool (optional) - Soft-delete flag
+    //   - deletedAt: int or null (optional) - Epoch millis of soft deletion
+    //   * Keep the hasOnly() list in isValidProductData in sync with FirestoreService.toFirestoreMap();
+    //     FirestoreRulesSchemaTest fails the build if the client writes a key these rules do not allow.
     //   * Price Invariant: Document MUST contain at least one purchase price (purchasePriceMinor or purchasePrice)
     //     and at least one sales price (salesPriceMinor or salesPrice).
     //
@@ -111,13 +117,17 @@ service cloud.firestore {
 
     // Validate product document schema and constraints
     function isValidProductData(data) {
-      return data.keys().hasOnly(['id', 'code', 'name', 'category', 'purchasePriceMinor', 'salesPriceMinor', 'purchasePrice', 'salesPrice', 'quantity', 'updatedAt']) &&
+      return data.keys().hasOnly(['id', 'code', 'name', 'category', 'purchasePriceMinor', 'salesPriceMinor', 'purchasePrice', 'salesPrice', 'quantity', 'updatedAt', 'unit', 'lowStockThreshold', 'isDeleted', 'deletedAt']) &&
         ('code' in data && data.code is string && data.code.size() >= 1 && data.code.size() <= 100) &&
         ('name' in data && data.name is string && data.name.size() >= 1 && data.name.size() <= 200) &&
         ('category' in data && data.category is string && data.category.size() >= 0 && data.category.size() <= 100) &&
         ('quantity' in data && data.quantity is int && data.quantity >= 0 && data.quantity <= 1000000) &&
         ('updatedAt' in data && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 50) &&
         (!('id' in data) || (data.id is string && data.id.size() > 0 && data.id.size() <= 100)) &&
+        (!('unit' in data) || (data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30)) &&
+        (!('lowStockThreshold' in data) || (data.lowStockThreshold is int && data.lowStockThreshold >= 0 && data.lowStockThreshold <= 1000000)) &&
+        (!('isDeleted' in data) || data.isDeleted is bool) &&
+        (!('deletedAt' in data) || data.deletedAt == null || data.deletedAt is int) &&
         hasValidPriceConfig(data);
     }
 
