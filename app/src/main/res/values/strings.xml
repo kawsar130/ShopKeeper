@@ -136,6 +136,10 @@
     <string name="settings_staff_badge">Store Staff</string>
     <string name="settings_demo_mode">Demo Mode</string>
     <string name="dialog_logout_desc">Are you sure you want to sign out? Real-time cloud sync will pause on this device until you sign back in.</string>
+    <plurals name="dialog_logout_unsynced_desc">
+        <item quantity="one">%1$d change hasn\'t synced yet. ShopKeeper will try to upload it now. If it can\'t, it stays on this phone and syncs the next time you sign in to this shop.</item>
+        <item quantity="other">%1$d changes haven\'t synced yet. ShopKeeper will try to upload them now. Any it can\'t upload stay on this phone and sync the next time you sign in to this shop.</item>
+    </plurals>
 
     <!-- Account & Data Deletion -->
     <string name="settings_privacy_section">Account &amp; Data Privacy</string>
@@ -148,6 +152,12 @@
     <string name="dialog_delete_account_confirm">Permanently Delete</string>
     <string name="dialog_delete_account_progress">Deleting account and shop data…</string>
     <string name="error_delete_account_offline">Internet connection is required to delete your account and cloud data.</string>
+    <string name="account_delete_signed_out">You\'re not signed in. Sign in again to delete your account.</string>
+    <string name="account_delete_reauth_cancelled">Confirm your Google account to delete it. Nothing was deleted.</string>
+    <string name="account_delete_reauth_failed">Couldn\'t confirm your Google account, so nothing was deleted: %1$s</string>
+    <string name="account_delete_cloud_failed">Couldn\'t delete your shop data, so nothing was deleted: %1$s</string>
+    <string name="account_delete_leave_shop_failed">Couldn\'t remove you from the shop, so nothing was deleted: %1$s</string>
+    <string name="account_delete_auth_failed">Your shop data was deleted, but your account couldn\'t be removed. Tap Delete again to finish. (%1$s)</string>
 
     <!-- Staff Management Screen -->
     <string name="staff_title">Staff &amp; Collaborators</string>
@@ -309,6 +319,7 @@
     <string name="auth_error_user_not_found">Failed to obtain authenticated Firebase user.</string>
     <string name="auth_error_generic">Authentication error: %1$s</string>
     <string name="auth_error_shop_creation_failed">Error creating shop: %1$s</string>
+    <string name="auth_error_shop_lookup_failed">Couldn\'t load your shops. Check your connection and sign in again. (%1$s)</string>
 
     <!-- Adaptive Navigation Rail -->
     <string name="nav_products">Products</string>

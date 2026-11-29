@@ -16,9 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Product form buttons unreachable on Android 15+**: with targetSdk 35+, Compose 1.6 sized dialogs to a screen height that includes the system bars, so a tall Add/Edit Product form ran past the bottom of the screen. Dialogs are now capped to the real window height (`dialogMaxHeight()`).
 - **Wrong text when deleting a product**: the confirmation said "Remove access for …?" (the staff-removal text). It now has its own message in English, Bengali and Spanish.
 - **Plural counts**: "1 Products" and "1 items" now read "1 Product" and "1 item". The translation parity test also checks `<plurals>`.
+- **Sign-in sent existing users to "Setup Your Shop"**: the rules denied the staff lookup (`collaborators array-contains <email>`), so every fresh sign-in failed to find its shop. `isCollaborator()` is now a single `in` check that Firestore can prove for that query, and a failed lookup shows an error instead of offering to create a duplicate shop.
+- **Logout deleted unsynced changes**: logout now uploads pending changes first. Anything it cannot upload stays on the device for that shop and syncs at the next sign-in to it; the logout dialog says how many changes are unsynced.
+- **Shops' local data was not separated**: products now carry a `shopId` (Room schema v5, `MIGRATION_4_5`) and every query is scoped to the signed-in shop, so one shop's changes are never shown in or uploaded to another shop. Rows from before v5 are assigned to the signed-in shop.
+- **Account deletion reported success when the account was not deleted**: the user now confirms their Google account first, then cloud data and the Firebase account are deleted in that order. Any failure is reported; success is shown only when everything was deleted. Staff members can now remove themselves from a shop (new rule), which account deletion needs.
+- **New shops were filled with demo products**: sample products are only added in Demo Mode.
 
 ### Tests
-- `AppDatabaseMigrationDeviceTest` (instrumented): runs the real Room 1→4 and 2→4 migrations on a device's SQLite and validates the schema.
+- `AppDatabaseMigrationDeviceTest` (instrumented): runs the real Room 1→5, 2→5 and 4→5 migrations on a device's SQLite and validates the schema.
+- `ProductRepositoryShopIsolationTest`, `AccountDeletionTest`, `ShopLookupTest`: shop scoping, logout, account-deletion order and shop lookup failures.
 
 ### Added
 - **Open-Source Governance & Community Standards**:

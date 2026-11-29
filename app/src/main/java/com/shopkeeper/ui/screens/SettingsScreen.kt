@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -96,6 +97,7 @@ fun SettingsScreen(
     val lastSync by viewModel.lastSyncTime.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val isDeletingAccount by viewModel.isDeletingAccount.collectAsStateWithLifecycle()
+    val pendingCount by viewModel.pendingCount.collectAsStateWithLifecycle()
     val showSyncSuccess by viewModel.showSyncSuccess.collectAsStateWithLifecycle()
 
     var showLogoutConfirmation by remember { mutableStateOf(false) }
@@ -620,7 +622,11 @@ fun SettingsScreen(
         ShopConfirmationDialog(
             onDismissRequest = { showLogoutConfirmation = false },
             title = stringResource(R.string.action_logout) + "?",
-            subtitle = stringResource(R.string.dialog_logout_desc),
+            subtitle = if (pendingCount > 0) {
+                pluralStringResource(R.plurals.dialog_logout_unsynced_desc, pendingCount, pendingCount)
+            } else {
+                stringResource(R.string.dialog_logout_desc)
+            },
             icon = Icons.AutoMirrored.Filled.Logout,
             iconTint = MaterialTheme.colorScheme.error,
             iconContainerColor = MaterialTheme.colorScheme.errorContainer,
@@ -651,7 +657,7 @@ fun SettingsScreen(
                 isDeletingAccount = isDeletingAccount,
                 onCancel = { showDeleteAccountConfirmation = false },
                 onConfirmDelete = {
-                    viewModel.deleteAccountAndData {
+                    viewModel.deleteAccountAndData(context) {
                         showDeleteAccountConfirmation = false
                         onAccountDeleted()
                     }

@@ -26,7 +26,7 @@ class AppDatabaseMigrationDeviceTest {
     )
 
     @Test
-    fun migrate2To4_keepsRowsAndConvertsPricesToMinorUnits() {
+    fun migrate2To5_keepsRowsAndConvertsPricesToMinorUnits() {
         helper.createDatabase(dbName, 2).apply {
             execSQL(
                 """INSERT INTO products (id, code, name, category, purchasePrice, salesPrice, quantity, updatedAt, isPendingSync, isDeletedLocally)
@@ -45,12 +45,12 @@ class AppDatabaseMigrationDeviceTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            dbName, 4, true, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4
+            dbName, 5, true, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5
         )
 
         db.query(
             """SELECT id, purchasePriceMinor, salesPriceMinor, quantity, unit, lowStockThreshold,
-                      isDeleted, deletedAt, isPendingSync, isDeletedLocally, code
+                      isDeleted, deletedAt, isPendingSync, isDeletedLocally, code, shopId
                FROM products ORDER BY id"""
         ).use { c ->
             assertEquals(3, c.count)
@@ -65,6 +65,7 @@ class AppDatabaseMigrationDeviceTest {
             assertEquals(0, c.getInt(6))
             assertNull(c.getString(7))
             assertEquals(0, c.getInt(8))
+            assertEquals("Pre-v5 rows have no shop until the repository claims them", "", c.getString(11))
 
             c.moveToNext()
             assertEquals("P2", c.getString(0))
@@ -80,7 +81,7 @@ class AppDatabaseMigrationDeviceTest {
     }
 
     @Test
-    fun migrate1To4_viaCombinedMigration_validatesSchema() {
+    fun migrate1To5_viaCombinedMigration_validatesSchema() {
         helper.createDatabase(dbName, 1).apply {
             execSQL(
                 """INSERT INTO products (id, code, name, category, purchasePrice, salesPrice, quantity, updatedAt, isPendingSync, isDeletedLocally)
@@ -90,12 +91,35 @@ class AppDatabaseMigrationDeviceTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            dbName, 4, true, AppDatabase.MIGRATION_1_3, AppDatabase.MIGRATION_3_4
+            dbName, 5, true, AppDatabase.MIGRATION_1_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5
         )
         db.query("SELECT purchasePriceMinor, salesPriceMinor FROM products").use { c ->
             c.moveToFirst()
             assertEquals(550L, c.getLong(0))
             assertEquals(675L, c.getLong(1))
+        }
+        db.close()
+    }
+
+    @Test
+    fun migrate4To5_addsShopIdAndKeepsPendingChanges() {
+        helper.createDatabase(dbName, 4).apply {
+            execSQL(
+                """INSERT INTO products (id, code, name, category, purchasePriceMinor, salesPriceMinor, quantity, unit, lowStockThreshold, isDeleted, deletedAt, updatedAt, isPendingSync, isDeletedLocally)
+                   VALUES ('P1', '101', 'Rice', 'Grocery', 1234, 1999, 7, 'kg', 2, 0, NULL, '1700000000000', 1, 0)"""
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 5, true, AppDatabase.MIGRATION_4_5)
+
+        db.query("SELECT shopId, unit, lowStockThreshold, isPendingSync, purchasePriceMinor FROM products").use { c ->
+            c.moveToFirst()
+            assertEquals("", c.getString(0))
+            assertEquals("kg", c.getString(1))
+            assertEquals(2, c.getInt(2))
+            assertEquals("Unsynced change must survive the upgrade", 1, c.getInt(3))
+            assertEquals(1234L, c.getLong(4))
         }
         db.close()
     }

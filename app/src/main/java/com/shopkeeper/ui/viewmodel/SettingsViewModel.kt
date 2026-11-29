@@ -1,10 +1,12 @@
 package com.shopkeeper.ui.viewmodel
 
 import android.content.Context
+import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.shopkeeper.R
+import com.shopkeeper.data.auth.AccountReauthenticator
 import com.shopkeeper.data.model.StaffMember
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.data.repository.ProductRepository
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -28,7 +31,8 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val userSession: UserSessionRepository,
     private val productRepository: ProductRepository,
-    private val auth: FirebaseAuth
+    private val auth: FirebaseAuth,
+    private val reauthenticator: AccountReauthenticator
 ) : ViewModel() {
 
     val shopName: StateFlow<String> = userSession.shopNameFlow
@@ -50,6 +54,10 @@ class SettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
 
     val syncStatus: StateFlow<SyncStatus> = productRepository.syncStatus
+
+    /** Unsynced changes of the signed-in shop; the logout dialog warns about them. */
+    val pendingCount: StateFlow<Int> = productRepository.pendingCount
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
@@ -219,11 +227,18 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Set once the shop's cloud data is gone, so a retry only has to remove the account. */
+    private var cloudDataDeleted = false
+
     /**
-     * Permanently deletes user account, shop records, and associated cloud data.
-     * Required by Google Play's Account Deletion mandate.
+     * Permanently deletes the user's account and cloud data (Google Play account-deletion policy).
+     *
+     * Order matters: the user confirms their Google account first, because Firebase refuses to
+     * delete an account without a recent sign-in. Cloud data is deleted next (Firestore needs the
+     * signed-in user for that), then the account. Every failure is reported and [onSuccess] runs
+     * only when everything was deleted.
      */
-    fun deleteAccountAndData(onSuccess: () -> Unit) {
+    fun deleteAccountAndData(context: Context, onSuccess: () -> Unit) {
         if (!productRepository.networkMonitor.isCurrentlyOnline()) {
             viewModelScope.launch {
                 _message.emit(UiText.StringResource(R.string.error_delete_account_offline))
@@ -235,42 +250,65 @@ class SettingsViewModel @Inject constructor(
             _isDeletingAccount.value = true
             try {
                 val currentShopId = userSession.getShopId()
-                val email = userSession.getEmail()
-                val isShopOwner = isOwner.value
+                val isDemoShop = currentShopId.isEmpty() || currentShopId.startsWith("DEMO", ignoreCase = true)
 
-                // 1. Delete remote shop data if owner, or remove staff mapping if collaborator
-                if (currentShopId.isNotEmpty() && currentShopId != "DEMO_SHOP_LOCAL") {
-                    if (isShopOwner) {
-                        val deleteResult = productRepository.firestoreService.deleteShop(currentShopId)
-                        if (deleteResult.isFailure) {
-                            val error = deleteResult.exceptionOrNull()?.message ?: "Failed to delete cloud data"
-                            _message.emit(UiText.DynamicString("Error deleting cloud data: $error"))
-                            _isDeletingAccount.value = false
+                if (!isDemoShop) {
+                    val user = auth.currentUser
+                    if (user == null) {
+                        _message.emit(UiText.StringResource(R.string.account_delete_signed_out))
+                        return@launch
+                    }
+
+                    // 1. Confirm identity so the account deletion in step 3 cannot be refused.
+                    try {
+                        reauthenticator.reauthenticate(context, user)
+                    } catch (e: GetCredentialCancellationException) {
+                        _message.emit(UiText.StringResource(R.string.account_delete_reauth_cancelled))
+                        return@launch
+                    } catch (e: Exception) {
+                        _message.emit(UiText.StringResource(R.string.account_delete_reauth_failed, e.message ?: ""))
+                        return@launch
+                    }
+
+                    // 2. Owner: delete the shop and its products. Staff: leave the shop.
+                    if (!cloudDataDeleted) {
+                        val email = user.email?.takeIf { it.isNotBlank() } ?: userSession.getEmail()
+                        // Read the session directly: isOwner is a WhileSubscribed StateFlow that
+                        // reports its initial `true` when nothing is collecting it.
+                        val isShopOwner = userSession.isOwnerFlow.first()
+                        val result = if (isShopOwner) {
+                            productRepository.firestoreService.deleteShop(currentShopId)
+                        } else {
+                            productRepository.firestoreService.removeStaff(currentShopId, email)
+                        }
+                        if (result.isFailure) {
+                            val err = result.exceptionOrNull()?.message ?: ""
+                            val msg = if (isShopOwner) R.string.account_delete_cloud_failed else R.string.account_delete_leave_shop_failed
+                            _message.emit(UiText.StringResource(msg, err))
                             return@launch
                         }
-                    } else if (email.isNotEmpty()) {
-                        productRepository.firestoreService.removeStaff(currentShopId, email)
+                        cloudDataDeleted = true
+                    }
+
+                    // 3. Delete the Firebase Auth account.
+                    try {
+                        user.delete().await()
+                    } catch (e: Exception) {
+                        _message.emit(UiText.StringResource(R.string.account_delete_auth_failed, e.message ?: ""))
+                        return@launch
                     }
                 }
 
-                // 2. Delete Firebase Auth user account if present
-                try {
-                    auth.currentUser?.delete()?.await()
-                } catch (e: Exception) {
-                    // Fall back to sign out if token expired
-                    try { auth.signOut() } catch (_: Exception) {}
-                }
-
-                // 3. Stop background sync and purge local storage
+                // 4. Purge everything on this device.
                 productRepository.stopRealtimeSync()
                 productRepository.clearLocalData()
                 userSession.clearSession()
-
-                _isDeletingAccount.value = false
+                cloudDataDeleted = false
                 onSuccess()
             } catch (e: Exception) {
-                _isDeletingAccount.value = false
                 _message.emit(UiText.StringResource(R.string.settings_account_deletion_failed, e.message ?: ""))
+            } finally {
+                _isDeletingAccount.value = false
             }
         }
     }

@@ -84,7 +84,8 @@ class AppDatabaseTest {
         assertFalse(domain.isDeleted)
         assertNull(domain.deletedAt)
 
-        val mappedEntity = ProductEntity.fromDomain(domain)
+        val mappedEntity = ProductEntity.fromDomain(domain, shopId = "SHOP_1")
+        assertEquals("SHOP_1", mappedEntity.shopId)
         assertEquals("kg", mappedEntity.unit)
         assertEquals(5, mappedEntity.lowStockThreshold)
         assertFalse(mappedEntity.isDeleted)

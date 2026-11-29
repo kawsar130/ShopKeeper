@@ -125,6 +125,11 @@
     <string name="settings_staff_badge">Personal de la Tienda</string>
     <string name="settings_demo_mode">Modo Demo</string>
     <string name="dialog_logout_desc">¿Estás seguro de que deseas cerrar sesión? La sincronización en tiempo real se pausará hasta que vuelvas a iniciar sesión.</string>
+    <plurals name="dialog_logout_unsynced_desc">
+        <item quantity="one">%1$d cambio aún no se ha sincronizado. ShopKeeper intentará subirlo ahora. Si no puede, se quedará en este teléfono y se sincronizará la próxima vez que inicies sesión en esta tienda.</item>
+        <item quantity="many">%1$d cambios aún no se han sincronizado. ShopKeeper intentará subirlos ahora. Los que no pueda subir se quedarán en este teléfono y se sincronizarán la próxima vez que inicies sesión en esta tienda.</item>
+        <item quantity="other">%1$d cambios aún no se han sincronizado. ShopKeeper intentará subirlos ahora. Los que no pueda subir se quedarán en este teléfono y se sincronizarán la próxima vez que inicies sesión en esta tienda.</item>
+    </plurals>
     <string name="settings_privacy_section">Privacidad de Cuenta y Datos</string>
     <string name="settings_privacy_desc">Elimina permanentemente tu cuenta y borra todos los datos de inventario y tienda asociados en la nube.</string>
     <string name="settings_delete_account_button">Eliminar Cuenta y Datos</string>
@@ -135,6 +140,12 @@
     <string name="dialog_delete_account_confirm">Eliminar Permanentemente</string>
     <string name="dialog_delete_account_progress">Eliminando cuenta y datos de la tienda…</string>
     <string name="error_delete_account_offline">Se requiere conexión a internet para eliminar tu cuenta y datos en la nube.</string>
+    <string name="account_delete_signed_out">No has iniciado sesión. Vuelve a iniciar sesión para eliminar tu cuenta.</string>
+    <string name="account_delete_reauth_cancelled">Confirma tu cuenta de Google para eliminarla. No se eliminó nada.</string>
+    <string name="account_delete_reauth_failed">No se pudo confirmar tu cuenta de Google, así que no se eliminó nada: %1$s</string>
+    <string name="account_delete_cloud_failed">No se pudieron eliminar los datos de tu tienda, así que no se eliminó nada: %1$s</string>
+    <string name="account_delete_leave_shop_failed">No se pudo quitarte de la tienda, así que no se eliminó nada: %1$s</string>
+    <string name="account_delete_auth_failed">Se eliminaron los datos de tu tienda, pero no se pudo eliminar tu cuenta. Toca Eliminar de nuevo para terminar. (%1$s)</string>
     <string name="staff_title">Personal y Colaboradores</string>
     <string name="staff_collaborator_title">Vista de Colaborador</string>
     <string name="staff_collaborator_desc">Has iniciado sesión como colaborador. Solo el propietario puede invitar o remover miembros del personal.</string>
@@ -263,6 +274,7 @@
     <string name="auth_error_user_not_found">No se pudo obtener el usuario autenticado de Firebase.</string>
     <string name="auth_error_generic">Error de autenticación: %1$s</string>
     <string name="auth_error_shop_creation_failed">Error al crear la tienda: %1$s</string>
+    <string name="auth_error_shop_lookup_failed">No se pudieron cargar tus tiendas. Revisa tu conexión y vuelve a iniciar sesión. (%1$s)</string>
 
     <!-- Adaptive Navigation Rail -->
     <string name="nav_products">Productos</string>
