@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Firestore rules rejected every product write**: `isValidProductData` now allows the `unit`, `lowStockThreshold`, `isDeleted` and `deletedAt` fields written since Room schema v4. `FirestoreRulesSchemaTest` fails the build if the client writes a key the rules do not allow.
 - **Edits lost during a cloud push**: `pushPendingChanges` no longer writes the pre-push copy back over the row. Edits or deletions made while a push is in flight stay pending and are uploaded next (`ProductRepositorySyncRaceTest`).
 - **Google Play target API**: `compileSdk` and `targetSdk` raised from 34 to 36; `versionCode` 2, `versionName` 1.1.0.
+- **Product form buttons unreachable on Android 15+**: with targetSdk 35+, Compose 1.6 sized dialogs to a screen height that includes the system bars, so a tall Add/Edit Product form ran past the bottom of the screen. Dialogs are now capped to the real window height (`dialogMaxHeight()`).
+- **Wrong text when deleting a product**: the confirmation said "Remove access for …?" (the staff-removal text). It now has its own message in English, Bengali and Spanish.
+- **Plural counts**: "1 Products" and "1 items" now read "1 Product" and "1 item". The translation parity test also checks `<plurals>`.
+
+### Tests
+- `AppDatabaseMigrationDeviceTest` (instrumented): runs the real Room 1→4 and 2→4 migrations on a device's SQLite and validates the schema.
 
 ### Added
 - **Open-Source Governance & Community Standards**:

@@ -35,7 +35,10 @@
     <string name="products_empty_title">কোনো পণ্য পাওয়া যায়নি</string>
     <string name="products_empty_subtitle">ইনভেন্টরি ট্র্যাক করা শুরু করতে পণ্য যোগ করুন</string>
     <string name="products_add_product">পণ্য যোগ করুন</string>
-    <string name="products_total_count">%1$dটি পণ্য</string>
+    <plurals name="products_total_count">
+        <item quantity="one">%1$dটি পণ্য</item>
+        <item quantity="other">%1$dটি পণ্য</item>
+    </plurals>
     <string name="products_total_cost">মোট কেনা দাম</string>
     <string name="products_total_retail">মোট বিক্রয় মূল্য</string>
     <string name="products_est_profit">আনুমানিক লাভ</string>
@@ -62,7 +65,10 @@
     <string name="invalid_price_error">মূল্যের ফরম্যাট সঠিক নয়</string>
     <string name="categories_title">পণ্যের ক্যাটাগরি</string>
     <string name="categories_empty">কোনো ক্যাটাগরি উপলব্ধ নেই</string>
-    <string name="category_item_count">%1$dটি পণ্য</string>
+    <plurals name="category_item_count">
+        <item quantity="one">%1$dটি পণ্য</item>
+        <item quantity="other">%1$dটি পণ্য</item>
+    </plurals>
     <string name="category_count_single">১টি ক্যাটাগরি</string>
     <string name="category_count_plural">%1$dটি ক্যাটাগরি</string>
     <string name="category_view_in_products">পণ্যের তালিকায় দেখুন →</string>
@@ -142,6 +148,7 @@
     <string name="staff_list_header">অনুমোদিত কর্মীবৃন্দ</string>
     <string name="staff_empty">এখনও কোনো সহযোগী যোগ করা হয়নি।</string>
     <string name="staff_remove_confirm">%1$s-এর অ্যাক্সেস সরিয়ে ফেলবেন?</string>
+    <string name="product_delete_confirm">%1$s মুছে ফেলবেন? এই দোকানের সবার জন্য এটি সরিয়ে ফেলা হবে।</string>
     <string name="action_remove_staff">কর্মী সরান</string>
     <string name="staff_add_dialog_title">কর্মী সদস্য যোগ করবেন?</string>
     <string name="staff_add_dialog_subtitle">আপনি কি এই অ্যাকাউন্টে দোকানের ইনভেন্টরি অ্যাক্সেস দিতে নিশ্চিত?</string>

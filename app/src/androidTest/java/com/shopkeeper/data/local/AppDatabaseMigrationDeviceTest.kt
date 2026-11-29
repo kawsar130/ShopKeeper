@@ -1,0 +1,102 @@
+package com.shopkeeper.data.local
+
+import androidx.room.testing.MigrationTestHelper
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Runs the real Room migrations against a real SQLite database on a device or emulator.
+ * Room validates the migrated schema against the exported v4 schema, so a missing column,
+ * a wrong type or a missing index fails the test.
+ */
+@RunWith(AndroidJUnit4::class)
+class AppDatabaseMigrationDeviceTest {
+
+    private val dbName = "migration-device-test.db"
+
+    @get:Rule
+    val helper = MigrationTestHelper(
+        InstrumentationRegistry.getInstrumentation(),
+        AppDatabase::class.java
+    )
+
+    @Test
+    fun migrate2To4_keepsRowsAndConvertsPricesToMinorUnits() {
+        helper.createDatabase(dbName, 2).apply {
+            execSQL(
+                """INSERT INTO products (id, code, name, category, purchasePrice, salesPrice, quantity, updatedAt, isPendingSync, isDeletedLocally)
+                   VALUES ('P1', '101', 'Rice', 'Grocery', 12.34, 19.99, 7, '1700000000000', 0, 0)"""
+            )
+            // 0.1 + 0.2 style values are where naive Double-to-Long conversion goes wrong.
+            execSQL(
+                """INSERT INTO products (id, code, name, category, purchasePrice, salesPrice, quantity, updatedAt, isPendingSync, isDeletedLocally)
+                   VALUES ('P2', '102', 'Oil', 'Grocery', 0.29, 1.005, 0, '1700000000001', 1, 0)"""
+            )
+            execSQL(
+                """INSERT INTO products (id, code, name, category, purchasePrice, salesPrice, quantity, updatedAt, isPendingSync, isDeletedLocally)
+                   VALUES ('P3', '__del__P3__103', 'Salt', 'Grocery', 1.0, 2.0, 3, '1700000000002', 1, 1)"""
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(
+            dbName, 4, true, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4
+        )
+
+        db.query(
+            """SELECT id, purchasePriceMinor, salesPriceMinor, quantity, unit, lowStockThreshold,
+                      isDeleted, deletedAt, isPendingSync, isDeletedLocally, code
+               FROM products ORDER BY id"""
+        ).use { c ->
+            assertEquals(3, c.count)
+
+            c.moveToNext()
+            assertEquals("P1", c.getString(0))
+            assertEquals(1234L, c.getLong(1))
+            assertEquals(1999L, c.getLong(2))
+            assertEquals(7, c.getInt(3))
+            assertEquals("pcs", c.getString(4))
+            assertEquals(0, c.getInt(5))
+            assertEquals(0, c.getInt(6))
+            assertNull(c.getString(7))
+            assertEquals(0, c.getInt(8))
+
+            c.moveToNext()
+            assertEquals("P2", c.getString(0))
+            assertEquals(29L, c.getLong(1))
+            assertEquals(1, c.getInt(8))
+
+            c.moveToNext()
+            assertEquals("P3", c.getString(0))
+            assertEquals(1, c.getInt(9))
+            assertEquals("__del__P3__103", c.getString(10))
+        }
+        db.close()
+    }
+
+    @Test
+    fun migrate1To4_viaCombinedMigration_validatesSchema() {
+        helper.createDatabase(dbName, 1).apply {
+            execSQL(
+                """INSERT INTO products (id, code, name, category, purchasePrice, salesPrice, quantity, updatedAt, isPendingSync, isDeletedLocally)
+                   VALUES ('P1', '101', 'Rice', 'Grocery', 5.5, 6.75, 2, '1700000000000', 0, 0)"""
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(
+            dbName, 4, true, AppDatabase.MIGRATION_1_3, AppDatabase.MIGRATION_3_4
+        )
+        db.query("SELECT purchasePriceMinor, salesPriceMinor FROM products").use { c ->
+            c.moveToFirst()
+            assertEquals(550L, c.getLong(0))
+            assertEquals(675L, c.getLong(1))
+        }
+        db.close()
+    }
+}

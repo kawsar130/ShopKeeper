@@ -63,6 +63,7 @@ import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.ui.screens.components.CategoryPickerBottomSheet
+import com.shopkeeper.ui.screens.components.dialogMaxHeight
 import com.shopkeeper.ui.screens.components.LowStockAlertRow
 import com.shopkeeper.ui.screens.components.QuantityUnitRow
 import com.shopkeeper.ui.screens.components.ShopTextField
@@ -163,6 +164,9 @@ fun AddEditProductDialog(
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.95f)
+                // Keeps the Add/Save buttons reachable on Android 15+ when the form is taller
+                // than the screen (see rememberDialogMaxHeight).
+                .dialogMaxHeight()
                 .imePadding()
                 .padding(vertical = 16.dp),
             shape = RoundedCornerShape(24.dp),

@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -362,7 +363,7 @@ fun CategoryPickerBottomSheet(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (count != null && count > 0) {
                                         Text(
-                                            text = stringResource(R.string.category_item_count, count),
+                                            text = pluralStringResource(R.plurals.category_item_count, count, count),
                                             fontSize = 12.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(end = 8.dp)
