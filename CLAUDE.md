@@ -12,4 +12,4 @@
 - Unit tests: `./gradlew testProdDebugUnitTest`
 - Android Lint: `./gradlew lintProdDebug`
 - Release build: `./gradlew assembleProdRelease`
-- Firestore rules (local emulator, Node 20+ and Java 21+): `cd firestore-tests && npm ci && npm test`
+- Firestore rules (local emulator, Node 24.12+ and Java 21+): `cd firestore-tests && npm ci && npm test`

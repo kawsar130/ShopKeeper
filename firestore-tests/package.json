@@ -4,7 +4,7 @@
   "description": "Tests for firestore.rules, run against the local Firestore emulator.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=24.12"
   },
   "scripts": {
     "test": "firebase emulators:exec --only firestore --project demo-shopkeeper-rules --config ../firebase.json \"node --test rules.test.mjs\""

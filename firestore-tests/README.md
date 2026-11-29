@@ -8,7 +8,7 @@ before deploying any change to `firestore.rules`.
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 24.12 or newer (required by `@firebase/rules-unit-testing` 6 and Firebase JS SDK 13)
 - Java 21 or newer (the Firestore emulator refuses older versions)
 
 ## Run
