@@ -56,3 +56,8 @@ keystore.properties
 
 # Package Manager
 .wiremock/
+
+# Firestore rules tests (firestore-tests/)
+node_modules/
+firebase-debug.log
+firestore-debug.log

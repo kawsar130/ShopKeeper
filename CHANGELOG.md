@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Tests
 - `AppDatabaseMigrationDeviceTest` (instrumented): runs the real Room 1→5, 2→5 and 4→5 migrations on a device's SQLite and validates the schema.
 - `ProductRepositoryShopIsolationTest`, `AccountDeletionTest`, `ShopLookupTest`: shop scoping, logout, account-deletion order and shop lookup failures.
+- **Firestore rules tests** (`firestore-tests/`): 28 cases run against the local emulator, in CI as the "Firestore Rules (Emulator)" job. They cover shop lookup at sign-in, shop ownership, staff leaving a shop and product writes, and fail on each of the three rules bugs that reached production.
 
 ### Added
 - **Open-Source Governance & Community Standards**:
