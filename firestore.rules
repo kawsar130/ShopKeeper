@@ -63,13 +63,14 @@ service cloud.firestore {
       );
     }
 
-    // Check if authenticated user is an invited staff collaborator
+    // Check if authenticated user is an invited staff collaborator.
+    // Keep this a single `in` check: the app finds a staff member's shops with
+    // `collaborators array-contains <email>`, and Firestore can only prove that query safe
+    // against this exact form. Extra guards ('collaborators' in data, `is list`, email != null)
+    // make every such query fail with PERMISSION_DENIED. A missing field or email is still
+    // denied, because an erroring condition evaluates to false.
     function isCollaborator(shopData) {
       return isAuthenticated() &&
-        'email' in request.auth.token &&
-        request.auth.token.email != null &&
-        'collaborators' in shopData &&
-        shopData.collaborators is list &&
         request.auth.token.email in shopData.collaborators;
     }
 
@@ -156,6 +157,12 @@ service cloud.firestore {
                        (!('ownerEmail' in resource.data) || request.resource.data.ownerEmail == resource.data.ownerEmail) &&
                        (!('createdAt' in resource.data) || !('createdAt' in request.resource.data) || request.resource.data.createdAt == resource.data.createdAt) &&
                        isValidShopData(request.resource.data);
+
+      // A staff member may remove only themselves from collaborators (leaving the shop or
+      // deleting their account). No other field of the shop may change.
+      allow update: if isCollaborator(resource.data) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['collaborators']) &&
+                       request.resource.data.collaborators == resource.data.collaborators.removeAll([request.auth.token.email]);
 
       // Only the shop owner can delete the shop
       allow delete: if isOwner(resource.data);

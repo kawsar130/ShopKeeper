@@ -15,6 +15,7 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,6 +53,7 @@ class ProductRepositorySyncRaceTest {
 
         val session = mockk<UserSessionRepository>()
         coEvery { session.getShopId() } returns shopId
+        every { session.shopIdFlow } returns flowOf(shopId)
         coEvery { session.updateLastSyncTime(any()) } just Runs
 
         val network = mockk<NetworkMonitor>()
@@ -78,6 +80,7 @@ class ProductRepositorySyncRaceTest {
 
     private fun pendingEntity(name: String, updatedAt: String) = ProductEntity(
         id = "PROD_1",
+        shopId = shopId,
         code = "101",
         name = name,
         category = "General",
@@ -101,7 +104,7 @@ class ProductRepositorySyncRaceTest {
         val pushed = repository.pushPendingChanges(shopId)
 
         assertTrue(pushed)
-        val row = dao.getProductByCode("101")
+        val row = dao.getProductByCode(shopId, "101")
         assertNotNull(row)
         assertEquals("Edited during push", row!!.name)
         assertEquals("2000", row.updatedAt)
@@ -115,7 +118,7 @@ class ProductRepositorySyncRaceTest {
 
         assertTrue(repository.pushPendingChanges(shopId))
 
-        val row = dao.getProductByCode("101")
+        val row = dao.getProductByCode(shopId, "101")
         assertNotNull(row)
         assertEquals("Original", row!!.name)
         assertEquals(false, row.isPendingSync)
@@ -133,8 +136,8 @@ class ProductRepositorySyncRaceTest {
 
         assertTrue(repository.pushPendingChanges(shopId))
 
-        assertEquals("Deleted product must stay hidden", 0, dao.getProductCount())
-        val pendingDeletes = dao.getPendingDeletedProducts().map { it.id }
+        assertEquals("Deleted product must stay hidden", 0, dao.getProductCount(shopId))
+        val pendingDeletes = dao.getPendingDeletedProducts(shopId).map { it.id }
         assertEquals("Deletion must still be queued for the next push", listOf("PROD_1"), pendingDeletes)
     }
 }

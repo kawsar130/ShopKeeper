@@ -2,6 +2,8 @@ package com.shopkeeper.di
 
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
+import com.shopkeeper.data.auth.AccountReauthenticator
+import com.shopkeeper.data.auth.GoogleAccountReauthenticator
 import com.shopkeeper.data.local.ProductDao
 import com.shopkeeper.data.remote.FirestoreService
 import com.shopkeeper.data.repository.ProductRepository
@@ -44,4 +46,8 @@ object RepositoryModule {
             firebaseAuth = firebaseAuth
         )
     }
+
+    @Provides
+    @Singleton
+    fun provideAccountReauthenticator(): AccountReauthenticator = GoogleAccountReauthenticator()
 }

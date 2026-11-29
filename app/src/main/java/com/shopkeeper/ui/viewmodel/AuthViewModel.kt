@@ -1,6 +1,7 @@
 package com.shopkeeper.ui.viewmodel
 
 import android.content.Context
+import android.util.Log
 import androidx.credentials.Credential
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -44,6 +45,10 @@ class AuthViewModel @Inject constructor(
     private val productRepository: ProductRepository,
     private val auth: FirebaseAuth
 ) : ViewModel() {
+
+    private companion object {
+        const val TAG = "AuthViewModel"
+    }
 
     private val _authState = MutableStateFlow<AuthState>(AuthState.CheckingLogin)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
@@ -171,7 +176,17 @@ class AuthViewModel @Inject constructor(
 
     private suspend fun resolveUserShops(email: String, uid: String, name: String) {
         val foundShopsResult = firestoreService.findUserShops(email, uid)
-        val existingShops = foundShopsResult.getOrNull() ?: emptyList()
+        if (foundShopsResult.isFailure) {
+            // Never treat a failed lookup as "no shops": that sends an existing owner or staff
+            // member to shop setup, where they could create a duplicate, empty shop.
+            val err = foundShopsResult.exceptionOrNull()
+            Log.e(TAG, "resolveUserShops: shop lookup failed: ${err?.message}", err)
+            _authState.value = AuthState.Error(
+                UiText.StringResource(R.string.auth_error_shop_lookup_failed, err?.localizedMessage ?: err?.message ?: "")
+            )
+            return
+        }
+        val existingShops = foundShopsResult.getOrThrow()
 
         if (existingShops.size == 1) {
             selectExistingShop(existingShops.first())
@@ -200,7 +215,6 @@ class AuthViewModel @Inject constructor(
             if (createResult.isSuccess) {
                 val createdShop = createResult.getOrThrow()
                 userSession.saveShopInfo(createdShop)
-                productRepository.seedDemoProductsIfEmpty()
                 productRepository.startRealtimeSync(createdShop.shopId)
                 _authState.value = AuthState.Authenticated(ownerEmail, createdShop.shopName, createdShop.shopId)
             } else {
@@ -263,15 +277,25 @@ class AuthViewModel @Inject constructor(
         _authState.value = AuthState.Error(UiText.DynamicString(msg))
     }
 
+    /**
+     * Signs out without losing data. Unsynced changes are uploaded first while the user is
+     * still signed in; any that cannot be uploaded stay on the device for their shop and
+     * upload the next time anyone signs in to it.
+     */
     fun logout() {
         viewModelScope.launch {
+            _authState.value = AuthState.Loading
+            try {
+                val kept = productRepository.prepareForLogout()
+                if (kept > 0) Log.i(TAG, "Logout kept $kept unsynced change(s) on this device")
+            } catch (e: Exception) {
+                Log.e(TAG, "Logout: could not prepare local data: ${e.message}", e)
+            }
             try {
                 auth.signOut()
             } catch (e: Exception) {
-                // Ignore
+                Log.w(TAG, "Logout: signOut failed: ${e.message}")
             }
-            productRepository.stopRealtimeSync()
-            productRepository.clearLocalData()
             userSession.clearSession()
             _authState.value = AuthState.Idle
         }

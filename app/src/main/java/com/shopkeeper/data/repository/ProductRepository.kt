@@ -22,7 +22,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -30,6 +33,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.UUID
 
@@ -55,6 +59,14 @@ class ProductRepository(
     val syncStatus: StateFlow<SyncStatus> = _syncStatus.asStateFlow()
 
     init {
+        repositoryScope.launch {
+            // Rows from before schema v5 have no shop; they belong to the signed-in shop.
+            val shopId = userSession.getShopId()
+            if (shopId.isNotEmpty()) {
+                val claimed = productDao.claimUnownedProducts(shopId)
+                if (claimed > 0) Log.d(TAG, "Assigned $claimed pre-v5 product row(s) to shop $shopId")
+            }
+        }
         repositoryScope.launch {
             networkMonitor.isOnline.collect { isOnline ->
                 val shopId = userSession.getShopId()
@@ -94,10 +106,13 @@ class ProductRepository(
     }
 
     /**
-     * Seeds initial sample products into local SQLite database if empty (useful for demo/offline test)
+     * Seeds sample products into the local-only demo shop if it is empty.
+     * Real shops are never seeded: their inventory comes from the cloud.
      */
     suspend fun seedDemoProductsIfEmpty() = withContext(Dispatchers.IO) {
-        if (productDao.getProductCount() == 0) {
+        val shopId = userSession.getShopId()
+        if (shopId.isEmpty() || !isDemoShop(shopId)) return@withContext
+        if (productDao.getProductCount(shopId) == 0) {
             val sampleProducts = listOf(
                 Product(id = "DEMO_1", code = "101", name = "Miniket Rice 5kg", category = "Groceries", purchasePriceMinor = 36000L, salesPriceMinor = 42000L, quantity = 25),
                 Product(id = "DEMO_2", code = "102", name = "Soybean Cooking Oil 1L", category = "Groceries", purchasePriceMinor = 17500L, salesPriceMinor = 19500L, quantity = 40),
@@ -105,36 +120,48 @@ class ProductRepository(
                 Product(id = "DEMO_4", code = "104", name = "Heavy Duty Extension Cord 3M", category = "Electronics", purchasePriceMinor = 28000L, salesPriceMinor = 35000L, quantity = 15),
                 Product(id = "DEMO_5", code = "105", name = "Cotton Bath Towel", category = "Clothing", purchasePriceMinor = 25000L, salesPriceMinor = 32000L, quantity = 20)
             )
-            productDao.insertAll(sampleProducts.map { ProductEntity.fromDomain(it, isPendingSync = false) })
+            productDao.insertAll(sampleProducts.map { ProductEntity.fromDomain(it, shopId, isPendingSync = false) })
         }
     }
 
-    /**
-     * Continuous reactive stream of all active products, ordered by name.
-     * Always loads instantly (<10ms) from local SQLite/Room database.
-     */
-    val allProducts: Flow<List<Product>> = productDao.getAllProducts().map { entities ->
-        entities.map { it.toDomain() }
-    }
+    private val currentShopId: Flow<String> = userSession.shopIdFlow.distinctUntilChanged()
 
     /**
-     * Distinct categories.
+     * Continuous reactive stream of the signed-in shop's active products, ordered by name.
+     * Always loads instantly (<10ms) from local SQLite/Room database.
      */
-    val allCategories: Flow<List<String>> = productDao.getAllCategories()
+    val allProducts: Flow<List<Product>> = currentShopId
+        .flatMapLatest { shopId -> productDao.getAllProducts(shopId) }
+        .map { entities -> entities.map { it.toDomain() } }
+
+    /**
+     * Distinct categories of the signed-in shop.
+     */
+    val allCategories: Flow<List<String>> = currentShopId
+        .flatMapLatest { shopId -> productDao.getAllCategories(shopId) }
+
+    /**
+     * Changes of the signed-in shop not yet uploaded. Always 0 in demo mode, which never syncs.
+     */
+    val pendingCount: Flow<Int> = currentShopId.flatMapLatest { shopId ->
+        if (isDemoShop(shopId)) flowOf(0) else productDao.observePendingCount(shopId)
+    }
 
     /**
      * Check if a product code already exists locally.
      */
     suspend fun isCodeTaken(code: String, excludeId: String? = null): Boolean = withContext(Dispatchers.IO) {
-        val existing = productDao.getProductByCode(code.trim())
+        val existing = productDao.getProductByCode(userSession.getShopId(), code.trim())
         if (existing != null) {
             return@withContext excludeId == null || existing.id != excludeId
         }
         false
     }
 
-    suspend fun getPendingCount(): Int = withContext(Dispatchers.IO) {
-        productDao.getPendingSyncProducts().size + productDao.getPendingDeletedProducts().size
+    suspend fun getPendingCount(): Int = getPendingCount(userSession.getShopId())
+
+    private suspend fun getPendingCount(shopId: String): Int = withContext(Dispatchers.IO) {
+        productDao.getPendingSyncProducts(shopId).size + productDao.getPendingDeletedProducts(shopId).size
     }
 
     /**
@@ -157,7 +184,7 @@ class ProductRepository(
         )
 
         // 2. Save locally immediately (<10ms)
-        val entity = ProductEntity.fromDomain(newProduct, isPendingSync = true)
+        val entity = ProductEntity.fromDomain(newProduct, shopId, isPendingSync = true)
         productDao.insertProduct(entity)
 
         // 3. Asynchronously sync to Cloud Firestore in background without blocking UI
@@ -184,7 +211,7 @@ class ProductRepository(
         }
 
         val updated = product.copy(updatedAt = System.currentTimeMillis().toString())
-        val entity = ProductEntity.fromDomain(updated, isPendingSync = true)
+        val entity = ProductEntity.fromDomain(updated, shopId, isPendingSync = true)
         productDao.updateProduct(entity)
 
         // Asynchronously sync to Cloud Firestore in background
@@ -228,7 +255,7 @@ class ProductRepository(
     suspend fun reassignCategory(oldCategory: String, newCategory: String): Result<Int> = withContext(Dispatchers.IO) {
         val shopId = userSession.getShopId()
         val updatedAt = System.currentTimeMillis().toString()
-        val affectedCount = productDao.reassignCategory(oldCategory.trim(), newCategory.trim(), updatedAt)
+        val affectedCount = productDao.reassignCategory(shopId, oldCategory.trim(), newCategory.trim(), updatedAt)
 
         if (shopId.isNotEmpty() && affectedCount > 0) {
             repositoryScope.launch {
@@ -241,7 +268,7 @@ class ProductRepository(
     }
 
     suspend fun getProductCountForCategory(category: String): Int = withContext(Dispatchers.IO) {
-        productDao.getProductCountForCategory(category.trim())
+        productDao.getProductCountForCategory(userSession.getShopId(), category.trim())
     }
 
     /**
@@ -259,7 +286,7 @@ class ProductRepository(
             return@withContext true
         }
         if (!networkMonitor.isCurrentlyOnline()) {
-            _syncStatus.value = SyncStatus.Offline(getPendingCount())
+            _syncStatus.value = SyncStatus.Offline(getPendingCount(shopId))
             return@withContext false
         }
 
@@ -267,12 +294,13 @@ class ProductRepository(
             withTimeout(20000L) {
                 syncMutex.withLock {
                     if (!networkMonitor.isCurrentlyOnline()) {
-                        _syncStatus.value = SyncStatus.Offline(getPendingCount())
+                        _syncStatus.value = SyncStatus.Offline(getPendingCount(shopId))
                         return@withLock false
                     }
 
-                    val pendingDeletions = productDao.getPendingDeletedProducts()
-                    val pendingUpdates = productDao.getPendingSyncProducts()
+                    // Only this shop's changes: rows kept for other shops are never pushed here.
+                    val pendingDeletions = productDao.getPendingDeletedProducts(shopId)
+                    val pendingUpdates = productDao.getPendingSyncProducts(shopId)
                     if (pendingDeletions.isEmpty() && pendingUpdates.isEmpty()) {
                         _syncStatus.value = SyncStatus.Success("Synced with Cloud Database")
                         return@withLock true
@@ -284,7 +312,7 @@ class ProductRepository(
                     val authValid = ensureFirebaseAuthValid()
                     if (!authValid) {
                         Log.e(TAG, "pushPendingChanges: Aborted - Firebase Auth session is invalid")
-                        val remaining = getPendingCount()
+                        val remaining = getPendingCount(shopId)
                         _syncStatus.value = if (networkMonitor.isCurrentlyOnline()) {
                             SyncStatus.PendingSync(remaining)
                         } else {
@@ -310,7 +338,7 @@ class ProductRepository(
                             productDao.markSyncedIfUnchanged(item.id, item.updatedAt)
                         }
                         userSession.updateLastSyncTime()
-                        val remainingAfterPush = getPendingCount()
+                        val remainingAfterPush = getPendingCount(shopId)
                         if (remainingAfterPush == 0) {
                             Log.d(TAG, "pushPendingChanges: Successfully synced all pending changes to Firestore")
                             _syncStatus.value = SyncStatus.Success("Synced with Cloud Database")
@@ -322,7 +350,7 @@ class ProductRepository(
                         }
                         true
                     } else {
-                        val remaining = getPendingCount()
+                        val remaining = getPendingCount(shopId)
                         val errMsg = res.exceptionOrNull()?.message ?: "Sync error"
                         Log.e(TAG, "pushPendingChanges: Batch push failed: $errMsg", res.exceptionOrNull())
                         _syncStatus.value = if (networkMonitor.isCurrentlyOnline()) {
@@ -335,7 +363,7 @@ class ProductRepository(
                 }
             }
         } catch (e: Exception) {
-            val remaining = getPendingCount()
+            val remaining = getPendingCount(shopId)
             Log.e(TAG, "pushPendingChanges: Exception during push: ${e.message}", e)
             _syncStatus.value = if (networkMonitor.isCurrentlyOnline()) {
                 SyncStatus.PendingSync(remaining)
@@ -346,7 +374,7 @@ class ProductRepository(
         } finally {
             // Safety invariant: Ensure syncStatus never gets stuck on Syncing!
             if (_syncStatus.value is SyncStatus.Syncing) {
-                val remaining = getPendingCount()
+                val remaining = getPendingCount(shopId)
                 _syncStatus.value = when {
                     !networkMonitor.isCurrentlyOnline() -> SyncStatus.Offline(remaining)
                     remaining > 0 -> SyncStatus.PendingSync(remaining)
@@ -368,8 +396,10 @@ class ProductRepository(
             shopId = shopId,
             onUpdate = { remoteProducts ->
                 repositoryScope.launch {
-                    val entities = remoteProducts.map { ProductEntity.fromDomain(it, isPendingSync = false) }
-                    productDao.syncRemoteProducts(entities)
+                    // A late snapshot for a shop the user already left must not be written.
+                    if (userSession.getShopId() != shopId) return@launch
+                    val entities = remoteProducts.map { ProductEntity.fromDomain(it, shopId, isPendingSync = false) }
+                    productDao.syncRemoteProducts(shopId, entities)
                     userSession.updateLastSyncTime()
                     val pending = getPendingCount()
                     if (pending == 0) {
@@ -463,9 +493,9 @@ class ProductRepository(
                 val result = firestoreService.getProducts(shopId)
                 if (result.isSuccess) {
                     val remoteProducts = result.getOrNull() ?: emptyList()
-                    val entities = remoteProducts.map { ProductEntity.fromDomain(it, isPendingSync = false) }
+                    val entities = remoteProducts.map { ProductEntity.fromDomain(it, shopId, isPendingSync = false) }
 
-                    productDao.syncRemoteProducts(entities)
+                    productDao.syncRemoteProducts(shopId, entities)
 
                     userSession.updateLastSyncTime()
                     val remaining = getPendingCount()
@@ -513,7 +543,33 @@ class ProductRepository(
     }
 
     /**
-     * Clears all products from local SQLite database (called on user logout).
+     * Called before signing out, while the user is still signed in. Tries to upload unsynced
+     * changes, then removes the shop's rows that already match the cloud. Changes that could
+     * not be uploaded are kept on the device, scoped to their shop, and upload the next time
+     * anyone signs in to that shop. Demo mode is local-only and is cleared completely.
+     *
+     * @return the number of unsynced changes kept on the device.
+     */
+    suspend fun prepareForLogout(pushTimeoutMs: Long = 10_000L): Int = withContext(Dispatchers.IO) {
+        val shopId = userSession.getShopId()
+        stopRealtimeSync()
+        if (shopId.isEmpty()) return@withContext 0
+        if (isDemoShop(shopId)) {
+            productDao.clearProductsForShop(shopId)
+            _syncStatus.value = SyncStatus.Idle
+            return@withContext 0
+        }
+        if (getPendingCount(shopId) > 0 && networkMonitor.isCurrentlyOnline()) {
+            withTimeoutOrNull(pushTimeoutMs) { pushPendingChanges(shopId) }
+        }
+        productDao.clearSyncedProducts(shopId)
+        _syncStatus.value = SyncStatus.Idle
+        getPendingCount(shopId)
+    }
+
+    /**
+     * Removes every product of every shop from the device. Only for account deletion, where
+     * the user's cloud data has already been deleted.
      */
     suspend fun clearLocalData() = withContext(Dispatchers.IO) {
         productDao.clearAllProducts()

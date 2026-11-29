@@ -12,12 +12,21 @@ import java.util.UUID
     indices = [
         Index(value = ["code"]),
         Index(value = ["name"]),
-        Index(value = ["category"])
+        Index(value = ["category"]),
+        Index(value = ["shopId"])
     ]
 )
 data class ProductEntity(
     @PrimaryKey
     val id: String,
+    /**
+     * Shop this row belongs to. Every query is scoped by it, so one shop's rows (including
+     * unsynced changes kept across a logout) are never shown in or pushed to another shop.
+     * Empty only for rows created before schema v5; the repository assigns those to the
+     * signed-in shop on start.
+     */
+    @ColumnInfo(defaultValue = "''")
+    val shopId: String = "",
     val code: String,
     val name: String,
     val category: String,
@@ -52,10 +61,11 @@ data class ProductEntity(
     )
 
     companion object {
-        fun fromDomain(product: Product, isPendingSync: Boolean = false): ProductEntity {
+        fun fromDomain(product: Product, shopId: String, isPendingSync: Boolean = false): ProductEntity {
             val generatedId = "PROD_" + System.currentTimeMillis() + "_" + UUID.randomUUID().toString().take(6)
             return ProductEntity(
                 id = product.id.ifEmpty { generatedId },
+                shopId = shopId,
                 code = product.code.trim(),
                 name = product.name.trim(),
                 category = product.category.trim().ifEmpty { "General" },
