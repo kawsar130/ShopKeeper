@@ -91,7 +91,7 @@ The application communicates with **Firebase Authentication** and **Cloud Firest
    ```
 2. Ensure Cloud Firestore and Google Sign-In are enabled in your Firebase console.
 3. Before deploying any change to `firestore.rules`, run the rules tests on the local emulator
-   (Node.js 20+ and Java 21+; see [`firestore-tests/README.md`](firestore-tests/README.md)):
+   (Node.js 24.12+ and Java 21+; see [`firestore-tests/README.md`](firestore-tests/README.md)):
    ```bash
    cd firestore-tests && npm ci && npm test
    ```
