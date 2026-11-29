@@ -136,6 +136,10 @@ android describe
 
 # 7. Build, install, and launch on connected device/emulator
 android run --variant=devDebug
+
+# 8. Test firestore.rules on the local emulator (needs Node 20+ and Java 21+).
+#    Run before every change to firestore.rules is deployed; CI runs it on every PR.
+(cd firestore-tests && npm ci && npm test)
 ```
 
 ---
