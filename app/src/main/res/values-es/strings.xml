@@ -35,7 +35,11 @@
     <string name="products_empty_title">No se encontraron productos</string>
     <string name="products_empty_subtitle">Agrega productos para comenzar a rastrear tu inventario</string>
     <string name="products_add_product">Agregar Producto</string>
-    <string name="products_total_count">%1$d Productos</string>
+    <plurals name="products_total_count">
+        <item quantity="one">%1$d Producto</item>
+        <item quantity="many">%1$d Productos</item>
+        <item quantity="other">%1$d Productos</item>
+    </plurals>
     <string name="products_total_cost">Costo Total</string>
     <string name="products_total_retail">Venta Total</string>
     <string name="products_est_profit">Ganancia Est.</string>
@@ -62,7 +66,11 @@
     <string name="invalid_price_error">Formato de precio inválido</string>
     <string name="categories_title">Categorías de Productos</string>
     <string name="categories_empty">No hay categorías disponibles</string>
-    <string name="category_item_count">%1$d artículos</string>
+    <plurals name="category_item_count">
+        <item quantity="one">%1$d artículo</item>
+        <item quantity="many">%1$d artículos</item>
+        <item quantity="other">%1$d artículos</item>
+    </plurals>
     <string name="category_count_single">1 Categoría</string>
     <string name="category_count_plural">%1$d Categorías</string>
     <string name="category_view_in_products">Ver en Lista de Productos →</string>
@@ -142,6 +150,7 @@
     <string name="staff_list_header">Personal Autorizado</string>
     <string name="staff_empty">Aún no hay colaboradores agregados.</string>
     <string name="staff_remove_confirm">¿Remover acceso para %1$s?</string>
+    <string name="product_delete_confirm">¿Eliminar %1$s? Se eliminará para todos en esta tienda.</string>
     <string name="action_remove_staff">Remover personal</string>
     <string name="staff_add_dialog_title">¿Agregar Miembro de Personal?</string>
     <string name="staff_add_dialog_subtitle">¿Estás seguro de que deseas otorgar acceso al inventario a esta cuenta?</string>

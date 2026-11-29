@@ -42,7 +42,10 @@
     <string name="products_empty_title">No products found</string>
     <string name="products_empty_subtitle">Add products to start tracking your inventory</string>
     <string name="products_add_product">Add Product</string>
-    <string name="products_total_count">%1$d Products</string>
+    <plurals name="products_total_count">
+        <item quantity="one">%1$d Product</item>
+        <item quantity="other">%1$d Products</item>
+    </plurals>
     <string name="products_total_cost">Total Cost</string>
     <string name="products_total_retail">Total Retail</string>
     <string name="products_est_profit">Est. Profit</string>
@@ -73,7 +76,10 @@
     <!-- Category Screen -->
     <string name="categories_title">Product Categories</string>
     <string name="categories_empty">No categories available</string>
-    <string name="category_item_count">%1$d items</string>
+    <plurals name="category_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
     <string name="category_count_single">1 Category</string>
     <string name="category_count_plural">%1$d Categories</string>
     <string name="category_view_in_products">View in Products List →</string>
@@ -159,6 +165,7 @@
     <string name="staff_list_header">Authorized Staff</string>
     <string name="staff_empty">No collaborators added yet.</string>
     <string name="staff_remove_confirm">Remove access for %1$s?</string>
+    <string name="product_delete_confirm">Delete %1$s? It will be removed for everyone in this shop.</string>
     <string name="action_remove_staff">Remove staff</string>
     <string name="staff_add_dialog_title">Add Staff Member?</string>
     <string name="staff_add_dialog_subtitle">Are you sure you want to grant shop inventory access to this account?</string>

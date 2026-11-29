@@ -67,6 +67,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -185,7 +186,7 @@ fun CategoryScreen(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = stringResource(R.string.products_total_count, productCount),
+                                    text = pluralStringResource(R.plurals.products_total_count, productCount, productCount),
                                     fontSize = 13.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -273,7 +274,7 @@ fun CategoryScreen(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
-                                                text = "${stringResource(R.string.category_item_count, count)} • ${stringResource(R.string.buying_price_prefix, "$currencySymbol${formatMoney(totalPurchaseMinor)}")}",
+                                                text = "${pluralStringResource(R.plurals.category_item_count, count, count)} • ${stringResource(R.string.buying_price_prefix, "$currencySymbol${formatMoney(totalPurchaseMinor)}")}",
                                                 fontSize = 12.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1,

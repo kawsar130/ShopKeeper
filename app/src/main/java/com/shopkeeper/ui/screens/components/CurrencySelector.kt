@@ -254,6 +254,7 @@ fun CurrencyPickerDialog(
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
+                .dialogMaxHeight()
                 .heightIn(max = 620.dp)
                 .imePadding(),
             shape = RoundedCornerShape(24.dp),

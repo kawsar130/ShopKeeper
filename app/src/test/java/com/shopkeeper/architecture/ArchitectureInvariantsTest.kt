@@ -224,9 +224,10 @@ class ArchitectureInvariantsTest {
         assertTrue("Default strings.xml must exist", defaultStringsFile.exists())
 
         fun extractKeys(file: File): Set<String> {
-            val stringTagRegex = """<string\s+name="([^"]+)"""".toRegex()
+            // Covers both <string> and <plurals>; a plural missing from a locale falls back to English.
+            val keyTagRegex = """<(string|plurals)\s+name="([^"]+)"""".toRegex()
             return file.readLines()
-                .mapNotNull { line -> stringTagRegex.find(line)?.groupValues?.get(1) }
+                .mapNotNull { line -> keyTagRegex.find(line)?.let { "${it.groupValues[1]}:${it.groupValues[2]}" } }
                 .toSet()
         }
 
@@ -251,5 +252,18 @@ class ArchitectureInvariantsTest {
                 missingKeys.isEmpty()
             )
         }
+    }
+
+    @Test
+    fun `product delete confirmation must not reuse the staff removal wording`() {
+        val projectDir = File(System.getProperty("user.dir") ?: ".")
+        val screen = listOf(
+            File(projectDir, "src/main/java/com/shopkeeper/ui/screens/ProductListScreen.kt"),
+            File(projectDir, "app/src/main/java/com/shopkeeper/ui/screens/ProductListScreen.kt")
+        ).first { it.exists() }
+        assertFalse(
+            "ProductListScreen must not show 'Remove access for ...' when deleting a product",
+            screen.readText().contains("R.string.staff_remove_confirm")
+        )
     }
 }

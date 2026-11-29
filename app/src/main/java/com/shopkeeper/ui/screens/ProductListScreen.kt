@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -274,7 +275,7 @@ fun ProductListScreen(
         ShopConfirmationDialog(
             onDismissRequest = { productToDelete = null },
             title = stringResource(R.string.action_delete) + "?",
-            subtitle = stringResource(R.string.staff_remove_confirm, prod.name),
+            subtitle = stringResource(R.string.product_delete_confirm, prod.name),
             icon = Icons.Default.Delete,
             iconTint = MaterialTheme.colorScheme.error,
             iconContainerColor = MaterialTheme.colorScheme.errorContainer,
@@ -353,9 +354,9 @@ fun ProductTopBarContent(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 val stockSubtitle = if (isFiltered) {
-                    stringResource(R.string.products_total_count, filteredCount)
+                    pluralStringResource(R.plurals.products_total_count, filteredCount, filteredCount)
                 } else {
-                    stringResource(R.string.products_total_count, totalCount)
+                    pluralStringResource(R.plurals.products_total_count, totalCount, totalCount)
                 }
                 Text(
                     text = stockSubtitle,
