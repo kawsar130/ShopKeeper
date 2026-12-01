@@ -578,7 +578,9 @@ fun AddEditProductDialog(
                             if (quantityStr.isNotBlank() && parsedQty == null) {
                                 quantityError = quantityInvalidErrorMsg
                                 hasError = true
-                            } else if (parsedQty != null && parsedQty < 0) {
+                            } else if (parsedQty != null && parsedQty < 0 && parsedQty != productToEdit?.quantity) {
+                                // Oversold stock (merged sales from several phones) may be kept
+                                // as is while editing other fields; a new negative value may not.
                                 quantityError = quantityNegativeErrorMsg
                                 hasError = true
                             } else if (parsedQty != null && parsedQty > 1_000_000) {

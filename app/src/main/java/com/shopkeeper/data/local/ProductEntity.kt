@@ -43,7 +43,20 @@ data class ProductEntity(
     val deletedAt: Long? = null,
     val updatedAt: String,
     val isPendingSync: Boolean = false,
-    val isDeletedLocally: Boolean = false
+    val isDeletedLocally: Boolean = false,
+    /**
+     * Stock last confirmed by the cloud. Null when unknown (a product the cloud does not have
+     * yet, or an unsynced row from before schema v6); such rows upload their absolute quantity.
+     */
+    @ColumnInfo(defaultValue = "NULL")
+    val serverQuantity: Int? = null,
+    /**
+     * Stock change made on this device that the cloud has not confirmed yet. Uploaded as a
+     * change, not a total, so stock changes made on different devices add up instead of
+     * overwriting each other. `quantity` (what the user sees) = serverQuantity + quantityDelta.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val quantityDelta: Int = 0
 ) {
     fun toDomain(): Product = Product(
         id = id,
@@ -61,6 +74,10 @@ data class ProductEntity(
     )
 
     companion object {
+        /** A product as the cloud has it: its quantity is confirmed and nothing is pending. */
+        fun fromRemote(product: Product, shopId: String): ProductEntity =
+            fromDomain(product, shopId, isPendingSync = false).copy(serverQuantity = product.quantity, quantityDelta = 0)
+
         fun fromDomain(product: Product, shopId: String, isPendingSync: Boolean = false): ProductEntity {
             val generatedId = "PROD_" + System.currentTimeMillis() + "_" + UUID.randomUUID().toString().take(6)
             return ProductEntity(

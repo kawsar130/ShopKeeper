@@ -95,10 +95,10 @@ class ProductRepositorySyncRaceTest {
     fun `edit made while a push is in flight stays pending and is not overwritten`() = runBlocking {
         dao.insertProduct(pendingEntity(name = "Original", updatedAt = "1000"))
 
-        coEvery { firestore.batchSyncProducts(shopId, any(), any()) } coAnswers {
+        coEvery { firestore.commitProductChanges(shopId, any(), any()) } coAnswers {
             // The user saves a newer edit while the network call is still running.
             dao.updateProduct(pendingEntity(name = "Edited during push", updatedAt = "2000"))
-            Result.success(Unit)
+            Result.success(mapOf("PROD_1" to 5))
         }
 
         val pushed = repository.pushPendingChanges(shopId)
@@ -114,7 +114,7 @@ class ProductRepositorySyncRaceTest {
     @Test
     fun `row that was pushed unchanged is marked synced`() = runBlocking {
         dao.insertProduct(pendingEntity(name = "Original", updatedAt = "1000"))
-        coEvery { firestore.batchSyncProducts(shopId, any(), any()) } returns Result.success(Unit)
+        coEvery { firestore.commitProductChanges(shopId, any(), any()) } returns Result.success(mapOf("PROD_1" to 5))
 
         assertTrue(repository.pushPendingChanges(shopId))
 
@@ -128,10 +128,10 @@ class ProductRepositorySyncRaceTest {
     fun `product deleted while its update is in flight is not resurrected`() = runBlocking {
         dao.insertProduct(pendingEntity(name = "Original", updatedAt = "1000"))
 
-        coEvery { firestore.batchSyncProducts(shopId, any(), any()) } coAnswers {
+        coEvery { firestore.commitProductChanges(shopId, any(), any()) } coAnswers {
             // The user deletes the product while its update is being pushed.
             dao.markDeletedLocally("PROD_1")
-            Result.success(Unit)
+            Result.success(mapOf("PROD_1" to 5))
         }
 
         assertTrue(repository.pushPendingChanges(shopId))

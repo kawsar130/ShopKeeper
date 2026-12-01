@@ -26,7 +26,9 @@ service cloud.firestore {
     //   - code: string (required, 1-100 chars) - SKU or barcode
     //   - name: string (required, 1-200 chars) - Product title
     //   - category: string (required, 0-100 chars) - Category name (defaults to "General")
-    //   - quantity: int (required, 0 to 1,000,000) - Inventory count on hand
+    //   - quantity: int (required, -1,000,000 to 1,000,000) - Inventory count on hand. Negative means
+    //     oversold: stock changes from several devices are merged (added up), and refusing a
+    //     below-zero result would leave those changes stuck on the devices forever.
     //   - updatedAt: string (required, 1-50 chars) - Millis timestamp string of last modification
     //   - purchasePriceMinor: int (optional, 0 to 100,000,000,000) - Purchase cost in minor currency units
     //   - salesPriceMinor: int (optional, 0 to 100,000,000,000) - Sales price in minor currency units
@@ -122,7 +124,7 @@ service cloud.firestore {
         ('code' in data && data.code is string && data.code.size() >= 1 && data.code.size() <= 100) &&
         ('name' in data && data.name is string && data.name.size() >= 1 && data.name.size() <= 200) &&
         ('category' in data && data.category is string && data.category.size() >= 0 && data.category.size() <= 100) &&
-        ('quantity' in data && data.quantity is int && data.quantity >= 0 && data.quantity <= 1000000) &&
+        ('quantity' in data && data.quantity is int && data.quantity >= -1000000 && data.quantity <= 1000000) &&
         ('updatedAt' in data && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 50) &&
         (!('id' in data) || (data.id is string && data.id.size() > 0 && data.id.size() <= 100)) &&
         (!('unit' in data) || (data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30)) &&
