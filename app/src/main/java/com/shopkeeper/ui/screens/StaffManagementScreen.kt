@@ -311,7 +311,7 @@ fun StaffManagementScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .animateItemPlacement()
+                                    .animateItem(fadeInSpec = null, fadeOutSpec = null)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                                     .padding(horizontal = 12.dp, vertical = 10.dp),

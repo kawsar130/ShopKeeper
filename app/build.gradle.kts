@@ -4,7 +4,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
@@ -20,7 +20,12 @@ if (keystoreConfigFile.exists()) {
 
 android {
     namespace = "com.shopkeeper"
-    compileSdk = 36
+    // Compose 1.13 needs API 37.1+ to compile against; targetSdk (runtime behavior) stays 36.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.shopkeeper"
@@ -103,21 +108,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-        freeCompilerArgs += listOf(
-            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
-            "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
-            // Lets composables skip when their List/lambda parameters are unchanged (default in Kotlin 2.0.20+).
-            "-P",
-            "plugin:androidx.compose.compiler.plugins.kotlin:experimentalStrongSkipping=true"
-        )
-    }
     buildFeatures {
         compose = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.11"
     }
     packaging {
         resources {
@@ -145,6 +137,17 @@ android {
     }
     androidResources {
         generateLocaleConfig = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // Strong skipping is the default with the Kotlin 2 Compose compiler.
+        optIn.addAll(
+            "androidx.compose.material3.ExperimentalMaterial3Api",
+            "kotlinx.coroutines.ExperimentalCoroutinesApi"
+        )
     }
 }
 
@@ -201,15 +204,13 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.google.identity.googleid)
 
-    // Security & Protobuf (CVE-2024-7254 fix)
-    implementation(libs.protobuf.javalite)
 
-    // Firebase (Auth, Cloud Firestore & Crashlytics)
+    // Firebase (Auth, Cloud Firestore & Crashlytics). BoM 34+ ships the Kotlin APIs in the main modules (no -ktx).
     val firebaseBom = platform(libs.firebase.bom)
     implementation(firebaseBom)
-    implementation(libs.firebase.auth.ktx)
-    implementation(libs.firebase.firestore.ktx)
-    implementation(libs.firebase.crashlytics.ktx)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.crashlytics)
 
     // LeakCanary (Debug builds only)
     debugImplementation(libs.leakcanary.android)

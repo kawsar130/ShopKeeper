@@ -48,7 +48,7 @@ fun CategoryChips(
             FilterChip(
                 selected = isSelected,
                 onClick = { onCategorySelected(category) },
-                modifier = Modifier.animateItemPlacement(),
+                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                 label = {
                     Text(
                         text = category,

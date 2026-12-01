@@ -66,7 +66,7 @@ Always use standardized pricing terminology across UI, code comments, and docume
 - Do **not** revert to "Purchase Price" or "Sales Price".
 
 ### 8. Fluid Motion & Progressive Disclosure Invariant
-- **List Dynamics:** All `LazyColumn` and `LazyRow` items must declare `Modifier.animateItemPlacement()`.
+- **List Dynamics:** All `LazyColumn` and `LazyRow` items must declare `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)` (slide on reorder; it replaced `animateItemPlacement()` in Compose 1.7).
 - **Accordion & Progressive Disclosure:** Collapsible sections, spec codes, and error alert banners must use `AnimatedVisibility(enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut())`.
 
 ---

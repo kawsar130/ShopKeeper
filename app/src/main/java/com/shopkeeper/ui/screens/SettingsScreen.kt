@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -377,7 +378,12 @@ fun SettingsScreen(
 
                 if (lastSync > 0) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    val dateFormatted = SimpleDateFormat("MMM dd, yyyy hh:mm a", Locale.getDefault()).format(Date(lastSync))
+                    // Locale from the composition, so the date re-formats when the app language changes.
+                    val configuration = LocalConfiguration.current
+                    val locale = configuration.locales[0]
+                    val dateFormatted = remember(lastSync, locale) {
+                        SimpleDateFormat("MMM dd, yyyy hh:mm a", locale).format(Date(lastSync))
+                    }
                     Text(
                         text = stringResource(R.string.settings_last_synced, dateFormatted),
                         fontSize = 12.sp,

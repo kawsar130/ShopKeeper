@@ -210,7 +210,7 @@ fun ProductListScreen(
                             currencySymbol = currencySymbol,
                             onEditClick = { productBeingEdited = it },
                             onDeleteClick = { productToDelete = it },
-                            modifier = Modifier.animateItemPlacement()
+                            modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
                         )
                     }
                     item(span = { GridItemSpan(maxLineSpan) }, contentType = "spacer") {

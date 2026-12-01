@@ -26,6 +26,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Performance
 - **Search and startup do less work on the main thread**: the product list reads Room once and shares it; filtering, totals and categories run on a background thread; search waits 150 ms after the last keystroke; totals and the search index are rebuilt only when the data changes. The app shell reads only whether the list is ready, so it no longer recomposes on every keystroke. Realtime sync attaches once per shop instead of up to three times at launch, and Firestore snapshots are parsed off the main thread. `SettingsViewModel` (and its staff request) is created when Settings opens, not at launch. Compose strong skipping is on. Measured on an Android 16 phone with 505 products: slow main-thread frames while typing in search roughly halved (11–15 to 6–8 per run).
 
+### Changed
+- **Toolchain upgrade**: Gradle 8.6 → 9.9.3, AGP 8.3.2 → 9.5.3 (built-in Kotlin), Kotlin 1.9.23 → 2.4.21 with the Kotlin Compose compiler plugin (strong skipping by default), KSP 2.3.14 (KSP2), Compose BOM 2024.04.01 → 2026.11.01 (Compose 1.13, Material 3 1.5), Hilt 2.60.1, Room 2.8.5, Firebase BoM 35.2.0 (main modules replace the removed `-ktx` ones), and current AndroidX, coroutines and test libraries. `compileSdk` is 37.2 (required by Compose 1.13); `targetSdk` stays 36.
+- `animateItemPlacement()` is replaced by `animateItem(fadeInSpec = null, fadeOutSpec = null)` (same slide-only animation); AGENTS.md invariant 8 updated.
+- Removed the `dialogMaxHeight()` workaround: Compose 1.13 measures dialogs against their window instead of `Configuration.screenHeightDp`.
+- Removed the explicit `protobuf-javalite` 3.25.5 pin; Firestore now brings 4.36.1, which includes the CVE-2024-7254 fix.
+- The Gradle daemon needs Java 21 from any vendor (Gradle 9 enforces `gradle-daemon-jvm.properties`); CI, release and CodeQL workflows set up JDK 21. Bytecode still targets Java 17.
+
+### Fixed
+- **"Last synced" date did not follow the app language**: it read `Locale.getDefault()` inside a composable (caught by the newer `NonObservableLocale` lint check).
+
 ### Tests
 - `AppDatabaseMigrationDeviceTest` (instrumented): runs the real Room 1→6, 2→6, 4→5 and 5→6 migrations on a device's SQLite and validates the schema.
 - `ProductRepositoryShopIsolationTest`, `AccountDeletionTest`, `ShopLookupTest`: shop scoping, logout, account-deletion order and shop lookup failures.

@@ -53,7 +53,6 @@ fun ShopDialog(
         Card(
             modifier = modifier
                 .fillMaxWidth(0.92f)
-                .dialogMaxHeight()
                 .padding(vertical = 16.dp),
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
