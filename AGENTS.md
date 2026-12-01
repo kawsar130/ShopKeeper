@@ -137,7 +137,13 @@ android describe
 # 7. Build, install, and launch on connected device/emulator
 android run --variant=devDebug
 
-# 8. Test firestore.rules on the local emulator (needs Node 24.12+ and Java 21+).
+# 8. Re-record the Baseline Profile after changing startup, the product list or search
+#    (phone/emulator API 33+ connected; uses only the dev app in Demo Mode), then commit
+#    app/src/main/generated/baselineProfiles/. Startup benchmarks: the second command.
+./gradlew :app:generateBaselineProfile
+./gradlew :baselineprofile:connectedDevBenchmarkReleaseAndroidTest
+
+# 9. Test firestore.rules on the local emulator (needs Node 24.12+ and Java 21+).
 #    Run before every change to firestore.rules is deployed; CI runs it on every PR.
 (cd firestore-tests && npm ci && npm test)
 ```

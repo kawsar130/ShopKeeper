@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.baselineprofile)
 }
 
 val keystoreConfigFile = rootProject.file("keystore.properties")
@@ -155,6 +156,19 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+baselineProfile {
+    // Record only when asked (./gradlew :app:generateBaselineProfile), never as part of a build.
+    automaticGenerationDuringBuild = false
+    variants {
+        // Only dev has a producer: :baselineprofile never installs (and then uninstalls) the real
+        // com.shopkeeper app. Dev's profile is written to src/main, so prod (same code) uses it too.
+        create("dev") {
+            from(project(":baselineprofile"))
+            mergeIntoMain = true
+        }
+    }
+}
+
 roborazzi {
     outputDir.set(file("src/test/snapshots/images"))
 }
@@ -162,6 +176,9 @@ roborazzi {
 dependencies {
     // AndroidX & Core
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
+    // Installs the Baseline Profile on sideloaded builds and lets Macrobenchmark apply it.
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
