@@ -3,6 +3,10 @@ package com.shopkeeper.ui
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.semantics.semantics
+import androidx.activity.compose.ReportDrawnWhen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
@@ -80,13 +84,23 @@ class MainActivity : AppCompatActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // One splash: the system splash stays up until the first real screen is ready, instead
+        // of being followed by a second, Compose-drawn splash.
+        val splashScreen = installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        splashScreen.setKeepOnScreenCondition {
+            isInitializing(authViewModel.authState.value, productViewModel.isLoading.value)
+        }
 
         setContent {
             ShopKeeperTheme {
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
+                    // Test tags become resource ids, so UiAutomator (Baseline Profile generator,
+                    // Macrobenchmark) finds elements in every language.
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .semantics { testTagsAsResourceId = true },
                     color = MaterialTheme.colorScheme.background
                 ) {
                     MainAppNavHost(
@@ -118,11 +132,14 @@ fun MainAppNavHost(
     val syncStatus by productViewModel.syncStatus.collectAsStateWithLifecycle()
     val isExpandedOrMedium = LocalConfiguration.current.screenWidthDp >= 600
 
-    val isInitializing = authState is AuthState.CheckingLogin ||
-        (authState is AuthState.Authenticated && isProductListLoading)
+    val isInitializing = isInitializing(authState, isProductListLoading)
+
+    // Tells Android (startup metrics, Play vitals, Macrobenchmark) when real content is on screen.
+    ReportDrawnWhen { !isInitializing }
 
     if (isInitializing) {
-        ShopSplashScreen()
+        // The system splash (see MainActivity.onCreate) covers the screen until this changes.
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
     } else {
         val startDestination = when (authState) {
             is AuthState.Authenticated -> Screen.Products.route
@@ -424,58 +441,7 @@ fun ShopSnackbarHost(hostState: SnackbarHostState) {
     }
 }
 
-@Composable
-fun ShopSplashScreen() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(76.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Store,
-                    contentDescription = stringResource(R.string.app_name),
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(42.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Text(
-                text = stringResource(R.string.app_name),
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 24.sp,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            Text(
-                text = stringResource(R.string.auth_tagline),
-                fontWeight = FontWeight.Medium,
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.primary,
-                strokeWidth = 3.dp,
-                modifier = Modifier.size(32.dp)
-            )
-        }
-    }
-}
+/** True until the first real screen (sign-in, setup or the loaded product list) can be shown. */
+private fun isInitializing(authState: AuthState, isProductListLoading: Boolean): Boolean =
+    authState is AuthState.CheckingLogin ||
+        (authState is AuthState.Authenticated && isProductListLoading)

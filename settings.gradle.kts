@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ShopKeeper"
 include(":app")
+include(":baselineprofile")
