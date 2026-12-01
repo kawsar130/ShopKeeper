@@ -450,10 +450,27 @@ class ProductRepository(
     /**
      * Starts real-time listening so updates made by staff on other devices reflect automatically.
      */
+    /** Shop whose realtime listeners are attached, or null. Guarded by [listenerLock]. */
+    private var listeningShopId: String? = null
+    private val listenerLock = Any()
+
+    /**
+     * Attaches realtime listeners for [shopId]. Safe to call repeatedly: when the listeners for
+     * this shop are already attached it does nothing, so callers (sign-in, the network watcher,
+     * manual sync) don't each re-download and rewrite the whole product list.
+     */
     fun startRealtimeSync(shopId: String) {
         if (isDemoShop(shopId) || !networkMonitor.isCurrentlyOnline()) return
+        synchronized(listenerLock) {
+            if (listeningShopId == shopId && realtimeProductsListener != null) return
+            attachRealtimeListeners(shopId)
+        }
+    }
+
+    private fun attachRealtimeListeners(shopId: String) {
         realtimeProductsListener?.remove()
         realtimeShopListener?.remove()
+        listeningShopId = shopId
 
         realtimeProductsListener = firestoreService.observeProducts(
             shopId = shopId,
@@ -461,6 +478,14 @@ class ProductRepository(
                 remoteSnapshots.trySend(shopId to remoteProducts)
             },
             onError = { error ->
+                // A failed listener is dead; forget it so the next start attaches a new one.
+                synchronized(listenerLock) {
+                    if (listeningShopId == shopId) {
+                        realtimeProductsListener?.remove()
+                        realtimeProductsListener = null
+                        listeningShopId = null
+                    }
+                }
                 repositoryScope.launch {
                     Log.e(TAG, "observeProducts: Real-time listener error: ${error.message}", error)
                     val pending = getPendingCount()
@@ -484,10 +509,13 @@ class ProductRepository(
     }
 
     fun stopRealtimeSync() {
-        realtimeProductsListener?.remove()
-        realtimeProductsListener = null
-        realtimeShopListener?.remove()
-        realtimeShopListener = null
+        synchronized(listenerLock) {
+            realtimeProductsListener?.remove()
+            realtimeProductsListener = null
+            realtimeShopListener?.remove()
+            realtimeShopListener = null
+            listeningShopId = null
+        }
     }
 
     /**

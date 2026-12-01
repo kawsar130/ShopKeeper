@@ -23,9 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **New shops were filled with demo products**: sample products are only added in Demo Mode.
 - **Stock changes from different phones overwrote each other**: every upload wrote the whole product with an absolute quantity, so the last phone to sync won and other sales were lost (even a name-only edit reset the stock). Room schema v6 (`MIGRATION_5_6`) stores the cloud's confirmed stock and this phone's unconfirmed change; uploads run in a Firestore transaction that adds the change to the cloud's current stock (`commitProductChanges`). Cloud snapshots are applied in order and never during an upload. The rules now accept oversold (negative) stock, which shows as Out of Stock and can be kept while editing other fields.
 
+### Performance
+- **Search and startup do less work on the main thread**: the product list reads Room once and shares it; filtering, totals and categories run on a background thread; search waits 150 ms after the last keystroke; totals and the search index are rebuilt only when the data changes. The app shell reads only whether the list is ready, so it no longer recomposes on every keystroke. Realtime sync attaches once per shop instead of up to three times at launch, and Firestore snapshots are parsed off the main thread. `SettingsViewModel` (and its staff request) is created when Settings opens, not at launch. Compose strong skipping is on. Measured on an Android 16 phone with 505 products: slow main-thread frames while typing in search roughly halved (11–15 to 6–8 per run).
+
 ### Tests
 - `AppDatabaseMigrationDeviceTest` (instrumented): runs the real Room 1→6, 2→6, 4→5 and 5→6 migrations on a device's SQLite and validates the schema.
 - `ProductRepositoryShopIsolationTest`, `AccountDeletionTest`, `ShopLookupTest`: shop scoping, logout, account-deletion order and shop lookup failures.
+- `ProductViewModelFlowTest`, `RealtimeSyncStartTest`: one Room subscription for the list, search vs totals, no extra sync at launch, realtime sync attached once. `ProductFilterLogicTest` now tests the production `ProductFilter` instead of a copy.
 - `StockMergeTest`: several phones sharing a fake cloud: concurrent sales add up, name-only edits keep other phones' stock changes, changes during an upload, new products, pre-v6 rows and oversold stock.
 - **Firestore rules tests** (`firestore-tests/`): 28 cases run against the local emulator, in CI as the "Firestore Rules (Emulator)" job. They cover shop lookup at sign-in, shop ownership, staff leaving a shop and product writes, and fail on each of the three rules bugs that reached production.
 

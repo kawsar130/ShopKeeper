@@ -14,28 +14,9 @@ class ProductFilterLogicTest {
         Product(id = "5", code = "301", name = "Cotton Bath Towel", category = "Clothing")
     )
 
-    private fun filterProducts(products: List<Product>, query: String, category: String): List<Product> {
-        var list = products
-
-        if (category != "All" && category.isNotBlank()) {
-            list = list.filter { it.category.equals(category, ignoreCase = true) }
-        }
-
-        val trimmedQuery = query.trim()
-        if (trimmedQuery.isNotBlank()) {
-            val tokens = trimmedQuery.split("\\s+".toRegex()).filter { it.isNotBlank() }
-            list = list.filter { product ->
-                val searchableText = "${product.name} ${product.code} ${product.category}"
-                tokens.all { token ->
-                    val cleanToken = token.removePrefix("#")
-                    searchableText.contains(token, ignoreCase = true) ||
-                        (cleanToken.isNotEmpty() && searchableText.contains(cleanToken, ignoreCase = true))
-                }
-            }
-        }
-
-        return list
-    }
+    // Tests the production filter (ProductFilter), not a copy of it.
+    private fun filterProducts(products: List<Product>, query: String, category: String): List<Product> =
+        ProductFilter.filterProducts(products, query, category)
 
     @Test
     fun `category filter returns all products when category is All`() {
@@ -167,5 +148,16 @@ class ProductFilterLogicTest {
         )
         val result = calculateNextProductCode(products)
         assertEquals("#1011", result)
+    }
+
+    @Test
+    fun `stats count every product regardless of the search`() {
+        val products = sampleProducts.mapIndexed { i, p ->
+            p.copy(purchasePriceMinor = 100L, salesPriceMinor = 150L, quantity = i + 1, lowStockThreshold = if (i == 0) 5 else 0)
+        }
+        val stats = ProductFilter.stats(products)
+        assertEquals(5, stats.totalCount)
+        assertEquals(1, stats.lowStockCount)
+        assertEquals((1..5).sum() * 1.0, stats.totalPurchaseValue, 0.0001)
     }
 }

@@ -92,7 +92,8 @@ class MainActivity : AppCompatActivity() {
                     MainAppNavHost(
                         authViewModel = authViewModel,
                         productViewModel = productViewModel,
-                        settingsViewModel = settingsViewModel
+                        // Created on first use (Settings/Staff), not at launch: its init loads staff over the network.
+                        settingsViewModel = { settingsViewModel }
                     )
                 }
             }
@@ -105,18 +106,20 @@ class MainActivity : AppCompatActivity() {
 fun MainAppNavHost(
     authViewModel: AuthViewModel,
     productViewModel: ProductViewModel,
-    settingsViewModel: SettingsViewModel
+    settingsViewModel: () -> SettingsViewModel
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val authState by authViewModel.authState.collectAsStateWithLifecycle()
-    val productUiState by productViewModel.uiState.collectAsStateWithLifecycle()
+    // Only whether the first list is ready: reading the full list state here would recompose the
+    // whole app shell (and rebuild the nav graph) on every keystroke and database change.
+    val isProductListLoading by productViewModel.isLoading.collectAsStateWithLifecycle()
     val syncStatus by productViewModel.syncStatus.collectAsStateWithLifecycle()
     val isExpandedOrMedium = LocalConfiguration.current.screenWidthDp >= 600
 
     val isInitializing = authState is AuthState.CheckingLogin ||
-        (authState is AuthState.Authenticated && productUiState.isLoading)
+        (authState is AuthState.Authenticated && isProductListLoading)
 
     if (isInitializing) {
         ShopSplashScreen()
@@ -309,7 +312,7 @@ fun MainAppNavHost(
                     }
                 ) { padding ->
                     SettingsScreen(
-                        viewModel = settingsViewModel,
+                        viewModel = settingsViewModel(),
                         snackbarHostState = settingsSnackbarHostState,
                         onNavigateToStaff = { navController.navigate(Screen.Staff.route) },
                         onLogout = {
@@ -363,7 +366,7 @@ fun MainAppNavHost(
                     }
                 ) { padding ->
                     StaffManagementScreen(
-                        viewModel = settingsViewModel,
+                        viewModel = settingsViewModel(),
                         snackbarHostState = staffSnackbarHostState,
                         modifier = Modifier.padding(padding)
                     )
