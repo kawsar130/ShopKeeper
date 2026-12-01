@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ProductEntity::class],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -100,6 +100,22 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Tracks stock as "confirmed by the cloud" plus "changed on this device", so concurrent
+         * stock changes from different devices add up. Synced rows take their current quantity
+         * as confirmed; unsynced rows keep an unknown base and upload their absolute quantity once.
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE products ADD COLUMN serverQuantity INTEGER DEFAULT NULL")
+                db.execSQL("ALTER TABLE products ADD COLUMN quantityDelta INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    "UPDATE products SET serverQuantity = quantity " +
+                        "WHERE isPendingSync = 0 AND isDeleted = 0 AND isDeletedLocally = 0"
+                )
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -107,7 +123,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "shop_management.db"
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_1_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .build()
                 INSTANCE = instance
                 instance

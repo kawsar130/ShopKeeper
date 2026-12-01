@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,7 +27,7 @@ class AppDatabaseMigrationDeviceTest {
     )
 
     @Test
-    fun migrate2To5_keepsRowsAndConvertsPricesToMinorUnits() {
+    fun migrate2To6_keepsRowsAndConvertsPricesToMinorUnits() {
         helper.createDatabase(dbName, 2).apply {
             execSQL(
                 """INSERT INTO products (id, code, name, category, purchasePrice, salesPrice, quantity, updatedAt, isPendingSync, isDeletedLocally)
@@ -45,7 +46,7 @@ class AppDatabaseMigrationDeviceTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            dbName, 5, true, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5
+            dbName, 6, true, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6
         )
 
         db.query(
@@ -81,7 +82,7 @@ class AppDatabaseMigrationDeviceTest {
     }
 
     @Test
-    fun migrate1To5_viaCombinedMigration_validatesSchema() {
+    fun migrate1To6_viaCombinedMigration_validatesSchema() {
         helper.createDatabase(dbName, 1).apply {
             execSQL(
                 """INSERT INTO products (id, code, name, category, purchasePrice, salesPrice, quantity, updatedAt, isPendingSync, isDeletedLocally)
@@ -91,7 +92,7 @@ class AppDatabaseMigrationDeviceTest {
         }
 
         val db = helper.runMigrationsAndValidate(
-            dbName, 5, true, AppDatabase.MIGRATION_1_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5
+            dbName, 6, true, AppDatabase.MIGRATION_1_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6
         )
         db.query("SELECT purchasePriceMinor, salesPriceMinor FROM products").use { c ->
             c.moveToFirst()
@@ -120,6 +121,38 @@ class AppDatabaseMigrationDeviceTest {
             assertEquals(2, c.getInt(2))
             assertEquals("Unsynced change must survive the upgrade", 1, c.getInt(3))
             assertEquals(1234L, c.getLong(4))
+        }
+        db.close()
+    }
+
+    @Test
+    fun migrate5To6_confirmsSyncedStockAndKeepsUnsyncedTotals() {
+        helper.createDatabase(dbName, 5).apply {
+            execSQL(
+                """INSERT INTO products (id, shopId, code, name, category, purchasePriceMinor, salesPriceMinor, quantity, unit, lowStockThreshold, isDeleted, deletedAt, updatedAt, isPendingSync, isDeletedLocally)
+                   VALUES ('SYNCED', 'S1', '101', 'Rice', 'Grocery', 100, 150, 7, 'kg', 0, 0, NULL, '1', 0, 0)"""
+            )
+            execSQL(
+                """INSERT INTO products (id, shopId, code, name, category, purchasePriceMinor, salesPriceMinor, quantity, unit, lowStockThreshold, isDeleted, deletedAt, updatedAt, isPendingSync, isDeletedLocally)
+                   VALUES ('EDITED', 'S1', '102', 'Oil', 'Grocery', 100, 150, 4, 'pcs', 0, 0, NULL, '2', 1, 0)"""
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, AppDatabase.MIGRATION_5_6)
+
+        db.query("SELECT id, quantity, serverQuantity, quantityDelta, isPendingSync FROM products ORDER BY id").use { c ->
+            c.moveToNext()
+            assertEquals("EDITED", c.getString(0))
+            assertEquals(4, c.getInt(1))
+            assertTrue("Unsynced row keeps an unknown cloud stock, so its total is uploaded", c.isNull(2))
+            assertEquals(0, c.getInt(3))
+            assertEquals(1, c.getInt(4))
+
+            c.moveToNext()
+            assertEquals("SYNCED", c.getString(0))
+            assertEquals(7, c.getInt(2))
+            assertEquals(0, c.getInt(3))
         }
         db.close()
     }

@@ -37,6 +37,28 @@ interface ProductDao {
     @Update
     suspend fun updateProduct(product: ProductEntity)
 
+    @Query("SELECT * FROM products WHERE id = :id LIMIT 1")
+    suspend fun getProductById(id: String): ProductEntity?
+
+    /**
+     * Saves a user's edit. The form holds the new total stock; when the cloud's stock is known
+     * it is stored as a change (delta) on top of it, so it adds up with other devices' changes.
+     * Does nothing if the product no longer exists locally.
+     */
+    @Transaction
+    suspend fun saveLocalEdit(edited: ProductEntity) {
+        val existing = getProductById(edited.id) ?: return
+        val row = if (existing.serverQuantity != null) {
+            edited.copy(
+                serverQuantity = existing.serverQuantity,
+                quantityDelta = existing.quantityDelta + (edited.quantity - existing.quantity)
+            )
+        } else {
+            edited.copy(serverQuantity = null, quantityDelta = 0)
+        }
+        updateProduct(row)
+    }
+
     @Query("SELECT id FROM products WHERE shopId = :shopId AND isPendingSync = 1 AND isDeleted = 0 AND isDeletedLocally = 0")
     suspend fun getPendingSyncIds(shopId: String): List<String>
 
@@ -64,15 +86,42 @@ interface ProductDao {
     suspend fun deletePermanently(id: String)
 
     /**
-     * Clears the pending flag only if the row is unchanged since it was read for the push.
-     * A row edited (new updatedAt) or deleted while the push was in flight stays pending,
-     * so the newer local change is never overwritten or lost.
+     * Confirms an upload that sent a stock change ([pushedDelta]) and got [serverQuantity] back.
+     * Only the uploaded part of the change is removed, so a change made while the upload was in
+     * flight stays pending. The row stops being pending only if it was not edited meanwhile.
      */
     @Query("""
-        UPDATE products SET isPendingSync = 0
-        WHERE id = :id AND updatedAt = :pushedUpdatedAt AND isDeleted = 0 AND isDeletedLocally = 0
+        UPDATE products SET
+            serverQuantity = :serverQuantity,
+            quantityDelta = quantityDelta - :pushedDelta,
+            quantity = :serverQuantity + quantityDelta - :pushedDelta,
+            isPendingSync = CASE WHEN updatedAt = :pushedUpdatedAt THEN 0 ELSE isPendingSync END
+        WHERE id = :id AND isDeleted = 0 AND isDeletedLocally = 0
     """)
-    suspend fun markSyncedIfUnchanged(id: String, pushedUpdatedAt: String): Int
+    suspend fun confirmDeltaPush(id: String, pushedUpdatedAt: String, pushedDelta: Int, serverQuantity: Int): Int
+
+    /**
+     * Confirms an upload that sent the absolute quantity (the cloud's stock was unknown). The
+     * cloud's stock is known from now on; an edit made meanwhile becomes a change on top of it.
+     */
+    @Query("""
+        UPDATE products SET
+            serverQuantity = :serverQuantity,
+            quantityDelta = quantity - :serverQuantity,
+            isPendingSync = CASE WHEN updatedAt = :pushedUpdatedAt THEN 0 ELSE isPendingSync END
+        WHERE id = :id AND isDeleted = 0 AND isDeletedLocally = 0
+    """)
+    suspend fun confirmAbsolutePush(id: String, pushedUpdatedAt: String, serverQuantity: Int): Int
+
+    /**
+     * New cloud stock for a row with unsynced changes: keep the changes, move the base.
+     * Rows whose cloud stock is unknown keep their absolute quantity.
+     */
+    @Query("""
+        UPDATE products SET serverQuantity = :serverQuantity, quantity = :serverQuantity + quantityDelta
+        WHERE id = :id AND serverQuantity IS NOT NULL AND isDeleted = 0 AND isDeletedLocally = 0
+    """)
+    suspend fun rebaseStock(id: String, serverQuantity: Int): Int
 
     /** Removes a tombstone after its deletion reached the cloud, only if it is still deleted. */
     @Query("DELETE FROM products WHERE id = :id AND (isDeleted = 1 OR isDeletedLocally = 1)")
@@ -101,13 +150,20 @@ interface ProductDao {
     @Query("UPDATE products SET shopId = :shopId WHERE shopId = ''")
     suspend fun claimUnownedProducts(shopId: String): Int
 
+    /**
+     * Applies the cloud's products for one shop. Rows with unsynced changes keep them, but take
+     * the cloud's newest stock as their base; synced rows are replaced by the cloud's version.
+     */
     @Transaction
     suspend fun syncRemoteProducts(shopId: String, products: List<ProductEntity>) {
         val deletedIds = getLocallyDeletedIds(shopId).toSet()
         val pendingSyncIds = getPendingSyncIds(shopId).toSet()
+        for (remote in products) {
+            if (remote.id in pendingSyncIds) rebaseStock(remote.id, remote.quantity)
+        }
         val nonConflictingRemote = products
             .filter { it.id !in deletedIds && it.id !in pendingSyncIds }
-            .map { it.copy(shopId = shopId) }
+            .map { it.copy(shopId = shopId, serverQuantity = it.quantity, quantityDelta = 0, isPendingSync = false) }
         clearSyncedProducts(shopId)
         insertAll(nonConflictingRemote)
     }

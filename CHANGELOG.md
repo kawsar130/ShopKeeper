@@ -21,10 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Shops' local data was not separated**: products now carry a `shopId` (Room schema v5, `MIGRATION_4_5`) and every query is scoped to the signed-in shop, so one shop's changes are never shown in or uploaded to another shop. Rows from before v5 are assigned to the signed-in shop.
 - **Account deletion reported success when the account was not deleted**: the user now confirms their Google account first, then cloud data and the Firebase account are deleted in that order. Any failure is reported; success is shown only when everything was deleted. Staff members can now remove themselves from a shop (new rule), which account deletion needs.
 - **New shops were filled with demo products**: sample products are only added in Demo Mode.
+- **Stock changes from different phones overwrote each other**: every upload wrote the whole product with an absolute quantity, so the last phone to sync won and other sales were lost (even a name-only edit reset the stock). Room schema v6 (`MIGRATION_5_6`) stores the cloud's confirmed stock and this phone's unconfirmed change; uploads run in a Firestore transaction that adds the change to the cloud's current stock (`commitProductChanges`). Cloud snapshots are applied in order and never during an upload. The rules now accept oversold (negative) stock, which shows as Out of Stock and can be kept while editing other fields.
 
 ### Tests
-- `AppDatabaseMigrationDeviceTest` (instrumented): runs the real Room 1→5, 2→5 and 4→5 migrations on a device's SQLite and validates the schema.
+- `AppDatabaseMigrationDeviceTest` (instrumented): runs the real Room 1→6, 2→6, 4→5 and 5→6 migrations on a device's SQLite and validates the schema.
 - `ProductRepositoryShopIsolationTest`, `AccountDeletionTest`, `ShopLookupTest`: shop scoping, logout, account-deletion order and shop lookup failures.
+- `StockMergeTest`: several phones sharing a fake cloud: concurrent sales add up, name-only edits keep other phones' stock changes, changes during an upload, new products, pre-v6 rows and oversold stock.
 - **Firestore rules tests** (`firestore-tests/`): 28 cases run against the local emulator, in CI as the "Firestore Rules (Emulator)" job. They cover shop lookup at sign-in, shop ownership, staff leaving a shop and product writes, and fail on each of the three rules bugs that reached production.
 
 ### Added

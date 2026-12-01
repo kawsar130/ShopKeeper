@@ -260,7 +260,10 @@ class ProductViewModel @Inject constructor(
             if (onError != null) onError("Prices cannot be negative.") else emitToast(UiText.StringResource(errRes))
             return
         }
-        if (quantity < 0) {
+        // Oversold stock (merged sales from several phones) may be saved unchanged; a new
+        // negative value may not.
+        val currentQuantity = id?.let { productId -> unfilteredProducts.value.firstOrNull { it.id == productId }?.quantity }
+        if (quantity < 0 && quantity != currentQuantity) {
             val errRes = R.string.error_quantity_negative
             if (onError != null) onError("Quantity cannot be negative.") else emitToast(UiText.StringResource(errRes))
             return

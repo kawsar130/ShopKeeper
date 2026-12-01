@@ -195,6 +195,10 @@ describe('products', () => {
     await assertSucceeds(setDoc(productRef(STAFF, 'PROD_3'), productDoc({ id: 'PROD_3', code: '103' })));
   });
 
+  it('oversold stock (merged sales from several phones) is accepted', async () => {
+    await assertSucceeds(setDoc(productRef(STAFF), productDoc({ quantity: -1 })));
+  });
+
   it('a soft delete (isDeleted + deletedAt) is accepted', async () => {
     await assertSucceeds(setDoc(productRef(STAFF), productDoc({ isDeleted: true, deletedAt: 1700000000001 })));
   });
@@ -220,7 +224,8 @@ describe('products', () => {
   });
 
   it('invalid values are rejected', async () => {
-    await assertFails(setDoc(productRef(OWNER), productDoc({ quantity: -1 })));
+    await assertFails(setDoc(productRef(OWNER), productDoc({ quantity: -1000001 })));
+    await assertFails(setDoc(productRef(OWNER), productDoc({ quantity: 1000001 })));
     await assertFails(setDoc(productRef(OWNER), productDoc({ purchasePriceMinor: 1.5 })));
     await assertFails(setDoc(productRef(OWNER), productDoc({ unit: '' })));
     await assertFails(setDoc(productRef(OWNER), productDoc({ isDeleted: 'yes' })));

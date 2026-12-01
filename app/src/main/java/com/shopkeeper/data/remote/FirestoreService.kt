@@ -13,6 +13,14 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 
+/**
+ * One product update for [FirestoreService.commitProductChanges].
+ *
+ * @property quantityDelta the stock change to add to the cloud's current stock, or null to
+ * write [Product.quantity] as an absolute value (the cloud's stock is not known yet).
+ */
+data class ProductPush(val product: Product, val quantityDelta: Int?)
+
 class FirestoreService(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
@@ -29,6 +37,16 @@ class FirestoreService(
          * Every key here must be allowed by `isValidProductData` in firestore.rules;
          * FirestoreRulesSchemaTest enforces that.
          */
+        /**
+         * The stock a product gets in the cloud when [push] is written over [cloudQuantity]
+         * (null if the cloud has no such product). A stock change is added to the cloud's
+         * current stock; without a known base the pushed absolute quantity is written.
+         */
+        fun resolvePushedQuantity(cloudQuantity: Int?, push: ProductPush): Int {
+            val delta = push.quantityDelta
+            return if (delta == null || cloudQuantity == null) push.product.quantity else cloudQuantity + delta
+        }
+
         internal fun Product.toFirestoreMap(): Map<String, Any?> = hashMapOf(
             "id" to id,
             "code" to code.trim(),
@@ -221,141 +239,47 @@ class FirestoreService(
     }
 
     /**
-     * Saves or updates a product in the shop's Firestore subcollection.
+     * Writes product deletions and updates for one shop in a single Firestore transaction and
+     * returns the stock each updated product now has in the cloud.
+     *
+     * Stock is merged, not overwritten: for a [ProductPush] with a [ProductPush.quantityDelta],
+     * the transaction reads the cloud's current stock and writes current + delta, so stock
+     * changes made on different devices add up (see [resolvePushedQuantity]). Keep each call
+     * under Firestore's 500-write transaction limit.
      */
-    suspend fun saveProduct(shopId: String, product: Product): Result<Unit> = withContext(Dispatchers.IO) {
-        if (shopId.isEmpty()) {
-            Log.e(TAG, "saveProduct: shopId is empty")
-            return@withContext Result.failure(Exception("Shop ID is empty"))
-        }
-        try {
-            val productRef = firestore.collection(COLLECTION_SHOPS)
-                .document(shopId)
-                .collection(SUBCOLLECTION_PRODUCTS)
-                .document(product.id)
-
-            val data = product.toFirestoreMap()
-
-            withTimeout(REMOTE_TIMEOUT_MS) {
-                productRef.set(data).await()
-            }
-            Log.d(TAG, "saveProduct: Saved product ${product.id} to shop $shopId")
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Log.e(TAG, "saveProduct: Failed to save product ${product.id} in shop $shopId: ${e.message}", e)
-            Result.failure(e)
-        }
-    }
-
-    /**
-     * Deletes a product from the shop's Firestore subcollection.
-     */
-    suspend fun deleteProduct(shopId: String, productId: String): Result<Unit> = withContext(Dispatchers.IO) {
-        if (shopId.isEmpty() || productId.isEmpty()) {
-            Log.e(TAG, "deleteProduct: Invalid ID (shopId='$shopId', productId='$productId')")
-            return@withContext Result.failure(Exception("Invalid ID"))
-        }
-        try {
-            withTimeout(REMOTE_TIMEOUT_MS) {
-                firestore.collection(COLLECTION_SHOPS)
-                    .document(shopId)
-                    .collection(SUBCOLLECTION_PRODUCTS)
-                    .document(productId)
-                    .delete()
-                    .await()
-            }
-            Log.d(TAG, "deleteProduct: Deleted product $productId from shop $shopId")
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Log.e(TAG, "deleteProduct: Failed to delete product $productId from shop $shopId: ${e.message}", e)
-            Result.failure(e)
-        }
-    }
-
-    private sealed class BatchOp {
-        data class Delete(val id: String) : BatchOp()
-        data class SetProduct(val product: Product) : BatchOp()
-    }
-
-    /**
-     * Atomically pushes multiple deletions and updates in chunks of at most 400 operations
-     * per Firestore WriteBatch (safely below Firestore's 500-op limit).
-     * Falls back to individual operations if WriteBatch fails.
-     */
-    suspend fun batchSyncProducts(
+    suspend fun commitProductChanges(
         shopId: String,
         deletions: List<String>,
-        updates: List<Product>
-    ): Result<Unit> = withContext(Dispatchers.IO) {
-        if (shopId.isEmpty()) {
-            Log.e(TAG, "batchSyncProducts: Aborted because shopId is empty")
-            return@withContext Result.failure(Exception("Shop ID is empty"))
-        }
-        if (deletions.isEmpty() && updates.isEmpty()) return@withContext Result.success(Unit)
-
-        val totalOps = deletions.size + updates.size
-        Log.d(TAG, "batchSyncProducts: Starting batch for shop=$shopId ($totalOps operations: ${deletions.size} deletions, ${updates.size} updates)")
-
-        val operations: List<BatchOp> = deletions.map { BatchOp.Delete(it) } + updates.map { BatchOp.SetProduct(it) }
-        val productsColl = firestore.collection(COLLECTION_SHOPS)
-            .document(shopId)
-            .collection(SUBCOLLECTION_PRODUCTS)
-
-        // Chunk operations into batches of at most 400 to stay safely below Firestore's 500-op limit
-        val chunks = operations.chunked(400)
-        var failedCount = 0
-        var lastError: Throwable? = null
-
-        for ((index, chunk) in chunks.withIndex()) {
-            try {
-                val batch = firestore.batch()
-                for (op in chunk) {
-                    when (op) {
-                        is BatchOp.Delete -> batch.delete(productsColl.document(op.id))
-                        is BatchOp.SetProduct -> {
-                            val product = op.product
-                            val data = product.toFirestoreMap()
-                            batch.set(productsColl.document(product.id), data)
-                        }
+        updates: List<ProductPush>
+    ): Result<Map<String, Int>> = withContext(Dispatchers.IO) {
+        if (shopId.isEmpty()) return@withContext Result.failure(Exception("Shop ID is empty"))
+        if (deletions.isEmpty() && updates.isEmpty()) return@withContext Result.success(emptyMap())
+        try {
+            val productsColl = firestore.collection(COLLECTION_SHOPS)
+                .document(shopId)
+                .collection(SUBCOLLECTION_PRODUCTS)
+            val confirmed = withTimeout(REMOTE_TIMEOUT_MS) {
+                firestore.runTransaction { tx ->
+                    // Firestore transactions must do all reads before any write.
+                    val refs = updates.map { productsColl.document(it.product.id) }
+                    val cloudQuantities = refs.map { ref ->
+                        tx.get(ref).takeIf { it.exists() }?.let { (it.get("quantity") as? Number)?.toInt() }
                     }
-                }
-
-                withTimeout(REMOTE_TIMEOUT_MS) {
-                    batch.commit().await()
-                }
-                Log.d(TAG, "batchSyncProducts: Chunk ${index + 1}/${chunks.size} (${chunk.size} ops) committed successfully")
-            } catch (e: Exception) {
-                // Fail fast on security / authentication rejections — retrying single operations is guaranteed to fail
-                if (e is FirebaseFirestoreException &&
-                    (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED ||
-                     e.code == FirebaseFirestoreException.Code.UNAUTHENTICATED)
-                ) {
-                    Log.e(TAG, "batchSyncProducts: Aborting sync - Firebase security rule / auth rejection: ${e.message}", e)
-                    return@withContext Result.failure(e)
-                }
-
-                Log.w(TAG, "batchSyncProducts: Chunk ${index + 1}/${chunks.size} commit failed (${e.message}). Attempting verified individual writes fallback...", e)
-                lastError = e
-
-                for (op in chunk) {
-                    val opResult = when (op) {
-                        is BatchOp.Delete -> deleteProduct(shopId, op.id)
-                        is BatchOp.SetProduct -> saveProduct(shopId, op.product)
+                    val result = HashMap<String, Int>(updates.size)
+                    updates.forEachIndexed { index, push ->
+                        val quantity = resolvePushedQuantity(cloudQuantities[index], push)
+                        tx.set(refs[index], push.product.copy(quantity = quantity).toFirestoreMap())
+                        result[push.product.id] = quantity
                     }
-                    if (opResult.isFailure) {
-                        failedCount++
-                        lastError = opResult.exceptionOrNull()
-                    }
-                }
+                    deletions.forEach { tx.delete(productsColl.document(it)) }
+                    result
+                }.await()
             }
-        }
-
-        if (failedCount > 0) {
-            Log.e(TAG, "batchSyncProducts: $failedCount of $totalOps operations failed")
-            Result.failure(lastError ?: Exception("Failed to sync $failedCount operation(s)"))
-        } else {
-            Log.d(TAG, "batchSyncProducts: All $totalOps operations committed successfully")
-            Result.success(Unit)
+            Log.d(TAG, "commitProductChanges: ${deletions.size} deletion(s), ${updates.size} update(s) committed for shop $shopId")
+            Result.success(confirmed)
+        } catch (e: Exception) {
+            Log.e(TAG, "commitProductChanges: failed for shop $shopId: ${e.message}", e)
+            Result.failure(e)
         }
     }
 
@@ -376,7 +300,8 @@ class FirestoreService(
                     onError(error)
                     return@addSnapshotListener
                 }
-                if (snapshot != null) {
+                // A snapshot with unconfirmed local writes is followed by a confirmed one.
+                if (snapshot != null && !snapshot.metadata.hasPendingWrites()) {
                     val products = snapshot.documents.mapNotNull { doc ->
                         val code = doc.getString("code") ?: return@mapNotNull null
                         val name = doc.getString("name") ?: return@mapNotNull null

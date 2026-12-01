@@ -9,6 +9,7 @@ import com.shopkeeper.data.local.ProductDao
 import com.shopkeeper.data.local.ProductEntity
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.remote.FirestoreService
+import com.shopkeeper.data.remote.ProductPush
 import com.shopkeeper.util.NetworkMonitor
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -120,12 +121,14 @@ class ProductRepositoryShopIsolationTest {
     fun `push uploads only the shop being pushed`() = runBlocking {
         online = true
         dao.insertAll(listOf(row("A1", "SHOP_A", pending = true), row("B1", "SHOP_B", pending = true)))
-        val pushed = slot<List<Product>>()
-        coEvery { firestore.batchSyncProducts("SHOP_A", any(), capture(pushed)) } returns Result.success(Unit)
+        val pushed = slot<List<ProductPush>>()
+        coEvery { firestore.commitProductChanges("SHOP_A", any(), capture(pushed)) } answers {
+            Result.success(pushed.captured.associate { it.product.id to it.product.quantity })
+        }
 
         assertTrue(repository().pushPendingChanges("SHOP_A"))
 
-        assertEquals(listOf("A1"), pushed.captured.map { it.id })
+        assertEquals(listOf("A1"), pushed.captured.map { it.product.id })
         val shopB = dao.getPendingSyncProducts("SHOP_B").map { it.id }
         assertEquals("Shop B's change must stay pending for shop B", listOf("B1"), shopB)
     }
@@ -160,12 +163,12 @@ class ProductRepositoryShopIsolationTest {
     fun `logout while online uploads changes first and leaves nothing behind`() = runBlocking {
         online = true
         dao.insertAll(listOf(row("SYNCED", "SHOP_A", pending = false), row("EDITED", "SHOP_A", pending = true)))
-        coEvery { firestore.batchSyncProducts("SHOP_A", any(), any()) } returns Result.success(Unit)
+        coEvery { firestore.commitProductChanges("SHOP_A", any(), any()) } returns Result.success(mapOf("EDITED" to 1))
 
         val kept = repository().prepareForLogout()
 
         assertEquals(0, kept)
-        coVerify(exactly = 1) { firestore.batchSyncProducts("SHOP_A", any(), any()) }
+        coVerify(exactly = 1) { firestore.commitProductChanges("SHOP_A", any(), any()) }
         assertEquals(0, dao.getProductCount("SHOP_A"))
     }
 

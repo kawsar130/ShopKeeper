@@ -12,11 +12,13 @@ import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.StaffMember
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.data.remote.FirestoreService
+import com.shopkeeper.data.remote.ProductPush
 import com.shopkeeper.data.sync.SyncScheduler
 import com.shopkeeper.util.NetworkMonitor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,12 +50,22 @@ class ProductRepository(
 
     companion object {
         private const val TAG = "ProductRepository"
+
+        /** Products per Firestore transaction (reads + writes stay well under the 500 limit). */
+        internal const val PUSH_CHUNK_SIZE = 200
     }
 
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val syncMutex = Mutex()
     private var realtimeProductsListener: ListenerRegistration? = null
     private var realtimeShopListener: ListenerRegistration? = null
+
+    /**
+     * Cloud snapshots, applied one at a time and only the newest, under [syncMutex]. Applying
+     * them in order and never during a push keeps an older snapshot from overwriting the stock
+     * a push just confirmed.
+     */
+    private val remoteSnapshots = Channel<Pair<String, List<Product>>>(Channel.CONFLATED)
 
     private val _syncStatus = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     val syncStatus: StateFlow<SyncStatus> = _syncStatus.asStateFlow()
@@ -65,6 +77,15 @@ class ProductRepository(
             if (shopId.isNotEmpty()) {
                 val claimed = productDao.claimUnownedProducts(shopId)
                 if (claimed > 0) Log.d(TAG, "Assigned $claimed pre-v5 product row(s) to shop $shopId")
+            }
+        }
+        repositoryScope.launch {
+            for ((shopId, remoteProducts) in remoteSnapshots) {
+                try {
+                    applyRemoteSnapshot(shopId, remoteProducts)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Applying cloud snapshot failed: ${e.message}", e)
+                }
             }
         }
         repositoryScope.launch {
@@ -212,7 +233,8 @@ class ProductRepository(
 
         val updated = product.copy(updatedAt = System.currentTimeMillis().toString())
         val entity = ProductEntity.fromDomain(updated, shopId, isPendingSync = true)
-        productDao.updateProduct(entity)
+        // Stores a stock change as a delta on the cloud's stock, so it adds up with other devices.
+        productDao.saveLocalEdit(entity)
 
         // Asynchronously sync to Cloud Firestore in background
         if (shopId.isNotEmpty()) {
@@ -321,22 +343,11 @@ class ProductRepository(
                         return@withLock false
                     }
 
-                    // Atomic single-batch push for all pending changes
-                    val delIds = pendingDeletions.map { it.id }
-                    val updateDomains = pendingUpdates.map { it.toDomain() }
-                    Log.d(TAG, "pushPendingChanges: Pushing ${delIds.size} deletions, ${updateDomains.size} updates to shop $shopId")
-                    val res = firestoreService.batchSyncProducts(shopId, delIds, updateDomains)
+                    // Transactions merge stock changes with the cloud's current stock.
+                    Log.d(TAG, "pushPendingChanges: Pushing ${pendingDeletions.size} deletions, ${pendingUpdates.size} updates to shop $shopId")
+                    val res = commitInChunks(shopId, pendingDeletions, pendingUpdates)
 
                     if (res.isSuccess) {
-                        // Conditional write-backs: never replace rows with the pre-push snapshot.
-                        // Rows edited or deleted during the network call keep their newer state
-                        // and stay pending for the next push.
-                        for (del in pendingDeletions) {
-                            productDao.deleteTombstone(del.id)
-                        }
-                        for (item in pendingUpdates) {
-                            productDao.markSyncedIfUnchanged(item.id, item.updatedAt)
-                        }
                         userSession.updateLastSyncTime()
                         val remainingAfterPush = getPendingCount(shopId)
                         if (remainingAfterPush == 0) {
@@ -385,6 +396,58 @@ class ProductRepository(
     }
 
     /**
+     * Commits pending changes in transactions of at most [PUSH_CHUNK_SIZE] products and confirms
+     * each committed product locally. Stops at the first failed chunk; committed chunks stay
+     * confirmed and the rest remain pending.
+     */
+    private suspend fun commitInChunks(
+        shopId: String,
+        pendingDeletions: List<ProductEntity>,
+        pendingUpdates: List<ProductEntity>
+    ): Result<Unit> {
+        val operations: List<ProductEntity> = pendingDeletions + pendingUpdates
+        for (chunk in operations.chunked(PUSH_CHUNK_SIZE)) {
+            val deletions = chunk.filter { it.isDeleted || it.isDeletedLocally }
+            val updates = chunk.filterNot { it.isDeleted || it.isDeletedLocally }
+            val pushes = updates.map { row ->
+                ProductPush(row.toDomain(), quantityDelta = if (row.serverQuantity == null) null else row.quantityDelta)
+            }
+            val result = firestoreService.commitProductChanges(shopId, deletions.map { it.id }, pushes)
+            val confirmed = result.getOrElse { return Result.failure(it) }
+
+            // Conditional write-backs: changes made during the network call stay pending.
+            for (del in deletions) {
+                productDao.deleteTombstone(del.id)
+            }
+            for (row in updates) {
+                val cloudQuantity = confirmed[row.id] ?: continue
+                if (row.serverQuantity == null) {
+                    productDao.confirmAbsolutePush(row.id, row.updatedAt, cloudQuantity)
+                } else {
+                    productDao.confirmDeltaPush(row.id, row.updatedAt, row.quantityDelta, cloudQuantity)
+                }
+            }
+        }
+        return Result.success(Unit)
+    }
+
+    /** Applies one cloud snapshot of a shop's products to Room, unless the user left that shop. */
+    internal suspend fun applyRemoteSnapshot(shopId: String, remoteProducts: List<Product>) {
+        syncMutex.withLock {
+            if (userSession.getShopId() != shopId) return
+            val entities = remoteProducts.map { ProductEntity.fromRemote(it, shopId) }
+            productDao.syncRemoteProducts(shopId, entities)
+        }
+        userSession.updateLastSyncTime()
+        val pending = getPendingCount()
+        _syncStatus.value = when {
+            pending == 0 -> SyncStatus.Success("Cloud sync active")
+            networkMonitor.isCurrentlyOnline() -> SyncStatus.PendingSync(pending)
+            else -> SyncStatus.Offline(pending)
+        }
+    }
+
+    /**
      * Starts real-time listening so updates made by staff on other devices reflect automatically.
      */
     fun startRealtimeSync(shopId: String) {
@@ -395,23 +458,7 @@ class ProductRepository(
         realtimeProductsListener = firestoreService.observeProducts(
             shopId = shopId,
             onUpdate = { remoteProducts ->
-                repositoryScope.launch {
-                    // A late snapshot for a shop the user already left must not be written.
-                    if (userSession.getShopId() != shopId) return@launch
-                    val entities = remoteProducts.map { ProductEntity.fromDomain(it, shopId, isPendingSync = false) }
-                    productDao.syncRemoteProducts(shopId, entities)
-                    userSession.updateLastSyncTime()
-                    val pending = getPendingCount()
-                    if (pending == 0) {
-                        _syncStatus.value = SyncStatus.Success("Cloud sync active")
-                    } else {
-                        _syncStatus.value = if (networkMonitor.isCurrentlyOnline()) {
-                            SyncStatus.PendingSync(pending)
-                        } else {
-                            SyncStatus.Offline(pending)
-                        }
-                    }
-                }
+                remoteSnapshots.trySend(shopId to remoteProducts)
             },
             onError = { error ->
                 repositoryScope.launch {
@@ -493,9 +540,9 @@ class ProductRepository(
                 val result = firestoreService.getProducts(shopId)
                 if (result.isSuccess) {
                     val remoteProducts = result.getOrNull() ?: emptyList()
-                    val entities = remoteProducts.map { ProductEntity.fromDomain(it, shopId, isPendingSync = false) }
+                    val entities = remoteProducts.map { ProductEntity.fromRemote(it, shopId) }
 
-                    productDao.syncRemoteProducts(shopId, entities)
+                    syncMutex.withLock { productDao.syncRemoteProducts(shopId, entities) }
 
                     userSession.updateLastSyncTime()
                     val remaining = getPendingCount()
