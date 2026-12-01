@@ -9,6 +9,8 @@ import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.data.model.StaffMember
 import kotlinx.coroutines.Dispatchers
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -24,6 +26,14 @@ data class ProductPush(val product: Product, val quantityDelta: Int?)
 class FirestoreService(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
+
+    /**
+     * Realtime snapshots are parsed on this thread instead of the main thread: turning every
+     * document of a large shop into a [Product] would otherwise drop frames while scrolling.
+     */
+    private val listenerExecutor: Executor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "firestore-listener").apply { isDaemon = true }
+    }
 
     companion object {
         private const val TAG = "FirestoreService"
@@ -295,7 +305,7 @@ class FirestoreService(
         return firestore.collection(COLLECTION_SHOPS)
             .document(shopId)
             .collection(SUBCOLLECTION_PRODUCTS)
-            .addSnapshotListener { snapshot, error ->
+            .addSnapshotListener(listenerExecutor) { snapshot, error ->
                 if (error != null) {
                     onError(error)
                     return@addSnapshotListener
@@ -525,7 +535,7 @@ class FirestoreService(
         if (shopId.isEmpty()) return null
         return firestore.collection(COLLECTION_SHOPS)
             .document(shopId)
-            .addSnapshotListener { doc, error ->
+            .addSnapshotListener(listenerExecutor) { doc, error ->
                 if (error != null || doc == null || !doc.exists()) return@addSnapshotListener
                 val collaborators = (doc.get("collaborators") as? List<*>)?.filterIsInstance<String>() ?: emptyList()
                 val info = ShopInfo(

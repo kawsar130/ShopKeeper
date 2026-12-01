@@ -9,6 +9,13 @@ import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -41,6 +48,10 @@ class ProductViewModel @Inject constructor(
     private val userSession: UserSessionRepository
 ) : ViewModel() {
 
+    private companion object {
+        const val SEARCH_DEBOUNCE_MS = 150L
+    }
+
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
@@ -55,14 +66,21 @@ class ProductViewModel @Inject constructor(
     val currencySymbol: StateFlow<String> = userSession.currencySymbolFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "$")
 
-    val unfilteredProducts: StateFlow<List<Product>> = repository.allProducts
+    /**
+     * The shop's products, read from Room once and shared by everything below. Mapping and all
+     * derived work run on [Dispatchers.Default], never on the main thread.
+     */
+    private val products: SharedFlow<List<Product>> = repository.allProducts
+        .flowOn(Dispatchers.Default)
+        .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
+
+    val unfilteredProducts: StateFlow<List<Product>> = products
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val categories: StateFlow<List<String>> = combine(
-        repository.allProducts,
-        userSession.customCategoriesFlow
-    ) { products, customCats ->
-        val productCats = products.map { it.category.trim() }.filter { it.isNotBlank() }
+        products.map { list -> list.map { it.category.trim() }.distinct() }.distinctUntilChanged(),
+        userSession.customCategoriesFlow.distinctUntilChanged()
+    ) { productCats, customCats ->
         val allDistinct = (productCats + customCats)
             .filter { it.isNotBlank() && !it.equals("All", ignoreCase = true) }
             .distinctBy { it.lowercase() }
@@ -72,63 +90,54 @@ class ProductViewModel @Inject constructor(
         } else {
             listOf("All") + allDistinct
         }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /**
+     * The query the list is filtered by. The text field shows [searchQuery] immediately; the list
+     * follows once typing pauses, so a fast typist doesn't trigger a filter per letter. Clearing
+     * the search applies at once.
+     */
+    @OptIn(FlowPreview::class)
+    private val appliedQuery: Flow<String> = _searchQuery
+        .debounce { query -> if (query.isBlank()) 0L else SEARCH_DEBOUNCE_MS }
+        .distinctUntilChanged()
+
+    // Totals and the search index change only when the data changes, not on every keystroke.
+    private val indexedProducts: Flow<Pair<List<ProductFilter.Indexed>, InventoryStats>> = products
+        .map { list -> ProductFilter.index(list) to ProductFilter.stats(list) }
+        .flowOn(Dispatchers.Default)
 
     val uiState: StateFlow<ProductListUiState> = combine(
-        repository.allProducts,
-        _searchQuery,
+        indexedProducts,
+        appliedQuery,
         _selectedCategory
-    ) { allProducts, query, category ->
-        val count = allProducts.size
-        val lowStock = allProducts.count { it.isLowStock }
-        val purchaseVal = allProducts.sumOf { it.totalPurchaseValue }
-        val salesVal = allProducts.sumOf { it.totalSalesValue }
-        val calculatedStats = InventoryStats(count, lowStock, purchaseVal, salesVal)
-
-        var list = allProducts
-
-        // 1. Filter by category
-        if (category != "All" && category.isNotBlank()) {
-            list = list.filter { it.category.equals(category, ignoreCase = true) }
-        }
-
-        // 2. Multi-Token Search: all tokens must match simultaneously across name, code, or category
-        val trimmedQuery = query.trim()
-        if (trimmedQuery.isNotBlank()) {
-            val tokens = trimmedQuery.split("\\s+".toRegex()).filter { it.isNotBlank() }
-            list = list.filter { product ->
-                val searchableText = "${product.name} ${product.code} ${product.category}"
-                tokens.all { token ->
-                    val cleanToken = token.removePrefix("#")
-                    searchableText.contains(token, ignoreCase = true) ||
-                        (cleanToken.isNotEmpty() && searchableText.contains(cleanToken, ignoreCase = true))
-                }
-            }
-        }
-
+    ) { (indexed, stats), query, category ->
         ProductListUiState(
             isLoading = false,
-            products = list,
-            stats = calculatedStats
+            products = ProductFilter.filter(indexed, query, category),
+            stats = stats
         )
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.Eagerly,
-        ProductListUiState(isLoading = true)
-    )
+    }.flowOn(Dispatchers.Default)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            ProductListUiState(isLoading = true)
+        )
+
+    /** True until the first product list is ready. Changes once, so the app shell reads this, not [uiState]. */
+    val isLoading: StateFlow<Boolean> = uiState
+        .map { it.isLoading }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     init {
-        // Auto-sync in background on launch if shop database is linked
-        viewModelScope.launch {
-            if (userSession.getShopId().isNotEmpty()) {
-                repository.syncFromRemote()
-            }
-        }
+        // Cloud sync is started once by the repository and AuthViewModel; no extra full sync here.
 
         // Reset filter states when inventory is cleared
         viewModelScope.launch {
-            repository.allProducts.collect { products ->
-                if (products.isEmpty()) {
+            products.collect { list ->
+                if (list.isEmpty()) {
                     if (_selectedCategory.value != "All") _selectedCategory.value = "All"
                     if (_searchQuery.value.isNotEmpty()) _searchQuery.value = ""
                 }

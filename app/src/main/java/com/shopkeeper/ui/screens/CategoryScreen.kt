@@ -126,6 +126,12 @@ fun CategoryScreen(
             productMap[catName] ?: productMap.entries.firstOrNull { it.key.equals(catName, ignoreCase = true) }?.value ?: emptyList()
         }
     }
+    // Buying and selling totals per category, computed once per data change instead of per redraw.
+    val categoryTotals = remember(grouped) {
+        grouped.mapValues { (_, items) ->
+            items.sumOf { it.totalPurchaseValueMinor } to items.sumOf { it.totalSalesValueMinor }
+        }
+    }
 
     val expandedStates = remember { mutableStateMapOf<String, Boolean>() }
 
@@ -216,8 +222,7 @@ fun CategoryScreen(
                     items(allCategoryNames, key = { it }) { categoryName ->
                         val categoryProducts = grouped[categoryName] ?: emptyList()
                         val count = categoryProducts.size
-                        val totalPurchaseMinor = categoryProducts.sumOf { it.totalPurchaseValueMinor }
-                        val totalSalesMinor = categoryProducts.sumOf { it.totalSalesValueMinor }
+                        val (totalPurchaseMinor, totalSalesMinor) = categoryTotals[categoryName] ?: (0L to 0L)
                         val isExpanded = expandedStates[categoryName] ?: false
                         val isGeneral = categoryName.equals("General", ignoreCase = true)
 

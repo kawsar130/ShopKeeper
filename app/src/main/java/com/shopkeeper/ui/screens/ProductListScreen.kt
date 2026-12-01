@@ -203,7 +203,7 @@ fun ProductListScreen(
                     columns = GridCells.Adaptive(minSize = 320.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    items(products, key = { it.id }) { product ->
+                    items(products, key = { it.id }, contentType = { "product" }) { product ->
                         @OptIn(ExperimentalFoundationApi::class)
                         ProductCard(
                             product = product,
@@ -213,7 +213,7 @@ fun ProductListScreen(
                             modifier = Modifier.animateItemPlacement()
                         )
                     }
-                    item(span = { GridItemSpan(maxLineSpan) }) {
+                    item(span = { GridItemSpan(maxLineSpan) }, contentType = "spacer") {
                         Spacer(modifier = Modifier.height(80.dp))
                     }
                 }
