@@ -311,4 +311,16 @@ class ArchitectureInvariantsTest {
             }
         }
     }
+
+    @Test
+    fun `resources must be referenced through R, never looked up by name`() {
+        sourceDir("com/shopkeeper").walkTopDown().filter { it.extension == "kt" }.forEach { file ->
+            assertFalse(
+                "Resource Shrinking Violation in '${file.name}': Resources.getIdentifier() finds a resource " +
+                    "by name at runtime, so the release resource shrinker cannot see it is used and removes " +
+                    "it (this broke Google sign-in in release builds). Use R.string / R.drawable directly.",
+                file.readText().contains("getIdentifier(")
+            )
+        }
+    }
 }

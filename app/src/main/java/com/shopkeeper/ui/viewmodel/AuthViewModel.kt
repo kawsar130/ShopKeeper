@@ -97,10 +97,11 @@ class AuthViewModel @Inject constructor(
             _authState.value = AuthState.Loading
             try {
                 val credentialManager = CredentialManager.create(context)
-                val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
-                val serverClientId = if (resId != 0) context.getString(resId) else null
+                // Referenced directly (generated from google-services.json), so the release
+                // resource shrinker keeps it; a lookup by name was stripped from release builds.
+                val serverClientId = context.getString(R.string.default_web_client_id)
 
-                if (serverClientId.isNullOrBlank()) {
+                if (serverClientId.isBlank()) {
                     _authState.value = AuthState.Error(UiText.StringResource(R.string.auth_error_google_client_id_missing))
                     return@launch
                 }
