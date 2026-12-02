@@ -16,7 +16,9 @@ import io.mockk.just
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -25,6 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Stock changes made on different phones must add up instead of overwriting each other.
@@ -44,6 +47,7 @@ class StockMergeTest {
         ).allowMainThreadQueries().build()
         val dao = db.productDao()
         var online = false
+        private val onlineChecks = AtomicInteger()
         val repository: ProductRepository
 
         init {
@@ -57,7 +61,7 @@ class StockMergeTest {
             coEvery { session.updateLastSyncTime(any()) } just Runs
             val network = mockk<NetworkMonitor>()
             every { network.isOnline } returns MutableStateFlow(false)
-            every { network.isCurrentlyOnline() } answers { online }
+            every { network.isCurrentlyOnline() } answers { online.also { onlineChecks.incrementAndGet() } }
             val auth = mockk<FirebaseAuth>()
             every { auth.currentUser } returns mockk()
             repository = ProductRepository(dao, firestore, session, network, syncScheduler = null, firebaseAuth = auth)
@@ -67,10 +71,22 @@ class StockMergeTest {
         /** Receives the cloud's current products, as the realtime listener would deliver them. */
         suspend fun receiveSnapshot() = repository.applyRemoteSnapshot(shopId, cloud.snapshot())
 
-        /** Edits the product while offline (no background push), as the product form would. */
+        /** Edits the product while offline, as the product form would. */
         suspend fun setStock(id: String, quantity: Int) {
             val current = dao.getProductById(id)!!.toDomain()
-            assertTrue(repository.updateProduct(current.copy(quantity = quantity)).isSuccess)
+            assertTrue(edit { repository.updateProduct(current.copy(quantity = quantity)) }.isSuccess)
+        }
+
+        /**
+         * Runs a repository edit and waits for the background push it starts to find the phone
+         * offline and stop. Otherwise, on a slow machine, that push can start late, during a
+         * later [push], and upload changes the test means to keep pending.
+         */
+        suspend fun <T> edit(block: suspend () -> T): T {
+            val checksBefore = onlineChecks.get()
+            val result = block()
+            withTimeout(5_000) { while (onlineChecks.get() == checksBefore) delay(5) }
+            return result
         }
 
         suspend fun push(): Boolean {
@@ -120,7 +136,7 @@ class StockMergeTest {
         a.setStock("P1", 8)
         assertTrue(a.push())
         val stale = b.dao.getProductById("P1")!!.toDomain() // still shows 10
-        b.repository.updateProduct(stale.copy(name = "Rice 5kg"))
+        b.edit { b.repository.updateProduct(stale.copy(name = "Rice 5kg")) }
         assertTrue(b.push())
 
         assertEquals(8, cloud.quantityOf("P1"))
@@ -165,7 +181,7 @@ class StockMergeTest {
     fun `a new product uploads its stock, and later edits upload changes`() = runBlocking {
         cloud.products.clear()
         val a = Phone()
-        assertTrue(a.repository.addProduct(product(quantity = 5).copy(id = "NEW")).isSuccess)
+        assertTrue(a.edit { a.repository.addProduct(product(quantity = 5).copy(id = "NEW")) }.isSuccess)
         assertTrue(a.push())
         assertEquals(5, cloud.quantityOf("NEW"))
 
