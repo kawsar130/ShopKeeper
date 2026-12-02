@@ -1,6 +1,7 @@
 package com.shopkeeper.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import com.shopkeeper.ui.theme.ShopMotion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,10 +77,6 @@ import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
 import com.shopkeeper.ui.util.formatProductCode
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.tooling.preview.Preview
 import com.shopkeeper.ui.theme.ShopKeeperTheme
@@ -400,8 +397,8 @@ fun ProductTopBarContent(
         // Search Bar & Category Filter Strip (Animated Transition)
         AnimatedVisibility(
             visible = totalCount > 0,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
+            enter = ShopMotion.expandIn(),
+            exit = ShopMotion.collapseOut()
         ) {
             Column(
                 modifier = Modifier

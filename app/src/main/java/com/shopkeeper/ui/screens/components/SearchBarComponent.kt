@@ -1,10 +1,7 @@
 package com.shopkeeper.ui.screens.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import com.shopkeeper.ui.theme.ShopMotion
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -83,8 +80,8 @@ fun SearchBarComponent(
         trailingIcon = {
             AnimatedVisibility(
                 visible = query.isNotEmpty(),
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut()
+                enter = ShopMotion.iconIn(),
+                exit = ShopMotion.iconOut()
             ) {
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(

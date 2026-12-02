@@ -1,10 +1,7 @@
 package com.shopkeeper.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import com.shopkeeper.ui.theme.ShopMotion
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -350,8 +347,8 @@ fun CategoryScreen(
                                 // Expanded Product List under this Category
                                 AnimatedVisibility(
                                     visible = isExpanded && count > 0,
-                                    enter = fadeIn() + expandVertically(),
-                                    exit = fadeOut() + shrinkVertically()
+                                    enter = ShopMotion.expandIn(),
+                                    exit = ShopMotion.collapseOut()
                                 ) {
                                     Column(modifier = Modifier.fillMaxWidth()) {
                                         HorizontalDivider(color = MaterialTheme.colorScheme.outline)

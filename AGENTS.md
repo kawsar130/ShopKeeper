@@ -68,7 +68,8 @@ Always use standardized pricing terminology across UI, code comments, and docume
 
 ### 8. Fluid Motion & Progressive Disclosure Invariant
 - **List Dynamics:** All `LazyColumn` and `LazyRow` items must declare `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)` (slide on reorder; it replaced `animateItemPlacement()` in Compose 1.7).
-- **Accordion & Progressive Disclosure:** Collapsible sections, spec codes, and error alert banners must use `AnimatedVisibility(enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut())`.
+- **Accordion & Progressive Disclosure:** Collapsible sections, spec codes, and error alert banners must use `AnimatedVisibility(enter = ShopMotion.expandIn(), exit = ShopMotion.collapseOut())`.
+- **One motion system:** durations, easing and transitions come from `ShopMotion` (`ui/theme/Motion.kt`); do not add ad-hoc `tween(...)` values or default `fadeIn()`/`expandVertically()`. Screen transitions are set once on the `NavHost`: going one level deeper slides forward, coming back slides back (the back gesture plays the same slide), and everything else fades. A new screen gets its level in `ShopMotion.depth`.
 
 ---
 

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Standard screen transitions**: going back with the swipe gesture no longer shrinks the page to 70% like a screenshot, and the back arrow no longer does a slow 0.7 s cross-fade. Opening Categories, Settings or Staff slides forward 30 dp with a fade (about 300 ms, Material 3 emphasized easing) and going back slides the other way; the back gesture plays the same slide under the finger. Sign-in, shop setup, logout and the tablet side rail use a quick fade. All of it lives in `ShopMotion` (`ui/theme/Motion.kt`), follows right-to-left layouts, and turns off with Android's "Remove animations" setting.
+- **One timing for expanding sections**: the search bar, form errors, low-stock alert, product-code rows and the search field's clear button share `ShopMotion` timing instead of mixed defaults.
+
 ### Tests & CI
 - **Tests run the real code**: the category list, picker chips, rename-clash check and next product code moved into `CatalogRules`, used by the screens and view models; `CategoryCrudLogicTest`, `CategoryResolutionLogicTest` and `ProductFilterLogicTest` call it instead of private copies. Category reassignment is tested against the real `ProductDao` query on in-memory Room, and "General cannot be deleted" against the view model.
 - **Room migrations run in every CI build**: the migration test moved to `src/sharedTest`, so it runs under Robolectric in the unit tests (and still on a device). The mock `execSQL` tests that only checked SQL strings are gone. Debug builds carry the exported schemas for this; release builds do not.
