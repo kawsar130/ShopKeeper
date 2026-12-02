@@ -13,5 +13,26 @@
     "@firebase/rules-unit-testing": "6.0.0",
     "firebase": "13.4.0",
     "firebase-tools": "15.37.0"
+  },
+  "//": [
+    "overrides: the direct dependencies above are already their latest releases, but their own",
+    "dependency ranges still pin vulnerable versions, so these force patched ones. Drop an entry",
+    "once its parent allows a patched version by itself.",
+    "@firebase/firestore 4.20.0 wants @grpc/grpc-js ~1.9.0; 1.14.7 fixes the getAuthContext and error-message advisories (< 1.13.6).",
+    "firebase-tools and its archiver-utils, exegesis and rimraf want glob ^10, which pulls minimatch ^9 (globparts ReDoS, < 11.0.1). glob 15 keeps the same glob()/sync() API and options, uses minimatch ^11.0.5, and also fixes glob's own AbortSignal advisory. Forcing minimatch 11 under glob 10 instead makes glob silently match nothing, so glob itself is overridden.",
+    "gaxios 6 (via firebase-tools) wants uuid ^9; 11.1.1 fixes the missing buffer bounds check. uuid 12+ is ESM-only and gaxios 6 is CommonJS.",
+    "tar: firebase-tools wants ^7.5.21 and node-gyp (re2's fallback build) wants ^7.5.7, but every tar fix (symlink escapes, PAX parsing, UnpackSync hang) is only in 8.0.2+. tar 8 handles firebase-tools' tar.create() and file-based tar.extract() the same as 7. One known gap: node-gyp's streamed tar.extract() of downloaded Node headers fails on tar 8, which only matters if re2's prebuilt binary download fails and it builds from source. re2 is optional (superstatic) and the Firestore emulator does not use it."
+  ],
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.14.7"
+    },
+    "firebase-tools": {
+      "glob": "^15.0.0"
+    },
+    "gaxios@6": {
+      "uuid": "^11.1.1"
+    },
+    "tar": "^8.0.5"
   }
 }
