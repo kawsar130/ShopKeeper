@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Money no longer passes through `Double`**: inventory totals (`InventoryStats`) are Long minor units, `Product` lost its five `Double` money accessors and `fromMajorUnits`, the unused `Double` `saveProduct` overload is gone, and the CSV export formats prices from minor units. The legacy major-unit Firestore fields are read and written through `MinorUnits` (`BigDecimal`); reading them is now exact (a legacy 1.005 becomes 101 minor units, not 100). An architecture test now also rejects floating-point money getters.
 - **English-only error messages**: "Product code … is already used", the staff add/remove errors, the export and Demo Mode messages, and the product-form validation errors now come from translated resources (English, Bengali, Spanish). The repository returns typed errors (`ShopErrors.kt`) that view models map to `UiText`; an architecture test forbids `UiText.DynamicString` in view models.
 - **Currency change reported success when it was not saved**: it is now written to the cloud first and kept locally only if that worked. Staff (who cannot change the shop document) and an offline owner get a clear message instead of a change the next cloud update silently undid.
 - **No Google account on the phone**: sign-in and account deletion now say how to add one instead of showing a raw Credential Manager error.

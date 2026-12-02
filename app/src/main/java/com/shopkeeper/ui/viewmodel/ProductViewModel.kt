@@ -33,8 +33,10 @@ import javax.inject.Inject
 data class InventoryStats(
     val totalCount: Int = 0,
     val lowStockCount: Int = 0,
-    val totalPurchaseValue: Double = 0.0,
-    val totalSalesValue: Double = 0.0
+    /** Stock value at Buying Price, in minor units. */
+    val totalPurchaseValueMinor: Long = 0L,
+    /** Stock value at Selling Price, in minor units. */
+    val totalSalesValueMinor: Long = 0L
 )
 
 data class ProductListUiState(
@@ -324,36 +326,6 @@ class ProductViewModel @Inject constructor(
                 showSaveError(message, onError)
             }
         }
-    }
-
-    fun saveProduct(
-        id: String?,
-        code: String,
-        name: String,
-        category: String,
-        purchasePrice: Double,
-        salesPrice: Double,
-        quantity: Int,
-        unit: String = "pcs",
-        lowStockThreshold: Int = 0,
-        onSuccess: () -> Unit,
-        onError: ((UiText) -> Unit)? = null
-    ) {
-        val purchasePriceMinor = kotlin.math.round(purchasePrice * 100.0).toLong()
-        val salesPriceMinor = kotlin.math.round(salesPrice * 100.0).toLong()
-        saveProduct(
-            id = id,
-            code = code,
-            name = name,
-            category = category,
-            purchasePriceMinor = purchasePriceMinor,
-            salesPriceMinor = salesPriceMinor,
-            quantity = quantity,
-            unit = unit,
-            lowStockThreshold = lowStockThreshold,
-            onSuccess = onSuccess,
-            onError = onError
-        )
     }
 
     fun deleteProduct(product: Product) {

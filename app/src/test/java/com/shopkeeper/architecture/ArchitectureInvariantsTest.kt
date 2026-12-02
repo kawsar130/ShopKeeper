@@ -293,4 +293,22 @@ class ArchitectureInvariantsTest {
             )
         }
     }
+
+    @Test
+    fun `data models have no floating-point money getters`() {
+        // Computed properties are not fields, so the field check above misses e.g. `val profit: Double get() = ...`.
+        val moneyWords = listOf("price", "profit", "value", "cost", "amount", "total")
+        domainModelClasses.forEach { modelClass ->
+            for (method in modelClass.declaredMethods) {
+                val name = method.name.lowercase()
+                val returnsFloatingPoint = method.returnType == java.lang.Double.TYPE || method.returnType == java.lang.Float.TYPE
+                val isMoney = name.startsWith("get") && moneyWords.any { it in name } && "percentage" !in name
+                assertFalse(
+                    "Monetary Precision Violation: '${modelClass.simpleName}.${method.name}' returns a floating-point " +
+                        "money amount. Use Long minor units (convert only through MinorUnits or the UI formatters).",
+                    isMoney && returnsFloatingPoint
+                )
+            }
+        }
+    }
 }
