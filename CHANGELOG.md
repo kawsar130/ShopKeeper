@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **English-only error messages**: "Product code … is already used", the staff add/remove errors, the export and Demo Mode messages, and the product-form validation errors now come from translated resources (English, Bengali, Spanish). The repository returns typed errors (`ShopErrors.kt`) that view models map to `UiText`; an architecture test forbids `UiText.DynamicString` in view models.
+- **Currency change reported success when it was not saved**: it is now written to the cloud first and kept locally only if that worked. Staff (who cannot change the shop document) and an offline owner get a clear message instead of a change the next cloud update silently undid.
+- **No Google account on the phone**: sign-in and account deletion now say how to add one instead of showing a raw Credential Manager error.
 - **Firestore rules rejected every product write**: `isValidProductData` now allows the `unit`, `lowStockThreshold`, `isDeleted` and `deletedAt` fields written since Room schema v4. `FirestoreRulesSchemaTest` fails the build if the client writes a key the rules do not allow.
 - **Edits lost during a cloud push**: `pushPendingChanges` no longer writes the pre-push copy back over the row. Edits or deletions made while a push is in flight stay pending and are uploaded next (`ProductRepositorySyncRaceTest`).
 - **Google Play target API**: `compileSdk` and `targetSdk` raised from 34 to 36; `versionCode` 2, `versionName` 1.1.0.
@@ -29,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Search and startup do less work on the main thread**: the product list reads Room once and shares it; filtering, totals and categories run on a background thread; search waits 150 ms after the last keystroke; totals and the search index are rebuilt only when the data changes. The app shell reads only whether the list is ready, so it no longer recomposes on every keystroke. Realtime sync attaches once per shop instead of up to three times at launch, and Firestore snapshots are parsed off the main thread. `SettingsViewModel` (and its staff request) is created when Settings opens, not at launch. Compose strong skipping is on. Measured on an Android 16 phone with 505 products: slow main-thread frames while typing in search roughly halved (11–15 to 6–8 per run).
 
 ### Changed
+- **Layering**: only `ProductRepository` talks to Cloud Firestore (`firestoreService` is private; shop lookup, shop creation and account-deletion calls moved into it, guarded by an architecture test), and the repository no longer starts an Activity for CSV export. Removed the unused `SettingsViewModel.updateShopName`.
 - **Toolchain upgrade**: Gradle 8.6 → 9.9.3, AGP 8.3.2 → 9.5.3 (built-in Kotlin), Kotlin 1.9.23 → 2.4.21 with the Kotlin Compose compiler plugin (strong skipping by default), KSP 2.3.14 (KSP2), Compose BOM 2024.04.01 → 2026.11.01 (Compose 1.13, Material 3 1.5), Hilt 2.60.1, Room 2.8.5, Firebase BoM 35.2.0 (main modules replace the removed `-ktx` ones), and current AndroidX, coroutines and test libraries. `compileSdk` is 37.2 (required by Compose 1.13); `targetSdk` stays 36.
 - `animateItemPlacement()` is replaced by `animateItem(fadeInSpec = null, fadeOutSpec = null)` (same slide-only animation); AGENTS.md invariant 8 updated.
 - Removed the `dialogMaxHeight()` workaround: Compose 1.13 measures dialogs against their window instead of `Configuration.screenHeightDp`.

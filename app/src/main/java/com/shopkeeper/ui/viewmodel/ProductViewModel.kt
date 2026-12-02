@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
+import com.shopkeeper.data.repository.ProductCodeTakenException
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.UiText
@@ -245,7 +246,7 @@ class ProductViewModel @Inject constructor(
         unit: String = "pcs",
         lowStockThreshold: Int = 0,
         onSuccess: () -> Unit,
-        onError: ((String) -> Unit)? = null
+        onError: ((UiText) -> Unit)? = null
     ) {
         val trimmedRawCode = code.trim().removePrefix("#")
         val finalCode = if (trimmedRawCode.isEmpty()) {
@@ -261,12 +262,12 @@ class ProductViewModel @Inject constructor(
 
         if (trimmedName.isEmpty()) {
             val errRes = R.string.error_product_name_empty
-            if (onError != null) onError("Product Name cannot be empty.") else emitToast(UiText.StringResource(errRes))
+            showSaveError(UiText.StringResource(errRes), onError)
             return
         }
         if (salesPriceMinor < 0L || purchasePriceMinor < 0L) {
             val errRes = R.string.error_prices_negative
-            if (onError != null) onError("Prices cannot be negative.") else emitToast(UiText.StringResource(errRes))
+            showSaveError(UiText.StringResource(errRes), onError)
             return
         }
         // Oversold stock (merged sales from several phones) may be saved unchanged; a new
@@ -274,18 +275,18 @@ class ProductViewModel @Inject constructor(
         val currentQuantity = id?.let { productId -> unfilteredProducts.value.firstOrNull { it.id == productId }?.quantity }
         if (quantity < 0 && quantity != currentQuantity) {
             val errRes = R.string.error_quantity_negative
-            if (onError != null) onError("Quantity cannot be negative.") else emitToast(UiText.StringResource(errRes))
+            showSaveError(UiText.StringResource(errRes), onError)
             return
         }
         // Max 1 billion major units = 100_000_000_000L minor units
         if (salesPriceMinor > 100_000_000_000L || purchasePriceMinor > 100_000_000_000L) {
             val errRes = R.string.error_price_exceed_limit
-            if (onError != null) onError("Price cannot exceed 1,000,000,000.") else emitToast(UiText.StringResource(errRes))
+            showSaveError(UiText.StringResource(errRes), onError)
             return
         }
         if (quantity > 1_000_000) {
             val errRes = R.string.error_quantity_exceed_limit
-            if (onError != null) onError("Quantity cannot exceed 1,000,000.") else emitToast(UiText.StringResource(errRes))
+            showSaveError(UiText.StringResource(errRes), onError)
             return
         }
 
@@ -314,12 +315,13 @@ class ProductViewModel @Inject constructor(
                 emitToast(UiText.StringResource(toastRes))
                 onSuccess()
             } else {
-                val err = result.exceptionOrNull()?.message ?: "Error saving product."
-                if (onError != null) {
-                    onError(err)
+                val error = result.exceptionOrNull()
+                val message = if (error is ProductCodeTakenException) {
+                    UiText.StringResource(R.string.error_product_code_taken, error.code)
                 } else {
-                    emitToast(UiText.StringResource(R.string.product_toast_save_failed, err))
+                    UiText.StringResource(R.string.product_toast_save_failed, error?.message ?: "")
                 }
+                showSaveError(message, onError)
             }
         }
     }
@@ -335,7 +337,7 @@ class ProductViewModel @Inject constructor(
         unit: String = "pcs",
         lowStockThreshold: Int = 0,
         onSuccess: () -> Unit,
-        onError: ((String) -> Unit)? = null
+        onError: ((UiText) -> Unit)? = null
     ) {
         val purchasePriceMinor = kotlin.math.round(purchasePrice * 100.0).toLong()
         val salesPriceMinor = kotlin.math.round(salesPrice * 100.0).toLong()
@@ -373,16 +375,14 @@ class ProductViewModel @Inject constructor(
         return (maxExisting + 1).coerceAtLeast(1001).toString()
     }
 
-    fun emitToastMessage(msg: String) {
-        emitToast(UiText.DynamicString(msg))
-    }
 
     fun emitToastMessage(msg: UiText) {
         emitToast(msg)
     }
 
-    private fun emitToast(msg: String) {
-        emitToast(UiText.DynamicString(msg))
+    /** Shows a save error in the product form when it is open, otherwise as a toast. */
+    private fun showSaveError(message: UiText, onError: ((UiText) -> Unit)?) {
+        if (onError != null) onError(message) else emitToast(message)
     }
 
     private fun emitToast(msg: UiText) {

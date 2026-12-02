@@ -7,6 +7,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
@@ -15,7 +16,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.shopkeeper.R
 import com.shopkeeper.data.model.ShopInfo
-import com.shopkeeper.data.remote.FirestoreService
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.UiText
@@ -41,7 +41,6 @@ sealed class AuthState {
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val userSession: UserSessionRepository,
-    private val firestoreService: FirestoreService,
     private val productRepository: ProductRepository,
     private val auth: FirebaseAuth
 ) : ViewModel() {
@@ -124,6 +123,9 @@ class AuthViewModel @Inject constructor(
                 handleCredential(result.credential)
             } catch (e: GetCredentialCancellationException) {
                 _authState.value = AuthState.Idle
+            } catch (e: NoCredentialException) {
+                // No Google account on the device: say how to fix it instead of a raw error.
+                _authState.value = AuthState.Error(UiText.StringResource(R.string.auth_error_no_google_account))
             } catch (e: Exception) {
                 _authState.value = AuthState.Error(
                     UiText.StringResource(R.string.auth_error_sign_in_failed, e.localizedMessage ?: e.message ?: "")
@@ -175,7 +177,7 @@ class AuthViewModel @Inject constructor(
     }
 
     private suspend fun resolveUserShops(email: String, uid: String, name: String) {
-        val foundShopsResult = firestoreService.findUserShops(email, uid)
+        val foundShopsResult = productRepository.findUserShops(email, uid)
         if (foundShopsResult.isFailure) {
             // Never treat a failed lookup as "no shops": that sends an existing owner or staff
             // member to shop setup, where they could create a duplicate, empty shop.
@@ -205,7 +207,7 @@ class AuthViewModel @Inject constructor(
             val ownerEmail = userSession.getEmail()
             val uid = auth.currentUser?.uid ?: ""
 
-            val createResult = firestoreService.createShop(
+            val createResult = productRepository.createShop(
                 shopName = trimmedName,
                 currency = trimmedCurrency,
                 ownerEmail = ownerEmail,
@@ -218,7 +220,7 @@ class AuthViewModel @Inject constructor(
                 productRepository.startRealtimeSync(createdShop.shopId)
                 _authState.value = AuthState.Authenticated(ownerEmail, createdShop.shopName, createdShop.shopId)
             } else {
-                val err = createResult.exceptionOrNull()?.message ?: "Failed to create shop."
+                val err = createResult.exceptionOrNull()?.message ?: ""
                 _authState.value = AuthState.Error(UiText.StringResource(R.string.auth_error_shop_creation_failed, err))
             }
         }
@@ -273,9 +275,6 @@ class AuthViewModel @Inject constructor(
         _authState.value = AuthState.Error(msg)
     }
 
-    fun showError(msg: String) {
-        _authState.value = AuthState.Error(UiText.DynamicString(msg))
-    }
 
     /**
      * Signs out without losing data. Unsynced changes are uploaded first while the user is

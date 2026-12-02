@@ -244,7 +244,6 @@
     <string name="product_toast_deleted">Eliminado \'%1$s\'</string>
     <string name="product_toast_delete_failed">Error al eliminar: %1$s</string>
     <string name="product_toast_save_failed">Error al guardar producto: %1$s</string>
-    <string name="settings_shop_name_updated">Nombre de la tienda actualizado a \'%1$s\'</string>
     <string name="settings_currency_updated">Moneda actualizada a %1$s</string>
     <string name="settings_sync_offline_error">No se puede sincronizar sin conexión. Revisa tu conexión a internet.</string>
     <string name="settings_sync_success">¡Sincronización completa! Los datos están actualizados.</string>
@@ -280,4 +279,13 @@
     <string name="nav_products">Productos</string>
     <string name="nav_categories">Categorías</string>
     <string name="nav_settings">Ajustes</string>
+    <string name="error_product_code_taken">El código de producto %1$s ya lo usa otro producto.</string>
+    <string name="settings_currency_owner_only">Solo el propietario de la tienda puede cambiar la moneda.</string>
+    <string name="settings_currency_offline">Conéctate a internet para cambiar la moneda.</string>
+    <string name="settings_currency_failed">No se pudo cambiar la moneda: %1$s</string>
+    <string name="settings_export_empty">Todavía no hay productos para exportar.</string>
+    <string name="staff_demo_mode_error">La gestión del personal necesita una tienda con sesión de Google. No está disponible en el modo demo.</string>
+    <string name="staff_add_failed">No se pudo añadir al miembro del personal: %1$s</string>
+    <string name="staff_remove_failed">No se pudo quitar al miembro del personal: %1$s</string>
+    <string name="auth_error_no_google_account">No hay ninguna cuenta de Google en este dispositivo. Añade una en los Ajustes del teléfono e inténtalo de nuevo.</string>
 </resources>

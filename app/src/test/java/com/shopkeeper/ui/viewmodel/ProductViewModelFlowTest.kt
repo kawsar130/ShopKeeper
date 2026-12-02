@@ -99,4 +99,22 @@ class ProductViewModelFlowTest {
         awaitValue { viewModel.uiState.first { !it.isLoading } }
         coVerify(exactly = 0) { repository.syncFromRemote() }
     }
+
+    @Test
+    fun `a taken product code is shown as a translated message in the form`() {
+        io.mockk.coEvery { repository.addProduct(any()) } returns
+            Result.failure(com.shopkeeper.data.repository.ProductCodeTakenException("101"))
+        var shown: com.shopkeeper.ui.util.UiText? = null
+
+        viewModel.saveProduct(
+            id = null, code = "101", name = "Rice", category = "Grocery",
+            purchasePriceMinor = 100L, salesPriceMinor = 150L, quantity = 1,
+            onSuccess = {}, onError = { shown = it }
+        )
+        awaitValue { kotlinx.coroutines.delay(50); shown }
+
+        val message = shown as com.shopkeeper.ui.util.UiText.StringResource
+        assertEquals(com.shopkeeper.R.string.error_product_code_taken, message.resId)
+        assertEquals("101", message.args.single())
+    }
 }
