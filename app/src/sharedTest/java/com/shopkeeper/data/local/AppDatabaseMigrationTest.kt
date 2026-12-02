@@ -11,14 +11,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Runs the real Room migrations against a real SQLite database on a device or emulator.
- * Room validates the migrated schema against the exported v4 schema, so a missing column,
- * a wrong type or a missing index fails the test.
+ * Runs the real Room migrations against a real SQLite database. It lives in src/sharedTest, so it
+ * runs in the unit tests (Robolectric, on every CI build) and on a device or emulator
+ * (connectedAndroidTest). Room validates each migrated schema against the exported one in
+ * app/schemas, so a missing column, a wrong type or a missing index fails the test.
  */
 @RunWith(AndroidJUnit4::class)
-class AppDatabaseMigrationDeviceTest {
+class AppDatabaseMigrationTest {
 
-    private val dbName = "migration-device-test.db"
+    private val dbName = "migration-test.db"
 
     @get:Rule
     val helper = MigrationTestHelper(
