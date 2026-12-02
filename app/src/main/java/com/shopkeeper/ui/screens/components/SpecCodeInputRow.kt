@@ -1,10 +1,7 @@
 package com.shopkeeper.ui.screens.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import com.shopkeeper.ui.theme.ShopMotion
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -67,8 +64,8 @@ fun SpecCodeInputRow(
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
             visible = !isExpanded && code.isBlank(),
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = ShopMotion.expandIn(),
+            exit = ShopMotion.collapseOut()
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -126,8 +123,8 @@ fun SpecCodeInputRow(
 
         AnimatedVisibility(
             visible = isExpanded || code.isNotBlank(),
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = ShopMotion.expandIn(),
+            exit = ShopMotion.collapseOut()
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 ShopTextField(

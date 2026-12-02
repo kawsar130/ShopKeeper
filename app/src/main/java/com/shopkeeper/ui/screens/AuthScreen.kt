@@ -1,10 +1,7 @@
 package com.shopkeeper.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import com.shopkeeper.ui.theme.ShopMotion
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -210,8 +207,8 @@ fun AuthScreen(
                 // Error Banner
                 AnimatedVisibility(
                     visible = state is AuthState.Error,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
+                    enter = ShopMotion.expandIn(),
+                    exit = ShopMotion.collapseOut()
                 ) {
                     val errorMsg = (state as? AuthState.Error)?.message?.asString(context).orEmpty()
                     Column {

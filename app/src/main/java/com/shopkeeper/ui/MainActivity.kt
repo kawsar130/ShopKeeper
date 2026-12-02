@@ -1,6 +1,12 @@
 package com.shopkeeper.ui
 
 import android.os.Bundle
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.ui.platform.LocalDensity
+import androidx.navigation.NavBackStackEntry
+import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.ShopMotion.screenEnter
+import com.shopkeeper.ui.theme.ShopMotion.screenExit
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -179,12 +185,26 @@ fun MainAppNavHost(
             onRefreshSync = { productViewModel.refresh() },
             isExpandedOrMedium = isExpandedOrMedium
         ) {
+            // One set of screen transitions for taps, the back arrow and the back gesture (which
+            // plays the same slide under the finger), so every way back looks the same.
+            val slidePx = with(LocalDensity.current) { ShopMotion.SlideDistance.roundToPx() }
+            fun AnimatedContentTransitionScope<NavBackStackEntry>.motion() = ShopMotion.kind(
+                from = initialState.destination.route,
+                to = targetState.destination.route,
+                sideRailShown = isExpandedOrMedium
+            )
             NavHost(
                 navController = navController,
                 startDestination = startDestination,
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
+                    .background(MaterialTheme.colorScheme.background),
+                enterTransition = { screenEnter(motion(), slidePx) },
+                exitTransition = { screenExit(motion(), slidePx) },
+                popEnterTransition = { screenEnter(motion(), slidePx) },
+                popExitTransition = { screenExit(motion(), slidePx) },
+                predictivePopEnterTransition = { _ -> screenEnter(motion(), slidePx, gesture = true) },
+                predictivePopExitTransition = { _ -> screenExit(motion(), slidePx, gesture = true) }
             ) {
             // 1. Google Sign-In Screen
             composable(Screen.Auth.route) {

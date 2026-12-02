@@ -1,10 +1,7 @@
 package com.shopkeeper.ui.screens.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import com.shopkeeper.ui.theme.ShopMotion
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -109,8 +106,8 @@ fun LowStockAlertRow(
             // Stepper (shown only when enabled)
             AnimatedVisibility(
                 visible = enabled,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
+                enter = ShopMotion.expandIn(),
+                exit = ShopMotion.collapseOut()
             ) {
                 Row(
                     modifier = Modifier
