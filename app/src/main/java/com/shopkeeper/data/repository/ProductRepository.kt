@@ -1,7 +1,5 @@
 package com.shopkeeper.data.repository
 
-import android.content.Context
-import android.content.Intent
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
@@ -9,6 +7,7 @@ import com.shopkeeper.data.export.CsvExporter
 import com.shopkeeper.data.local.ProductDao
 import com.shopkeeper.data.local.ProductEntity
 import com.shopkeeper.data.model.Product
+import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.data.model.StaffMember
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.data.remote.FirestoreService
@@ -41,7 +40,7 @@ import java.util.UUID
 
 class ProductRepository(
     private val productDao: ProductDao,
-    val firestoreService: FirestoreService,
+    private val firestoreService: FirestoreService,
     private val userSession: UserSessionRepository,
     val networkMonitor: NetworkMonitor,
     private val syncScheduler: SyncScheduler? = null,
@@ -195,7 +194,7 @@ class ProductRepository(
 
         // 1. Check local code uniqueness
         if (isCodeTaken(product.code)) {
-            return@withContext Result.failure(Exception("Product Code '${product.code}' is already used."))
+            return@withContext Result.failure(ProductCodeTakenException(product.code))
         }
 
         val id = if (product.id.isNotEmpty()) product.id else "PROD_" + System.currentTimeMillis() + "_" + UUID.randomUUID().toString().take(6)
@@ -228,7 +227,7 @@ class ProductRepository(
 
         // Check if new code conflicts with another product
         if (isCodeTaken(product.code, excludeId = product.id)) {
-            return@withContext Result.failure(Exception("Product Code '${product.code}' is already used by another product."))
+            return@withContext Result.failure(ProductCodeTakenException(product.code))
         }
 
         val updated = product.copy(updatedAt = System.currentTimeMillis().toString())
@@ -652,19 +651,38 @@ class ProductRepository(
     }
 
     /**
-     * Updates shop currency symbol in DataStore and syncs to Cloud Firestore if owner.
+     * Changes the shop's currency symbol. It lives in the shop document, which only the owner may
+     * change, and every cloud update of that document overwrites the local copy. So the change
+     * is made in the cloud first and kept locally only once the cloud accepted it; a change only
+     * this phone would see (staff, or the owner offline) is refused instead of silently undone.
+     * Demo Mode is local-only and always succeeds.
      */
     suspend fun updateShopCurrency(currency: String): Result<Unit> = withContext(Dispatchers.IO) {
         val trimmed = currency.trim()
         val shopId = userSession.getShopId()
-        val isOwner = userSession.isOwnerFlow.first()
-        userSession.updateCurrencySymbol(trimmed)
-        if (!isDemoShop(shopId) && isOwner && networkMonitor.isCurrentlyOnline()) {
-            firestoreService.updateShopCurrency(shopId, trimmed)
-        } else {
-            Result.success(Unit)
+        if (isDemoShop(shopId)) {
+            userSession.updateCurrencySymbol(trimmed)
+            return@withContext Result.success(Unit)
+        }
+        if (!userSession.isOwnerFlow.first()) return@withContext Result.failure(NotShopOwnerException())
+        if (!networkMonitor.isCurrentlyOnline()) return@withContext Result.failure(OfflineException())
+        firestoreService.updateShopCurrency(shopId, trimmed).onSuccess {
+            userSession.updateCurrencySymbol(trimmed)
         }
     }
+
+    /** Shops the signed-in user owns or works in (staff). A failure must not be read as "no shops". */
+    suspend fun findUserShops(email: String, uid: String): Result<List<ShopInfo>> =
+        firestoreService.findUserShops(email, uid)
+
+    suspend fun createShop(shopName: String, currency: String, ownerEmail: String, ownerUid: String): Result<ShopInfo> =
+        firestoreService.createShop(shopName = shopName, currency = currency, ownerUid = ownerUid, ownerEmail = ownerEmail)
+
+    /** Owner deleting their account: removes the shop and all its products from the cloud. */
+    suspend fun deleteShopInCloud(shopId: String): Result<Unit> = firestoreService.deleteShop(shopId)
+
+    /** Staff member deleting their account: removes them from the shop's collaborators. */
+    suspend fun leaveShop(shopId: String, email: String): Result<Unit> = firestoreService.removeStaff(shopId, email)
 
     /**
      * Multi-user staff access management
@@ -678,7 +696,7 @@ class ProductRepository(
     suspend fun addStaffMember(email: String): Result<Unit> = withContext(Dispatchers.IO) {
         val shopId = userSession.getShopId()
         if (isDemoShop(shopId)) {
-            return@withContext Result.failure(Exception("Staff management requires signing in with Google."))
+            return@withContext Result.failure(DemoModeException())
         }
         firestoreService.addStaff(shopId, email)
     }
@@ -686,7 +704,7 @@ class ProductRepository(
     suspend fun removeStaffMember(email: String): Result<Unit> = withContext(Dispatchers.IO) {
         val shopId = userSession.getShopId()
         if (isDemoShop(shopId)) {
-            return@withContext Result.failure(Exception("Staff management requires signing in with Google."))
+            return@withContext Result.failure(DemoModeException())
         }
         firestoreService.removeStaff(shopId, email)
     }
@@ -698,31 +716,13 @@ class ProductRepository(
         try {
             val currentProducts = allProducts.first()
             if (currentProducts.isEmpty()) {
-                return@withContext Result.failure(Exception("No products to export. Add products first."))
+                return@withContext Result.failure(NothingToExportException())
             }
             val shopName = userSession.shopNameFlow.first()
             val currency = userSession.currencySymbolFlow.first()
             CsvExporter.generateCsvFile(cacheDir, shopName, currency, currentProducts)
         } catch (e: Exception) {
             Result.failure(e)
-        }
-    }
-
-    /**
-     * Backward-compatible overload combining generation and Activity launch.
-     */
-    suspend fun exportInventoryToCsv(context: Context): Result<Unit> = withContext(Dispatchers.IO) {
-        val genResult = exportInventoryToCsv(context.cacheDir)
-        if (genResult.isSuccess) {
-            val file = genResult.getOrThrow()
-            val shopName = userSession.shopNameFlow.first()
-            val chooser = CsvExporter.createShareIntent(context, file, shopName).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(chooser)
-            Result.success(Unit)
-        } else {
-            Result.failure(genResult.exceptionOrNull() ?: Exception("Export failed"))
         }
     }
 }

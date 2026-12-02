@@ -9,7 +9,6 @@ import com.google.firebase.auth.FirebaseUser
 import com.shopkeeper.R
 import com.shopkeeper.data.auth.AccountReauthenticator
 import com.shopkeeper.data.model.SyncStatus
-import com.shopkeeper.data.remote.FirestoreService
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.UiText
@@ -52,7 +51,6 @@ class AccountDeletionTest {
     private lateinit var context: Context
     private lateinit var session: UserSessionRepository
     private lateinit var repository: ProductRepository
-    private lateinit var firestore: FirestoreService
     private lateinit var auth: FirebaseAuth
     private lateinit var user: FirebaseUser
     private lateinit var reauthenticator: AccountReauthenticator
@@ -75,10 +73,8 @@ class AccountDeletionTest {
 
         val network = mockk<NetworkMonitor>()
         every { network.isCurrentlyOnline() } returns true
-        firestore = mockk()
         repository = mockk(relaxed = true)
         every { repository.networkMonitor } returns network
-        every { repository.firestoreService } returns firestore
         every { repository.syncStatus } returns MutableStateFlow(SyncStatus.Idle)
         every { repository.pendingCount } returns flowOf(0)
         coEvery { repository.getStaffList() } returns Result.success(emptyList())
@@ -114,7 +110,7 @@ class AccountDeletionTest {
 
     @Test
     fun `everything deleted reports success and clears the device`() = runTest(dispatcher) {
-        coEvery { firestore.deleteShop("SHOP_A") } returns Result.success(Unit)
+        coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.success(Unit)
         every { user.delete() } returns Tasks.forResult(null)
 
         val (succeeded, messages) = delete(viewModel())
@@ -127,7 +123,7 @@ class AccountDeletionTest {
 
     @Test
     fun `account that cannot be deleted is reported, not treated as success`() = runTest(dispatcher) {
-        coEvery { firestore.deleteShop("SHOP_A") } returns Result.success(Unit)
+        coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.success(Unit)
         every { user.delete() } returns Tasks.forException(IllegalStateException("recent login required"))
 
         val (succeeded, messages) = delete(viewModel())
@@ -140,7 +136,7 @@ class AccountDeletionTest {
 
     @Test
     fun `retry after a failed account deletion does not delete the shop again`() = runTest(dispatcher) {
-        coEvery { firestore.deleteShop("SHOP_A") } returns Result.success(Unit)
+        coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.success(Unit)
         every { user.delete() } returns Tasks.forException(IllegalStateException("network")) andThen Tasks.forResult(null)
         val vm = viewModel()
 
@@ -148,7 +144,7 @@ class AccountDeletionTest {
         val (succeeded, _) = delete(vm)
 
         assertTrue(succeeded)
-        coVerify(exactly = 1) { firestore.deleteShop("SHOP_A") }
+        coVerify(exactly = 1) { repository.deleteShopInCloud("SHOP_A") }
     }
 
     @Test
@@ -159,13 +155,13 @@ class AccountDeletionTest {
 
         assertFalse(succeeded)
         assertEquals(listOf(R.string.account_delete_reauth_cancelled), messages)
-        coVerify(exactly = 0) { firestore.deleteShop(any()) }
+        coVerify(exactly = 0) { repository.deleteShopInCloud(any()) }
         io.mockk.verify(exactly = 0) { user.delete() }
     }
 
     @Test
     fun `failed cloud deletion stops before the account is deleted`() = runTest(dispatcher) {
-        coEvery { firestore.deleteShop("SHOP_A") } returns Result.failure(IllegalStateException("denied"))
+        coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.failure(IllegalStateException("denied"))
 
         val (succeeded, messages) = delete(viewModel())
 
@@ -177,13 +173,13 @@ class AccountDeletionTest {
     @Test
     fun `staff member leaves the shop and a failure to leave is reported`() = runTest(dispatcher) {
         isOwner = false
-        coEvery { firestore.removeStaff("SHOP_A", "owner@example.com") } returns Result.failure(IllegalStateException("denied"))
+        coEvery { repository.leaveShop("SHOP_A", "owner@example.com") } returns Result.failure(IllegalStateException("denied"))
 
         val (succeeded, messages) = delete(viewModel())
 
         assertFalse(succeeded)
         assertEquals(listOf(R.string.account_delete_leave_shop_failed), messages)
-        coVerify(exactly = 0) { firestore.deleteShop(any()) }
+        coVerify(exactly = 0) { repository.deleteShopInCloud(any()) }
         io.mockk.verify(exactly = 0) { user.delete() }
     }
 }

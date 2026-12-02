@@ -4,7 +4,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.shopkeeper.R
 import com.shopkeeper.data.model.ShopInfo
-import com.shopkeeper.data.remote.FirestoreService
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.UiText
@@ -34,12 +33,12 @@ import org.robolectric.annotation.Config
 class ShopLookupTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
-    private lateinit var firestore: FirestoreService
+    private lateinit var repository: ProductRepository
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        firestore = mockk()
+        repository = mockk(relaxed = true)
     }
 
     @After
@@ -56,12 +55,12 @@ class ShopLookupTest {
         every { user.uid } returns "UID_1"
         val auth = mockk<FirebaseAuth>()
         every { auth.currentUser } returns user
-        return AuthViewModel(session, firestore, mockk(relaxed = true), auth)
+        return AuthViewModel(session, repository, auth)
     }
 
     @Test
     fun `failed shop lookup shows an error instead of shop setup`() = runTest(dispatcher) {
-        coEvery { firestore.findUserShops(any(), any()) } returns
+        coEvery { repository.findUserShops(any(), any()) } returns
             Result.failure(IllegalStateException("PERMISSION_DENIED"))
 
         val state = signedInViewModel().authState.value
@@ -73,7 +72,7 @@ class ShopLookupTest {
 
     @Test
     fun `successful lookup with no shops goes to shop setup`() = runTest(dispatcher) {
-        coEvery { firestore.findUserShops(any(), any()) } returns Result.success(emptyList())
+        coEvery { repository.findUserShops(any(), any()) } returns Result.success(emptyList())
 
         val state = signedInViewModel().authState.value
 
@@ -86,7 +85,7 @@ class ShopLookupTest {
             ShopInfo(shopId = "A", shopName = "A", currencySymbol = "$", ownerEmail = "owner@example.com", isOwner = true),
             ShopInfo(shopId = "B", shopName = "B", currencySymbol = "$", ownerEmail = "boss@example.com", isOwner = false)
         )
-        coEvery { firestore.findUserShops(any(), any()) } returns Result.success(shops)
+        coEvery { repository.findUserShops(any(), any()) } returns Result.success(shops)
 
         val state = signedInViewModel().authState.value
 

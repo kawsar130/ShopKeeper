@@ -266,4 +266,31 @@ class ArchitectureInvariantsTest {
             screen.readText().contains("R.string.staff_remove_confirm")
         )
     }
+
+    private fun sourceDir(relative: String): File {
+        val projectDir = File(System.getProperty("user.dir") ?: ".")
+        return listOf(File(projectDir, "src/main/java/$relative"), File(projectDir, "app/src/main/java/$relative"))
+            .first { it.exists() }
+    }
+
+    @Test
+    fun `view models must not show untranslated text`() {
+        sourceDir("com/shopkeeper/ui/viewmodel").walkTopDown().filter { it.extension == "kt" }.forEach { file ->
+            assertFalse(
+                "Localization Invariant Violation in '${file.name}': UiText.DynamicString shows text that " +
+                    "is not translated. Use UiText.StringResource (map repository errors to resources).",
+                file.readText().contains("UiText.DynamicString(")
+            )
+        }
+    }
+
+    @Test
+    fun `only the repository talks to Cloud Firestore`() {
+        sourceDir("com/shopkeeper/ui").walkTopDown().filter { it.extension == "kt" }.forEach { file ->
+            assertFalse(
+                "Layering Violation in '${file.name}': UI code must go through ProductRepository, not FirestoreService.",
+                file.readText().contains("firestoreService")
+            )
+        }
+    }
 }

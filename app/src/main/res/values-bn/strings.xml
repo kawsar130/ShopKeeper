@@ -241,7 +241,6 @@
     <string name="product_toast_deleted">Deleted \'%1$s\'</string>
     <string name="product_toast_delete_failed">মুছতে ব্যর্থ: %1$s</string>
     <string name="product_toast_save_failed">পণ্য সংরক্ষণে ত্রুটি: %1$s</string>
-    <string name="settings_shop_name_updated">দোকানের নাম \'%1$s\' করা হয়েছে</string>
     <string name="settings_currency_updated">মুদ্রা %1$s-এ আপডেট করা হয়েছে</string>
     <string name="settings_sync_offline_error">অফলাইনে সিঙ্ক করা যাবে না। ইন্টারনেট সংযোগ পরীক্ষা করুন।</string>
     <string name="settings_sync_success">সিঙ্ক সম্পূর্ণ হয়েছে! ডেটা আপ টু ডেট।</string>
@@ -277,4 +276,13 @@
     <string name="nav_products">পণ্যসমূহ</string>
     <string name="nav_categories">ক্যাটাগরি</string>
     <string name="nav_settings">সেটিংস</string>
+    <string name="error_product_code_taken">পণ্য কোড %1$s আরেকটি পণ্য ইতিমধ্যে ব্যবহার করছে।</string>
+    <string name="settings_currency_owner_only">শুধু দোকানের মালিক মুদ্রা পরিবর্তন করতে পারেন।</string>
+    <string name="settings_currency_offline">মুদ্রা পরিবর্তন করতে ইন্টারনেটে সংযুক্ত হন।</string>
+    <string name="settings_currency_failed">মুদ্রা পরিবর্তন করা যায়নি: %1$s</string>
+    <string name="settings_export_empty">রপ্তানি করার মতো কোনো পণ্য এখনও নেই।</string>
+    <string name="staff_demo_mode_error">কর্মী ব্যবস্থাপনার জন্য Google দিয়ে সাইন ইন করা দোকান প্রয়োজন। ডেমো মোডে এটি নেই।</string>
+    <string name="staff_add_failed">কর্মী যোগ করা যায়নি: %1$s</string>
+    <string name="staff_remove_failed">কর্মী সরানো যায়নি: %1$s</string>
+    <string name="auth_error_no_google_account">এই ডিভাইসে কোনো Google অ্যাকাউন্ট নেই। ফোনের সেটিংসে একটি যোগ করে আবার চেষ্টা করুন।</string>
 </resources>

@@ -2,6 +2,7 @@ package com.shopkeeper.ui.viewmodel
 
 import android.content.Context
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
@@ -9,6 +10,10 @@ import com.shopkeeper.R
 import com.shopkeeper.data.auth.AccountReauthenticator
 import com.shopkeeper.data.model.StaffMember
 import com.shopkeeper.data.model.SyncStatus
+import com.shopkeeper.data.repository.DemoModeException
+import com.shopkeeper.data.repository.NotShopOwnerException
+import com.shopkeeper.data.repository.NothingToExportException
+import com.shopkeeper.data.repository.OfflineException
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.UiText
@@ -78,30 +83,21 @@ class SettingsViewModel @Inject constructor(
         loadStaff()
     }
 
-    fun updateShopName(newName: String) {
-        val trimmed = newName.trim()
-        if (trimmed.isEmpty()) {
-            viewModelScope.launch { _message.emit(UiText.StringResource(R.string.setup_shop_name_required_error)) }
-            return
-        }
-        viewModelScope.launch {
-            userSession.updateShopMetadata(trimmed, currencySymbol.value)
-            val currentShopId = userSession.getShopId()
-            if (currentShopId.isNotEmpty() && isOwner.value) {
-                productRepository.firestoreService.updateShopName(currentShopId, trimmed)
-            }
-            _message.emit(UiText.StringResource(R.string.settings_shop_name_updated, trimmed))
-        }
-    }
-
+    /** Changes the shop currency in the cloud first; only the owner can, and only online. */
     fun updateCurrencySymbol(newCurrency: String) {
         viewModelScope.launch {
-            userSession.updateCurrencySymbol(newCurrency)
-            val currentShopId = userSession.getShopId()
-            if (currentShopId.isNotEmpty() && isOwner.value) {
-                productRepository.firestoreService.updateShopCurrency(currentShopId, newCurrency)
-            }
-            _message.emit(UiText.StringResource(R.string.settings_currency_updated, newCurrency))
+            val result = productRepository.updateShopCurrency(newCurrency)
+            val message = result.fold(
+                onSuccess = { UiText.StringResource(R.string.settings_currency_updated, newCurrency) },
+                onFailure = { error ->
+                    when (error) {
+                        is NotShopOwnerException -> UiText.StringResource(R.string.settings_currency_owner_only)
+                        is OfflineException -> UiText.StringResource(R.string.settings_currency_offline)
+                        else -> UiText.StringResource(R.string.settings_currency_failed, error.message ?: "")
+                    }
+                }
+            )
+            _message.emit(message)
         }
     }
 
@@ -147,20 +143,14 @@ class SettingsViewModel @Inject constructor(
                 _message.emit(UiText.StringResource(R.string.settings_export_success))
                 onFileReady?.invoke(file)
             } else {
-                val err = result.exceptionOrNull()?.message ?: "Export failed"
-                _message.emit(UiText.StringResource(R.string.settings_export_error, err))
-            }
-        }
-    }
-
-    fun exportInventory(context: Context) {
-        viewModelScope.launch {
-            val result = productRepository.exportInventoryToCsv(context)
-            if (result.isSuccess) {
-                _message.emit(UiText.StringResource(R.string.settings_export_success))
-            } else {
-                val err = result.exceptionOrNull()?.message ?: "Export failed"
-                _message.emit(UiText.StringResource(R.string.settings_export_error, err))
+                val error = result.exceptionOrNull()
+                _message.emit(
+                    if (error is NothingToExportException) {
+                        UiText.StringResource(R.string.settings_export_empty)
+                    } else {
+                        UiText.StringResource(R.string.settings_export_error, error?.message ?: "")
+                    }
+                )
             }
         }
     }
@@ -198,8 +188,7 @@ class SettingsViewModel @Inject constructor(
                 _message.emit(UiText.StringResource(R.string.staff_added_success, trimmed))
                 loadStaff()
             } else {
-                val err = result.exceptionOrNull()?.message ?: "Failed to add staff"
-                _message.emit(UiText.DynamicString("Error: $err"))
+                _message.emit(staffErrorText(result.exceptionOrNull(), R.string.staff_add_failed))
             }
         }
     }
@@ -221,8 +210,7 @@ class SettingsViewModel @Inject constructor(
                 _message.emit(UiText.StringResource(R.string.staff_removed_success))
                 loadStaff()
             } else {
-                val err = result.exceptionOrNull()?.message ?: "Failed to remove staff"
-                _message.emit(UiText.DynamicString("Error: $err"))
+                _message.emit(staffErrorText(result.exceptionOrNull(), R.string.staff_remove_failed))
             }
         }
     }
@@ -265,6 +253,9 @@ class SettingsViewModel @Inject constructor(
                     } catch (e: GetCredentialCancellationException) {
                         _message.emit(UiText.StringResource(R.string.account_delete_reauth_cancelled))
                         return@launch
+                    } catch (e: NoCredentialException) {
+                        _message.emit(UiText.StringResource(R.string.auth_error_no_google_account))
+                        return@launch
                     } catch (e: Exception) {
                         _message.emit(UiText.StringResource(R.string.account_delete_reauth_failed, e.message ?: ""))
                         return@launch
@@ -277,9 +268,9 @@ class SettingsViewModel @Inject constructor(
                         // reports its initial `true` when nothing is collecting it.
                         val isShopOwner = userSession.isOwnerFlow.first()
                         val result = if (isShopOwner) {
-                            productRepository.firestoreService.deleteShop(currentShopId)
+                            productRepository.deleteShopInCloud(currentShopId)
                         } else {
-                            productRepository.firestoreService.removeStaff(currentShopId, email)
+                            productRepository.leaveShop(currentShopId, email)
                         }
                         if (result.isFailure) {
                             val err = result.exceptionOrNull()?.message ?: ""
@@ -312,4 +303,11 @@ class SettingsViewModel @Inject constructor(
             }
         }
     }
+
+    private fun staffErrorText(error: Throwable?, failedMessage: Int): UiText =
+        if (error is DemoModeException) {
+            UiText.StringResource(R.string.staff_demo_mode_error)
+        } else {
+            UiText.StringResource(failedMessage, error?.message ?: "")
+        }
 }

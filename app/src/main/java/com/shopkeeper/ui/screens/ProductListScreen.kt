@@ -65,6 +65,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
+import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.ui.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.CategoryChips
@@ -235,7 +236,6 @@ fun ProductListScreen(
                 .maxOrNull() ?: 1000
             (maxExisting + 1).coerceAtLeast(1001)
         }
-        val barcodeScannerComingSoonMsg = stringResource(R.string.barcode_scanner_coming_soon)
         AddEditProductDialog(
             productToEdit = productBeingEdited,
             currencySymbol = currencySymbol,
@@ -243,7 +243,7 @@ fun ProductListScreen(
             totalProductsCount = suggestedCodeNumber - 1001,
             categoryItemCounts = categoryCounts,
             onScanBarcodeClick = {
-                viewModel.emitToastMessage(barcodeScannerComingSoonMsg)
+                viewModel.emitToastMessage(UiText.StringResource(R.string.barcode_scanner_coming_soon))
             },
             onCategoryCreated = { newCategory ->
                 viewModel.addCategory(newCategory)
@@ -267,7 +267,7 @@ fun ProductListScreen(
                         isAddDialogOpen = false
                         productBeingEdited = null
                     },
-                    onError = onError
+                    onError = { message -> onError(message.asString(context)) }
                 )
             }
         )
