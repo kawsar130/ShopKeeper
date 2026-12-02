@@ -60,8 +60,11 @@ jobs:
 
       - name: Build Android Code for CodeQL Extraction
         if: matrix.language == 'java-kotlin'
+        # --no-build-cache: CodeQL only sees code the compiler actually runs on. With the
+        # Gradle build cache, a PR that changes no Kotlin restores every compile task
+        # FROM-CACHE and the analysis fails with "could not process any code".
         run: |
-          ./gradlew assembleProdDebug -x lint -x testProdDebugUnitTest --stacktrace
+          ./gradlew assembleProdDebug -x lint -x testProdDebugUnitTest --no-build-cache --stacktrace
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
