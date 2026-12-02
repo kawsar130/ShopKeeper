@@ -34,6 +34,7 @@ Any agent making changes to this repository **MUST STRICTLY ADHERE** to these in
   val salesPriceMinor: Long
   ```
 - **Formatting:** Convert to formatted currency strings strictly at presentation boundaries using [`FormatUtils`](app/src/main/java/com/shopkeeper/ui/util/FormatUtils.kt).
+- **Other conversions:** CSV export and the legacy major-unit Firestore fields (still written for app 1.0.0) go through [`MinorUnits`](app/src/main/java/com/shopkeeper/data/model/MinorUnits.kt) (`BigDecimal`, exact). Data models have no `Double` money accessors; `ArchitectureInvariantsTest` fails on fields or getters that return floating-point money.
 
 ### 2. Localization & `UiText` Invariant
 - **Zero Hardcoded Strings:** Hardcoded string literals in `@Composable` functions or dialogs are **STRICTLY FORBIDDEN**. Every user-facing text, error message, label, and title must be declared in [`res/values/strings.xml`](app/src/main/res/values/strings.xml) and accessed via `stringResource(R.string.key)`.

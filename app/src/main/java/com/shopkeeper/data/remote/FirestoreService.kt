@@ -5,6 +5,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
+import com.shopkeeper.data.model.MinorUnits
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.data.model.StaffMember
@@ -64,8 +65,9 @@ class FirestoreService(
             "category" to category.trim().ifEmpty { "General" },
             "purchasePriceMinor" to purchasePriceMinor,
             "salesPriceMinor" to salesPriceMinor,
-            "purchasePrice" to purchasePrice,
-            "salesPrice" to salesPrice,
+            // Legacy major-unit fields, still written so app 1.0.0 installs can read prices.
+            "purchasePrice" to MinorUnits.toLegacyMajor(purchasePriceMinor),
+            "salesPrice" to MinorUnits.toLegacyMajor(salesPriceMinor),
             "quantity" to quantity,
             "unit" to unit.ifBlank { "pcs" },
             "lowStockThreshold" to lowStockThreshold,
@@ -208,15 +210,13 @@ class FirestoreService(
                 val purchasePriceMinor = when (val raw = doc.get("purchasePriceMinor")) {
                     is Number -> raw.toLong()
                     else -> {
-                        val legacyDouble = (doc.get("purchasePrice") as? Number)?.toDouble() ?: 0.0
-                        kotlin.math.round(legacyDouble * 100.0).toLong()
+                        MinorUnits.fromLegacyMajor((doc.get("purchasePrice") as? Number)?.toDouble() ?: 0.0)
                     }
                 }
                 val salesPriceMinor = when (val raw = doc.get("salesPriceMinor")) {
                     is Number -> raw.toLong()
                     else -> {
-                        val legacyDouble = (doc.get("salesPrice") as? Number)?.toDouble() ?: 0.0
-                        kotlin.math.round(legacyDouble * 100.0).toLong()
+                        MinorUnits.fromLegacyMajor((doc.get("salesPrice") as? Number)?.toDouble() ?: 0.0)
                     }
                 }
                 val quantity = (doc.get("quantity") as? Number)?.toInt() ?: 0
@@ -319,15 +319,13 @@ class FirestoreService(
                         val purchasePriceMinor = when (val raw = doc.get("purchasePriceMinor")) {
                             is Number -> raw.toLong()
                             else -> {
-                                val legacyDouble = (doc.get("purchasePrice") as? Number)?.toDouble() ?: 0.0
-                                kotlin.math.round(legacyDouble * 100.0).toLong()
+                                MinorUnits.fromLegacyMajor((doc.get("purchasePrice") as? Number)?.toDouble() ?: 0.0)
                             }
                         }
                         val salesPriceMinor = when (val raw = doc.get("salesPriceMinor")) {
                             is Number -> raw.toLong()
                             else -> {
-                                val legacyDouble = (doc.get("salesPrice") as? Number)?.toDouble() ?: 0.0
-                                kotlin.math.round(legacyDouble * 100.0).toLong()
+                                MinorUnits.fromLegacyMajor((doc.get("salesPrice") as? Number)?.toDouble() ?: 0.0)
                             }
                         }
                         val quantity = (doc.get("quantity") as? Number)?.toInt() ?: 0

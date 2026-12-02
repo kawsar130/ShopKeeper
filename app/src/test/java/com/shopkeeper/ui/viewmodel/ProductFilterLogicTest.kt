@@ -158,6 +158,7 @@ class ProductFilterLogicTest {
         val stats = ProductFilter.stats(products)
         assertEquals(5, stats.totalCount)
         assertEquals(1, stats.lowStockCount)
-        assertEquals((1..5).sum() * 1.0, stats.totalPurchaseValue, 0.0001)
+        assertEquals((1..5).sum() * 100L, stats.totalPurchaseValueMinor)
+        assertEquals((1..5).sum() * 150L, stats.totalSalesValueMinor)
     }
 }

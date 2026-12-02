@@ -3,6 +3,7 @@ package com.shopkeeper.data.export
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import com.shopkeeper.data.model.MinorUnits
 import com.shopkeeper.data.model.Product
 import java.io.File
 import java.io.FileOutputStream
@@ -54,10 +55,10 @@ object CsvExporter {
                             escapeCsv(p.code),
                             escapeCsv(p.name),
                             escapeCsv(p.category),
-                            String.format(Locale.US, "%.2f", p.purchasePrice),
-                            String.format(Locale.US, "%.2f", p.salesPrice),
+                            MinorUnits.toPlainDecimal(p.purchasePriceMinor),
+                            MinorUnits.toPlainDecimal(p.salesPriceMinor),
                             p.quantity.toString(),
-                            String.format(Locale.US, "%.2f", p.profit),
+                            MinorUnits.toPlainDecimal(p.profitMinor),
                             String.format(Locale.US, "%.1f%%", p.profitMarginPercentage),
                             String.format(Locale.US, "%.1f%%", p.markupPercentage)
                         ).joinToString(",")

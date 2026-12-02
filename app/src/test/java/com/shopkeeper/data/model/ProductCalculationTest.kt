@@ -8,21 +8,18 @@ import org.junit.Test
 class ProductCalculationTest {
 
     @Test
-    fun `profit calculates unit profit in minor units and major units correctly`() {
+    fun `profit calculates unit profit in minor units`() {
         // Purchase: $100.00 (10000 minor), Sales: $135.00 (13500 minor)
         val product = Product(purchasePriceMinor = 10000L, salesPriceMinor = 13500L)
         assertEquals(3500L, product.profitMinor)
-        assertEquals(35.0, product.profit, 0.001)
 
         // Loss: Purchase $200.00, Sales $180.00
         val lossProduct = Product(purchasePriceMinor = 20000L, salesPriceMinor = 18000L)
         assertEquals(-2000L, lossProduct.profitMinor)
-        assertEquals(-20.0, lossProduct.profit, 0.001)
 
         // Break-even
         val breakEvenProduct = Product(purchasePriceMinor = 5000L, salesPriceMinor = 5000L)
         assertEquals(0L, breakEvenProduct.profitMinor)
-        assertEquals(0.0, breakEvenProduct.profit, 0.001)
     }
 
     @Test
@@ -83,19 +80,29 @@ class ProductCalculationTest {
     fun `totalPurchaseValue and totalSalesValue evaluate correctly with exact minor precision`() {
         val product = Product(purchasePriceMinor = 1550L, salesPriceMinor = 2025L, quantity = 10)
         assertEquals(15500L, product.totalPurchaseValueMinor)
-        assertEquals(155.0, product.totalPurchaseValue, 0.001)
         assertEquals(20250L, product.totalSalesValueMinor)
-        assertEquals(202.5, product.totalSalesValue, 0.001)
 
         val negativeStockProduct = Product(purchasePriceMinor = 1500L, salesPriceMinor = 2000L, quantity = -5)
         assertEquals(0L, negativeStockProduct.totalPurchaseValueMinor)
-        assertEquals(0.0, negativeStockProduct.totalPurchaseValue, 0.001)
     }
 
     @Test
-    fun `fromMajorUnits helper converts Double prices accurately to minor units`() {
-        val p = Product.fromMajorUnits(purchasePrice = 12.34, salesPrice = 45.67, quantity = 5)
-        assertEquals(1234L, p.purchasePriceMinor)
-        assertEquals(4567L, p.salesPriceMinor)
+    fun `csv and legacy conversions are exact`() {
+        assertEquals("12.30", MinorUnits.toPlainDecimal(1230L))
+        assertEquals("-0.05", MinorUnits.toPlainDecimal(-5L))
+        assertEquals("0.00", MinorUnits.toPlainDecimal(0L))
+        assertEquals("1000000000.00", MinorUnits.toPlainDecimal(100_000_000_000L))
+
+        assertEquals(1234L, MinorUnits.fromLegacyMajor(12.34))
+        // Math.round(1.005 * 100.0) is 100: the double is 100.49999999999999.
+        assertEquals(101L, MinorUnits.fromLegacyMajor(1.005))
+        assertEquals(29L, MinorUnits.fromLegacyMajor(0.29))
+        assertEquals(0L, MinorUnits.fromLegacyMajor(Double.NaN))
+
+        assertEquals(12.3, MinorUnits.toLegacyMajor(1230L), 0.0)
+        // A legacy value written and read back gives the same minor units.
+        for (minor in listOf(0L, 1L, 29L, 101L, 1999L, 123_456_789L)) {
+            assertEquals(minor, MinorUnits.fromLegacyMajor(MinorUnits.toLegacyMajor(minor)))
+        }
     }
 }

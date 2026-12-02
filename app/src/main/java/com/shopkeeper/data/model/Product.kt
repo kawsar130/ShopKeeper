@@ -4,7 +4,8 @@ import java.util.UUID
 
 /**
  * Domain model representing a product in the shop.
- * All financial amounts are stored as exact Long minor units (e.g. cents, paisa: 1.50 -> 150L).
+ * All financial amounts are exact Long minor units (e.g. cents, paisa: 1.50 -> 150L). There are
+ * deliberately no Double money accessors; convert only through [MinorUnits] or the UI formatters.
  */
 data class Product(
     val id: String = "",
@@ -25,24 +26,6 @@ data class Product(
      */
     val profitMinor: Long
         get() = salesPriceMinor - purchasePriceMinor
-
-    /**
-     * Profit per single unit in major currency units (Double accessor for UI compatibility)
-     */
-    val profit: Double
-        get() = profitMinor / 100.0
-
-    /**
-     * Purchase price in major currency units (Double accessor for UI compatibility)
-     */
-    val purchasePrice: Double
-        get() = purchasePriceMinor / 100.0
-
-    /**
-     * Sales price in major currency units (Double accessor for UI compatibility)
-     */
-    val salesPrice: Double
-        get() = salesPriceMinor / 100.0
 
     /**
      * Markup as a percentage of purchase cost: ((Sales Price - Purchase Price) / Purchase Price) * 100
@@ -79,54 +62,8 @@ data class Product(
         get() = purchasePriceMinor * quantity.coerceAtLeast(0)
 
     /**
-     * Total inventory value at purchase cost in major currency units
-     */
-    val totalPurchaseValue: Double
-        get() = totalPurchaseValueMinor / 100.0
-
-    /**
      * Total inventory value at sales price in minor units
      */
     val totalSalesValueMinor: Long
         get() = salesPriceMinor * quantity.coerceAtLeast(0)
-
-    /**
-     * Total inventory value at sales price in major currency units
-     */
-    val totalSalesValue: Double
-        get() = totalSalesValueMinor / 100.0
-
-    companion object {
-        /**
-         * Helper to construct a Product from major currency units (Double), automatically
-         * rounding to exact integer minor units.
-         */
-        fun fromMajorUnits(
-            id: String = "",
-            code: String = "",
-            name: String = "",
-            category: String = "General",
-            purchasePrice: Double = 0.0,
-            salesPrice: Double = 0.0,
-            quantity: Int = 0,
-            unit: String = "pcs",
-            lowStockThreshold: Int = 0,
-            isDeleted: Boolean = false,
-            deletedAt: Long? = null,
-            updatedAt: String = ""
-        ): Product = Product(
-            id = id,
-            code = code,
-            name = name,
-            category = category,
-            purchasePriceMinor = kotlin.math.round(purchasePrice * 100.0).toLong(),
-            salesPriceMinor = kotlin.math.round(salesPrice * 100.0).toLong(),
-            quantity = quantity,
-            unit = unit,
-            lowStockThreshold = lowStockThreshold,
-            isDeleted = isDeleted,
-            deletedAt = deletedAt,
-            updatedAt = updatedAt
-        )
-    }
 }

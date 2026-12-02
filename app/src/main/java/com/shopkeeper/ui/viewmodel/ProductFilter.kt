@@ -49,7 +49,7 @@ object ProductFilter {
     fun stats(products: List<Product>): InventoryStats = InventoryStats(
         totalCount = products.size,
         lowStockCount = products.count { it.isLowStock },
-        totalPurchaseValue = products.sumOf { it.totalPurchaseValue },
-        totalSalesValue = products.sumOf { it.totalSalesValue }
+        totalPurchaseValueMinor = products.sumOf { it.totalPurchaseValueMinor },
+        totalSalesValueMinor = products.sumOf { it.totalSalesValueMinor }
     )
 }
