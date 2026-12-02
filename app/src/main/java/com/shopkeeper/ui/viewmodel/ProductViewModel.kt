@@ -84,15 +84,7 @@ class ProductViewModel @Inject constructor(
         products.map { list -> list.map { it.category.trim() }.distinct() }.distinctUntilChanged(),
         userSession.customCategoriesFlow.distinctUntilChanged()
     ) { productCats, customCats ->
-        val allDistinct = (productCats + customCats)
-            .filter { it.isNotBlank() && !it.equals("All", ignoreCase = true) }
-            .distinctBy { it.lowercase() }
-            .sortedWith(String.CASE_INSENSITIVE_ORDER)
-        if (allDistinct.isEmpty()) {
-            emptyList()
-        } else {
-            listOf("All") + allDistinct
-        }
+        CatalogRules.filterChips(productCats, customCats)
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -165,15 +157,12 @@ class ProductViewModel @Inject constructor(
     fun renameCategory(
         oldName: String,
         newName: String,
-        onSuccess: () -> Unit = {},
-        onError: (String) -> Unit = {}
+        onSuccess: () -> Unit = {}
     ) {
         val trimmedOld = oldName.trim()
         val trimmedNew = newName.trim()
         if (trimmedNew.isBlank() || trimmedNew.equals("All", ignoreCase = true)) {
-            val err = "Invalid category name."
             emitToast(UiText.StringResource(R.string.category_name_invalid))
-            onError(err)
             return
         }
         if (trimmedOld.equals(trimmedNew, ignoreCase = false)) {
@@ -199,16 +188,13 @@ class ProductViewModel @Inject constructor(
     fun deleteCategory(
         categoryToDelete: String,
         reassignTo: String = "General",
-        onSuccess: () -> Unit = {},
-        onError: (String) -> Unit = {}
+        onSuccess: () -> Unit = {}
     ) {
         val trimmedDelete = categoryToDelete.trim()
         val trimmedTarget = reassignTo.trim().ifBlank { "General" }
 
         if (trimmedDelete.equals("General", ignoreCase = true)) {
-            val err = "Default 'General' category cannot be deleted."
             emitToast(UiText.StringResource(R.string.category_cannot_delete_general))
-            onError(err)
             return
         }
 
@@ -252,11 +238,7 @@ class ProductViewModel @Inject constructor(
     ) {
         val trimmedRawCode = code.trim().removePrefix("#")
         val finalCode = if (trimmedRawCode.isEmpty()) {
-            val maxExisting = unfilteredProducts.value
-                .mapNotNull { it.code.trim().removePrefix("#").toIntOrNull() }
-                .maxOrNull() ?: 1000
-            val nextNumber = (maxExisting + 1).coerceAtLeast(1001)
-            "#$nextNumber"
+            "#${CatalogRules.nextProductNumber(unfilteredProducts.value)}"
         } else {
             code.trim()
         }
@@ -340,12 +322,7 @@ class ProductViewModel @Inject constructor(
         }
     }
 
-    fun getSuggestedNextCode(): String {
-        val maxExisting = unfilteredProducts.value
-            .mapNotNull { it.code.trim().removePrefix("#").toIntOrNull() }
-            .maxOrNull() ?: 1000
-        return (maxExisting + 1).coerceAtLeast(1001).toString()
-    }
+    fun getSuggestedNextCode(): String = CatalogRules.nextProductNumber(unfilteredProducts.value).toString()
 
 
     fun emitToastMessage(msg: UiText) {

@@ -128,7 +128,7 @@ Fill in your keystore credentials. If omitted, the build safely falls back to th
 ### 4. CLI Build & Test Commands
 
 ```bash
-# Run all unit tests (28 tests, ~1-2 seconds)
+# Run all unit tests (JVM and Robolectric, including the Room migrations)
 ./gradlew testProdDebugUnitTest
 
 # Run static analysis and Android Lint

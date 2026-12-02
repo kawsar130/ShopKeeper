@@ -117,4 +117,21 @@ class ProductViewModelFlowTest {
         assertEquals(com.shopkeeper.R.string.error_product_code_taken, message.resId)
         assertEquals("101", message.args.single())
     }
+
+    @Test
+    fun `the General category cannot be deleted`() {
+        val toasts = mutableListOf<com.shopkeeper.ui.util.UiText>()
+        runBlocking {
+            val collector = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                viewModel.toastMessage.collect { toasts += it }
+            }
+            viewModel.deleteCategory(" general ")
+            awaitValue { kotlinx.coroutines.delay(50) }
+            collector.cancel()
+        }
+
+        coVerify(exactly = 0) { repository.reassignCategory(any(), any()) }
+        val message = toasts.single() as com.shopkeeper.ui.util.UiText.StringResource
+        assertEquals(com.shopkeeper.R.string.category_cannot_delete_general, message.resId)
+    }
 }

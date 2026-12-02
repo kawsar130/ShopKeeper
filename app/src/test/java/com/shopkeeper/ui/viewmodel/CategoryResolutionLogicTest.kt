@@ -9,43 +9,15 @@ import org.junit.Test
  */
 class CategoryResolutionLogicTest {
 
-    private fun resolveCatalogCategories(
-        productCategories: List<String>,
-        customCategories: Set<String>
-    ): List<String> {
-        val cleanProductCats = productCategories.map { it.trim() }.filter { it.isNotBlank() }
-        val allDistinct = (cleanProductCats + customCategories)
-            .filter { it.isNotBlank() && !it.equals("All", ignoreCase = true) }
-            .distinctBy { it.lowercase() }
-            .sortedWith(String.CASE_INSENSITIVE_ORDER)
+    // These call the production rules (CatalogRules), not copies of them.
+    private fun resolveCatalogCategories(productCategories: List<String>, customCategories: Set<String>) =
+        CatalogRules.filterChips(productCategories, customCategories)
 
-        return if (allDistinct.isEmpty()) {
-            emptyList()
-        } else {
-            listOf("All") + allDistinct
-        }
-    }
+    private fun resolvePickerCleanCategories(availableCategories: List<String>, localCreatedCategories: Set<String>) =
+        CatalogRules.managedCategories(availableCategories + localCreatedCategories)
 
-    private fun resolvePickerCleanCategories(
-        availableCategories: List<String>,
-        localCreatedCategories: Set<String>
-    ): List<String> {
-        val list = (availableCategories + localCreatedCategories)
-            .filter { it.isNotBlank() && !it.equals("All", ignoreCase = true) }
-            .distinctBy { it.lowercase() }
-        val sortedNonGeneral = list
-            .filter { !it.equals("General", ignoreCase = true) }
-            .sortedWith(String.CASE_INSENSITIVE_ORDER)
-        return listOf("General") + sortedNonGeneral
-    }
-
-    private fun resolveTopChips(cleanCategories: List<String>, selectedCategory: String): List<String> {
-        val top = cleanCategories.take(5).toMutableList()
-        if (selectedCategory.isNotBlank() && !top.any { it.equals(selectedCategory, ignoreCase = true) }) {
-            top.add(0, selectedCategory)
-        }
-        return top.distinct().take(5)
-    }
+    private fun resolveTopChips(cleanCategories: List<String>, selectedCategory: String) =
+        CatalogRules.pickerTopChips(cleanCategories, selectedCategory)
 
     @Test
     fun `empty inventory and empty custom categories returns empty catalog categories`() {

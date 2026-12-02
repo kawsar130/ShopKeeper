@@ -83,11 +83,8 @@ class ProductFilterLogicTest {
         assertEquals(0, emptyResult.size)
     }
 
-    private fun deriveCategories(products: List<Product>): List<String> {
-        if (products.isEmpty()) return emptyList()
-        val custom = products.map { it.category.trim() }.filter { it.isNotBlank() }.distinct().sorted()
-        return listOf("All") + custom
-    }
+    private fun deriveCategories(products: List<Product>): List<String> =
+        CatalogRules.filterChips(products.map { it.category }, emptySet())
 
     @Test
     fun `deriveCategories returns empty list when inventory has 0 products`() {
@@ -102,22 +99,18 @@ class ProductFilterLogicTest {
     }
 
     @Test
-    fun `deriveCategories returns only All when all products have blank categories`() {
+    fun `deriveCategories shows no chips when every product category is blank`() {
         val productsWithBlankCategories = listOf(
             Product(id = "1", code = "101", name = "Item A", category = ""),
             Product(id = "2", code = "102", name = "Item B", category = "   ")
         )
+        // A lone "All" chip would filter nothing, so the product list hides the row.
         val result = deriveCategories(productsWithBlankCategories)
-        assertEquals(listOf("All"), result)
+        assertEquals(emptyList<String>(), result)
     }
 
-    private fun calculateNextProductCode(products: List<Product>): String {
-        val maxExisting = products
-            .mapNotNull { it.code.trim().removePrefix("#").toIntOrNull() }
-            .maxOrNull() ?: 1000
-        val nextNumber = (maxExisting + 1).coerceAtLeast(1001)
-        return "#$nextNumber"
-    }
+    private fun calculateNextProductCode(products: List<Product>): String =
+        "#${CatalogRules.nextProductNumber(products)}"
 
     @Test
     fun `calculateNextProductCode returns 1001 when inventory is empty`() {

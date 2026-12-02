@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.shopkeeper.R
+import com.shopkeeper.ui.viewmodel.CatalogRules
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.ui.screens.components.ShopDialog
 import com.shopkeeper.ui.screens.components.ShopEmptyState
@@ -114,11 +115,7 @@ fun CategoryScreen(
 ) {
     // Derive all distinct category names (combining active products and DataStore custom categories)
     val allCategoryNames = remember(categories, products) {
-        val fromCategories = categories.filter { it.isNotBlank() && !it.equals("All", ignoreCase = true) }
-        val fromProducts = products.map { it.category.trim() }.filter { it.isNotBlank() }
-        val combined = (listOf("General") + fromCategories + fromProducts).distinctBy { it.lowercase() }
-        val nonGeneral = combined.filterNot { it.equals("General", ignoreCase = true) }.sortedWith(String.CASE_INSENSITIVE_ORDER)
-        listOf("General") + nonGeneral
+        CatalogRules.managedCategories(categories, products)
     }
 
     // Group products under each category (empty categories receive an empty list)
@@ -528,10 +525,7 @@ fun CategoryScreen(
         var errorMessage by remember { mutableStateOf<String?>(null) }
         val emptyErrorText = stringResource(R.string.category_name_empty_error)
         val isTargetAlreadyExists = remember(renameInput, currentOldName, allCategoryNames) {
-            val trimmed = renameInput.trim()
-            trimmed.isNotBlank() &&
-                !trimmed.equals(currentOldName, ignoreCase = true) &&
-                allCategoryNames.any { it.equals(trimmed, ignoreCase = true) }
+            CatalogRules.renameClashes(renameInput, currentOldName, allCategoryNames)
         }
 
         fun submitRenameCategory() {
