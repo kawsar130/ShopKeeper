@@ -333,4 +333,6 @@
     <string name="staff_add_failed">Couldn\'t add the staff member: %1$s</string>
     <string name="staff_remove_failed">Couldn\'t remove the staff member: %1$s</string>
     <string name="auth_error_no_google_account">No Google account is available on this device. Add one in your phone\'s Settings, then try again.</string>
+    <string name="auth_error_google_rejected_app">Google didn\'t accept this app\'s sign-in request. Try again later or contact support.</string>
+    <string name="auth_error_google_no_usable_account">Google sign-in found no account this app can use. If this phone has no Google account, add one in Settings, then try again. If it has one, Google may not have accepted this app\'s sign-in request: try again later or contact support.</string>
 </resources>
