@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Tests & CI
+- **Tests run the real code**: the category list, picker chips, rename-clash check and next product code moved into `CatalogRules`, used by the screens and view models; `CategoryCrudLogicTest`, `CategoryResolutionLogicTest` and `ProductFilterLogicTest` call it instead of private copies. Category reassignment is tested against the real `ProductDao` query on in-memory Room, and "General cannot be deleted" against the view model.
+- **Room migrations run in every CI build**: the migration test moved to `src/sharedTest`, so it runs under Robolectric in the unit tests (and still on a device). The mock `execSQL` tests that only checked SQL strings are gone. Debug builds carry the exported schemas for this; release builds do not.
+- **GitHub Actions pinned to commit hashes** with the version in a comment; Dependabot keeps them current.
+- `deleteCategory` and `renameCategory` lost their unused English `onError` callbacks.
+
 ### Fixed
 - **Money no longer passes through `Double`**: inventory totals (`InventoryStats`) are Long minor units, `Product` lost its five `Double` money accessors and `fromMajorUnits`, the unused `Double` `saveProduct` overload is gone, and the CSV export formats prices from minor units. The legacy major-unit Firestore fields are read and written through `MinorUnits` (`BigDecimal`); reading them is now exact (a legacy 1.005 becomes 101 minor units, not 100). An architecture test now also rejects floating-point money getters.
 - **English-only error messages**: "Product code … is already used", the staff add/remove errors, the export and Demo Mode messages, and the product-form validation errors now come from translated resources (English, Bengali, Spanish). The repository returns typed errors (`ShopErrors.kt`) that view models map to `UiText`; an architecture test forbids `UiText.DynamicString` in view models.
@@ -44,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **"Last synced" date did not follow the app language**: it read `Locale.getDefault()` inside a composable (caught by the newer `NonObservableLocale` lint check).
 
 ### Tests
-- `AppDatabaseMigrationDeviceTest` (instrumented): runs the real Room 1→6, 2→6, 4→5 and 5→6 migrations on a device's SQLite and validates the schema.
+- `AppDatabaseMigrationTest` (now in `src/sharedTest`, run on the JVM and on a device): runs the real Room 1→6, 2→6, 4→5 and 5→6 migrations on a device's SQLite and validates the schema.
 - `ProductRepositoryShopIsolationTest`, `AccountDeletionTest`, `ShopLookupTest`: shop scoping, logout, account-deletion order and shop lookup failures.
 - `ProductViewModelFlowTest`, `RealtimeSyncStartTest`: one Room subscription for the list, search vs totals, no extra sync at launch, realtime sync attached once. `ProductFilterLogicTest` now tests the production `ProductFilter` instead of a copy.
 - `StockMergeTest`: several phones sharing a fake cloud: concurrent sales add up, name-only edits keep other phones' stock changes, changes during an upload, new products, pre-v6 rows and oversold stock.

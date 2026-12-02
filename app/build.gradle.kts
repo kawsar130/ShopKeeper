@@ -129,7 +129,12 @@ android {
     }
     sourceSets {
         getByName("androidTest").assets.srcDirs("$projectDir/schemas")
-        getByName("test").assets.srcDirs("$projectDir/schemas")
+        // Robolectric reads assets from the app variant, not the test source set, so the
+        // migration tests need the schemas in debug builds (never in release).
+        getByName("debug").assets.srcDirs("$projectDir/schemas")
+        // Tests that run both on the JVM (Robolectric) and on a device, such as the migrations.
+        getByName("test").kotlin.directories += "src/sharedTest/java"
+        getByName("androidTest").kotlin.directories += "src/sharedTest/java"
     }
     testOptions {
         unitTests {
@@ -246,6 +251,7 @@ dependencies {
     testImplementation(libs.turbine)
     testImplementation(libs.androidx.arch.core.testing)
     testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)

@@ -1,129 +1,118 @@
 package com.shopkeeper.ui.viewmodel
 
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.shopkeeper.data.local.AppDatabase
+import com.shopkeeper.data.local.ProductDao
+import com.shopkeeper.data.local.ProductEntity
 import com.shopkeeper.data.model.Product
+import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
- * Enterprise Unit Tests for Category Management CRUD:
- * - Standalone category creation
- * - Category renaming and merge detection
- * - Atomic reassignment on deletion (zero orphaned products)
- * - Immutability of default "General" category
- * - Visibility of empty custom categories alongside populated categories
+ * Category management: the category list (CatalogRules) and reassigning products when a category
+ * is renamed or deleted (the real ProductDao query on an in-memory Room database).
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class CategoryCrudLogicTest {
 
-    private fun deriveAllCategories(
-        categories: List<String>,
-        products: List<Product>
-    ): List<String> {
-        val fromCategories = categories.filter { it.isNotBlank() && !it.equals("All", ignoreCase = true) }
-        val fromProducts = products.map { it.category.trim() }.filter { it.isNotBlank() }
-        val combined = (listOf("General") + fromCategories + fromProducts).distinctBy { it.lowercase() }
-        val nonGeneral = combined.filterNot { it.equals("General", ignoreCase = true) }.sortedWith(String.CASE_INSENSITIVE_ORDER)
-        return listOf("General") + nonGeneral
+    private val shopId = "SHOP_1"
+    private lateinit var db: AppDatabase
+    private lateinit var dao: ProductDao
+
+    @Before
+    fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        dao = db.productDao()
     }
 
-    private fun reassignProducts(
-        products: List<Product>,
-        oldCategory: String,
-        newCategory: String
-    ): Pair<List<Product>, Int> {
-        var affected = 0
-        val updated = products.map { prod ->
-            if (prod.category.equals(oldCategory, ignoreCase = true)) {
-                affected++
-                prod.copy(category = newCategory)
-            } else {
-                prod
-            }
-        }
-        return Pair(updated, affected)
+    @After
+    fun tearDown() {
+        db.close()
     }
+
+    private fun row(id: String, category: String, shop: String = shopId) = ProductEntity(
+        id = id, shopId = shop, code = id, name = "Item $id", category = category,
+        purchasePriceMinor = 100L, salesPriceMinor = 150L, quantity = 1, updatedAt = "1000"
+    )
 
     @Test
     fun `default General category is always present and placed first`() {
-        val allCats = deriveAllCategories(
-            categories = listOf("All", "Zebra", "Bakery"),
-            products = emptyList()
+        val result = CatalogRules.managedCategories(
+            categories = listOf("Electronics", "All", "groceries"),
+            products = listOf(Product(category = "Groceries"), Product(category = "Clothing"))
         )
-        assertEquals("General", allCats.first())
-        assertEquals(listOf("General", "Bakery", "Zebra"), allCats)
+        assertEquals(listOf("General", "Clothing", "Electronics", "groceries"), result)
     }
 
     @Test
     fun `empty custom categories are preserved and visible alongside populated categories`() {
-        val customCategories = listOf("General", "Groceries", "CustomEmpty1", "CustomEmpty2")
-        val products = listOf(
-            Product(id = "1", code = "101", name = "Rice", category = "Groceries")
+        val result = CatalogRules.managedCategories(
+            categories = listOf("Stationery"),
+            products = listOf(Product(category = "Groceries"))
         )
-
-        val allCats = deriveAllCategories(customCategories, products)
-        assertTrue("CustomEmpty1 must be present", allCats.contains("CustomEmpty1"))
-        assertTrue("CustomEmpty2 must be present", allCats.contains("CustomEmpty2"))
-        assertTrue("Groceries must be present", allCats.contains("Groceries"))
-        assertEquals(4, allCats.size)
+        assertEquals(listOf("General", "Groceries", "Stationery"), result)
     }
 
     @Test
-    fun `reassignCategory updates all matching products atomically`() {
-        val products = listOf(
-            Product(id = "1", code = "101", name = "Rice", category = "Groceries"),
-            Product(id = "2", code = "102", name = "Oil", category = "Groceries"),
-            Product(id = "3", code = "103", name = "Bulb", category = "Electronics")
-        )
+    fun `renaming updates every product of the category and marks them for sync`() = runBlocking {
+        dao.insertAll(listOf(row("1", "Groceries"), row("2", "groceries"), row("3", "Electronics")))
 
-        val (updated, affectedCount) = reassignProducts(products, oldCategory = "Groceries", newCategory = "Food & Pantry")
-        assertEquals(2, affectedCount)
+        val affected = dao.reassignCategory(shopId, "Groceries", "Food & Pantry", updatedAt = "2000")
 
-        val groceriesLeft = updated.count { it.category == "Groceries" }
-        val foodCount = updated.count { it.category == "Food & Pantry" }
-        val electronicsCount = updated.count { it.category == "Electronics" }
-
-        assertEquals(0, groceriesLeft)
-        assertEquals(2, foodCount)
-        assertEquals(1, electronicsCount)
-    }
-
-    @Test
-    fun `deleting category with products reassigns them to General safely`() {
-        val products = listOf(
-            Product(id = "1", code = "201", name = "T-Shirt", category = "Clothing"),
-            Product(id = "2", code = "202", name = "Jeans", category = "Clothing")
-        )
-
-        val (reassigned, affected) = reassignProducts(products, oldCategory = "Clothing", newCategory = "General")
         assertEquals(2, affected)
-        assertTrue(reassigned.all { it.category == "General" })
+        val byId = listOf("1", "2", "3").associateWith { dao.getProductById(it)!! }
+        assertEquals("Food & Pantry", byId.getValue("1").category)
+        assertEquals("Food & Pantry", byId.getValue("2").category)
+        assertEquals("Electronics", byId.getValue("3").category)
+        assertTrue(byId.getValue("1").isPendingSync)
+        assertFalse(byId.getValue("3").isPendingSync)
     }
 
     @Test
-    fun `deleting empty category affects zero products`() {
-        val products = listOf(
-            Product(id = "1", code = "101", name = "Rice", category = "Groceries")
-        )
+    fun `deleting a category moves its products to General`() = runBlocking {
+        dao.insertAll(listOf(row("1", "Clothing"), row("2", "Clothing")))
 
-        val (reassigned, affected) = reassignProducts(products, oldCategory = "EmptyCategory", newCategory = "General")
-        assertEquals(0, affected)
-        assertEquals(products, reassigned)
+        assertEquals(2, dao.reassignCategory(shopId, "Clothing", "General", updatedAt = "2000"))
+        assertEquals(0, dao.getProductCountForCategory(shopId, "Clothing"))
+        assertEquals(2, dao.getProductCountForCategory(shopId, "General"))
     }
 
     @Test
-    fun `merge detection recognizes when target rename category already exists`() {
-        val existingCategories = listOf("General", "Electronics", "Hardware", "Groceries")
-        val renameTarget = "electronics" // case-insensitive match
+    fun `deleting an empty category changes nothing`() = runBlocking {
+        dao.insertProduct(row("1", "Groceries"))
 
-        val isMerge = existingCategories.any { it.equals(renameTarget.trim(), ignoreCase = true) }
-        assertTrue("Renaming to an existing category must trigger merge detection", isMerge)
+        assertEquals(0, dao.reassignCategory(shopId, "EmptyCategory", "General", updatedAt = "2000"))
+        assertEquals("Groceries", dao.getProductById("1")!!.category)
     }
 
     @Test
-    fun `General category cannot be deleted`() {
-        val categoryToDelete = "General"
-        val canDelete = !categoryToDelete.equals("General", ignoreCase = true)
-        assertFalse("General category must be protected from deletion", canDelete)
+    fun `reassigning only touches the signed-in shop`() = runBlocking {
+        dao.insertAll(listOf(row("1", "Groceries"), row("2", "Groceries", shop = "OTHER_SHOP")))
+
+        assertEquals(1, dao.reassignCategory(shopId, "Groceries", "Food", updatedAt = "2000"))
+        assertEquals("Groceries", dao.getProductById("2")!!.category)
+    }
+
+    @Test
+    fun `renaming onto another existing category is detected as a merge`() {
+        val existing = listOf("General", "Electronics", "Hardware", "Groceries")
+
+        assertTrue(CatalogRules.renameClashes("electronics", oldName = "Hardware", categories = existing))
+        assertFalse("Only changing the letter case is not a merge", CatalogRules.renameClashes("HARDWARE", "Hardware", existing))
+        assertFalse(CatalogRules.renameClashes("Tools", "Hardware", existing))
+        assertFalse(CatalogRules.renameClashes("  ", "Hardware", existing))
     }
 }

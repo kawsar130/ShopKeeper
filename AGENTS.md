@@ -117,7 +117,7 @@ All non-negotiable invariants are machine-enforced by [`ArchitectureInvariantsTe
 When verifying your work, **use these exact targeted commands** (avoid running generic slow tasks like `./gradlew test`):
 
 ```bash
-# 1. Run full unit test suite (88+ tests, ~1-2 seconds)
+# 1. Run the full unit test suite (JVM and Robolectric, including the Room migrations on real SQLite)
 ./gradlew testProdDebugUnitTest
 
 # 2. Verify visual screenshots against golden reference images (Roborazzi)

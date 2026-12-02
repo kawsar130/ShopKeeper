@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.R
+import com.shopkeeper.ui.viewmodel.CatalogRules
 import kotlinx.coroutines.delay
 
 /**
@@ -82,22 +83,12 @@ fun CategoryPickerBottomSheet(
 
     // Filter out "All" or empty categories, sort alphabetically with "General" first
     val cleanCategories = remember(availableCategories, localCreatedCategories) {
-        val list = (availableCategories + localCreatedCategories)
-            .filter { it.isNotBlank() && !it.equals("All", ignoreCase = true) }
-            .distinctBy { it.lowercase() }
-        val sortedNonGeneral = list
-            .filter { !it.equals("General", ignoreCase = true) }
-            .sortedWith(String.CASE_INSENSITIVE_ORDER)
-        listOf("General") + sortedNonGeneral
+        CatalogRules.managedCategories(availableCategories + localCreatedCategories)
     }
 
     // Top 5 quick chips (ensure current selected category is prominently shown and fills 2 balanced rows)
     val topCategories = remember(cleanCategories, selectedCategory) {
-        val top = cleanCategories.take(5).toMutableList()
-        if (selectedCategory.isNotBlank() && !top.any { it.equals(selectedCategory, ignoreCase = true) }) {
-            top.add(0, selectedCategory)
-        }
-        top.distinct().take(5)
+        CatalogRules.pickerTopChips(cleanCategories, selectedCategory)
     }
 
     val remainingCount = (cleanCategories.size - topCategories.size).coerceAtLeast(0)
