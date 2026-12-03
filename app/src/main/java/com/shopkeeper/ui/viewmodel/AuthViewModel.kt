@@ -146,7 +146,7 @@ class AuthViewModel @Inject constructor(
                     authenticateWithFirebaseToken(
                         idToken = googleIdToken.idToken,
                         displayName = googleIdToken.displayName,
-                        email = googleIdToken.id
+                        email = googleIdToken.email
                     )
                 } else {
                     _authState.value = AuthState.Error(
