@@ -1,0 +1,68 @@
+# Modernization plan
+
+This plan makes ShopKeeper consistent and scalable for development by AI agents and humans. It comes from a full audit on 2026-12-04, at commit `7e9543e`.
+
+**Why:** the app was first built by an older agent model. The code is mostly sound, but:
+- the docs describe an app that does not exist;
+- most rules that are called "machine-enforced" are not;
+- there is no single pattern for screens, data or sync that a new feature can copy.
+
+## Files
+
+| File | What it is |
+|---|---|
+| [findings.md](findings.md) | Every problem found, with an ID (`D-03`, `A-07`, …), severity, evidence and the task that fixes it |
+| [target-architecture.md](target-architecture.md) | The end state: doc layout, AGENTS.md outline, screen contract, data layer, modules, guardrails, agent tooling |
+| [phase-0-truth-and-hygiene.md](phase-0-truth-and-hygiene.md) | Correct docs, one gate command, release signing safety, three quick bug fixes |
+| [phase-1-guardrails.md](phase-1-guardrails.md) | Lint, ktlint, detekt, Konsist, Kover, Claude Code settings, agents and skills; fix what they find |
+| [phase-2-ui-contract.md](phase-2-ui-contract.md) | One screen contract, ViewModels per destination, type-safe navigation, design tokens, i18n, accessibility, adaptive |
+| [phase-3-data-layer.md](phase-3-data-layer.md) | Split the repository, one sync engine, typed errors, categories as an entity |
+| [phase-4-modularization.md](phase-4-modularization.md) | `:core:*` and `:feature:*` modules with convention plugins and enforced dependencies |
+| [phase-5-feature-readiness.md](phase-5-feature-readiness.md) | Spec template, definition of done, V2 ideas into specs, close the plan |
+
+## Progress
+
+Update this table in the same PR that ticks the boxes.
+
+| Phase | Tasks | Done | Status | Notes |
+|---|---|---|---|---|
+| 0 Truth and hygiene | 15 | 0 | Not started | |
+| 1 Guardrails | 10 | 0 | Not started | needs Phase 0 |
+| 2 UI contract | 18 | 0 | Not started | needs Phase 1 |
+| 3 Data layer | 12 | 0 | Not started | needs Phase 2; P3-10 and P3-11 are optional |
+| 4 Modularization | 11 | 0 | Not started | needs Phase 3 |
+| 5 Feature readiness | 5 | 0 | Not started | P5-01 and P5-02 can start any time |
+
+## How to work this plan (humans and agents)
+
+1. **Pick the first unticked task** in the lowest unfinished phase. Tasks in later phases rely on earlier ones. The exceptions are noted in each phase file.
+2. **Read the task and the findings it fixes.** The **Fixes** line links to the IDs in [findings.md](findings.md). Check the evidence against the current code first. Line numbers drift, so search by symbol.
+3. **One task per PR**, unless the phase file groups tasks. Use the branch name `modernize/p<phase>-<nn>-<slug>`, for example `modernize/p0-11-release-signing`.
+4. **Moving code and changing behaviour go in separate PRs.** This matters most for sync code (Phase 3).
+5. **Tick the boxes in the same PR:** the task line in the phase checklist, every "Done when" box, and the counts in the Progress table above. Put the PR number after the task line, for example `- [x] P0-11 … (#72)`.
+6. **Gate:** `./gradlew qualityGate` once P0-14 exists. Until then, run `./gradlew testProdDebugUnitTest verifyRoborazziProdDebug lintProdDebug assembleProdRelease`, and `cd firestore-tests && npm test` when rules change.
+7. **If a task turns out wrong or unnecessary,** strike it through and give the reason (`- [ ] ~~P2-17~~ dropped: …`). Do not delete it.
+8. **If you find something new,** add it to findings.md with the next free ID in its category, and add a task to the right phase.
+
+### Prompt to start a task with an agent
+
+```
+Read docs/modernization/README.md, then do task <ID> from docs/modernization/<phase file>.
+Check each finding it fixes against the current code first. Follow AGENTS.md.
+Work on a branch modernize/<...>, keep the PR to this task, tick its boxes and update the
+progress table, and run the gate before saying it is done.
+```
+
+## Severity overview
+
+Counts are from [findings.md](findings.md).
+
+| Category | High | Medium | Low |
+|---|---|---|---|
+| D Documentation | 9 | 6 | 3 |
+| T Agent tooling | 0 | 4 | 1 |
+| G Quality gates | 1 | 4 | 1 |
+| R Release | 1 | 0 | 0 |
+| A Architecture | 6 | 8 | 2 |
+| U UI layer | 4 | 10 | 2 |
+| X Tests | 0 | 1 | 1 |

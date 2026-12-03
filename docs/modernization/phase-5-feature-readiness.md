@@ -1,0 +1,78 @@
+# Phase 5: Feature readiness
+
+**Goal:** a repeatable way to take a feature from idea to merged code with agents, on top of the new structure. After this phase the modernization plan is finished and this folder can be archived.
+
+**Size:** 1–2 days. **Depends on:** Phase 4. Steps P5-01 and P5-02 can be done earlier.
+
+## Checklist
+
+- [ ] P5-01 Feature spec template
+- [ ] P5-02 Definition of done for any feature
+- [ ] P5-03 Turn the V2 ideas into specs, in priority order
+- [ ] P5-04 Run one feature end to end with the new process
+- [ ] P5-05 Close the plan
+
+---
+
+## P5-01 Feature spec template
+
+**Files:** `docs/specs/_template.md`
+
+**Sections**
+- Problem
+- Users and roles: owner, staff, Demo Mode
+- Out of scope
+- UX: screens, states, empty/error/offline, the strings to add
+- Data: entities, Room migration, Firestore paths and rules, sync behaviour and conflicts
+- Money and i18n considerations
+- Acceptance criteria as a checklist
+- Test plan: unit, ViewModel, screenshots, rules, migration
+- Rollout: versionCode, compatibility with older app versions writing to the same shop
+- Open questions
+
+---
+
+## P5-02 Definition of done for any feature
+
+Add this list to AGENTS.md and to the PR template:
+- [ ] The spec is merged, and an ADR exists if a structural decision was made.
+- [ ] The code is in the right feature or core module and follows the screen contract.
+- [ ] Strings are in en, bn and es, and the parity test passes.
+- [ ] There are tests for every new ViewModel action and repository method, the screenshots are recorded, and the rules tests cover every new Firestore path.
+- [ ] Migrations are exported and tested.
+- [ ] `./gradlew qualityGate` passes, and the rules job passes.
+- [ ] CHANGELOG.md is updated, and ROADMAP.md is updated if the feature was listed there.
+- [ ] The relevant `docs/architecture/*` page is updated in the same PR.
+
+---
+
+## P5-03 Turn the V2 ideas into specs, in priority order
+
+**Input:** `docs/archive/V2_COMMERCIAL_ROADMAP_SPEC.md` and `docs/archive/V2_EVOLUTION_SPEC.md` (archived in P0-06).
+
+**Change**
+- For each idea that still matters (CSV import, barcode scanning, stock movement log, sales/cart, staff PIN/roles, customers/ledger, reports), write a one-paragraph summary in ROADMAP.md, then a full spec when it is next.
+- Re-plan the data model against the real schema: v7 after Phase 3, not the archived numbering.
+- Do the stock movement log early. Sales, reports and audits all depend on it.
+
+---
+
+## P5-04 Run one feature end to end with the new process
+
+Pick a small one, such as CSV import or the stock movement log. Then:
+1. Write the spec and have it reviewed.
+2. Plan the work.
+3. Implement it in small PRs, using the playbooks and project agents.
+4. Note every point where an agent needed guidance that was not in the docs, and fix the docs in the same PR.
+
+**Done when**
+- [ ] The feature has shipped.
+- [ ] A short retrospective is added to this file, listing the doc and tooling gaps found and fixed.
+
+---
+
+## P5-05 Close the plan
+
+- [ ] Every checklist in `docs/modernization/` is ticked or explicitly dropped with a reason.
+- [ ] Move `docs/modernization/` to `docs/archive/modernization-2026/`.
+- [ ] Remove the "Current plan" line from AGENTS.md.
