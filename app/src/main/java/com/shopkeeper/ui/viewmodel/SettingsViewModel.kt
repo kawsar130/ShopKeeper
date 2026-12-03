@@ -16,6 +16,7 @@ import com.shopkeeper.data.repository.NothingToExportException
 import com.shopkeeper.data.repository.OfflineException
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
+import com.shopkeeper.ui.util.GoogleSignInErrors
 import com.shopkeeper.ui.util.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -254,7 +255,7 @@ class SettingsViewModel @Inject constructor(
                         _message.emit(UiText.StringResource(R.string.account_delete_reauth_cancelled))
                         return@launch
                     } catch (e: NoCredentialException) {
-                        _message.emit(UiText.StringResource(R.string.auth_error_no_google_account))
+                        _message.emit(GoogleSignInErrors.noCredentialMessage(e.message))
                         return@launch
                     } catch (e: Exception) {
                         _message.emit(UiText.StringResource(R.string.account_delete_reauth_failed, e.message ?: ""))

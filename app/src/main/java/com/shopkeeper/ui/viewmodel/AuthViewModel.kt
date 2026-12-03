@@ -18,6 +18,7 @@ import com.shopkeeper.R
 import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
+import com.shopkeeper.ui.util.GoogleSignInErrors
 import com.shopkeeper.ui.util.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -124,8 +125,10 @@ class AuthViewModel @Inject constructor(
             } catch (e: GetCredentialCancellationException) {
                 _authState.value = AuthState.Idle
             } catch (e: NoCredentialException) {
-                // No Google account on the device: say how to fix it instead of a raw error.
-                _authState.value = AuthState.Error(UiText.StringResource(R.string.auth_error_no_google_account))
+                // Thrown both when the device has no Google account and when Google refuses
+                // this app (package name / SHA-1 not registered): only the message tells them apart.
+                Log.w(TAG, "Google sign-in returned no credential: ${e.message}")
+                _authState.value = AuthState.Error(GoogleSignInErrors.noCredentialMessage(e.message))
             } catch (e: Exception) {
                 _authState.value = AuthState.Error(
                     UiText.StringResource(R.string.auth_error_sign_in_failed, e.localizedMessage ?: e.message ?: "")

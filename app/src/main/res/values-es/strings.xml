@@ -288,4 +288,6 @@
     <string name="staff_add_failed">No se pudo añadir al miembro del personal: %1$s</string>
     <string name="staff_remove_failed">No se pudo quitar al miembro del personal: %1$s</string>
     <string name="auth_error_no_google_account">No hay ninguna cuenta de Google en este dispositivo. Añade una en los Ajustes del teléfono e inténtalo de nuevo.</string>
+    <string name="auth_error_google_rejected_app">Google no aceptó la solicitud de inicio de sesión de esta aplicación. Inténtalo más tarde o contacta con soporte.</string>
+    <string name="auth_error_google_no_usable_account">El inicio de sesión de Google no encontró ninguna cuenta que esta aplicación pueda usar. Si el teléfono no tiene una cuenta de Google, añade una en los Ajustes e inténtalo de nuevo. Si la tiene, puede que Google no haya aceptado la solicitud de inicio de sesión de esta aplicación: inténtalo más tarde o contacta con soporte.</string>
 </resources>
