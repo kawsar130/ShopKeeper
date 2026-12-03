@@ -3,6 +3,8 @@
 > **Project:** ShopKeeper — Enterprise-Grade, Offline-First Retail Inventory & Pricing Assistant for Android  
 > **Target Audience:** All AI coding assistants (Antigravity, Gemini Code Assist, Claude Code, Cursor, Copilot Workspace, OpenAI Codex) and human engineers.
 
+> **Notice (2026-12-04):** parts of this file and of `docs/` are out of date (versions, DB version, sync model, Firestore model, enforcement claims). Until task P0-01 is done, trust code and tests over docs. The audit and the checklist-based plan are in [`docs/modernization/README.md`](docs/modernization/README.md); known wrong statements are listed in [`docs/modernization/findings.md`](docs/modernization/findings.md) (category D).
+
 ---
 
 ## 📌 Project Architecture & Tech Stack

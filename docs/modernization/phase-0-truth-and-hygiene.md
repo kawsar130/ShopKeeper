@@ -1,0 +1,313 @@
+# Phase 0: Truth and hygiene
+
+**Goal:** an agent that reads the docs gets correct facts and one command to verify its work. The three cheap, user-facing bugs are fixed, and a release can no longer be signed with the debug key.
+
+**Size:** 1–2 days. **Prerequisites:** none. **Ends with:** every D-, T-05, R-01, U-01 and U-02 finding listed below is closed.
+
+## Checklist
+
+- [ ] P0-01 Rewrite AGENTS.md as the single accurate entry point
+- [ ] P0-02 Turn CLAUDE.md, .cursorrules and copilot-instructions into pointers
+- [ ] P0-03 Replace docs/ARCHITECTURE.md with accurate architecture docs
+- [ ] P0-04 Trim README.md and CONTRIBUTING.md
+- [ ] P0-05 Correct the ADRs
+- [ ] P0-06 Archive planning docs and rewrite ROADMAP.md
+- [ ] P0-07 Fix CI_CD_WORKFLOW.md, SECURITY.md and the PR template
+- [ ] P0-08 Remove emoji, LaTeX and unverifiable claims from the remaining docs
+- [ ] P0-09 Prune `.agents/`
+- [ ] P0-10 Remove stale worktrees and merged branches
+- [ ] P0-11 Fail the release build when signing secrets are missing
+- [ ] P0-12 Give snackbar messages a typed severity
+- [ ] P0-13 Fix the `SpecCodeInputRow` expanded state
+- [ ] P0-14 Add one `qualityGate` command and use it everywhere
+- [ ] P0-15 Write the stable reference docs and the first playbooks
+
+Suggested PR grouping:
+- PR A: P0-11
+- PR B: P0-12 and P0-13
+- PR C: P0-14
+- PR D: P0-01, P0-02, P0-03, P0-04, P0-05, P0-07, P0-08
+- PR E: P0-06
+- PR F: P0-15
+- No PR: P0-09 and P0-10 are local cleanup.
+
+
+---
+
+## P0-01 Rewrite AGENTS.md as the single accurate entry point
+
+**Fixes:** D-01, D-02, D-04, D-08, D-10, D-12, D-13, D-16
+**Files:** `AGENTS.md`
+
+**Change.** Rewrite AGENTS.md to the outline in [target-architecture.md §3](target-architecture.md#3-agentsmd-outline-phase-0). Specifically:
+- Delete the version list. Link to `gradle/libs.versions.toml` and `app/build.gradle.kts`.
+- Each rule gets three lines: the rule, why, and **Enforced by:**. Use the real test name, or write "review only (check planned in P1-04)". Do not claim enforcement that does not exist.
+- Describe the screen pattern as it is today (ViewModels exposing StateFlows, screens collecting them) and link to the target contract as "in progress, Phase 2". Do not mention MVI or `UiEvent`.
+- Invariant 2: ViewModels emit `UiText.StringResource` only. `DynamicString` is not allowed, which matches the existing test.
+- Remove `SyncStatus.PENDING_SYNC`. Describe sync as: rows have `isPendingSync`; `ProductRepository` pushes in transactions of 200 with stock deltas; `SyncWorker` retries. Link to `docs/architecture/data-and-sync.md`.
+- Commands: `./gradlew qualityGate` first (from P0-14), then the targeted tasks. Mark `android describe`/`android run` as needing the optional `android` CLI, or remove them.
+- Add a "Trust order" line: code > tests > AGENTS.md > other docs.
+- Add a "Current plan" line linking to `docs/modernization/README.md`.
+- Remove the notice block added on 2026-12-04, because the facts are now correct.
+
+**Done when**
+- [ ] AGENTS.md is 150 lines or fewer.
+- [ ] It has no emoji, no LaTeX and no version numbers.
+- [ ] Every rule has an "Enforced by" line, and each test name in it exists (`grep -n "fun \`" app/src/test/java/com/shopkeeper/architecture/*.kt`).
+- [ ] Every path in it exists (check with the script in **Verify**).
+
+**Verify**
+```bash
+grep -oE '\(([a-zA-Z0-9_./-]+\.(kt|md|kts|toml|yml|rules))\)' AGENTS.md | tr -d '()' | while read p; do [ -e "$p" ] || echo "MISSING $p"; done
+```
+
+---
+
+## P0-02 Turn CLAUDE.md, .cursorrules and copilot-instructions into pointers
+
+**Fixes:** D-10, T-05
+**Files:** `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`
+
+**Change**
+- `CLAUDE.md`: first line `@AGENTS.md` (Claude Code imports it), then only what is specific to Claude Code. For example: use `./gradlew qualityGate` before saying work is done, and where the project skills and agents live (after P1-09 and P1-10).
+- `.cursorrules` and `copilot-instructions.md`: one line saying "Read AGENTS.md; it is the only source of project rules."
+
+**Done when**
+- [ ] None of the three files repeats a rule that is in AGENTS.md.
+
+---
+
+## P0-03 Replace docs/ARCHITECTURE.md with accurate architecture docs
+
+**Fixes:** D-02, D-03, D-05, D-06, D-07
+**Files:** new `docs/architecture/overview.md`, `docs/architecture/data-and-sync.md`, `docs/architecture/firestore-schema.md`; delete `docs/ARCHITECTURE.md`, or turn it into a one-line link to `docs/architecture/overview.md`.
+
+**Change**
+- **`overview.md`:** describe the package layout as it is. Include:
+  - The DI modules and what each provides.
+  - The 3 activity-scoped ViewModels, labelled "current state; see Phase 2".
+  - Flavors and build types as they actually are: LeakCanary in both debug variants, and Crashlytics in all variants with mapping upload off.
+- **`data-and-sync.md`:** write this from `ProductRepository`, `ProductDao` and `FirestoreService`. Cover:
+  - Shop scoping (`shopId`, `claimUnownedProducts`).
+  - `isPendingSync`, plus `isDeleted`/`isDeletedLocally` tombstones.
+  - `serverQuantity` + `quantityDelta` and how `confirmDeltaPush`/`confirmAbsolutePush`/`rebaseStock` work.
+  - The transaction chunk of 200.
+  - The conflated snapshot channel under `syncMutex`.
+  - `prepareForLogout`, demo shops (`DEMO*` ids, local only) and `SyncWorker` retry.
+  - The `SyncStatus` states and what triggers each.
+  - A sequence diagram that uses only real method names.
+- **`firestore-schema.md`:** cover `shops/{shopId}` fields (name, currency, ownerUid, ownerEmail, collaborators[]) and `shops/{shopId}/products/{productId}` fields, including the legacy major-unit price fields and why they are still written. For each operation, say who may do it, matching `firestore.rules`. Link to `firestore-tests/rules.test.mjs`.
+
+**Done when**
+- [ ] Every class, method and field named in the three docs exists. Check with `grep -rn "<name>" app/src/main firestore.rules`.
+- [ ] There are no "<10ms" style claims.
+
+---
+
+## P0-04 Trim README.md and CONTRIBUTING.md
+
+**Fixes:** D-01, D-08, D-17
+**Files:** `README.md`, `CONTRIBUTING.md`
+
+**Change**
+- README: what the app does, screenshots (taken from the Roborazzi goldens), build prerequisites (JDK 21, Android SDK 37), how to build and run the `dev` flavor, and links to AGENTS.md and `docs/`.
+- Remove the version badges, the file tree, the flavor table and the test count.
+- CONTRIBUTING: keep branching, commit style (Conventional Commits), the PR flow and `./scripts/setup-git-hooks.sh`. Replace the copied rules and commands with links to AGENTS.md.
+
+**Done when**
+- [ ] Neither file contains a library version, test count or file tree.
+
+---
+
+## P0-05 Correct the ADRs
+
+**Fixes:** D-04, D-05, D-12
+**Files:** `docs/adr/*`
+
+**Change**
+- Add `0006-product-sync-transactions-with-stock-deltas.md`: the decision made in #58 (transactions of 200, stock pushed as deltas, conditional write-backs). Mark ADR-0003 **Superseded by ADR-0006**.
+- ADR-0002: replace "Enforced at compile-time" with the real checks (the money tests in the architecture test).
+- ADR-0004: set status to **Accepted, partially implemented**. Note that the single-UiState/`UiEvent` part is not in the code and is planned in Phase 2 (ADR-0007).
+- Update `docs/adr/README.md`: an index table with status, and a note that new ADRs use `docs/adr/_template.md` (create it with Context, Decision, Consequences, Enforced by).
+
+**Done when**
+- [ ] No ADR claims a mechanism that does not exist.
+
+---
+
+## P0-06 Archive planning docs and rewrite ROADMAP.md
+
+**Fixes:** D-11, D-16
+**Files:** `docs/sprints/*`, `docs/V2_EVOLUTION_SPEC.md`, `docs/V2_COMMERCIAL_ROADMAP_SPEC.md`, `docs/reports/*`, `ROADMAP.md`
+
+**Change**
+- `git mv` the files into `docs/archive/`. Add one line at the top of each: `> Archived 2026-12-xx. Historical record; not current. See ROADMAP.md.`
+- Delete `docs/sprints/PULL_REQUEST_TEMPLATE.md`; `.github/pull_request_template.md` is the only one.
+- Rewrite ROADMAP.md as three lists, one line per item, each linking to a spec or ADR when one exists:
+  - **Shipped:** the 1.1.0 features.
+  - **In progress:** this modernization plan.
+  - **Next:** the V2 ideas that still stand, such as CSV import, barcode scan, sales/stock log and staff PIN, each marked "needs spec".
+- Remove absolute `file:///Users/...` paths wherever they appear.
+
+**Done when**
+- [ ] `docs/` contains no plan with dates that have passed outside `docs/archive/`.
+- [ ] `grep -rn "file:///" docs README.md AGENTS.md` returns nothing.
+
+---
+
+## P0-07 Fix CI_CD_WORKFLOW.md, SECURITY.md and the PR template
+
+**Fixes:** D-09, D-16, D-17, D-18
+**Files:** `docs/CI_CD_WORKFLOW.md` (move to `docs/architecture/release.md` + `CONTRIBUTING.md`), `SECURITY.md`, `.github/pull_request_template.md`
+
+**Change**
+- Describe exactly what `ci.yml`, `release.yml`, `codeql.yml` and `dependabot.yml` do: the steps, the Roborazzi verify, the aapt2 web-client-id check and the rules job.
+- Remove the preview-sidecar `curl` and the test counts.
+- SECURITY.md: supported version 1.1.x.
+- PR template: one checkbox, "`./gradlew qualityGate` passes", plus a short rules checklist that links to AGENTS.md instead of copying it.
+
+**Done when**
+- [ ] Every command in these files exists (run each with `--dry-run`, or check `./gradlew tasks --all | grep <task>`).
+
+---
+
+## P0-08 Remove emoji, LaTeX and unverifiable claims from the remaining docs
+
+**Fixes:** D-14
+**Files:** all non-archived `*.md`
+
+**Verify**
+```bash
+grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]|\$\\|sub-10ms|<10ms|Enterprise' --include=*.md . | grep -v docs/archive | grep -v .claude/
+```
+- [ ] The command returns nothing.
+
+---
+
+## P0-09 Prune `.agents/`
+
+**Fixes:** T-01, T-02, D-16
+**Files:** `.agents/` (untracked, so this is local only)
+
+**Change**
+- Delete `.agents/agents/` (generic web personas). P1-09 replaces them with Android-specific agents in `.claude/agents/`.
+- Delete `.agents/skills/`. The same Google Android skills are already installed at user level, so nothing is lost.
+- If any skill must be pinned for this project, copy it into `.claude/skills/` and list it in AGENTS.md. Candidates: `edge-to-edge`, `adaptive`, `jetpack-compose-performance`, `testing-setup`, `r8-analyzer`, `play-policy-insights`.
+- Add `.agents/` to `.gitignore` if any tool keeps recreating it.
+
+**Done when**
+- [ ] `.agents/` is gone, or ignored and empty.
+
+---
+
+## P0-10 Remove stale worktrees and merged branches
+
+**Fixes:** T-04
+
+**Change**
+1. For each worktree, check for uncommitted or unpushed work first: `git -C .claude/worktrees/<name> status --short` and `git log main..<branch> --oneline`.
+2. Remove the worktree: `git worktree remove .claude/worktrees/<name>`, then `git worktree prune`.
+3. For local branches whose PR is merged (check with `gh pr list --state merged --head <branch>`), delete them with `git branch -D <branch>`.
+
+**Done when**
+- [ ] `git worktree list` shows only the main checkout.
+- [ ] `git branch` shows only `main` and active work.
+
+---
+
+## P0-11 Fail the release build when signing secrets are missing
+
+**Fixes:** R-01
+**Files:** `app/build.gradle.kts`, `.github/workflows/release.yml`
+
+**Change**
+- Keep the debug-key fallback for local builds and CI builds, which run `assembleProdRelease` to check R8.
+- When a Gradle property `-PrequireReleaseSigning=true` is set and any of the four values is missing, throw `GradleException("Release signing secrets missing: <names>")`.
+- `release.yml` passes `-PrequireReleaseSigning=true`.
+- Optionally, add a step after the build that checks the signing certificate is not the debug certificate (`apksigner verify --print-certs`, compared with the known debug SHA-256).
+
+**Done when**
+- [ ] Without secrets, `./gradlew assembleProdRelease -PrequireReleaseSigning=true` fails with that message.
+- [ ] Without the flag, `./gradlew assembleProdRelease` still succeeds.
+
+---
+
+## P0-12 Give snackbar messages a typed severity
+
+**Fixes:** U-01
+**Files:** `ui/util/UiText.kt` (add `UserMessage`), `ProductViewModel`, `SettingsViewModel`, `MainActivity.ShopSnackbarHost`, the screens that collect the message flows
+
+**Change**
+- Add `data class UserMessage(val text: UiText, val kind: Kind) { enum class Kind { Success, Error, Info } }`.
+- Change `toastMessage` and `message` to `Flow<UserMessage>`. Each emit site chooses the kind.
+- Pass the kind to the snackbar through a custom `SnackbarVisuals` implementation.
+- `ShopSnackbarHost` reads the kind; delete the word matching.
+- Use theme colors (or the success token added in P1-05) for the icon tint.
+
+**Done when**
+- [ ] `ShopSnackbarHost` contains no `contains(`.
+- [ ] A unit test asserts that a failed save emits `Kind.Error`.
+- [ ] A Roborazzi test covers an error snackbar in `bn`.
+
+**Verify:** `./gradlew testProdDebugUnitTest verifyRoborazziProdDebug` (re-record only the new golden).
+
+---
+
+## P0-13 Fix the `SpecCodeInputRow` expanded state
+
+**Fixes:** U-02
+**Files:** `ui/screens/components/SpecCodeInputRow.kt`
+
+**Change.** Do not key `rememberSaveable` on `code`. Initialise it once with `rememberSaveable { mutableStateOf(code.isNotEmpty()) }`, and collapse it only through an explicit user action.
+
+**Done when**
+- [ ] Typing, then clearing the text keeps the field expanded.
+- [ ] A Compose UI test (Robolectric) covers this.
+
+---
+
+## P0-14 Add one `qualityGate` command and use it everywhere
+
+**Fixes:** D-09, D-17, G-05, G-06
+**Files:** `app/build.gradle.kts` or the root `build.gradle.kts`, `.githooks/pre-push`, `.github/workflows/ci.yml`, AGENTS.md, CONTRIBUTING.md
+
+**Change**
+- Register a root task `qualityGate` that depends on `:app:testProdDebugUnitTest`, `:app:verifyRoborazziProdDebug`, `:app:lintProdDebug` and `:app:assembleProdRelease`. Later phases add to it: Spotless, detekt, Kover.
+- Add a lighter `quickCheck` task (unit tests + lint) for the pre-push hook if the full gate is too slow locally.
+- Measure both and write the times in CONTRIBUTING.md.
+- `ci.yml` runs `./gradlew qualityGate` in one step and keeps the aapt2 check and the rules job.
+- Remove the hardcoded "25 tests" from `pre-push`.
+- Document only `qualityGate` and `quickCheck` as the gates.
+
+**Done when**
+- [ ] `./gradlew qualityGate` passes locally and in CI.
+- [ ] No doc lists a different gate.
+
+---
+
+## P0-15 Write the stable reference docs and the first playbooks
+
+**Fixes:** D-15
+**Files:** `docs/architecture/testing.md`, `i18n.md`, `release.md`, `glossary.md`, `design-system.md`; `docs/playbooks/add-a-product-field.md`, `add-a-string.md`, `add-a-room-migration.md`, `record-screenshots.md`
+
+**Content each must have**
+- **`testing.md`**:
+  - The test types and folders: `src/test`, `src/sharedTest` (runs both on the JVM and on a device), `firestore-tests/`.
+  - Robolectric + Roborazzi setup, and where goldens live (`app/src/test/snapshots/images`).
+  - When to record and when to verify.
+  - `FakeCloud`, and how to write a repository test.
+  - The naming convention for tests.
+- **`i18n.md`**:
+  - The locales (en, bn, es) and the parity test.
+  - Plurals vs format args.
+  - Never concatenate strings.
+  - How money, numbers and dates are formatted, and the current gaps (link U-10).
+- **`release.md`**: versionCode/versionName bump, tag format `vX.Y.Z`, the secrets the release workflow needs, the `requireReleaseSigning` flag, and how to check the signature.
+- **`glossary.md`**: minor units, Buying Price / Selling Price (and the code names `purchasePriceMinor`/`salesPriceMinor` until P3-09), spec code, low-stock threshold, Demo Mode, owner/collaborator, shop scoping, tombstone, pending sync, stock delta.
+- **`design-system.md`**: the existing tokens and Shop* components, `ShopMotion` and its depth levels, and when to add a component instead of a one-off.
+- **Playbooks**: written as numbered checklists, each ending with the verify command.
+  - `add-a-product-field.md`: entity field → migration + schema export + migration test → domain model → `toFirestoreMap`/mapper → `firestore.rules` + `rules.test.mjs` + `FirestoreRulesSchemaTest` → form UI → strings in en/bn/es → screenshots → CHANGELOG.
+
+**Done when**
+- [ ] Each file exists and is linked from AGENTS.md.
+- [ ] A dry run of `add-a-product-field.md` against an imaginary field touches every file it lists, with none missing.

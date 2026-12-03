@@ -1,0 +1,226 @@
+# Phase 1: Guardrails
+
+**Goal:** every rule in AGENTS.md fails the build when it is broken, and the violations that exist today are fixed. Agents then get feedback from tools instead of relying on review.
+
+**Size:** 2–3 days. **Depends on:** Phase 0 (P0-14 `qualityGate`). **Ends with:** G-01 to G-06, T-02, T-03, A-08 (Context part) and A-10 (Context part) closed; U-06 and U-07 partly closed.
+
+## Checklist
+
+- [ ] P1-01 Configure Android Lint strictly
+- [ ] P1-02 Add ktlint through Spotless and format once
+- [ ] P1-03 Add detekt with the Compose rules
+- [ ] P1-04 Replace the grep architecture test with Konsist rules
+- [ ] P1-05 Fix the violations the new rules find
+- [ ] P1-06 Add Kover coverage with a floor
+- [ ] P1-07 Wire every check into `qualityGate` and the hook
+- [ ] P1-08 Add `.claude/settings.json` (permissions and format hook)
+- [ ] P1-09 Add project agents in `.claude/agents/`
+- [ ] P1-10 Add project skills in `.claude/skills/`
+
+Order:
+1. P1-02 goes first, as a formatting-only PR, so later diffs stay readable.
+2. Then P1-01, P1-03 and P1-04 add each check with a baseline.
+3. P1-05 removes baseline entries.
+4. P1-06 to P1-10 can go in any order.
+
+---
+
+## P1-01 Configure Android Lint strictly
+
+**Fixes:** G-02
+**Files:** `app/build.gradle.kts`, new `app/lint-baseline.xml`
+
+**Change**
+```kotlin
+lint {
+    warningsAsErrors = true
+    abortOnError = true
+    checkDependencies = true
+    baseline = file("lint-baseline.xml")
+    // Turn on checks that are off by default and matter here
+    enable += setOf("UnusedResources", "MissingTranslation", "StringFormatInvalid")
+}
+```
+Create the baseline with `./gradlew updateLintBaselineProdDebug`. From then on, lint fails only on new issues.
+
+**Done when**
+- [ ] `./gradlew lintProdDebug` passes.
+- [ ] A new hardcoded `Text("x")` in a View or XML, or an unused string, fails lint.
+- [ ] `lint-baseline.xml` is committed, and its entry count is written in the PR description so later PRs can shrink it.
+
+---
+
+## P1-02 Add ktlint through Spotless and format once
+
+**Fixes:** G-03
+**Files:** root `build.gradle.kts`, `gradle/libs.versions.toml`, `.editorconfig`
+
+**Change**
+- Apply `com.diffplug.spotless` with `ktlint()` for `**/*.kt` and `**/*.kts`, using the ktlint Compose rules so `@Composable` function names are allowed.
+- Run `./gradlew spotlessApply` once, in a commit that does nothing else.
+- Add that commit to a new `.git-blame-ignore-revs` file.
+
+**Done when**
+- [ ] `./gradlew spotlessCheck` passes.
+- [ ] The formatting commit appears in `.git-blame-ignore-revs`.
+
+---
+
+## P1-03 Add detekt with the Compose rules
+
+**Fixes:** G-03, and starts on U-13
+**Files:** root `build.gradle.kts`, `config/detekt/detekt.yml`, `config/detekt/baseline.xml`
+
+**Change**
+- Add `io.gitlab.arturbosch.detekt` with `detektPlugins("io.nlopez.compose.rules:detekt:<latest>")`.
+- Start from the default config, and set these rules:
+  - `LongMethod` at 80
+  - `LargeClass` at 400 lines
+  - `LongParameterList`, with functions 8 and constructors 10
+  - `TooManyFunctions`
+  - `MagicNumber`, off for Compose dp/sp values in `ui/theme` only
+- Turn on the Compose rules: `ModifierMissing`, `ModifierReused`, `UnstableCollections`, `ViewModelForwarding`, `ViewModelInjection`, `RememberMissing`, `MutableParams`, `ComposableParamOrder`.
+- Generate a baseline with `./gradlew detektBaseline`.
+
+**Done when**
+- [ ] `./gradlew detekt` passes with the baseline.
+- [ ] A new 900-line screen, or a new composable that takes a ViewModel parameter below the route level, fails.
+
+---
+
+## P1-04 Replace the grep architecture test with Konsist rules
+
+**Fixes:** G-01, D-12
+**Files:** `app/src/test/java/com/shopkeeper/architecture/ArchitectureRulesTest.kt` (new), delete or shrink `ArchitectureInvariantsTest.kt`, `gradle/libs.versions.toml`
+
+**Change.** Add `com.lemonappdev:konsist` as a test dependency. Each AGENTS.md rule becomes one test, named after the rule. Keep the locale-parity test as it is, because it reads XML, not Kotlin.
+
+| Test | Rule |
+|---|---|
+| `view models do not import android content Context` | no `android.content.*` import in classes ending with `ViewModel` |
+| `view models do not import firebase` | no `com.google.firebase.*` in `..ui..` |
+| `only data layer imports firebase` | `com.google.firebase.*` only in `..data..` and `..di..` |
+| `view models expose no mutable state` | no public `MutableStateFlow`/`MutableSharedFlow` properties in ViewModels |
+| `view model functions take no callbacks` | no public ViewModel function parameter of function type (Phase 2 removes the last ones; start with a list of allowed exceptions) |
+| `ui uses theme tokens not raw colors` | no import of `com.shopkeeper.ui.theme.*Color*/Red*/Green*/Amber*` outside `ui.theme`; no `Color(0x` call outside `ui.theme` |
+| `dialogs go through ShopDialog` | no import of `androidx.compose.ui.window.Dialog` or `androidx.compose.material3.AlertDialog` outside `ShopDialog.kt` |
+| `text fields go through ShopTextField` | no `OutlinedTextField(`/`TextField(` call outside `ui/screens/components` (allowed exceptions listed in the test) |
+| `money is never floating point` | no property or parameter whose name contains `price`, `minor`, `amount` or `value` (case-insensitive) is typed `Double`/`Float` in `..data..`, `..ui..` |
+| `room entities have no floating point columns` | existing rule, ported |
+| `view models emit only string resources` | no `UiText.DynamicString(` in `..viewmodel..` (existing rule, ported) |
+| `lazy list items animate` | every `items(`/`itemsIndexed(` lambda inside `ui` contains `animateItem` (text-based within Konsist's file API; allowed exceptions listed) |
+
+Allowed exceptions live in one `knownViolations` list per test. The list holds file names and links to the task that removes each one. The test fails if an exception is no longer needed, so the list only shrinks.
+
+**Done when**
+- [ ] Every rule in AGENTS.md has a test or lint/detekt rule, and the AGENTS.md "Enforced by" lines name them.
+- [ ] `ArchitectureInvariantsTest` contains only checks that Konsist cannot express, or is deleted.
+
+---
+
+## P1-05 Fix the violations the new rules find
+
+**Fixes:** G-01 (a, b, c), A-08 (Context), A-10 (Context), U-06 (color tokens), U-07 (Dialog)
+
+**Change**
+1. **Success and warning colors.** Add `ShopExtendedColors(success, onSuccess, successContainer, onSuccessContainer, warning, …)`, provided through `LocalShopColors` in `ShopKeeperTheme` with light and dark values, and read through `MaterialTheme.shopColors`. Replace every `Green*` import and `isSystemInDarkTheme()` colour switch in `MainActivity`, `ProductCard`, `SyncStatusIndicator` and `SettingsScreen`.
+2. **Raw dialogs.** Extend `ShopDialog` with a full-width form variant (title, scrollable content, confirm and dismiss slots, `DialogProperties(usePlatformDefaultWidth = false)`). Move `AddEditProductDialog`, the currency picker and the delete-account dialog onto it.
+3. **Context in `AuthViewModel`.**
+   - Add a UI-side `GoogleSignInLauncher` (a composable helper, or a class created with the Activity) that calls `CredentialManager.getCredential(activity, request)` and returns a sealed `GoogleSignInResult`.
+   - The ViewModel gets `onGoogleSignInResult(result)` and does the Firebase exchange.
+   - Read `default_web_client_id` in the launcher, not in the ViewModel.
+4. **Context in `SettingsViewModel`.**
+   - Re-authentication needs the Activity. Do the re-authentication in the UI with the same launcher pattern, then call `viewModel.onDeleteAccountConfirmed(reauthResult)`.
+   - Change `AccountReauthenticator` so it takes the credential result instead of `Context`.
+5. **Remove the fixed items.** Take them off the `knownViolations` lists and the detekt and lint baselines.
+
+**Done when**
+- [ ] The Konsist tests pass with no exceptions for colors, dialogs or Context.
+- [ ] The Roborazzi goldens change only where colors intentionally changed, and those are re-recorded in the same PR.
+- [ ] Sign-in and account deletion still work on a device (dev flavor, real Google account). Record this manual check in the PR.
+
+---
+
+## P1-06 Add Kover coverage with a floor
+
+**Fixes:** G-04
+**Files:** root and app build files
+
+**Change**
+- Apply `org.jetbrains.kotlinx.kover`.
+- Exclude generated code (Hilt, Room `_Impl`, `ComposableSingletons`, `BuildConfig`) and `ui.theme`.
+- Measure the current line coverage of `com.shopkeeper.data.*` and `com.shopkeeper.ui.viewmodel.*`.
+- Set `koverVerify` minimums at that measured value rounded down, so the floor ratchets and never drops.
+
+**Done when**
+- [ ] `./gradlew koverVerifyProdDebug` (or the variant task Kover creates) passes and is part of `qualityGate`.
+
+---
+
+## P1-07 Wire every check into `qualityGate` and the hook
+
+**Fixes:** G-05
+**Files:** root build file, `.githooks/pre-push`, `.github/workflows/ci.yml`, `release.yml`
+
+**Change**
+- `qualityGate` = `spotlessCheck` + `detekt` + unit tests + Konsist (part of the unit tests) + `verifyRoborazziProdDebug` + `lintProdDebug` + Kover verify + `assembleProdRelease`.
+- `quickCheck` = `spotlessCheck` + `detekt` + unit tests.
+- The pre-push hook runs `quickCheck`.
+- `release.yml` runs `qualityGate` before building.
+- Make the Firestore rules job a required status check alongside `qualityGate`. This is done in GitHub branch protection; write it in `docs/architecture/release.md`.
+
+**Done when**
+- [ ] One command locally (`./gradlew qualityGate`) matches what CI runs.
+
+---
+
+## P1-08 Add `.claude/settings.json` (permissions and format hook)
+
+**Fixes:** T-03
+**Files:** `.claude/settings.json`, committed; personal overrides go in `.claude/settings.local.json`, which is git-ignored.
+
+**Change**
+- **Allow without prompting:**
+  - `./gradlew qualityGate`, `quickCheck`, `testProdDebugUnitTest`, `lintProdDebug`, `verifyRoborazziProdDebug`, `recordRoborazziProdDebug`, `spotlessApply`, `detekt`, `assembleDevDebug`
+  - `git status`, `git diff`, `git log`
+  - `cd firestore-tests && npm test`
+- **Ask first:** anything touching `firestore.rules` deploys, release tasks, `git push`.
+- **Hook:**
+  - A `PostToolUse` hook on `Edit|Write` for `*.kt` that formats only the edited file with the ktlint CLI. If ktlint is not installed, it skips silently.
+  - Keep it under about 2 seconds; drop it if it is slower.
+- **Hook:** a `PreToolUse` guard that blocks edits to `app/schemas/*.json` and `app/src/main/generated/**`. Those files are generated by tools, never edited by hand.
+
+**Done when**
+- [ ] A new Claude Code session in the repo runs the gate commands without permission prompts.
+- [ ] Editing a `.kt` file leaves it formatted.
+
+---
+
+## P1-09 Add project agents in `.claude/agents/`
+
+**Fixes:** T-02, T-03
+
+**Agents** (each under 80 lines, pointing to AGENTS.md and the playbooks instead of copying them):
+- **`android-reviewer.md`:** reviews a diff against the AGENTS.md rules, the screen contract (once Phase 2 starts), money/i18n/accessibility, and whether tests and screenshots were updated. It reports findings with file:line and the rule broken.
+- **`test-writer.md`:** writes ViewModel tests (Turbine, `MainDispatcherRule`), repository tests (with `FakeCloud`, later the `:core:testing` fakes), and Compose interaction tests, following `docs/architecture/testing.md`.
+- **`migration-reviewer.md`:** for any change to entities, `firestore.rules` or `toFirestoreMap`, it checks the migration, the exported schema, the migration test, the rules, the rules tests and `FirestoreRulesSchemaTest` together.
+
+**Done when**
+- [ ] The three files exist and AGENTS.md lists them.
+
+---
+
+## P1-10 Add project skills in `.claude/skills/`
+
+**Fixes:** T-03
+
+**Skills**, each a `SKILL.md` that says when to use it and then follows the matching playbook from P0-15:
+- `add-product-field`
+- `room-migration`
+- `record-screenshots`
+- `release`
+
+`add-screen` comes in P2-16.
+
+**Done when**
+- [ ] Each skill links to its playbook and contains no steps of its own that differ from it.
