@@ -1,6 +1,5 @@
 package com.shopkeeper.data.auth
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -9,6 +8,7 @@ import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import com.shopkeeper.R
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -24,13 +24,11 @@ interface AccountReauthenticator {
 /** Re-authenticates with the user's Google account through Credential Manager. */
 class GoogleAccountReauthenticator : AccountReauthenticator {
 
-    // Looked up by name like AuthViewModel does: the resource is generated from
-    // google-services.json, which builds without Firebase config (CI) do not have.
-    @SuppressLint("DiscouragedApi")
     override suspend fun reauthenticate(context: Context, user: FirebaseUser) {
-        val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
-        val serverClientId = if (resId != 0) context.getString(resId) else null
-        check(!serverClientId.isNullOrBlank()) { "default_web_client_id is not configured" }
+        // Referenced directly (generated from google-services.json), so the release resource
+        // shrinker keeps it; a lookup by name was stripped from release builds.
+        val serverClientId = context.getString(R.string.default_web_client_id)
+        check(serverClientId.isNotBlank()) { "default_web_client_id is not configured" }
 
         val googleIdOption = GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(true)
