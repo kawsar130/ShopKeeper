@@ -285,4 +285,6 @@
     <string name="staff_add_failed">কর্মী যোগ করা যায়নি: %1$s</string>
     <string name="staff_remove_failed">কর্মী সরানো যায়নি: %1$s</string>
     <string name="auth_error_no_google_account">এই ডিভাইসে কোনো Google অ্যাকাউন্ট নেই। ফোনের সেটিংসে একটি যোগ করে আবার চেষ্টা করুন।</string>
+    <string name="auth_error_google_rejected_app">Google এই অ্যাপের সাইন-ইন অনুরোধ গ্রহণ করেনি। পরে আবার চেষ্টা করুন অথবা সাপোর্টে যোগাযোগ করুন।</string>
+    <string name="auth_error_google_no_usable_account">Google সাইন-ইন এই অ্যাপের জন্য ব্যবহারযোগ্য কোনো অ্যাকাউন্ট পায়নি। ফোনে Google অ্যাকাউন্ট না থাকলে সেটিংসে একটি যোগ করে আবার চেষ্টা করুন। অ্যাকাউন্ট থাকলে Google হয়তো এই অ্যাপের সাইন-ইন অনুরোধ গ্রহণ করেনি: পরে আবার চেষ্টা করুন অথবা সাপোর্টে যোগাযোগ করুন।</string>
 </resources>

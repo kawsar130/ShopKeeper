@@ -2,6 +2,7 @@ package com.shopkeeper.ui.viewmodel
 
 import android.content.Context
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
@@ -160,7 +161,20 @@ class AccountDeletionTest {
     }
 
     @Test
-    fun `failed cloud deletion stops before the account is deleted`() = runTest(dispatcher) {
+    fun `Google refusing the app is not reported as a missing account`() = runTest(dispatcher) {
+        coEvery { reauthenticator.reauthenticate(any(), any()) } throws NoCredentialException(
+            "During begin sign in, failure response from one tap: 10: [28444] Developer console is not set up correctly."
+        )
+
+        val (succeeded, messages) = delete(viewModel())
+
+        assertFalse(succeeded)
+        assertEquals(listOf(R.string.auth_error_google_rejected_app), messages)
+        coVerify(exactly = 0) { repository.deleteShopInCloud(any()) }
+    }
+
+    @Test
+    fun `failed cloud deletion stops before the account is deleted`()= runTest(dispatcher) {
         coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.failure(IllegalStateException("denied"))
 
         val (succeeded, messages) = delete(viewModel())
