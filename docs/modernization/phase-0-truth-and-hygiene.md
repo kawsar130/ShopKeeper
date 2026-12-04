@@ -16,7 +16,7 @@
 - [ ] P0-08 Remove emoji, LaTeX and unverifiable claims from the remaining docs
 - [ ] P0-09 Prune `.agents/`
 - [ ] P0-10 Remove stale worktrees and merged branches
-- [ ] P0-11 Fail the release build when signing secrets are missing
+- [x] P0-11 Fail the release build when signing secrets are missing
 - [ ] P0-12 Give snackbar messages a typed severity
 - [ ] P0-13 Fix the `SpecCodeInputRow` expanded state
 - [ ] P0-14 Add one `qualityGate` command and use it everywhere
@@ -227,8 +227,21 @@ grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]|\$\\|sub-10ms|<10ms|Enterprise
 - Optionally, add a step after the build that checks the signing certificate is not the debug certificate (`apksigner verify --print-certs`, compared with the known debug SHA-256).
 
 **Done when**
-- [ ] Without secrets, `./gradlew assembleProdRelease -PrequireReleaseSigning=true` fails with that message.
-- [ ] Without the flag, `./gradlew assembleProdRelease` still succeeds.
+- [x] Without secrets, `./gradlew assembleProdRelease -PrequireReleaseSigning=true` fails with that message.
+- [x] Without the flag, `./gradlew assembleProdRelease` still succeeds.
+
+**Result (2026-12-04)**
+- The flag also fails when the keystore path does not exist.
+- `release.yml` now decodes the keystore from a `KEYSTORE_BASE64` secret, which replaces the old `KEYSTORE_FILE` secret; a path secret could never work on a fresh runner.
+- After the build, a step rejects any APK/AAB that carries the debug certificate.
+- Checked locally:
+  - Without the flag, the build succeeds with the debug key and the certificate check rejects it.
+  - With the flag and a test keystore, both the build and the check pass.
+  - With the flag and a missing keystore, the build fails.
+
+**Owner follow-up**
+- The repository has no signing secrets set, so v1.0.0 was very likely signed with the debug key. The next `v*` tag will fail until `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` are added; `docs/CI_CD_WORKFLOW.md` explains how.
+- Installs of v1.0.0 cannot update in place to a build signed with the real key. Testers need to uninstall first.
 
 ---
 
