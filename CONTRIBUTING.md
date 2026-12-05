@@ -1,214 +1,89 @@
-# 🤝 Contributing to ShopKeeper
+# Contributing to ShopKeeper
 
-Thank you for your interest in contributing to **ShopKeeper**! This guide provides detailed onboarding instructions, development standards, and contribution workflows to help you get started quickly.
+This guide covers setting up a machine and getting a change merged. The rules the code must follow, and the commands to check it, are in [AGENTS.md](AGENTS.md). Read that first; this file does not repeat it.
 
----
+## Setup
 
-## 📋 Table of Contents
-- [Prerequisites](#-prerequisites)
-- [Getting Started](#-getting-started)
-- [Environment Configuration](#-environment-configuration)
-  - [1. Keystore Setup](#1-keystore-setup)
-  - [2. Firebase Setup](#2-firebase-setup)
-- [Build Variants & Flavors](#-build-variants--flavors)
-- [Architectural & Coding Standards](#-architectural--coding-standards)
-  - [1. Monetary Precision Invariant](#1-monetary-precision-invariant)
-  - [2. Localization Invariant](#2-localization-invariant)
-  - [3. Presentation Layer & State Management](#3-presentation-layer--state-management)
-  - [4. Standardized Terminology](#4-standardized-terminology)
-- [Pre-PR Quality Gate](#-pre-pr-quality-gate)
-- [Git Commit Guidelines](#-git-commit-guidelines)
-
----
-
-## 🛠 Prerequisites
-
-Ensure your development environment meets the following specifications:
-
-| Requirement | Recommended Version | Notes |
-| :--- | :--- | :--- |
-| **JDK** | JDK 17 (Eclipse Temurin or OpenJDK) | Required for Gradle 8.6 and Kotlin 1.9.23 |
-| **Android Studio** | Iguana (2023.2.1) or newer | Recommended: Jellyfish / Koala |
-| **Android SDK** | SDK 34 (Compile & Target) | Fully tested and compatible with Android 15 (API 35) |
-| **Minimum SDK** | API 24 (Android 7.0 Nougat) | |
-
----
-
-## 🚀 Getting Started
-
-1. **Clone the repository**:
+1. **Install the prerequisites:**
+   - JDK 21. The Gradle daemon is pinned to it in `gradle/gradle-daemon-jvm.properties`.
+   - Android Studio, or the Android SDK command-line tools, with the platform named by `compileSdk` in `app/build.gradle.kts`.
+   - Node.js 24.12 or newer, only if you change `firestore.rules`.
+2. **Clone and build:**
    ```bash
    git clone https://github.com/kawsar130/ShopKeeper.git
    cd ShopKeeper
+   ./scripts/setup-git-hooks.sh    # pre-push runs ./gradlew quickCheck
+   ./gradlew assembleDevDebug
    ```
+3. **Firebase** (see the next section).
 
-2. **Open in Android Studio**:
-   - Launch Android Studio, select **Open**, and navigate to the cloned directory.
-   - Let Gradle sync completely.
+### Firebase
 
-3. **Verify Gradle Wrapper**:
-   ```bash
-   ./gradlew --version
-   ```
+The app uses Firebase Authentication (Google sign-in) and Cloud Firestore.
 
-4. **Configure Local Git Pre-Push Hook**:
-   ```bash
-   ./scripts/setup-git-hooks.sh
-   ```
-   This registers the tracked `.githooks/` directory to automatically run unit tests and Android Lint before any `git push`.
-
----
-
-## ⚙️ Environment Configuration
-
-### 1. Keystore Setup
-
-The project uses an external properties file (`keystore.properties`) to supply release signing keys without checking credentials into version control.
-
-1. Copy the example configuration template:
-   ```bash
-   cp keystore.properties.example keystore.properties
-   ```
-2. For local debug builds, `keystore.properties` is **optional**—the build automatically falls back to `keystore/debug.keystore`. Release builds fall back too, unless you pass `-PrequireReleaseSigning=true`, which makes the build fail when any signing value is missing. The release workflow always passes it.
-3. For release signing, populate `keystore.properties` with your signing configuration:
-   ```properties
-   storeFile=release.keystore
-   storePassword=your_store_password
-   keyAlias=your_key_alias
-   keyPassword=your_key_password
-   ```
-
-> [!CAUTION]
-> Never commit `keystore.properties` or any `.keystore`/`.jks` file to Git. Both are ignored in `.gitignore`.
-
-### 2. Firebase Setup
-
-The application communicates with **Firebase Authentication** and **Cloud Firestore**.
-
-1. Place your `google-services.json` file in the `app/` directory:
-   ```
-   app/google-services.json
-   ```
-2. Ensure Cloud Firestore and Google Sign-In are enabled in your Firebase console.
-3. Before deploying any change to `firestore.rules`, run the rules tests on the local emulator
-   (Node.js 24.12+ and Java 21+; see [`firestore-tests/README.md`](firestore-tests/README.md)):
-   ```bash
-   cd firestore-tests && npm ci && npm test
-   ```
-   Then deploy from the repository root:
-   ```bash
-   npx -y firebase-tools@latest deploy --only firestore:rules
-   ```
-
----
-
-## 🎨 Build Variants & Flavors
-
-ShopKeeper defines two environment flavors:
-
-| Flavor | Package ID | App Name | Features / Diagnostics |
-| :--- | :--- | :--- | :--- |
-| **`dev`** | `com.shopkeeper.dev` | ShopKeeper Dev | LeakCanary 2.14 enabled, debug logging, side-by-side installation |
-| **`prod`** | `com.shopkeeper` | ShopKeeper | R8 full minification, ProGuard obfuscation, Crashlytics, Production Firestore |
-
-### Common CLI Tasks
-
-- **Assemble Dev Debug APK**:
+- **Config file:** put your project's `google-services.json` in `app/`.
+- **Console setup:** in the Firebase console, enable Google sign-in and Cloud Firestore. Add the SHA-1 fingerprints of the keys you sign with:
+  - `keystore/debug.keystore` for debug builds;
+  - your release key for release builds.
+- **Rules:** before deploying a change to `firestore.rules`, run its tests on the emulator, then deploy:
   ```bash
-  ./gradlew assembleDevDebug
+  cd firestore-tests && npm ci && npm test
+  cd .. && npx -y firebase-tools@latest deploy --only firestore:rules
   ```
-- **Assemble Production Release APK**:
-  ```bash
-  ./gradlew assembleProdRelease
-  ```
-- **Bundle Production Release (Google Play AAB)**:
-  ```bash
-  ./gradlew bundleProdRelease
-  ```
+  [docs/architecture/firestore-schema.md](docs/architecture/firestore-schema.md) describes the data and the rules.
 
----
+### Signing
 
-## 📐 Architectural & Coding Standards
+Debug builds use `keystore/debug.keystore`, which is committed on purpose. Release builds read the signing values from environment variables or from `keystore.properties`; copy `keystore.properties.example` to create it. Without them, a local release build falls back to the debug key (for testing only). Never commit `keystore.properties` or a release keystore. Full details, including the CI secrets and the `-PrequireReleaseSigning=true` flag, are in [docs/architecture/release.md](docs/architecture/release.md).
 
-### 1. Monetary Precision Invariant
+## Making a change
 
-> [!IMPORTANT]
-> **Floating-point types (`Double` / `Float`) MUST NEVER be used for monetary calculations or database storage.**
+1. **Branch from an up-to-date `main`:**
+   ```bash
+   git switch main && git pull --ff-only
+   git switch -c fix/short-description
+   ```
+   - Branch names: `feat/…`, `fix/…`, `chore/…`, or `modernize/p<phase>-<nn>-<slug>` for a task from [docs/modernization/](docs/modernization/README.md).
+   - Keep a branch to one task.
+2. **Make the change.** Follow [AGENTS.md](AGENTS.md), including its definition of done.
+3. **Commit with [Conventional Commits](https://www.conventionalcommits.org/):**
+   - `feat:`, `fix:`, `docs:`, `build:`, `test:`, `refactor:`, `perf:`, `chore:`;
+   - optionally with a scope, e.g. `fix(sync): keep in-flight edits pending`;
+   - explain *why* in the body.
+4. **Run the gate.** CI runs the same command:
+   ```bash
+   ./gradlew qualityGate
+   ```
+   - The pre-push hook runs the faster subset, `./gradlew quickCheck` (unit tests and lint).
+   - If you changed `firestore.rules`, also run `cd firestore-tests && npm ci && npm test`; CI runs it as a separate job.
+5. **Open a pull request** against `main` and fill in the template.
+   - `main` requires the `Test, Lint & Release Compilation` check to pass, and the branch must be up to date.
+   - PRs are squash-merged.
 
-- **Data & Entity Models**: Store prices in minor currency units (e.g., cents or poisha) using `Long`:
-  ```kotlin
-  // Correct:
-  val purchasePriceMinor: Long,
-  val salesPriceMinor: Long
-  ```
-- **Arithmetic**: Perform all profit, margin, and markup calculations on integer minor units.
-- **Display Conversion**: Convert minor units to formatted strings at the UI boundary using [`FormatUtils`](app/src/main/java/com/shopkeeper/ui/util/FormatUtils.kt):
-  ```kotlin
-  FormatUtils.centsToCurrency(product.salesPriceMinor, currencySymbol)
-  ```
+### How long the gate takes
 
-### 2. Localization Invariant
-
-> [!IMPORTANT]
-> **No hardcoded text strings in Composables.**
-
-All user-facing labels, dialog text, button captions, and error messages must be defined in [`res/values/strings.xml`](app/src/main/res/values/strings.xml) and accessed via `stringResource(R.string.your_key)`.
-
-### 3. Presentation Layer & State Management
-
-- Use **MVI / MVVM** architecture with Unidirectional Data Flow (UDF).
-- ViewModels expose a single, immutable `StateFlow<UiState>`.
-- Collect state in Composables using `collectAsStateWithLifecycle()` to prevent background battery drain.
-- Handle Edge-to-Edge system bars using Compose insets:
-  - Apply `Modifier.statusBarsPadding()` on custom top bars.
-  - Apply `Modifier.navigationBarsPadding()` on bottom action bars.
-
-### 4. Standardized Terminology
-
-Always adhere to the standardized terminology across all user-facing copy, code comments, and documentation:
-- **"Buying Price"**: The cost price paid by the shop to acquire the item.
-- **"Selling Price"**: The retail price charged to customers.
-- Do **not** use "Purchase Price" or "Sales Price".
-
----
-
-## 🚦 Pre-PR Quality Gate
-
-Before opening a Pull Request, run the same gate CI runs. Every PR must pass it:
-
-```bash
-# Unit tests with screenshot verification, Android Lint and the R8 release build
-./gradlew qualityGate
-```
-
-The pre-push hook runs the faster subset, `./gradlew quickCheck` (unit tests and lint).
-If you changed `firestore.rules`, also run `cd firestore-tests && npm ci && npm test`; CI runs it as a separate job.
-
-Measured on an Apple M3 with 8 GB RAM, with the Gradle daemon already running (2026-12-05). Times vary from run to run:
+Measured on an Apple M3 with 8 GB RAM, with the Gradle daemon already running (2026-12-05). Times vary from run to run.
 
 | Command | Clean build, no build cache | After a one-line code change | Nothing changed |
 | :--- | :--- | :--- | :--- |
 | `./gradlew qualityGate` | about 3 min 40 s | about 5 min | about 2 s |
 | `./gradlew quickCheck` | n/a | about 1 min 40 s | about 3 s |
 
-> [!NOTE]
-> Pull Requests with failing tests or lint errors will be rejected by GitHub Actions CI.
+## Screenshot tests
 
----
+Screenshot tests (Roborazzi) compare UI against the goldens in `app/src/test/snapshots/images/`.
 
-## 💬 Git Commit Guidelines
+1. When you change UI on purpose, re-record only the affected tests:
+   ```bash
+   ./gradlew recordRoborazziProdDebug --tests '*CanonicalComponentsScreenshotTest.productCard*'
+   ```
+2. Look at every new or changed image before committing it, and mention visual changes in the PR.
+3. If `qualityGate` fails on a screenshot you did not mean to change, the difference images are in `app/build/outputs/roborazzi/`. In CI they are uploaded as the `roborazzi-diffs` artifact.
 
-We follow the [Conventional Commits](https://www.conventionalcommits.org/) specification:
+## Releases
 
-- `feat:` A new user-facing feature.
-- `fix:` A bug fix.
-- `refactor:` Code change that neither fixes a bug nor adds a feature.
-- `docs:` Documentation updates or additions.
-- `test:` Adding or updating unit/integration tests.
-- `chore:` Build scripts, Gradle updates, or toolchain changes.
+Maintainers cut releases by tagging `main`. See [docs/architecture/release.md](docs/architecture/release.md).
 
-**Example**:
-```bash
-git commit -m "feat(sync): add exponential backoff retry to WorkManager sync worker"
-git commit -m "fix(ui): correct dark theme badge contrast for low stock alerts"
-```
+## Code of conduct and security
+
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).

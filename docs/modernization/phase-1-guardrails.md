@@ -16,6 +16,7 @@
 - [ ] P1-08 Add `.claude/settings.json` (permissions and format hook)
 - [ ] P1-09 Add project agents in `.claude/agents/`
 - [ ] P1-10 Add project skills in `.claude/skills/`
+- [ ] P1-11 Add Gradle dependencies to Dependabot
 
 Order:
 1. P1-02 goes first, as a formatting-only PR, so later diffs stay readable.
@@ -224,3 +225,18 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 
 **Done when**
 - [ ] Each skill links to its playbook and contains no steps of its own that differ from it.
+
+---
+
+## P1-11 Add Gradle dependencies to Dependabot
+
+**Fixes:** G-07
+**Files:** `.github/dependabot.yml`
+
+**Change**
+- Add a `package-ecosystem: "gradle"` entry for `/` (Dependabot reads `gradle/libs.versions.toml`), weekly.
+- Group the updates so related libraries arrive in one PR each: AndroidX and Compose; Firebase; Kotlin and KSP; test libraries.
+- Each update PR must pass `qualityGate`. Some updates need a recorded screenshot change or code change; those are handled per PR, not merged blindly.
+
+**Done when**
+- [ ] Dependabot opens Gradle update PRs (check the repository's Insights → Dependency graph → Dependabot tab after the next weekly run).

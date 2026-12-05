@@ -26,8 +26,8 @@ Update this table in the same PR that ticks the boxes.
 
 | Phase | Tasks | Done | Status | Notes |
 |---|---|---|---|---|
-| 0 Truth and hygiene | 15 | 3 | In progress | P0-11, P0-12, P0-13 done |
-| 1 Guardrails | 10 | 0 | Not started | needs Phase 0 |
+| 0 Truth and hygiene | 15 | 11 | In progress | left: P0-06, P0-09, P0-10, P0-15 |
+| 1 Guardrails | 11 | 0 | Not started | needs Phase 0 |
 | 2 UI contract | 18 | 0 | Not started | needs Phase 1 |
 | 3 Data layer | 12 | 0 | Not started | needs Phase 2; P3-10 and P3-11 are optional |
 | 4 Modularization | 11 | 0 | Not started | needs Phase 3 |
@@ -61,8 +61,8 @@ Counts are from [findings.md](findings.md).
 |---|---|---|---|
 | D Documentation | 9 | 6 | 3 |
 | T Agent tooling | 0 | 4 | 1 |
-| G Quality gates | 1 | 4 | 1 |
+| G Quality gates | 1 | 5 | 1 |
 | R Release | 1 | 0 | 0 |
-| A Architecture | 6 | 8 | 2 |
+| A Architecture | 6 | 8 | 3 |
 | U UI layer | 4 | 10 | 2 |
 | X Tests | 0 | 1 | 1 |

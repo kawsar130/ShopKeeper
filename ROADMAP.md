@@ -77,4 +77,4 @@
 3. **Detailed Specifications:**
    - Full technical specification: [`docs/V2_EVOLUTION_SPEC.md`](docs/V2_EVOLUTION_SPEC.md)
    - Sprint tracking checklist: [`docs/sprints/SPRINT_TRACKER.md`](docs/sprints/SPRINT_TRACKER.md)
-   - Architectural reference: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+   - Architectural reference: [`docs/architecture/overview.md`](docs/architecture/overview.md)
