@@ -1,5 +1,7 @@
 # 📦 R8 Release Binary & ProGuard Optimization Report
 
+> **Archived 2026-12-05.** Historical record, kept as it was written; it is not current and its commands, versions and plans may be wrong. Current status: [ROADMAP.md](../../../ROADMAP.md). Current architecture: [docs/architecture/](../../../docs/architecture/overview.md).
+
 **Application:** ShopKeeper (`com.shopkeeper`)  
 **Build Variant:** `prodRelease`  
 **Scan Date:** 2026-11-01  

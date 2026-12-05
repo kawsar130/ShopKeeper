@@ -11,11 +11,11 @@
 - [x] P0-03 Replace docs/ARCHITECTURE.md with accurate architecture docs (#74)
 - [x] P0-04 Trim README.md and CONTRIBUTING.md (#74)
 - [x] P0-05 Correct the ADRs (#74)
-- [ ] P0-06 Archive planning docs and rewrite ROADMAP.md
+- [x] P0-06 Archive planning docs and rewrite ROADMAP.md (#75)
 - [x] P0-07 Fix CI_CD_WORKFLOW.md, SECURITY.md and the PR template (#74)
 - [x] P0-08 Remove emoji, LaTeX and unverifiable claims from the remaining docs (#74)
-- [ ] P0-09 Prune `.agents/`
-- [ ] P0-10 Remove stale worktrees and merged branches
+- [x] P0-09 Prune `.agents/` (local, no PR)
+- [x] P0-10 Remove stale worktrees and merged branches (local, no PR)
 - [x] P0-11 Fail the release build when signing secrets are missing (#71)
 - [x] P0-12 Give snackbar messages a typed severity (#72)
 - [x] P0-13 Fix the `SpecCodeInputRow` expanded state (#72)
@@ -164,8 +164,25 @@ grep -oE '\(([a-zA-Z0-9_./-]+\.(kt|md|kts|toml|yml|rules))\)' AGENTS.md | tr -d 
 - Remove absolute `file:///Users/...` paths wherever they appear.
 
 **Done when**
-- [ ] `docs/` contains no plan with dates that have passed outside `docs/archive/`.
-- [ ] `grep -rn "file:///" docs README.md AGENTS.md` returns nothing.
+- [x] `docs/` contains no plan with dates that have passed outside `docs/archive/`.
+- [x] `grep -rn "file:///" docs README.md AGENTS.md` returns nothing, apart from this checklist, which quotes the pattern.
+
+**Result (2026-12-05)**
+- **Moved to `docs/archive/`:**
+  - `docs/V2_EVOLUTION_SPEC.md`, `docs/V2_COMMERCIAL_ROADMAP_SPEC.md`;
+  - `docs/sprints/` → `docs/archive/sprints/`;
+  - `docs/reports/` → `docs/archive/reports/`.
+
+  Each moved file starts with an "Archived" notice that links to ROADMAP.md and `docs/architecture/`. Their relative links were fixed for the new folder; two links to files deleted long ago (`build-apk.yml`, `RoomMigrationTest.kt`) stay broken as part of the record.
+- `docs/sprints/PULL_REQUEST_TEMPLATE.md` is deleted.
+- The old-repo `file:///` links became plain text.
+- **ROADMAP.md, rewritten:**
+  - releases (1.0.0 released; 1.1.0 on `main`, blocked on signing secrets);
+  - what has shipped;
+  - in progress (this plan; new features wait for Phase 2);
+  - 11 ideas from the V2 plans, in a suggested order, each needing a spec.
+- AGENTS.md's repository map marks `docs/archive/` as historical.
+- The P0-08 sweep is now clean for every doc outside `docs/archive/` and `docs/modernization/`.
 
 ---
 
@@ -222,7 +239,11 @@ grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]|\$\\|sub-10ms|<10ms|Enterprise
 - Add `.agents/` to `.gitignore` if any tool keeps recreating it.
 
 **Done when**
-- [ ] `.agents/` is gone, or ignored and empty.
+- [x] `.agents/` is gone, or ignored and empty.
+
+**Result (2026-12-05)**
+- Deleted the untracked `.agents/` folder (3.9 MB: 28 copied skills, 3 generic personas). It was never committed.
+- No skill was pinned for the project: the same skills are installed at user level.
 
 ---
 
@@ -236,8 +257,17 @@ grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]|\$\\|sub-10ms|<10ms|Enterprise
 3. For local branches whose PR is merged (check with `gh pr list --state merged --head <branch>`), delete them with `git branch -D <branch>`.
 
 **Done when**
-- [ ] `git worktree list` shows only the main checkout.
-- [ ] `git branch` shows only `main` and active work.
+- [x] `git worktree list` shows only the main checkout, apart from worktrees the Claude app keeps in its reuse pool.
+- [x] `git branch` shows only `main` and active work.
+
+**Result (2026-12-05)**
+- **Worktrees:** the two sessions that owned the worktrees (PRs #68 and #65, both merged; worktrees clean, nothing unpushed) were archived. The app then detached both worktrees into its reuse pool ("kept ready for new sessions", 784 MB), which it reuses or removes by itself. Do not delete them by hand.
+- **Branches:** deleted 18 local branches:
+  - 16 pointed at the exact commit their merged PR (#36–#68) was built from;
+  - 2 were already contained in `main`;
+  - `claude/firestore-tests-dependabot-alerts` was behind its merged PR #65.
+
+  Nothing on GitHub changed.
 
 ---
 
