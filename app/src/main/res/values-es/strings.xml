@@ -266,6 +266,7 @@
     <string name="currency_empty_search_subtitle">Prueba con otro país, nombre o código, o ingresa un símbolo personalizado abajo.</string>
     <string name="status_error">Error</string>
     <string name="status_success">Éxito</string>
+    <string name="status_info">Información</string>
     <string name="auth_error_google_client_id_missing">El Google Web Client ID no está configurado en google-services.json.</string>
     <string name="auth_error_sign_in_failed">Error al iniciar sesión: %1$s</string>
     <string name="auth_error_unexpected_credential">Tipo de credencial inesperado: %1$s</string>

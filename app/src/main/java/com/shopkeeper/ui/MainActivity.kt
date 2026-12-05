@@ -16,33 +16,18 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Store
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -51,13 +36,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -73,8 +55,7 @@ import com.shopkeeper.ui.screens.ProductListScreen
 import com.shopkeeper.ui.screens.SettingsScreen
 import com.shopkeeper.ui.screens.ShopSetupScreen
 import com.shopkeeper.ui.screens.StaffManagementScreen
-import com.shopkeeper.ui.theme.GreenSuccess
-import com.shopkeeper.ui.theme.GreenSuccessDark
+import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.viewmodel.AuthState
 import com.shopkeeper.ui.viewmodel.AuthViewModel
@@ -410,53 +391,6 @@ fun MainAppNavHost(
                 }
             }
         }
-        }
-    }
-}
-
-@Composable
-fun ShopSnackbarHost(hostState: SnackbarHostState) {
-    SnackbarHost(hostState) { data ->
-        val msg = data.visuals.message
-        val isError = msg.contains("fail", ignoreCase = true) ||
-            msg.contains("error", ignoreCase = true) ||
-            msg.contains("cannot", ignoreCase = true) ||
-            msg.contains("unable", ignoreCase = true) ||
-            msg.contains("already used", ignoreCase = true) ||
-            msg.contains("not found", ignoreCase = true)
-
-        val isDark = isSystemInDarkTheme()
-        val icon = if (isError) Icons.Default.ErrorOutline else Icons.Default.CheckCircle
-        val iconTint = if (isError) MaterialTheme.colorScheme.error else (if (isDark) GreenSuccessDark else GreenSuccess)
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.inverseSurface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = stringResource(if (isError) R.string.status_error else R.string.status_success),
-                    tint = iconTint,
-                    modifier = Modifier.size(22.dp)
-                )
-                Text(
-                    text = msg,
-                    color = MaterialTheme.colorScheme.inverseOnSurface,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
         }
     }
 }

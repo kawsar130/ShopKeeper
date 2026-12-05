@@ -263,6 +263,7 @@
     <string name="currency_empty_search_subtitle">অন্য দেশ, নাম বা কোড দিয়ে চেষ্টা করুন, অথবা নিচে নিজস্ব প্রতীক লিখুন।</string>
     <string name="status_error">ত্রুটি</string>
     <string name="status_success">সফল</string>
+    <string name="status_info">তথ্য</string>
     <string name="auth_error_google_client_id_missing">google-services.json ফাইলে Google Web Client ID কনফিগার করা নেই।</string>
     <string name="auth_error_sign_in_failed">সাইন ইন ব্যর্থ: %1$s</string>
     <string name="auth_error_unexpected_credential">অপ্রত্যাশিত ক্রেডেনশিয়াল টাইপ: %1$s</string>

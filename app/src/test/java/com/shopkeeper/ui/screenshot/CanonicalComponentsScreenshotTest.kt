@@ -36,8 +36,10 @@ import com.shopkeeper.ui.screens.components.QuantityUnitRow
 import com.shopkeeper.ui.screens.components.SearchBarComponent
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopEmptyState
+import com.shopkeeper.ui.screens.components.ShopSnackbar
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.util.UserMessage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -698,6 +700,44 @@ class CanonicalComponentsScreenshotTest {
                             }
                         }
                     }
+                )
+            }
+        }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    // -------------------------------------------------------------------------
+    // ShopSnackbar Tests: the icon follows the message kind, not its (translated) wording
+    // -------------------------------------------------------------------------
+
+    @Test
+    fun shopSnackbar_success_light() {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = false) {
+                ShopSnackbar(message = stringResource(R.string.product_toast_added), kind = UserMessage.Kind.Success)
+            }
+        }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun shopSnackbar_info_dark() {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = true) {
+                ShopSnackbar(message = stringResource(R.string.barcode_scanner_coming_soon), kind = UserMessage.Kind.Info)
+            }
+        }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
+    fun shopSnackbar_error_bengali() {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = false) {
+                ShopSnackbar(
+                    message = stringResource(R.string.error_product_code_taken, "101"),
+                    kind = UserMessage.Kind.Error
                 )
             }
         }

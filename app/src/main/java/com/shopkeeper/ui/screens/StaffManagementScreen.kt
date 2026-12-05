@@ -66,6 +66,7 @@ import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.viewmodel.SettingsViewModel
+import com.shopkeeper.ui.util.showUserMessage
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -85,7 +86,7 @@ fun StaffManagementScreen(
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.message.collectLatest { msg ->
-            snackbarHostState?.showSnackbar(msg.asString(context))
+            snackbarHostState?.showUserMessage(msg, context)
         }
     }
 
