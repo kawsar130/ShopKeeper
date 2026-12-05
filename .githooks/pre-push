@@ -1,32 +1,21 @@
 #!/bin/sh
 # -----------------------------------------------------------------------------
-# ShopKeeper Pre-Push Quality Gate
+# ShopKeeper pre-push check
 # -----------------------------------------------------------------------------
-# Prevents broken code from being pushed to remote branches.
-# Runs fast unit tests and Android Lint.
+# Runs ./gradlew quickCheck (unit tests and Android Lint) so a broken change is
+# caught before it reaches CI. CI runs the full ./gradlew qualityGate.
 #
 # To bypass in an emergency: git push --no-verify
 # -----------------------------------------------------------------------------
 
-echo "🛡️  [Pre-Push Hook] Running automated quality gates..."
+echo "[pre-push] Running ./gradlew quickCheck (unit tests and lint)..."
 
-# 1. Run full unit test suite (25 tests)
-echo "🧪 Running unit tests (testProdDebugUnitTest)..."
-./gradlew testProdDebugUnitTest --daemon --quiet
-if [ $? -ne 0 ]; then
-    echo "❌ [Pre-Push Hook] Unit tests failed! Push aborted."
-    echo "👉 Run './gradlew testProdDebugUnitTest' locally to diagnose."
+if ! ./gradlew quickCheck --daemon --quiet; then
+    echo "[pre-push] quickCheck failed. Push aborted."
+    echo "[pre-push] Test report: app/build/reports/tests/testProdDebugUnitTest/index.html"
+    echo "[pre-push] Lint report: app/build/reports/lint-results-prodDebug.html"
     exit 1
 fi
 
-# 2. Run Android Lint (static analysis & strings localization check)
-echo "🔍 Running static analysis (lintProdDebug)..."
-./gradlew lintProdDebug --daemon --quiet
-if [ $? -ne 0 ]; then
-    echo "❌ [Pre-Push Hook] Android Lint failed! Push aborted."
-    echo "👉 Run './gradlew lintProdDebug' locally to inspect report in app/build/reports/lint-results-prodDebug.html"
-    exit 1
-fi
-
-echo "✅ [Pre-Push Hook] All quality gates passed! Proceeding with push."
+echo "[pre-push] quickCheck passed."
 exit 0

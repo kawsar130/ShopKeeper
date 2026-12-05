@@ -9,7 +9,6 @@
 4. **Single Source of Truth**: Room is the single source of truth. UI observes Room, never Cloud Firestore directly.
 
 ## Verification Commands
-- Unit tests: `./gradlew testProdDebugUnitTest`
-- Android Lint: `./gradlew lintProdDebug`
-- Release build: `./gradlew assembleProdRelease`
+- Before saying work is done: `./gradlew qualityGate` (what CI runs: unit tests with screenshot verification, lint, R8 release build)
+- Fast subset (the pre-push hook): `./gradlew quickCheck` (unit tests and lint)
 - Firestore rules (local emulator, Node 24.12+ and Java 21+): `cd firestore-tests && npm ci && npm test`

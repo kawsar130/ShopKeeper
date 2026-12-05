@@ -39,17 +39,10 @@ jobs:
       - name: Make Gradlew Executable
         run: chmod +x gradlew
 
-      - name: Run Unit Tests
-        run: ./gradlew testProdDebugUnitTest --stacktrace
-
-      - name: Verify Visual Screenshots (Roborazzi)
-        run: ./gradlew verifyRoborazziProdDebug --stacktrace
-
-      - name: Run Android Lint
-        run: ./gradlew lintProdDebug
-
-      - name: Verify Production R8 Assembly
-        run: ./gradlew assembleProdRelease --stacktrace
+      # The same command as locally: unit tests with screenshot verification, lint and the R8
+      # release build. --continue reports every failing check, not only the first one.
+      - name: Run Quality Gate
+        run: ./gradlew qualityGate --continue --stacktrace
 
       # Google sign-in needs this resource; the release resource shrinker once removed it.
       - name: Verify Release APK Keeps the Google Web Client ID

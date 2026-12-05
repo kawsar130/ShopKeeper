@@ -25,9 +25,8 @@
                                          │
                                          ▼
                          .github/workflows/ci.yml
-                      - Unit Tests (25/25)
-                      - Android Lint
-                      - Production R8 Assembly Check
+                      - ./gradlew qualityGate
+                      - Firestore rules tests
                                          │
                                          ▼
                                Squash & Merge ➔ main
@@ -75,9 +74,9 @@ git checkout -b feat/barcode-scanner
   ```
 
 ### Step 3: Local Verification & Commit
-Before pushing, verify your work with the fast quality gates:
+Before pushing, verify your work with the full gate (the same command CI runs):
 ```bash
-./gradlew testProdDebugUnitTest lintProdDebug
+./gradlew qualityGate
 git add .
 git commit -m "feat(scanner): implement CameraX barcode viewfinder with ML Kit"
 ```
@@ -86,14 +85,13 @@ git commit -m "feat(scanner): implement CameraX barcode viewfinder with ML Kit"
 ```bash
 git push -u origin feat/barcode-scanner
 ```
-> The tracked `.githooks/pre-push` hook will automatically run unit tests and Android Lint before sending bytes over the wire. If any check fails, the push is safely halted.
+> The tracked `.githooks/pre-push` hook runs `./gradlew quickCheck` (unit tests and Android Lint) before sending bytes over the wire. If any check fails, the push is safely halted.
 
 ### Step 5: Open PR & Merge
 1. Open a Pull Request on GitHub targeting `main`.
 2. The `.github/workflows/ci.yml` pipeline automatically triggers:
-   - Tests: `./gradlew testProdDebugUnitTest` (25/25 passing).
-   - Static analysis: `./gradlew lintProdDebug` (0 errors).
-   - Obfuscation check: `./gradlew assembleProdRelease`.
+   - `./gradlew qualityGate`: unit tests with screenshot verification, Android Lint and the R8 release build, plus a check that the release APK keeps the Google web client ID.
+   - The Firestore rules tests on the emulator (separate job).
 3. Once the green checkmark appears, click **Squash and merge**.
 4. Delete the remote feature branch.
 

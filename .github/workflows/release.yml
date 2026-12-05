@@ -41,9 +41,10 @@ jobs:
       - name: Make Gradlew Executable
         run: chmod +x gradlew
 
-      - name: Run Full Quality Gate Prerequisites
+      # The same gate as every PR, so a release never skips the screenshot verification.
+      - name: Run Quality Gate
         run: |
-          ./gradlew testProdDebugUnitTest lintProdDebug --stacktrace
+          ./gradlew qualityGate --stacktrace
 
       # The release keystore is stored base64-encoded in the KEYSTORE_BASE64 secret and written
       # to the runner's temp folder, which is wiped after the job.

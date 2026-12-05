@@ -128,6 +128,9 @@ Fill in your keystore credentials. If omitted, local release builds fall back to
 ### 4. CLI Build & Test Commands
 
 ```bash
+# Everything CI checks on the app (tests with screenshots, lint, R8 release build)
+./gradlew qualityGate
+
 # Run all unit tests (JVM and Robolectric, including the Room migrations)
 ./gradlew testProdDebugUnitTest
 

@@ -70,7 +70,7 @@
 
 2. **Universal Quality Gate (Every PR Must Pass):**
    ```bash
-   ./gradlew clean lintProdDebug testProdDebugUnitTest assembleProdDebug
+   ./gradlew qualityGate
    ```
    No change may be merged if it introduces compile warnings as errors, lint errors, or failing unit tests.
 
