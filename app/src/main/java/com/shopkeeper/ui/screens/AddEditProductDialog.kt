@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalConfiguration
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
@@ -66,6 +67,7 @@ import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.screens.components.SpecCodeInputRow
 import com.shopkeeper.ui.util.formatInputNumber
 import com.shopkeeper.ui.util.formatMoney
+import com.shopkeeper.ui.util.decimalSeparatorOf
 import com.shopkeeper.ui.util.parseToMinorUnits
 import java.util.Locale
 
@@ -134,8 +136,10 @@ fun AddEditProductDialog(
     var formErrorMessage by remember { mutableStateOf<String?>(null) }
     var isSubmitting by remember { mutableStateOf(false) }
 
-    val purchasePriceMinor = parseToMinorUnits(purchasePriceStr) ?: 0L
-    val salesPriceMinor = parseToMinorUnits(salesPriceStr) ?: 0L
+    // Prices are read with the app language's decimal separator ("1.500,50" in Spanish).
+    val decimalSeparator = decimalSeparatorOf(LocalConfiguration.current.locales[0])
+    val purchasePriceMinor = parseToMinorUnits(purchasePriceStr, decimalSeparator) ?: 0L
+    val salesPriceMinor = parseToMinorUnits(salesPriceStr, decimalSeparator) ?: 0L
     val profitMinor = salesPriceMinor - purchasePriceMinor
     val markupPercent = when {
         purchasePriceMinor > 0L -> ((profitMinor.toDouble()) / purchasePriceMinor.toDouble()) * 100.0
@@ -511,8 +515,8 @@ fun AddEditProductDialog(
                     Button(
                         onClick = {
                             val trimmedName = name.trim()
-                            val parsedSalesPriceMinor = parseToMinorUnits(salesPriceStr)
-                            val parsedPurchasePriceMinor = if (purchasePriceStr.isBlank()) 0L else parseToMinorUnits(purchasePriceStr)
+                            val parsedSalesPriceMinor = parseToMinorUnits(salesPriceStr, decimalSeparator)
+                            val parsedPurchasePriceMinor = if (purchasePriceStr.isBlank()) 0L else parseToMinorUnits(purchasePriceStr, decimalSeparator)
                             val parsedQty = quantityStr.trim().toIntOrNull()
 
                             var hasError = false
