@@ -11,7 +11,7 @@
 - [x] P0-03 Replace docs/ARCHITECTURE.md with accurate architecture docs (#74)
 - [x] P0-04 Trim README.md and CONTRIBUTING.md (#74)
 - [x] P0-05 Correct the ADRs (#74)
-- [x] P0-06 Archive planning docs and rewrite ROADMAP.md
+- [x] P0-06 Archive planning docs and rewrite ROADMAP.md (#75)
 - [x] P0-07 Fix CI_CD_WORKFLOW.md, SECURITY.md and the PR template (#74)
 - [x] P0-08 Remove emoji, LaTeX and unverifiable claims from the remaining docs (#74)
 - [x] P0-09 Prune `.agents/` (local, no PR)
