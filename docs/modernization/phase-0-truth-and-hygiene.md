@@ -17,8 +17,8 @@
 - [ ] P0-09 Prune `.agents/`
 - [ ] P0-10 Remove stale worktrees and merged branches
 - [x] P0-11 Fail the release build when signing secrets are missing (#71)
-- [x] P0-12 Give snackbar messages a typed severity
-- [x] P0-13 Fix the `SpecCodeInputRow` expanded state
+- [x] P0-12 Give snackbar messages a typed severity (#72)
+- [x] P0-13 Fix the `SpecCodeInputRow` expanded state (#72)
 - [ ] P0-14 Add one `qualityGate` command and use it everywhere
 - [ ] P0-15 Write the stable reference docs and the first playbooks
 
