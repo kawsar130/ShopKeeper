@@ -97,8 +97,7 @@ Every agent formulating a plan or submitting code must explicitly verify:
 - [ ] **3. Semantic Tokens:** Are all colors derived from `MaterialTheme.colorScheme` and shapes from `MaterialTheme.shapes`?
 - [ ] **4. Canonical Components:** Does the change reuse `ShopDialog`, `ShopEmptyState`, `SearchBarComponent`, or `ShopTextField` instead of custom wheels?
 - [ ] **5. Touch Targets:** Are all interactive touch targets $\ge 40\text{dp}$ / $48\text{dp}$?
-- [ ] **6. Machine Guardrails:** Do `./gradlew testProdDebugUnitTest` and `./gradlew lintProdDebug` pass with 0 errors/warnings?
-- [ ] **7. Visual Regression:** Does `./gradlew verifyRoborazziProdDebug` pass with 100% golden pixel match?
+- [ ] **6. Quality Gate:** Does `./gradlew qualityGate` pass? It runs everything CI runs on the app: unit tests with screenshot verification, lint and the R8 release build. If you changed `firestore.rules`, also run the rules tests (command 9 below).
 
 ---
 
@@ -117,9 +116,17 @@ All non-negotiable invariants are machine-enforced by [`ArchitectureInvariantsTe
 
 ## ⚡ Fast CLI Commands & Quality Gates
 
-When verifying your work, **use these exact targeted commands** (avoid running generic slow tasks like `./gradlew test`):
+There are two gate commands. Use them instead of listing tasks by hand:
+- `./gradlew qualityGate`: everything CI runs on the app. Run it before saying a change is done.
+- `./gradlew quickCheck`: unit tests and lint only. The pre-push hook runs it.
+
+The targeted commands below are for working on one area (avoid generic slow tasks like `./gradlew test`):
 
 ```bash
+# 0. The gates (see above)
+./gradlew qualityGate
+./gradlew quickCheck
+
 # 1. Run the full unit test suite (JVM and Robolectric, including the Room migrations on real SQLite)
 ./gradlew testProdDebugUnitTest
 

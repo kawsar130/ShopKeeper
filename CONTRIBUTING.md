@@ -174,18 +174,22 @@ Always adhere to the standardized terminology across all user-facing copy, code 
 
 ## 🚦 Pre-PR Quality Gate
 
-Before opening a Pull Request, run the automated verification suite locally. Every PR must pass all checks:
+Before opening a Pull Request, run the same gate CI runs. Every PR must pass it:
 
 ```bash
-# 1. Run full unit test suite (28 tests)
-./gradlew testProdDebugUnitTest
-
-# 2. Run static analysis & Android Lint
-./gradlew lintProdDebug
-
-# 3. Verify clean compilation of production debug build
-./gradlew assembleProdDebug
+# Unit tests with screenshot verification, Android Lint and the R8 release build
+./gradlew qualityGate
 ```
+
+The pre-push hook runs the faster subset, `./gradlew quickCheck` (unit tests and lint).
+If you changed `firestore.rules`, also run `cd firestore-tests && npm ci && npm test`; CI runs it as a separate job.
+
+Measured on an Apple M3 with 8 GB RAM, with the Gradle daemon already running (2026-12-05). Times vary from run to run:
+
+| Command | Clean build, no build cache | After a one-line code change | Nothing changed |
+| :--- | :--- | :--- | :--- |
+| `./gradlew qualityGate` | about 3 min 40 s | about 5 min | about 2 s |
+| `./gradlew quickCheck` | n/a | about 1 min 40 s | about 3 s |
 
 > [!NOTE]
 > Pull Requests with failing tests or lint errors will be rejected by GitHub Actions CI.

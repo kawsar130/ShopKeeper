@@ -307,8 +307,20 @@ grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]|\$\\|sub-10ms|<10ms|Enterprise
 - Document only `qualityGate` and `quickCheck` as the gates.
 
 **Done when**
-- [ ] `./gradlew qualityGate` passes locally and in CI.
-- [ ] No doc lists a different gate.
+- [ ] `./gradlew qualityGate` passes locally and in CI. Local: passes. CI: checked on the PR.
+- [x] No doc lists a different gate. The archived planning docs (`docs/sprints/`, `docs/V2_*`) still show old commands; P0-06 archives them.
+
+**Result (2026-12-05)**
+- `qualityGate` and `quickCheck` are root tasks in `build.gradle.kts`.
+- `qualityGate` depends on both `testProdDebugUnitTest` and `verifyRoborazziProdDebug`; Gradle runs the tests once, in verify mode.
+- Checked that the gate fails when one golden is swapped: only `shopSnackbar_info_dark` failed.
+- `ci.yml` runs `./gradlew qualityGate --continue` in one step. The aapt2 web-client-id check, the artifact uploads and the rules job are unchanged.
+- The `release.yml` part of P1-07 is done early: releases now run `qualityGate` instead of tests and lint only.
+- `pre-push` runs `quickCheck` and no longer prints a test count.
+- AGENTS.md, CLAUDE.md, copilot-instructions, the PR template, CONTRIBUTING.md (with timings), README.md, ROADMAP.md, CI_CD_WORKFLOW.md and ADR-0005 name the two commands.
+- Times on an Apple M3 with 8 GB RAM:
+  - `qualityGate`: about 3 min 40 s from a clean build, about 5 min after a one-line change.
+  - `quickCheck`: about 1 min 40 s after a one-line change.
 
 ---
 

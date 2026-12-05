@@ -9,5 +9,5 @@
 - **Offline SSOT**: UI queries local Room DB. Background sync handled by WorkManager.
 
 ## Verification
-- Test: `./gradlew testProdDebugUnitTest`
-- Lint: `./gradlew lintProdDebug`
+- Full gate (what CI runs): `./gradlew qualityGate`
+- Fast subset: `./gradlew quickCheck`

@@ -16,7 +16,7 @@ In a solo-developer agentic workflow, manual testing and ad-hoc git branching le
    - Zero required human approvals (`required_approving_review_count: 0`), allowing solo developers to self-merge green PRs immediately.
    - Force pushes and branch deletions are permanently disabled.
 3. **Local Pre-Push Hooks**:
-   - Version-controlled `.githooks/pre-push` executes `./gradlew testProdDebugUnitTest lintProdDebug` locally before permitting any push.
+   - Version-controlled `.githooks/pre-push` executes `./gradlew quickCheck` (unit tests and lint) locally before permitting any push. CI runs the full `./gradlew qualityGate`.
 4. **Zero-Toil Tagged Releases**:
    - Pushing a version tag (`v*`) triggers [`.github/workflows/release.yml`](../../.github/workflows/release.yml) to build release APKs, Google Play AABs, and publish a GitHub Release automatically.
 

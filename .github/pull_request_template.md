@@ -16,10 +16,11 @@
 ## 🛡️ Quality Gate & Verification Checklist
 - [ ] Code compiles cleanly with zero warnings/errors.
 - [ ] Unit tests added / updated for new or modified logic.
-- [ ] Pre-push quality gate executed successfully:
+- [ ] The quality gate passes (CI runs the same command):
   ```bash
-  ./gradlew lintProdDebug testProdDebugUnitTest assembleProdDebug
+  ./gradlew qualityGate
   ```
+- [ ] If `firestore.rules` changed: `cd firestore-tests && npm ci && npm test` passes.
 - [ ] Monetary values strictly use 64-bit integer minor units (`Long` cents). No `Double`/`Float` arithmetic.
 - [ ] All user-facing strings are in `res/values/strings.xml` (no hardcoded strings in Composables).
 - [ ] Consistent pricing terminology used: `"Buying Price"` and `"Selling Price"`.
