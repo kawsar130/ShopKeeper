@@ -18,6 +18,7 @@ import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.GoogleSignInErrors
 import com.shopkeeper.ui.util.UiText
+import com.shopkeeper.ui.util.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,8 +78,8 @@ class SettingsViewModel @Inject constructor(
     private val _staffMembers = MutableStateFlow<List<StaffMember>>(emptyList())
     val staffMembers: StateFlow<List<StaffMember>> = _staffMembers.asStateFlow()
 
-    private val _message = MutableSharedFlow<UiText>()
-    val message: SharedFlow<UiText> = _message.asSharedFlow()
+    private val _message = MutableSharedFlow<UserMessage>()
+    val message: SharedFlow<UserMessage> = _message.asSharedFlow()
 
     init {
         loadStaff()
@@ -89,13 +90,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val result = productRepository.updateShopCurrency(newCurrency)
             val message = result.fold(
-                onSuccess = { UiText.StringResource(R.string.settings_currency_updated, newCurrency) },
+                onSuccess = { UserMessage.success(UiText.StringResource(R.string.settings_currency_updated, newCurrency)) },
                 onFailure = { error ->
-                    when (error) {
-                        is NotShopOwnerException -> UiText.StringResource(R.string.settings_currency_owner_only)
-                        is OfflineException -> UiText.StringResource(R.string.settings_currency_offline)
-                        else -> UiText.StringResource(R.string.settings_currency_failed, error.message ?: "")
-                    }
+                    UserMessage.error(
+                        when (error) {
+                            is NotShopOwnerException -> UiText.StringResource(R.string.settings_currency_owner_only)
+                            is OfflineException -> UiText.StringResource(R.string.settings_currency_offline)
+                            else -> UiText.StringResource(R.string.settings_currency_failed, error.message ?: "")
+                        }
+                    )
                 }
             )
             _message.emit(message)
@@ -104,7 +107,7 @@ class SettingsViewModel @Inject constructor(
 
     fun triggerManualSync() {
         if (!productRepository.networkMonitor.isCurrentlyOnline()) {
-            viewModelScope.launch { _message.emit(UiText.StringResource(R.string.settings_sync_offline_error)) }
+            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.settings_sync_offline_error))) }
             return
         }
 
@@ -119,13 +122,13 @@ class SettingsViewModel @Inject constructor(
                 if (syncResult.isSuccess) {
                     _showSyncSuccess.value = true
                     userSession.updateLastSyncTime(System.currentTimeMillis())
-                    _message.emit(UiText.StringResource(R.string.settings_sync_success))
+                    _message.emit(UserMessage.success(UiText.StringResource(R.string.settings_sync_success)))
                 } else {
                     val err = syncResult.exceptionOrNull()?.message ?: "Unknown sync error"
-                    _message.emit(UiText.StringResource(R.string.settings_sync_failed, err))
+                    _message.emit(UserMessage.error(UiText.StringResource(R.string.settings_sync_failed, err)))
                 }
             } catch (e: Exception) {
-                _message.emit(UiText.StringResource(R.string.settings_sync_failed, e.message ?: ""))
+                _message.emit(UserMessage.error(UiText.StringResource(R.string.settings_sync_failed, e.message ?: "")))
             } finally {
                 _isSyncing.value = false
             }
@@ -141,15 +144,15 @@ class SettingsViewModel @Inject constructor(
             val result = productRepository.exportInventoryToCsv(cacheDir)
             if (result.isSuccess) {
                 val file = result.getOrThrow()
-                _message.emit(UiText.StringResource(R.string.settings_export_success))
+                _message.emit(UserMessage.success(UiText.StringResource(R.string.settings_export_success)))
                 onFileReady?.invoke(file)
             } else {
                 val error = result.exceptionOrNull()
                 _message.emit(
                     if (error is NothingToExportException) {
-                        UiText.StringResource(R.string.settings_export_empty)
+                        UserMessage.info(UiText.StringResource(R.string.settings_export_empty))
                     } else {
-                        UiText.StringResource(R.string.settings_export_error, error?.message ?: "")
+                        UserMessage.error(UiText.StringResource(R.string.settings_export_error, error?.message ?: ""))
                     }
                 )
             }
@@ -168,50 +171,50 @@ class SettingsViewModel @Inject constructor(
 
     fun addStaff(email: String) {
         if (!isOwner.value) {
-            viewModelScope.launch { _message.emit(UiText.StringResource(R.string.staff_owner_only_error)) }
+            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_owner_only_error))) }
             return
         }
 
         if (!productRepository.networkMonitor.isCurrentlyOnline()) {
-            viewModelScope.launch { _message.emit(UiText.StringResource(R.string.staff_add_offline_error)) }
+            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_add_offline_error))) }
             return
         }
 
         val trimmed = email.trim().lowercase()
         if (trimmed.isEmpty() || !trimmed.contains("@")) {
-            viewModelScope.launch { _message.emit(UiText.StringResource(R.string.staff_error_invalid_email)) }
+            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_error_invalid_email))) }
             return
         }
 
         viewModelScope.launch {
             val result = productRepository.addStaffMember(trimmed)
             if (result.isSuccess) {
-                _message.emit(UiText.StringResource(R.string.staff_added_success, trimmed))
+                _message.emit(UserMessage.success(UiText.StringResource(R.string.staff_added_success, trimmed)))
                 loadStaff()
             } else {
-                _message.emit(staffErrorText(result.exceptionOrNull(), R.string.staff_add_failed))
+                _message.emit(UserMessage.error(staffErrorText(result.exceptionOrNull(), R.string.staff_add_failed)))
             }
         }
     }
 
     fun removeStaff(email: String) {
         if (!isOwner.value) {
-            viewModelScope.launch { _message.emit(UiText.StringResource(R.string.staff_owner_only_error)) }
+            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_owner_only_error))) }
             return
         }
 
         if (!productRepository.networkMonitor.isCurrentlyOnline()) {
-            viewModelScope.launch { _message.emit(UiText.StringResource(R.string.staff_remove_offline_error)) }
+            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_remove_offline_error))) }
             return
         }
 
         viewModelScope.launch {
             val result = productRepository.removeStaffMember(email.trim().lowercase())
             if (result.isSuccess) {
-                _message.emit(UiText.StringResource(R.string.staff_removed_success))
+                _message.emit(UserMessage.success(UiText.StringResource(R.string.staff_removed_success)))
                 loadStaff()
             } else {
-                _message.emit(staffErrorText(result.exceptionOrNull(), R.string.staff_remove_failed))
+                _message.emit(UserMessage.error(staffErrorText(result.exceptionOrNull(), R.string.staff_remove_failed)))
             }
         }
     }
@@ -230,7 +233,7 @@ class SettingsViewModel @Inject constructor(
     fun deleteAccountAndData(context: Context, onSuccess: () -> Unit) {
         if (!productRepository.networkMonitor.isCurrentlyOnline()) {
             viewModelScope.launch {
-                _message.emit(UiText.StringResource(R.string.error_delete_account_offline))
+                _message.emit(UserMessage.error(UiText.StringResource(R.string.error_delete_account_offline)))
             }
             return
         }
@@ -244,7 +247,7 @@ class SettingsViewModel @Inject constructor(
                 if (!isDemoShop) {
                     val user = auth.currentUser
                     if (user == null) {
-                        _message.emit(UiText.StringResource(R.string.account_delete_signed_out))
+                        _message.emit(UserMessage.error(UiText.StringResource(R.string.account_delete_signed_out)))
                         return@launch
                     }
 
@@ -252,13 +255,13 @@ class SettingsViewModel @Inject constructor(
                     try {
                         reauthenticator.reauthenticate(context, user)
                     } catch (e: GetCredentialCancellationException) {
-                        _message.emit(UiText.StringResource(R.string.account_delete_reauth_cancelled))
+                        _message.emit(UserMessage.info(UiText.StringResource(R.string.account_delete_reauth_cancelled)))
                         return@launch
                     } catch (e: NoCredentialException) {
-                        _message.emit(GoogleSignInErrors.noCredentialMessage(e.message))
+                        _message.emit(UserMessage.error(GoogleSignInErrors.noCredentialMessage(e.message)))
                         return@launch
                     } catch (e: Exception) {
-                        _message.emit(UiText.StringResource(R.string.account_delete_reauth_failed, e.message ?: ""))
+                        _message.emit(UserMessage.error(UiText.StringResource(R.string.account_delete_reauth_failed, e.message ?: "")))
                         return@launch
                     }
 
@@ -276,7 +279,7 @@ class SettingsViewModel @Inject constructor(
                         if (result.isFailure) {
                             val err = result.exceptionOrNull()?.message ?: ""
                             val msg = if (isShopOwner) R.string.account_delete_cloud_failed else R.string.account_delete_leave_shop_failed
-                            _message.emit(UiText.StringResource(msg, err))
+                            _message.emit(UserMessage.error(UiText.StringResource(msg, err)))
                             return@launch
                         }
                         cloudDataDeleted = true
@@ -286,7 +289,7 @@ class SettingsViewModel @Inject constructor(
                     try {
                         user.delete().await()
                     } catch (e: Exception) {
-                        _message.emit(UiText.StringResource(R.string.account_delete_auth_failed, e.message ?: ""))
+                        _message.emit(UserMessage.error(UiText.StringResource(R.string.account_delete_auth_failed, e.message ?: "")))
                         return@launch
                     }
                 }
@@ -298,7 +301,7 @@ class SettingsViewModel @Inject constructor(
                 cloudDataDeleted = false
                 onSuccess()
             } catch (e: Exception) {
-                _message.emit(UiText.StringResource(R.string.settings_account_deletion_failed, e.message ?: ""))
+                _message.emit(UserMessage.error(UiText.StringResource(R.string.settings_account_deletion_failed, e.message ?: "")))
             } finally {
                 _isDeletingAccount.value = false
             }

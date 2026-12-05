@@ -67,8 +67,10 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
 import com.shopkeeper.ui.util.UiText
+import com.shopkeeper.ui.util.UserMessage
+import com.shopkeeper.ui.util.showUserMessage
 import com.shopkeeper.data.model.Product
-import com.shopkeeper.ui.ShopSnackbarHost
+import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.CategoryChips
 import com.shopkeeper.ui.screens.components.ProductCard
 import com.shopkeeper.ui.screens.components.SearchBarComponent
@@ -110,7 +112,7 @@ fun ProductListScreen(
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.toastMessage.collectLatest { msg ->
-            snackbarHostState.showSnackbar(msg.asString(context))
+            snackbarHostState.showUserMessage(msg, context)
         }
     }
 
@@ -240,7 +242,7 @@ fun ProductListScreen(
             totalProductsCount = suggestedCodeNumber - 1001,
             categoryItemCounts = categoryCounts,
             onScanBarcodeClick = {
-                viewModel.emitToastMessage(UiText.StringResource(R.string.barcode_scanner_coming_soon))
+                viewModel.emitToastMessage(UserMessage.info(UiText.StringResource(R.string.barcode_scanner_coming_soon)))
             },
             onCategoryCreated = { newCategory ->
                 viewModel.addCategory(newCategory)

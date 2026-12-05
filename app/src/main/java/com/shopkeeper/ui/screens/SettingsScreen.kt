@@ -72,6 +72,7 @@ import com.shopkeeper.ui.theme.GreenSuccess
 import androidx.compose.material.icons.filled.DeleteForever
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.viewmodel.SettingsViewModel
+import com.shopkeeper.ui.util.showUserMessage
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -107,7 +108,7 @@ fun SettingsScreen(
 
     LaunchedEffect(Unit) {
         viewModel.message.collectLatest { msg ->
-            snackbarHostState?.showSnackbar(msg.asString(context))
+            snackbarHostState?.showUserMessage(msg, context)
         }
     }
 

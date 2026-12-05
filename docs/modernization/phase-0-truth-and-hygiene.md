@@ -17,8 +17,8 @@
 - [ ] P0-09 Prune `.agents/`
 - [ ] P0-10 Remove stale worktrees and merged branches
 - [x] P0-11 Fail the release build when signing secrets are missing (#71)
-- [ ] P0-12 Give snackbar messages a typed severity
-- [ ] P0-13 Fix the `SpecCodeInputRow` expanded state
+- [x] P0-12 Give snackbar messages a typed severity
+- [x] P0-13 Fix the `SpecCodeInputRow` expanded state
 - [ ] P0-14 Add one `qualityGate` command and use it everywhere
 - [ ] P0-15 Write the stable reference docs and the first playbooks
 
@@ -258,11 +258,21 @@ grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]|\$\\|sub-10ms|<10ms|Enterprise
 - Use theme colors (or the success token added in P1-05) for the icon tint.
 
 **Done when**
-- [ ] `ShopSnackbarHost` contains no `contains(`.
-- [ ] A unit test asserts that a failed save emits `Kind.Error`.
-- [ ] A Roborazzi test covers an error snackbar in `bn`.
+- [x] `ShopSnackbarHost` contains no `contains(`.
+- [x] A unit test asserts that a failed save emits `Kind.Error`.
+- [x] A Roborazzi test covers an error snackbar in `bn`.
 
 **Verify:** `./gradlew testProdDebugUnitTest verifyRoborazziProdDebug` (re-record only the new golden).
+
+**Result (2026-12-05)**
+- `UserMessage` and `ShopSnackbarVisuals` live in `ui/util/UserMessage.kt`.
+- `ShopSnackbarHost` moved out of `MainActivity` into `ui/screens/components/ShopSnackbar.kt`, with a stateless `ShopSnackbar(message, kind)` that the screenshot tests render. This takes part of P2-05 early.
+- Every emit site in `ProductViewModel` and `SettingsViewModel` chooses a kind:
+  - The two cancel/empty cases are Info: "No products to export" and a cancelled re-authentication.
+  - The barcode "coming soon" message is also Info.
+- There is a new `status_info` string in en, bn and es.
+- The Info icon uses `inverseOnSurface`, because `inversePrimary` is not set in the theme (U-06) and showed Material's default purple.
+- New goldens: `shopSnackbar_success_light`, `shopSnackbar_info_dark`, `shopSnackbar_error_bengali`.
 
 ---
 
@@ -274,8 +284,12 @@ grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]|\$\\|sub-10ms|<10ms|Enterprise
 **Change.** Do not key `rememberSaveable` on `code`. Initialise it once with `rememberSaveable { mutableStateOf(code.isNotEmpty()) }`, and collapse it only through an explicit user action.
 
 **Done when**
-- [ ] Typing, then clearing the text keeps the field expanded.
-- [ ] A Compose UI test (Robolectric) covers this.
+- [x] Typing, then clearing the text keeps the field expanded.
+- [x] A Compose UI test (Robolectric) covers this.
+
+**Result (2026-12-05)**
+- A code that arrives after the first composition also expands the field, through `LaunchedEffect`.
+- `SpecCodeInputRowTest` has 3 tests: clearing typed text, clearing an existing code, and the hide button. Against the old code, the two clearing tests fail.
 
 ---
 

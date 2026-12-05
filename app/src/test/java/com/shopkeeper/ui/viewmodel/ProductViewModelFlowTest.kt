@@ -4,6 +4,8 @@ import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
+import com.shopkeeper.ui.util.UiText
+import com.shopkeeper.ui.util.UserMessage
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -120,18 +122,60 @@ class ProductViewModelFlowTest {
 
     @Test
     fun `the General category cannot be deleted`() {
-        val toasts = mutableListOf<com.shopkeeper.ui.util.UiText>()
+        val toasts = collectToasts { viewModel.deleteCategory(" general ") }
+
+        coVerify(exactly = 0) { repository.reassignCategory(any(), any()) }
+        val toast = toasts.single()
+        assertEquals(UserMessage.Kind.Error, toast.kind)
+        assertEquals(com.shopkeeper.R.string.category_cannot_delete_general, (toast.text as UiText.StringResource).resId)
+    }
+
+    @Test
+    fun `a failed save outside the form is an error message, whatever its wording`() {
+        io.mockk.coEvery { repository.addProduct(any()) } returns
+            Result.failure(com.shopkeeper.data.repository.ProductCodeTakenException("101"))
+
+        val toasts = collectToasts {
+            viewModel.saveProduct(
+                id = null, code = "101", name = "Rice", category = "Grocery",
+                purchasePriceMinor = 100L, salesPriceMinor = 150L, quantity = 1,
+                onSuccess = {}, onError = null
+            )
+        }
+
+        val toast = toasts.single()
+        assertEquals(UserMessage.Kind.Error, toast.kind)
+        assertEquals(com.shopkeeper.R.string.error_product_code_taken, (toast.text as UiText.StringResource).resId)
+    }
+
+    @Test
+    fun `a successful save is a success message`() {
+        io.mockk.coEvery { repository.addProduct(any()) } answers { Result.success(firstArg()) }
+
+        val toasts = collectToasts {
+            viewModel.saveProduct(
+                id = null, code = "", name = "Rice", category = "Grocery",
+                purchasePriceMinor = 100L, salesPriceMinor = 150L, quantity = 1,
+                onSuccess = {}
+            )
+        }
+
+        val toast = toasts.single()
+        assertEquals(UserMessage.Kind.Success, toast.kind)
+        assertEquals(com.shopkeeper.R.string.product_toast_added, (toast.text as UiText.StringResource).resId)
+    }
+
+    /** Runs [action] while collecting the snackbar messages it emits. */
+    private fun collectToasts(action: () -> Unit): List<UserMessage> {
+        val toasts = mutableListOf<UserMessage>()
         runBlocking {
             val collector = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
                 viewModel.toastMessage.collect { toasts += it }
             }
-            viewModel.deleteCategory(" general ")
+            action()
             awaitValue { kotlinx.coroutines.delay(50) }
             collector.cancel()
         }
-
-        coVerify(exactly = 0) { repository.reassignCategory(any(), any()) }
-        val message = toasts.single() as com.shopkeeper.ui.util.UiText.StringResource
-        assertEquals(com.shopkeeper.R.string.category_cannot_delete_general, message.resId)
+        return toasts
     }
 }

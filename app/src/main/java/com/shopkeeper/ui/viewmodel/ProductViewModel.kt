@@ -9,6 +9,7 @@ import com.shopkeeper.data.repository.ProductCodeTakenException
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.UiText
+import com.shopkeeper.ui.util.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -61,8 +62,8 @@ class ProductViewModel @Inject constructor(
     private val _selectedCategory = MutableStateFlow("All")
     val selectedCategory: StateFlow<String> = _selectedCategory.asStateFlow()
 
-    private val _toastMessage = MutableSharedFlow<UiText>()
-    val toastMessage: SharedFlow<UiText> = _toastMessage.asSharedFlow()
+    private val _toastMessage = MutableSharedFlow<UserMessage>()
+    val toastMessage: SharedFlow<UserMessage> = _toastMessage.asSharedFlow()
 
     val syncStatus: StateFlow<SyncStatus> = repository.syncStatus
 
@@ -162,7 +163,7 @@ class ProductViewModel @Inject constructor(
         val trimmedOld = oldName.trim()
         val trimmedNew = newName.trim()
         if (trimmedNew.isBlank() || trimmedNew.equals("All", ignoreCase = true)) {
-            emitToast(UiText.StringResource(R.string.category_name_invalid))
+            emitToast(UserMessage.error(UiText.StringResource(R.string.category_name_invalid)))
             return
         }
         if (trimmedOld.equals(trimmedNew, ignoreCase = false)) {
@@ -180,7 +181,7 @@ class ProductViewModel @Inject constructor(
             }
 
             val count = result.getOrDefault(0)
-            emitToast(UiText.StringResource(R.string.category_renamed_success, count))
+            emitToast(UserMessage.success(UiText.StringResource(R.string.category_renamed_success, count)))
             onSuccess()
         }
     }
@@ -194,7 +195,7 @@ class ProductViewModel @Inject constructor(
         val trimmedTarget = reassignTo.trim().ifBlank { "General" }
 
         if (trimmedDelete.equals("General", ignoreCase = true)) {
-            emitToast(UiText.StringResource(R.string.category_cannot_delete_general))
+            emitToast(UserMessage.error(UiText.StringResource(R.string.category_cannot_delete_general)))
             return
         }
 
@@ -209,9 +210,9 @@ class ProductViewModel @Inject constructor(
 
             val count = result.getOrDefault(0)
             if (count > 0) {
-                emitToast(UiText.StringResource(R.string.category_deleted_reassigned, count, trimmedTarget))
+                emitToast(UserMessage.success(UiText.StringResource(R.string.category_deleted_reassigned, count, trimmedTarget)))
             } else {
-                emitToast(UiText.StringResource(R.string.category_deleted_success))
+                emitToast(UserMessage.success(UiText.StringResource(R.string.category_deleted_success)))
             }
             onSuccess()
         }
@@ -296,7 +297,7 @@ class ProductViewModel @Inject constructor(
             if (result.isSuccess) {
                 userSession.saveCustomCategory(product.category)
                 val toastRes = if (id.isNullOrEmpty()) R.string.product_toast_added else R.string.product_toast_updated
-                emitToast(UiText.StringResource(toastRes))
+                emitToast(UserMessage.success(UiText.StringResource(toastRes)))
                 onSuccess()
             } else {
                 val error = result.exceptionOrNull()
@@ -314,10 +315,10 @@ class ProductViewModel @Inject constructor(
         viewModelScope.launch {
             val result = repository.deleteProduct(product)
             if (result.isSuccess) {
-                emitToast(UiText.StringResource(R.string.product_toast_deleted, product.name))
+                emitToast(UserMessage.success(UiText.StringResource(R.string.product_toast_deleted, product.name)))
             } else {
                 val err = result.exceptionOrNull()?.message ?: ""
-                emitToast(UiText.StringResource(R.string.product_toast_delete_failed, err))
+                emitToast(UserMessage.error(UiText.StringResource(R.string.product_toast_delete_failed, err)))
             }
         }
     }
@@ -325,16 +326,16 @@ class ProductViewModel @Inject constructor(
     fun getSuggestedNextCode(): String = CatalogRules.nextProductNumber(unfilteredProducts.value).toString()
 
 
-    fun emitToastMessage(msg: UiText) {
+    fun emitToastMessage(msg: UserMessage) {
         emitToast(msg)
     }
 
-    /** Shows a save error in the product form when it is open, otherwise as a toast. */
+    /** Shows a save error in the product form when it is open, otherwise as an error snackbar. */
     private fun showSaveError(message: UiText, onError: ((UiText) -> Unit)?) {
-        if (onError != null) onError(message) else emitToast(message)
+        if (onError != null) onError(message) else emitToast(UserMessage.error(message))
     }
 
-    private fun emitToast(msg: UiText) {
+    private fun emitToast(msg: UserMessage) {
         viewModelScope.launch {
             _toastMessage.emit(msg)
         }

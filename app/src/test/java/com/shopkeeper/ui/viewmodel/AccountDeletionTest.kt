@@ -100,7 +100,7 @@ class AccountDeletionTest {
     private fun TestScope.delete(vm: SettingsViewModel): Pair<Boolean, List<Int>> {
         val messages = mutableListOf<Int>()
         val job = launch(dispatcher) {
-            vm.message.collect { messages += (it as UiText.StringResource).resId }
+            vm.message.collect { messages += (it.text as UiText.StringResource).resId }
         }
         var succeeded = false
         vm.deleteAccountAndData(context) { succeeded = true }
