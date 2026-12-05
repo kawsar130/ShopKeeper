@@ -21,7 +21,8 @@ ShopKeeper is an offline-first Android inventory app for small shops. The owner 
 | `app/src/sharedTest/` | Room migration test (runs on the JVM and on a device) |
 | `firestore.rules`, `firestore-tests/` | Firestore security rules and their emulator tests |
 | `gradle/libs.versions.toml`, `app/build.gradle.kts` | All versions and build settings. Docs never copy version numbers. |
-| `docs/architecture/` | [overview](docs/architecture/overview.md), [data and sync](docs/architecture/data-and-sync.md), [Firestore schema](docs/architecture/firestore-schema.md), [CI and releases](docs/architecture/release.md) |
+| `docs/architecture/` | [overview](docs/architecture/overview.md), [data and sync](docs/architecture/data-and-sync.md), [Firestore schema](docs/architecture/firestore-schema.md), [testing](docs/architecture/testing.md), [design system](docs/architecture/design-system.md), [languages and formatting](docs/architecture/i18n.md), [CI and releases](docs/architecture/release.md), [glossary](docs/architecture/glossary.md) |
+| `docs/playbooks/` | Step-by-step checklists: [add a product field](docs/playbooks/add-a-product-field.md), [change the Room schema](docs/playbooks/add-a-room-migration.md), [add a string](docs/playbooks/add-a-string.md), [screenshot tests](docs/playbooks/record-screenshots.md). Follow the matching playbook whenever one exists. |
 | `docs/adr/` | Decisions and why they were made ([index](docs/adr/README.md)) |
 | `docs/archive/` | Old sprint plans, V2 specs and reports. Historical only: do not follow their commands, versions or plans. |
 
@@ -98,7 +99,7 @@ Avoid the generic `./gradlew test` and `./gradlew build`; they run every variant
 
 - the sync and stock-merge model (`ProductRepository` push/apply, `ProductDao` confirm/rebase queries)
 - money types or conversions
-- the Firestore data model or `firestore.rules`
+- the Firestore data model or `firestore.rules`: new collections, or changed or removed fields. (Adding an optional product field follows the [add-a-product-field playbook](docs/playbooks/add-a-product-field.md) instead.)
 - signing and release configuration
 
 Write the ADR first ([`docs/adr/`](docs/adr/README.md), template `_template.md`), then the code.

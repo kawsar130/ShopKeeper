@@ -1,0 +1,90 @@
+# Testing
+
+This page covers how the tests are organised, how to run them, and how to write new ones. Run everything CI runs with `./gradlew qualityGate`; [AGENTS.md](../../AGENTS.md) lists the other commands.
+
+## Where tests live
+
+| Folder | Runs in | What goes here |
+| :--- | :--- | :--- |
+| `app/src/test/java/com/shopkeeper/` | `./gradlew testProdDebugUnitTest` (JVM, with Robolectric where Android is needed) | Unit tests, ViewModel tests, repository tests on an in-memory Room database, Compose UI tests, Roborazzi screenshot tests, architecture tests. Mirrors the main package layout. |
+| `app/src/sharedTest/java/com/shopkeeper/` | Both the unit tests (Robolectric) and `connectedAndroidTest` (a device) | Tests that must also pass on real hardware. Today that is `AppDatabaseMigrationTest`. |
+| `app/src/test/snapshots/images/` | Read by `verifyRoborazziProdDebug` | Screenshot goldens, one PNG per screenshot test. Named `<package>.<TestClass>.<testName>.png`. |
+| `firestore-tests/` | `cd firestore-tests && npm ci && npm test` (Node, Firestore emulator) | Tests for `firestore.rules`. |
+| `baselineprofile/` | `./gradlew :app:generateBaselineProfile`, `:baselineprofile:connectedDevBenchmarkReleaseAndroidTest` (device or emulator, API 33+) | Baseline Profile generation and the startup benchmark. Not part of `qualityGate`. |
+
+Unit tests run with `isIncludeAndroidResources = true`, so `R.string` and real resources work under Robolectric. The debug variant also packages `app/schemas/`, which the migration test needs.
+
+## Kinds of tests and how to write them
+
+**Plain logic.** These are pure Kotlin: no Android, no Robolectric. Examples: `ProductCalculationTest`, `ProductFilterLogicTest`, `CategoryCrudLogicTest`, `FormatUtilsTest`. When logic lives in a composable, move it into a plain function or object first (for example `CatalogRules`), then test that. Tests must exercise the real code, never a copy of it.
+
+**ViewModels.**
+- Set the main dispatcher in `@Before` (`Dispatchers.setMain(UnconfinedTestDispatcher())`) and reset it in `@After`.
+- Mock repositories with MockK (`mockk(relaxed = true)`) and stub only the flows the test needs.
+- Collect one-time messages with `launch(start = CoroutineStart.UNDISPATCHED) { flow.collect { … } }`, or with Turbine.
+- Assert on typed values (`UserMessage.Kind`, `UiText.StringResource.resId`), never on English text.
+
+Examples: `ProductViewModelFlowTest`, `AccountDeletionTest`, `ShopLookupTest`. Once Phase 3 adds repository fakes, ViewModel tests use those instead of mocks.
+
+**Repository and sync.**
+- Run with `@RunWith(RobolectricTestRunner::class)` and `@Config(sdk = [33])`.
+- Use a real in-memory Room database (`Room.inMemoryDatabaseBuilder`) with the real `ProductDao`.
+- Replace `FirestoreService` with a mock backed by `FakeCloud`, an in-memory copy of one shop's products in the cloud. It merges stock with the same `FirestoreService.resolvePushedQuantity` the app uses.
+- `FakeCloud.duringCommit` runs code in the middle of an upload, which is how race tests simulate an edit made while a push is in flight.
+
+Examples: `StockMergeTest` (several phones sharing one `FakeCloud`), `ProductRepositorySyncRaceTest`, `ProductRepositoryShopIsolationTest`.
+
+**Room migrations.** These live in `AppDatabaseMigrationTest` in `src/sharedTest`. Use `MigrationTestHelper`:
+1. Create the database at the old version.
+2. Insert rows with raw SQL.
+3. Call `runMigrationsAndValidate(...)` with the real `AppDatabase.MIGRATION_*` objects.
+4. Query the result.
+
+Room checks the migrated schema against the exported JSON in `app/schemas/`. See the [Room migration playbook](../playbooks/add-a-room-migration.md).
+
+**Compose UI interaction.**
+- Run under Robolectric with `createComposeRule()`.
+- Find nodes by semantics (`hasSetTextAction()`, content descriptions, or text from `R.string` read through `ApplicationProvider`), never by hard-coded English.
+
+Example: `SpecCodeInputRowTest`.
+
+**Screenshots (Roborazzi).**
+- Annotate with `@RunWith(RobolectricTestRunner::class)`, `@GraphicsMode(GraphicsMode.Mode.NATIVE)` and `@Config(sdk = [33], qualifiers = RobolectricDeviceQualifiers.Pixel7)`.
+- Render one stateless composable in `ShopKeeperTheme(darkTheme = …)`, then call `composeTestRule.onRoot().captureScreenshot()` (`ScreenshotTestUtils.kt`). That helper applies a small tolerance, so font rendering differences between macOS and Linux CI don't fail the test.
+- Cover light and dark. Add `bn` and `es` (`@Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)`) wherever text length matters. Add `DeviceQualifiers.FOLDABLE` or `TABLET` where the layout changes.
+
+Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScreenshotTest` (whole screens). See the [screenshot playbook](../playbooks/record-screenshots.md).
+
+**Architecture rules.** `ArchitectureInvariantsTest` checks the rules in AGENTS.md by reflection and by reading source files. When you add a rule to AGENTS.md, add its check here, or say "review only" there. (Task P1-04 replaces these checks with Konsist.)
+
+**Firestore rules.** In `firestore-tests/rules.test.mjs`, using `@firebase/rules-unit-testing`:
+- `describe` blocks group cases by area;
+- every case asserts with `assertSucceeds` or `assertFails`;
+- cover the owner, staff, a stranger and a signed-out user for anything new.
+
+`FirestoreRulesSchemaTest` (Kotlin) separately checks that every key `toFirestoreMap()` writes is in the rules' `hasOnly` list.
+
+## Naming
+
+- **Test classes** are named after the class under test plus `Test` (`FormatUtilsTest`), or after the behaviour for cross-cutting tests (`StockMergeTest`, `ShopLookupTest`).
+- **Test functions** are backtick sentences that state the behaviour: `` `clearing the typed code keeps the field open` ``.
+- **Screenshot test functions** use `componentOrScreen_state_variant`, for example `productCard_lowStock_dark` or `shopSnackbar_error_bengali`. The function name becomes the golden's file name.
+
+## When a test fails
+
+- **Unit test:** the report is at `app/build/reports/tests/testProdDebugUnitTest/index.html`. In CI it is uploaded as `unit-test-results`.
+- **Screenshot:** Roborazzi writes `*_actual.png` and `*_compare.png` to `app/build/outputs/roborazzi/` (CI artifact `roborazzi-diffs`).
+  - If the change was not intended, fix the code.
+  - If it was intended, re-record only that test and look at the new image.
+- **Lint:** the report is at `app/build/reports/lint-results-prodDebug.html`.
+- **Flaky test:** fix it or delete it. Never retry it until it passes.
+
+## Coverage gaps (known)
+
+These have no tests yet:
+- `AuthViewModel`;
+- most of `SettingsViewModel`;
+- `SyncWorker`;
+- interactions on most screens.
+
+There are no device tests apart from the shared migration test. The gaps are tracked as finding X-01; tasks P2-18 and P3-12 close them.

@@ -144,13 +144,14 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 
 ## P3-07 Apply remote changes as a diff; count pending rows with SQL
 
-**Fixes:** A-13
+**Fixes:** A-13, A-18
 **Files:** `FirestoreService.observeProducts`, `SyncEngine`, `ProductDao`
 
 **Change**
 - **Listener:** pass `documentChanges` (added, modified, removed) instead of the full list. On the first snapshot, or after the listener restarts, fall back to the full apply.
 - **DAO:** add `applyRemoteChanges(shopId, upserts, removedIds)` in one `@Transaction`. It keeps the existing rules for pending rows (rebase stock, skip local deletes) and deletes only the removed ids that have no local pending change.
 - **Pending count:** replace it with a `SELECT COUNT(*)` query (the `observePendingCount` SQL as a suspend function).
+- **Parsing:** keep one `DocumentSnapshot.toProduct()` mapper (A-18), used by both the full refresh and the listener, with a unit test.
 - Add a test with 5,000 products: one remote change rewrites one row, verified through the DAO's change counts or an `InvalidationTracker` observer.
 
 **Done when**

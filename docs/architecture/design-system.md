@@ -1,0 +1,93 @@
+# Design system
+
+What the UI is built from: theme tokens, shared components and motion. Rules 4, 5, 9 and 11 in [AGENTS.md](../../AGENTS.md) say which of these are required. This page describes what exists today, and the gaps tasks P2-07 and P2-08 close.
+
+## Theme (`ui/theme/`)
+
+- **Entry point:** `ShopKeeperTheme(darkTheme = isSystemInDarkTheme())` in `Theme.kt`. Every screen and every screenshot test is wrapped in it. It uses fixed light and dark schemes; there is no Android 12+ dynamic color.
+- **Colors (`Color.kt`, `Theme.kt`):**
+  - The palette is blue for the brand (`BluePrimary`), green for success and profit (`GreenSuccess`), amber for low-stock warnings (`AmberWarning`), red for errors and deletion (`RedAlert`), and slate neutrals. Each has a dark-surface variant.
+  - The light and dark `ColorScheme`s map them onto Material roles (`primary`, `error`, `surface`, …).
+  - **Use the roles.** Read `MaterialTheme.colorScheme.*`, never the palette constants, outside `ui/theme/`.
+  - **Gaps:**
+    - There are no theme roles for success and warning, so a few components import `Green*` directly (finding U-06); task P1-05 adds them as extended colors.
+    - `outlineVariant`, `inverseSurface`, `inversePrimary` and the `surfaceContainer*` roles are not set, so they fall back to Material's default purple tints (task P2-07).
+- **Shapes (`Shape.kt`, `ShopShapes`):**
+
+  | Token | Radius | Used for |
+  | :--- | :--- | :--- |
+  | `extraSmall` | 6dp | badges, tags |
+  | `small` | 8dp | small chips |
+  | `medium` | 12dp | text fields, buttons, filter chips, search bar |
+  | `large` | 16dp | list cards |
+  | `extraLarge` | 24dp | dialogs, bottom sheets |
+
+  Read them through `MaterialTheme.shapes.*`. About 70 inline `RoundedCornerShape(...)` calls remain (task P2-07).
+- **Typography (`Type.kt`):** `headlineMedium`, `headlineSmall`, `titleLarge`, `titleMedium`, `bodyLarge`, `bodyMedium`, `labelLarge`, `labelSmall`. Screens mostly set `fontSize` by hand instead (about 150 places; task P2-07). New code should use `MaterialTheme.typography.*`.
+- **System bars:** `MainActivity` calls `enableEdgeToEdge()`. Full-screen composables with their own top bar need `Modifier.statusBarsPadding()`.
+
+## Shared components (`ui/screens/components/`)
+
+Use these instead of writing a new one. If one almost fits, extend it, and add a screenshot test for the new variant.
+
+| Component | Use it for |
+| :--- | :--- |
+| `ShopDialog` | Any dialog with custom content (forms, pickers). |
+| `ShopConfirmationDialog` | Confirm or cancel prompts, including destructive ones. |
+| `ShopEmptyState` | Empty lists, no search results, first-run states. |
+| `SearchBarComponent` | Every search field. |
+| `ShopTextField` | Every text input; it handles the label, the error state and the error message. |
+| `QuantityUnitRow` | Stock quantity with stepper and unit selector. |
+| `SpecCodeInputRow` | The product code field, hidden until the user opens it. |
+| `LowStockAlertRow` | The low-stock threshold setting in the product form. |
+| `CategoryChips` | Category filter chips on the product list. |
+| `CategoryPickerBottomSheet` | Choosing or creating a category in the product form. |
+| `CurrencySelector`, `CurrencyPickerDialog` | Choosing the shop currency. |
+| `ProductCard` | One product in the list: prices, profit, stock state, edit and delete. |
+| `SyncStatusIndicator` | The sync status badge in the top bar and Settings. |
+| `ShopSnackbarHost`, `ShopSnackbar` | Snackbars. Show messages with `snackbarHostState.showUserMessage(message, context)`, so the icon and colour follow `UserMessage.Kind`. |
+
+**Gaps:**
+- Raw `Dialog()` calls remain in three places, raw `OutlinedTextField` in three, and hand-built empty states in two (findings G-01, U-07).
+- About 15 hand-built section cards should become one `ShopCard`. The same goes for the icon badge, error banner, filter chip and top bar (finding U-08, task P2-08).
+
+## Motion (`ui/theme/Motion.kt`, `ShopMotion`)
+
+| API | What it is |
+| :--- | :--- |
+| `SHORT_MILLIS` (90), `MEDIUM_MILLIS` (300), `FADE_IN_MILLIS` | The only durations. |
+| `Emphasized` | Material 3 emphasized easing. |
+| `SlideDistance` | 30dp, how far a screen slides. |
+| `depth(route)` | Each screen's level: Products 0, Categories and Settings 1, Staff 2. Sign-in and setup have no level. |
+| `kind(from, to, sideRailShown)` | `Forward`, `Back` or `Fade` for a navigation step. |
+| `screenEnter` / `screenExit` | Screen transitions, set once on the `NavHost`. |
+| `expandIn()` / `collapseOut()` | Collapsible sections and error banners, with `AnimatedVisibility`. |
+| `iconIn()` / `iconOut()` | Small icons appearing and disappearing. |
+
+- Lazy list items use `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)`, so items slide on reorder and don't fade.
+- A new screen gets a level in `ShopMotion.depth` and a case in `ShopMotionTest`.
+- Motion respects Android's "Remove animations" setting.
+
+## Touch targets and accessibility
+
+- Interactive elements are at least 48dp, or 40dp for icons in dense rows, with at least 4dp between targets.
+- Icons that carry meaning have a `contentDescription` from `strings.xml`. Decorative icons pass `null`.
+- Known gaps (findings U-12 and U-14):
+  - a 32dp close button in the currency picker;
+  - text fields with a fixed height that clip at large font sizes;
+  - labels not linked to their fields;
+  - edit and delete buttons whose descriptions don't name the product.
+
+## Adaptive layout
+
+- Medium and expanded widths (`screenWidthDp >= 600`) show a navigation rail (`AdaptiveNavigationShell`) and wider grids.
+- Screenshot tests cover phone, foldable (`DeviceQualifiers.FOLDABLE`) and tablet (`DeviceQualifiers.TABLET`).
+- Task P2-15 moves this to window size classes and adds a bottom bar on phones.
+
+## When to add a component
+
+Add one when the same piece of UI appears on two or more screens, or when one of the gaps above is being fixed. A new shared component needs four things in the same PR:
+- it lives in `ui/screens/components/`;
+- it reads only theme tokens;
+- it has a screenshot test in `CanonicalComponentsScreenshotTest` (light and dark, plus Bengali if it shows text);
+- it has a row in the table above and in AGENTS.md rule 5.
