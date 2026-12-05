@@ -15,8 +15,17 @@ Alternative: `BigDecimal` introduces heavy memory allocation overhead, lacks nat
   ```
 - Floating-point `Double` and `Float` are strictly prohibited for monetary calculations and Room database fields.
 - Conversion to human-readable strings occurs exclusively at UI presentation boundaries using [`FormatUtils`](../../app/src/main/java/com/shopkeeper/ui/util/FormatUtils.kt).
-- Enforced at compile-time and via automated architecture assertions in [`ArchitectureInvariantsTest`](../../app/src/test/java/com/shopkeeper/architecture/ArchitectureInvariantsTest.kt).
+- Exact conversions outside the UI (CSV export, the legacy major-unit Firestore fields) go through `MinorUnits` (`BigDecimal`).
 
 ## Consequences
-- **Positive**: Zero rounding errors; zero floating-point drift; fast primitive CPU arithmetic; compact SQLite integer storage; indexed searches on prices are instantaneous.
+- **Positive**: No rounding errors or floating-point drift; plain integer arithmetic; compact SQLite integer storage.
 - **Negative**: Developers and AI agents must always remember that amounts are in cents (`150L` represents `$1.50`).
+
+## Enforced by
+Tests in [`ArchitectureInvariantsTest`](../../app/src/test/java/com/shopkeeper/architecture/ArchitectureInvariantsTest.kt):
+- `room entities must never use Double or Float for database persistence`
+- `monetary fields in data models must be Long minor units`
+- `data models have no floating-point money getters`
+- `format utilities must never accept floating-point types`
+
+The compiler does not check this.

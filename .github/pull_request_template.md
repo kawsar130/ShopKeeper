@@ -1,33 +1,19 @@
-# Pull Request: [Title / Description]
+## What and why
 
-## 📌 Reference & Scope
-- **Sprint / Phase:** `Phase X: <Name>`
-- **Task ID(s):** (as defined in `ROADMAP.md` or `docs/V2_EVOLUTION_SPEC.md`)
-- **Type of Change:** `[ ] Feature` | `[ ] Bugfix` | `[ ] Refactor` | `[ ] Docs` | `[ ] Chore`
+<!-- What changed, and why. Link the issue, spec or task (for example "P0-12 in docs/modernization"). -->
 
----
+## How it was checked
 
-## 📝 Summary of Changes
-- *Bullet point 1 of what was changed*
-- *Bullet point 2 of what was changed*
+<!-- Tests added or changed, screenshots re-recorded (and looked at), manual checks on a device. -->
 
----
+## Checklist
 
-## 🛡️ Quality Gate & Verification Checklist
-- [ ] Code compiles cleanly with zero warnings/errors.
-- [ ] Unit tests added / updated for new or modified logic.
-- [ ] The quality gate passes (CI runs the same command):
-  ```bash
-  ./gradlew qualityGate
-  ```
-- [ ] If `firestore.rules` changed: `cd firestore-tests && npm ci && npm test` passes.
-- [ ] Monetary values strictly use 64-bit integer minor units (`Long` cents). No `Double`/`Float` arithmetic.
-- [ ] All user-facing strings are in `res/values/strings.xml` (no hardcoded strings in Composables).
-- [ ] Consistent pricing terminology used: `"Buying Price"` and `"Selling Price"`.
-- [ ] No hardcoded credentials, keystores, or secrets committed.
-- [ ] Verified manually on an Android emulator or physical device.
+See [AGENTS.md](../AGENTS.md) for the rules and the full definition of done.
 
----
-
-## 📸 Screenshots / Test Output (If Applicable)
-*(Attach test results or UI before/after screenshots here)*
+- [ ] `./gradlew qualityGate` passes (CI runs the same command)
+- [ ] If `firestore.rules` changed: `cd firestore-tests && npm ci && npm test` passes
+- [ ] New logic has tests; screenshot goldens are re-recorded only for intended UI changes
+- [ ] New user-facing strings are in `values/`, `values-bn/` and `values-es/`
+- [ ] Money stays `Long` minor units; UI text says "Buying Price" and "Selling Price"
+- [ ] Docs describing what changed are updated, including `CHANGELOG.md` under `[Unreleased]`
+- [ ] No secrets, keystores or `keystore.properties` committed

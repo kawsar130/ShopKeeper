@@ -1,54 +1,37 @@
-# 🛡️ Security Policy
+# Security policy
 
-## 🔒 Supported Versions
+## Supported versions
 
-We actively maintain and provide security patches for the following versions of **ShopKeeper**:
+| Version | Supported |
+| :--- | :--- |
+| 1.1.x (current, `main`) | Yes |
+| 1.0.x | No. Update to the latest release. |
 
-| Version | Supported | Notes |
-| :--- | :---: | :--- |
-| **`1.0.x`** | ✅ | Current production release |
-| **`< 1.0.0`** | ❌ | Deprecated prototype releases |
+## Reporting a vulnerability
 
----
+Please report security problems privately. Do not open a public issue.
 
-## 🚨 Reporting a Vulnerability
+1. **Preferred:** open a private report from the repository's [Security Advisories](https://github.com/kawsar130/ShopKeeper/security/advisories) tab ("Report a vulnerability").
+2. **If you cannot use GitHub advisories:** email the maintainer at `kawsar130@gmail.com`.
 
-If you discover a potential security vulnerability or sensitive data exposure in ShopKeeper, please report it responsibly. **Do not create public GitHub issues for security vulnerabilities.**
+Please include:
+- the affected component or class;
+- what the problem is;
+- steps to reproduce;
+- the possible impact, for example on shop data, on separation between shops, or on accounts.
 
-### Disclosure Protocol
+The maintainer aims to acknowledge reports within 48 hours and to assess them within 5 business days. Fixes are released as a patch version.
 
-1. **GitHub Private Vulnerability Advisory (Preferred)**:
-   - Go to the repository's [Security Advisory tab](https://github.com/kawsar130/ShopKeeper/security/advisories).
-   - Click **Report a vulnerability** to open a confidential report.
-2. **Email Disclosure**:
-   - If you cannot use GitHub Advisories, email the maintainer directly at: `kawsar130@gmail.com`
-   - Include:
-     - Component / Class affected.
-     - Description of the vulnerability.
-     - Minimal reproduction steps or Proof of Concept (PoC).
-     - Potential impact on shop financial data or user isolation.
+## How the app protects data
 
-### Response Timeline
-- **Initial Acknowledgment**: Within 48 hours.
-- **Triage & Assessment**: Within 5 business days.
-- **Remediation & Patch Release**: Fast-tracked via hotfix branch (`fix/<vulnerability>`) and published in an expedited patch release.
-
----
-
-## 🛡️ Core Security Architecture & Invariants
-
-ShopKeeper incorporates defense-in-depth principles across all application layers:
-
-1. **Monetary Precision Invariant**:
-   - IEEE 754 floating-point numbers (`Double`, `Float`) are strictly forbidden for pricing calculations or Room entity persistence.
-   - Financial figures are stored as exact 64-bit integer minor currency units (`Long` cents), preventing financial truncation and rounding exploits.
-2. **Offline-First Single Source of Truth (SSOT)**:
-   - Presentation layer views never query remote backends directly; all UI state is derived reactively from Room SQLite.
-   - Background synchronization uses Android Jetpack WorkManager with exponential backoff and network constraints.
-3. **Multi-Tenant Data Isolation**:
-   - Cloud Firestore Security Rules ([`firestore.rules`](firestore.rules)) strictly enforce shop owner and invited staff authorization.
-   - Unauthenticated or cross-shop reads and writes are rejected at the Firestore engine level.
-4. **Cryptographic Key & Credential Hygiene**:
-   - Application API keys are cryptographically bound in Google Cloud Console to the authorized Android package (`com.shopkeeper`) and SHA-1 certificate fingerprints.
-   - Production keystores (`*.jks`, `*.keystore`) are strictly gitignored and excluded from version control.
-   - GitHub secret scanning and secret scanning push protection are actively enforced on all repository branches.
+- **Shop separation in the cloud.** `firestore.rules` lets only a shop's owner and its listed staff read or write the shop and its products; everything else is denied. Emulator tests in `firestore-tests/` run in CI on every PR. See [docs/architecture/firestore-schema.md](docs/architecture/firestore-schema.md).
+- **Shop separation on the phone.** Every product row stores its shop, and every query is scoped to it, so one shop's data is never shown in or uploaded to another.
+- **Sign-in.** Google sign-in through Android Credential Manager, exchanged for a Firebase Auth session. Deleting an account requires signing in again first.
+- **Secrets.**
+  - `keystore.properties` and release keystores are git-ignored.
+  - CI signs releases from repository secrets, and the release workflow refuses to publish a build signed with the debug key; see [docs/architecture/release.md](docs/architecture/release.md).
+  - `app/google-services.json` and `keystore/debug.keystore` are committed on purpose. Neither is a secret: the Firebase config identifies the project, and access is controlled by the rules.
+- **Automated checks.**
+  - CodeQL scans every PR and runs weekly.
+  - GitHub secret scanning and push protection are on (checked 2026-12-05).
+  - Dependabot security updates are on, and Dependabot raises version-update PRs for GitHub Actions and the `firestore-tests` npm packages.

@@ -1,200 +1,111 @@
-# 🤖 AGENTS.md — Instructions for AI Coding Agents
+# AGENTS.md
 
-> **Project:** ShopKeeper — Enterprise-Grade, Offline-First Retail Inventory & Pricing Assistant for Android  
-> **Target Audience:** All AI coding assistants (Antigravity, Gemini Code Assist, Claude Code, Cursor, Copilot Workspace, OpenAI Codex) and human engineers.
+Instructions for AI coding agents and human contributors. This is the single source of project rules; `CLAUDE.md`, `.cursorrules` and `.github/copilot-instructions.md` only point here.
 
-> **Notice (2026-12-04):** parts of this file and of `docs/` are out of date (versions, DB version, sync model, Firestore model, enforcement claims). Until task P0-01 is done, trust code and tests over docs. The audit and the checklist-based plan are in [`docs/modernization/README.md`](docs/modernization/README.md); known wrong statements are listed in [`docs/modernization/findings.md`](docs/modernization/findings.md) (category D).
+**Trust order:** code > tests > this file > other docs. If they disagree, follow the code and fix the doc in the same change.
 
----
+**Current plan:** the codebase is being modernized in phases. Before structural work, read [`docs/modernization/README.md`](docs/modernization/README.md) and take the next unticked task.
 
-## 📌 Project Architecture & Tech Stack
+## 1. The app in three lines
 
-- **Architecture:** Clean Architecture + MVI / MVVM with Unidirectional Data Flow (UDF).
-- **Presentation:** Jetpack Compose (Material 3), Navigation Compose 2.7.7, Edge-to-Edge display (Android 15 & 16 ready).
-- **Dependency Injection:** Dagger Hilt 2.51.1 (`@HiltAndroidApp`, `@AndroidEntryPoint`, `@HiltViewModel`).
-- **Data Layer:**
-  - **Local (SSOT):** Room Database 2.6.1 (`AppDatabase` v3 with safe migrations, schema exported via KSP).
-  - **Session & Settings:** Preferences DataStore 1.0.0.
-  - **Remote:** Cloud Firestore (write batches chunked to $\le 400$ ops).
-  - **Background Sync:** Android Jetpack WorkManager 2.9.0 with network constraints.
-  - **Authentication:** Android Credential Manager API 1.3.0 + Google ID Token + Firebase Auth.
-- **Build Variants:**
-  - `dev` (`com.shopkeeper.dev`): "ShopKeeper Dev", LeakCanary 2.14 enabled.
-  - `prod` (`com.shopkeeper`): "ShopKeeper", R8 minified, ProGuard obfuscated, Crashlytics.
+ShopKeeper is an offline-first Android inventory app for small shops. The owner and invited staff share one product list (code, Buying Price, Selling Price, stock) synced through Cloud Firestore. All reads come from Room, so everything works offline.
 
----
+## 2. Repository map
 
-## ⛔ The 8 Non-Negotiable Invariants
+| Where | What |
+| :--- | :--- |
+| `app/src/main/java/com/shopkeeper/data/` | `model/`, `local/` (Room), `remote/` (Firestore), `repository/`, `sync/` (WorkManager), `auth/`, `export/` (CSV) |
+| `app/src/main/java/com/shopkeeper/ui/` | `MainActivity`, `navigation/`, `screens/`, `screens/components/` (shared `Shop*` components), `theme/`, `util/`, `viewmodel/` |
+| `app/src/main/java/com/shopkeeper/di/` | Hilt modules |
+| `app/src/test/` | JVM, Robolectric and Roborazzi tests; screenshot goldens in `app/src/test/snapshots/images/` |
+| `app/src/sharedTest/` | Room migration test (runs on the JVM and on a device) |
+| `firestore.rules`, `firestore-tests/` | Firestore security rules and their emulator tests |
+| `gradle/libs.versions.toml`, `app/build.gradle.kts` | All versions and build settings. Docs never copy version numbers. |
+| `docs/architecture/` | [overview](docs/architecture/overview.md), [data and sync](docs/architecture/data-and-sync.md), [Firestore schema](docs/architecture/firestore-schema.md), [CI and releases](docs/architecture/release.md) |
+| `docs/adr/` | Decisions and why they were made ([index](docs/adr/README.md)) |
 
-Any agent making changes to this repository **MUST STRICTLY ADHERE** to these invariants. Violations fail automated quality gates and will be rejected.
+## 3. Rules
 
-### 1. Monetary Precision Invariant
-- **Strict Prohibition:** `Double` and `Float` **MUST NEVER** be used for monetary calculations, prices, or database persistence.
-- **Minor Units (`Long`):** All purchase/buying and sales/selling prices must be represented as 64-bit integers (`Long`) in minor currency units (cents, poisha, pennies):
-  ```kotlin
-  val purchasePriceMinor: Long,
-  val salesPriceMinor: Long
-  ```
-- **Formatting:** Convert to formatted currency strings strictly at presentation boundaries using [`FormatUtils`](app/src/main/java/com/shopkeeper/ui/util/FormatUtils.kt).
-- **Other conversions:** CSV export and the legacy major-unit Firestore fields (still written for app 1.0.0) go through [`MinorUnits`](app/src/main/java/com/shopkeeper/data/model/MinorUnits.kt) (`BigDecimal`, exact). Data models have no `Double` money accessors; `ArchitectureInvariantsTest` fails on fields or getters that return floating-point money.
+Each rule names its check. "Review only" means no automated check exists yet; the task that adds one is in brackets. Known violations are listed so you don't copy them.
 
-### 2. Localization & `UiText` Invariant
-- **Zero Hardcoded Strings:** Hardcoded string literals in `@Composable` functions or dialogs are **STRICTLY FORBIDDEN**. Every user-facing text, error message, label, and title must be declared in [`res/values/strings.xml`](app/src/main/res/values/strings.xml) and accessed via `stringResource(R.string.key)`.
-- **ViewModel Decoupling via `UiText`:** ViewModels must **never** reference Android `Context` or emit raw `String` for user feedback. All user notifications, snackbars, toasts, and errors must emit typed [`UiText`](app/src/main/java/com/shopkeeper/ui/util/UiText.kt) (`UiText.StringResource` or `UiText.DynamicString`).
+**1. Money is `Long` minor units.** Buying Price is `purchasePriceMinor`, Selling Price is `salesPriceMinor` (cents, poisha). No `Double`/`Float` for money anywhere. Convert only through `MinorUnits` (exact, `BigDecimal`) or the formatters in `ui/util/FormatUtils.kt`. Percentages (markup, margin) may be `Double`.
+*Enforced by:* `ArchitectureInvariantsTest`: `room entities must never use Double or Float for database persistence`, `monetary fields in data models must be Long minor units`, `data models have no floating-point money getters`, `format utilities must never accept floating-point types`.
 
-### 3. Design System & Semantic Color Invariant
-- **Zero Static Alert Colors in UI:** Composable screens must **never** directly import raw alert colors (`RedAlert`, `RedLight`, `RedAlertDark`, `RedContainerDark`, `GreenSuccess`, `GreenLight`) or define inline `Color(0x...)`.
-- **Semantic Mapping:** All colors must resolve from `MaterialTheme.colorScheme` (e.g., `error`, `errorContainer`, `onErrorContainer`, `primary`, `surface`).
-- **Standardized Shapes:** Use canonical `MaterialTheme.shapes` (`ShopShapes` token hierarchy in `Shape.kt`).
+**2. No hardcoded user-facing text.** Composables use `stringResource(R.string.…)`. Every string exists in `values/`, `values-bn/` and `values-es/`. ViewModels emit `UiText.StringResource` only (never `UiText.DynamicString` or a raw `String`), and send snackbar messages as `UserMessage` with a typed `Kind`. Never build sentences by concatenating strings.
+*Enforced by:* `all supported locales must have 100 percent string translation parity with default strings xml`, `view models must not show untranslated text`, `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`, `auth state error payload must be typed UiText`. Hardcoded strings in composables: review only [P1-01, P1-04].
 
-### 4. Canonical Reusable Component Invariant
-- **Zero Ad-Hoc Modals:** Do not write custom `AlertDialog`, `BasicAlertDialog`, or bespoke card dialogs. All dialogs must use [`ShopDialog`](app/src/main/java/com/shopkeeper/ui/screens/components/ShopDialog.kt) or [`ShopConfirmationDialog`](app/src/main/java/com/shopkeeper/ui/screens/components/ShopDialog.kt).
-- **Canonical Search:** All search inputs must use [`SearchBarComponent`](app/src/main/java/com/shopkeeper/ui/screens/components/SearchBarComponent.kt).
-- **Canonical Empty States:** All empty lists, search no-results, or zero-state containers must use [`ShopEmptyState`](app/src/main/java/com/shopkeeper/ui/screens/components/ShopEmptyState.kt).
-- **Standardized Input Fields:** Use [`ShopTextField`](app/src/main/java/com/shopkeeper/ui/screens/components/ShopTextField.kt) and [`QuantityUnitRow`](app/src/main/java/com/shopkeeper/ui/screens/components/QuantityUnitRow.kt).
+**3. ViewModels take no `Context`, no callbacks and no `File`.**
+*Enforced by:* review only [P1-04]. Known violations: `AuthViewModel.signInWithCredentialManager(context)` and `SettingsViewModel.deleteAccountAndData(context, onSuccess)` [P1-05]; callback parameters in `ProductViewModel` and `SettingsViewModel` [P2-04].
 
-### 5. Offline-First Single Source of Truth (SSOT)
-- The local Room database is the **only** data source observed by the presentation layer.
-- The UI and ViewModels **MUST NEVER** query Cloud Firestore directly.
-- Writes are committed immediately to Room with `SyncStatus.PENDING_SYNC`, and WorkManager handles background synchronization to Cloud Firestore.
+**4. Colors, shapes and type come from the theme.** Use `MaterialTheme.colorScheme`, `MaterialTheme.shapes` and `MaterialTheme.typography`. No `Color(0x…)` and no color-token imports outside `ui/theme/`.
+*Enforced by:* `presentation layer must never import static alert color tokens directly` (covers the `Red*` tokens only); the rest is review only [P1-04]. Known violations: `Green*` tokens in `MainActivity`, `ProductCard`, `SyncStatusIndicator`, `ShopSnackbar` [P1-05]; hardcoded `fontSize` and `RoundedCornerShape` across screens [P2-07].
 
-### 6. WCAG 2.5.5 Touch Target Hygiene
-- Every interactive element (icon buttons, action chips, checkboxes) must maintain a minimum touch target size of **$\ge 40\text{dp}$**, with **$48\text{dp}$** standard for all primary action buttons.
-- Preserve minimum 4dp spacing between adjacent touch targets.
+**5. Use the shared components.**
+- Dialogs: `ShopDialog` / `ShopConfirmationDialog`.
+- Empty states: `ShopEmptyState`.
+- Search: `SearchBarComponent`.
+- Text input: `ShopTextField`.
+- Quantity and unit: `QuantityUnitRow`.
+- Snackbars: `ShopSnackbarHost` with `showUserMessage(...)`.
+- Sync badge: `SyncStatusIndicator`.
 
-### 7. Terminology Standardization
-Always use standardized pricing terminology across UI, code comments, and documentation:
-- **"Buying Price"** (the acquisition/cost price paid by the shop).
-- **"Selling Price"** (the retail price charged to customers).
-- Do **not** revert to "Purchase Price" or "Sales Price".
+All live in `ui/screens/components/`.
+*Enforced by:* `presentation layer must never import raw Material AlertDialog directly`; the rest is review only [P1-04]. Known violations: raw `Dialog()` in `AddEditProductDialog`, `CurrencySelector`, `SettingsScreen` [P1-05].
 
-### 8. Fluid Motion & Progressive Disclosure Invariant
-- **List Dynamics:** All `LazyColumn` and `LazyRow` items must declare `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)` (slide on reorder; it replaced `animateItemPlacement()` in Compose 1.7).
-- **Accordion & Progressive Disclosure:** Collapsible sections, spec codes, and error alert banners must use `AnimatedVisibility(enter = ShopMotion.expandIn(), exit = ShopMotion.collapseOut())`.
-- **One motion system:** durations, easing and transitions come from `ShopMotion` (`ui/theme/Motion.kt`); do not add ad-hoc `tween(...)` values or default `fadeIn()`/`expandVertically()`. Screen transitions are set once on the `NavHost`: going one level deeper slides forward, coming back slides back (the back gesture plays the same slide), and everything else fades. A new screen gets its level in `ShopMotion.depth`.
+**6. Room is the only source the UI observes. Only the data layer talks to Firebase.** Writes go to Room first, marked pending, then sync. See [data and sync](docs/architecture/data-and-sync.md).
+*Enforced by:* `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly`, `only the repository talks to Cloud Firestore`. Known violation: `AuthViewModel` and `SettingsViewModel` inject `FirebaseAuth` [P3-05].
 
----
+**7. The Firestore contract stays in step.** Every key `FirestoreService.toFirestoreMap()` writes must be allowed by `firestore.rules`. Rules changes need passing emulator tests. See [Firestore schema](docs/architecture/firestore-schema.md).
+*Enforced by:* `FirestoreRulesSchemaTest`, and `firestore-tests/` in CI.
 
-## 📚 Canonical Components Reference Catalog
+**8. Resources are referenced through `R`,** never looked up by name (the release resource shrinker removes resources that are only looked up by name).
+*Enforced by:* `resources must be referenced through R, never looked up by name`.
 
-| Component | Source File | Mandatory Usage Scenario |
-| :--- | :--- | :--- |
-| `ShopDialog` | `ui/screens/components/ShopDialog.kt` | All custom forms, selections, and content dialogs |
-| `ShopConfirmationDialog` | `ui/screens/components/ShopDialog.kt` | All destructive or single/dual-action confirmation prompts |
-| `ShopEmptyState` | `ui/screens/components/ShopEmptyState.kt` | All empty lists, search no-results, and initial zero-state screens |
-| `SearchBarComponent` | `ui/screens/components/SearchBarComponent.kt` | All search inputs across screens, sheets, and dialogs |
-| `ShopTextField` | `ui/screens/components/ShopTextField.kt` | Standard validated text input fields with semantic error states |
-| `QuantityUnitRow` | `ui/screens/components/QuantityUnitRow.kt` | All quantity increment/decrement steppers and unit selectors |
-| `SyncStatusIndicator` | `ui/screens/components/SyncStatusIndicator.kt` | Top-bar and settings cloud sync status badge |
+**9. Touch targets are at least 48dp** (40dp for icons in dense rows), with at least 4dp between targets.
+*Enforced by:* review only [P2-12].
 
----
+**10. Terminology: "Buying Price" and "Selling Price"** in UI text, comments and docs. Never "Purchase Price" or "Sales Price" in user-facing text. Code names stay `purchasePriceMinor`/`salesPriceMinor` until P3-09.
+*Enforced by:* review only.
 
-## 📋 Mandatory Agent Pre-Flight Architecture Checklist
+**11. One motion system.** Durations, easing and transitions come from `ShopMotion` (`ui/theme/Motion.kt`); no ad-hoc `tween(...)` and no default `fadeIn()`/`expandVertically()`. Collapsible content uses `AnimatedVisibility(enter = ShopMotion.expandIn(), exit = ShopMotion.collapseOut())`. Lazy list items use `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)`. A new screen gets its level in `ShopMotion.depth`.
+*Enforced by:* `ShopMotionTest` (screen transitions); the rest is review only [P1-04].
 
-Every agent formulating a plan or submitting code must explicitly verify:
-- [ ] **1. Monetary Precision:** Are all money fields 64-bit `Long` minor units? (Zero `Float`/`Double`).
-- [ ] **2. Localization & UiText:** Are all user-facing strings in `strings.xml` and emitted from ViewModels via `UiText`?
-- [ ] **3. Semantic Tokens:** Are all colors derived from `MaterialTheme.colorScheme` and shapes from `MaterialTheme.shapes`?
-- [ ] **4. Canonical Components:** Does the change reuse `ShopDialog`, `ShopEmptyState`, `SearchBarComponent`, or `ShopTextField` instead of custom wheels?
-- [ ] **5. Touch Targets:** Are all interactive touch targets $\ge 40\text{dp}$ / $48\text{dp}$?
-- [ ] **6. Quality Gate:** Does `./gradlew qualityGate` pass? It runs everything CI runs on the app: unit tests with screenshot verification, lint and the R8 release build. If you changed `firestore.rules`, also run the rules tests (command 9 below).
-
----
-
-## 🛡️ Machine-Enforced Guardrails
-
-All non-negotiable invariants are machine-enforced by [`ArchitectureInvariantsTest`](app/src/test/java/com/shopkeeper/architecture/ArchitectureInvariantsTest.kt):
-- `room entities must never use Double or Float for database persistence`
-- `monetary fields in data models must be Long minor units`
-- `format utilities must never accept floating-point types`
-- `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly`
-- `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`
-- `presentation layer must never import static alert color tokens directly`
-- `presentation layer must never import raw Material AlertDialog directly`
-
----
-
-## ⚡ Fast CLI Commands & Quality Gates
-
-There are two gate commands. Use them instead of listing tasks by hand:
-- `./gradlew qualityGate`: everything CI runs on the app. Run it before saying a change is done.
-- `./gradlew quickCheck`: unit tests and lint only. The pre-push hook runs it.
-
-The targeted commands below are for working on one area (avoid generic slow tasks like `./gradlew test`):
+## 4. Commands
 
 ```bash
-# 0. The gates (see above)
-./gradlew qualityGate
-./gradlew quickCheck
-
-# 1. Run the full unit test suite (JVM and Robolectric, including the Room migrations on real SQLite)
-./gradlew testProdDebugUnitTest
-
-# 2. Verify visual screenshots against golden reference images (Roborazzi)
-./gradlew verifyRoborazziProdDebug
-
-# 3. Record/update visual screenshot golden reference images
-./gradlew recordRoborazziProdDebug
-
-# 4. Run static analysis & Android Lint
-./gradlew lintProdDebug
-
-# 5. Assemble production release APK
-./gradlew assembleProdRelease
-
-# 6. Inspect project modules and variant paths via Android CLI
-android describe
-
-# 7. Build, install, and launch on connected device/emulator
-android run --variant=devDebug
-
-# 8. Re-record the Baseline Profile after changing startup, the product list or search
-#    (phone/emulator API 33+ connected; uses only the dev app in Demo Mode), then commit
-#    app/src/main/generated/baselineProfiles/. Startup benchmarks: the second command.
-./gradlew :app:generateBaselineProfile
-./gradlew :baselineprofile:connectedDevBenchmarkReleaseAndroidTest
-
-# 9. Test firestore.rules on the local emulator (needs Node 24.12+ and Java 21+).
-#    Run before every change to firestore.rules is deployed; CI runs it on every PR.
-(cd firestore-tests && npm ci && npm test)
+./gradlew qualityGate          # everything CI runs on the app: unit tests with screenshot verification, lint, R8 release build
+./gradlew quickCheck           # unit tests and lint (the pre-push hook)
+./gradlew testProdDebugUnitTest --tests '*SomeTest'   # one test class
+./gradlew recordRoborazziProdDebug --tests '*SomeScreenshotTest*'  # re-record goldens you changed on purpose; look at each image before committing
+./gradlew assembleDevDebug     # installable dev build (com.shopkeeper.dev)
+(cd firestore-tests && npm ci && npm test)   # firestore.rules on the emulator (Node 24.12+, Java 21+)
+./gradlew :app:generateBaselineProfile        # after changing startup, the product list or search (device or emulator API 33+); commit app/src/main/generated/baselineProfiles/
 ```
 
----
+Avoid the generic `./gradlew test` and `./gradlew build`; they run every variant and are slow.
 
-## 🌿 Branching & CI/CD Workflow Model
+## 5. Definition of done
 
-- **Trunk-Based Development:** All features and fixes branch from `main` using short-lived branches (`feat/<name>`, `fix/<name>`, `chore/<name>`).
-- **Pull Requests & Automated CI:** Changes merge to `main` via Pull Requests. The `.github/workflows/ci.yml` pipeline enforces 100% test pass rate, 0 lint errors, and successful R8 release compilation before merging.
-- **Local Git Hooks:** Configured via `.githooks/pre-push` (`./scripts/setup-git-hooks.sh`) to block broken pushes locally.
-- **Tagged Releases:** Production releases are cut by pushing a Git tag (`vX.Y.Z`), triggering `.github/workflows/release.yml` to build release APK/AAB and publish a GitHub Release.
-- Detailed runbook: [`docs/CI_CD_WORKFLOW.md`](docs/CI_CD_WORKFLOW.md).
+- [ ] `./gradlew qualityGate` passes. If `firestore.rules` changed, the rules tests also pass.
+- [ ] New logic has tests. New or changed UI has screenshot goldens, re-recorded only for intended changes.
+- [ ] New strings exist in all three locales.
+- [ ] Room schema changes have a migration, the exported schema JSON, and a case in `AppDatabaseMigrationTest`.
+- [ ] Docs that describe what you changed are updated in the same PR (`docs/architecture/`, this file, `CHANGELOG.md` under `[Unreleased]`).
+- [ ] One task per PR, on a short-lived branch. Conventional Commit messages.
 
----
+## 6. Change only with an ADR
 
-## 📁 File Placement & Package Conventions
+- the sync and stock-merge model (`ProductRepository` push/apply, `ProductDao` confirm/rebase queries)
+- money types or conversions
+- the Firestore data model or `firestore.rules`
+- signing and release configuration
 
-- **Presentation:**
-  - Screens: `app/src/main/java/com/shopkeeper/ui/screens/`
-  - Reusable UI Components: `app/src/main/java/com/shopkeeper/ui/screens/components/`
-  - ViewModels: `app/src/main/java/com/shopkeeper/ui/viewmodel/`
-  - Navigation: `app/src/main/java/com/shopkeeper/ui/navigation/Screen.kt`
-  - Theme & Design Tokens: `app/src/main/java/com/shopkeeper/ui/theme/`
-- **Data & Domain:**
-  - Room Entities & DAO: `app/src/main/java/com/shopkeeper/data/local/`
-  - Remote Services: `app/src/main/java/com/shopkeeper/data/remote/`
-  - Repositories: `app/src/main/java/com/shopkeeper/data/repository/`
-  - Sync & WorkManager: `app/src/main/java/com/shopkeeper/data/sync/`
-  - Export (CSV): `app/src/main/java/com/shopkeeper/data/export/`
-- **Dependency Injection:**
-  - Hilt Modules: `app/src/main/java/com/shopkeeper/di/`
-- **Unit Tests:**
-  - Test suites: `app/src/test/java/com/shopkeeper/`
+Write the ADR first ([`docs/adr/`](docs/adr/README.md), template `_template.md`), then the code.
 
----
+## 7. Pitfalls
 
-## 💡 Common Pitfalls to Avoid
-
-- **Do NOT add non-ASCII currency symbols to CSV headers**: Mobile spreadsheet applications (Google Sheets, Excel) will corrupt them (Mojibake). Always use `getSafeCurrencyHeader()` in `CsvExporter.kt`.
-- **Do NOT write a UTF-8 BOM (`0xEF, 0xBB, 0xBF`) to CSV exports**: Google Sheets Android renders BOM bytes as `ï»¿Product Code`.
-- **Do NOT omit status bar insets**: Custom top bars in full-screen Composables must include `Modifier.statusBarsPadding()`.
-- **Do NOT hardcode dark mode colors**: Use semantic tokens from `MaterialTheme.colorScheme` or dark-adapted container tokens from `Color.kt`.
+- **CSV export:** no UTF-8 BOM, and currency headers must be ASCII (`CsvExporter.getSafeCurrencyHeader`). Spreadsheet apps on phones corrupt anything else.
+- **Custom top bars:** full-screen composables need `Modifier.statusBarsPadding()`.
+- **Generated files:** never edit `app/schemas/*.json` or `app/src/main/generated/**` by hand.
+- **Release builds:** these fall back to the debug key unless `-PrequireReleaseSigning=true` is passed. Never distribute such a build. See [CI and releases](docs/architecture/release.md).
+- **Demo Mode:** shops whose id is empty or starts with `DEMO` are local-only and never sync. Keep it that way.

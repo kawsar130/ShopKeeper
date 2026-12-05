@@ -65,6 +65,7 @@ Severity:
 | G-04 | Low | Test coverage is not measured (no Kover or JaCoCo). | build files | P1-06 |
 | G-05 | Medium | The gates differ: pre-push runs only tests and lint (no Roborazzi), and `release.yml` skips Roborazzi and the rules tests. | `.githooks/pre-push`, `.github/workflows/release.yml` | P0-14, P1-07 |
 | G-06 | Medium | There is no single gate command that the pre-push hook, CI and docs all share. | n/a | P0-14 |
+| G-07 | Medium | Dependabot does not watch the Gradle dependencies (`gradle/libs.versions.toml`); only GitHub Actions and `firestore-tests` npm packages. Library updates and Gradle-side security fixes are not raised automatically. Found 2026-12-05. | `.github/dependabot.yml` | P1-11 |
 
 ## R: Release
 
@@ -92,6 +93,7 @@ Severity:
 | A-14 | Low | `AppDatabase.getInstance` is a hand-written singleton alongside Hilt. ID generation is duplicated (`ProductRepository.addProduct` and `ProductEntity.fromDomain`). `updatedAt` is a `String` of milliseconds used as the optimistic-concurrency token. | `AppDatabase.kt`, `ProductEntity.kt` | P3-06, P3-10 |
 | A-15 | Medium | The code names prices `purchasePrice*`/`salesPrice*` (165 occurrences), while the terminology rule requires "Buying Price"/"Selling Price". The rule and the code disagree. | `grep -rn purchasePrice app/src/main` | P3-09 |
 | A-16 | Low | `deleteShop` deletes the products and then the shop in several separate client-side steps that are not atomic. A failure halfway leaves a partly deleted shop. | `FirestoreService.deleteShop` | P3-11 |
+| A-17 | Low | `util/CrashLogger` (Crashlytics non-fatal logging) is never called, so caught errors are only written to logcat and never reach Crashlytics. Found 2026-12-05. | `grep -rn "CrashLogger\." app/src/main` returns nothing | P2-17 |
 
 ## U: UI layer
 

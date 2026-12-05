@@ -1,14 +1,9 @@
-# Claude Code Guidelines
+@AGENTS.md
 
-> See [`AGENTS.md`](./AGENTS.md) for the authoritative project instructions and architectural invariants.
+# Claude Code notes
 
-## Essential Invariants
-1. **Monetary Precision**: All prices and financial arithmetic MUST be in 64-bit integer minor units (`Long` cents). NEVER use `Double` or `Float` for money.
-2. **Localization**: Never hardcode UI text strings. Always use `res/values/strings.xml`.
-3. **Terminology**: Always use **"Buying Price"** (cost) and **"Selling Price"** (retail).
-4. **Single Source of Truth**: Room is the single source of truth. UI observes Room, never Cloud Firestore directly.
+AGENTS.md (imported above) holds every project rule. This file adds only what is specific to Claude Code.
 
-## Verification Commands
-- Before saying work is done: `./gradlew qualityGate` (what CI runs: unit tests with screenshot verification, lint, R8 release build)
-- Fast subset (the pre-push hook): `./gradlew quickCheck` (unit tests and lint)
-- Firestore rules (local emulator, Node 24.12+ and Java 21+): `cd firestore-tests && npm ci && npm test`
+- Before saying a change is done, run `./gradlew qualityGate` and report the result. It takes a few minutes, so run it in the background.
+- For modernization work, follow `docs/modernization/README.md`: one task per PR, tick its boxes and update the progress table in the same PR.
+- Never edit `app/schemas/*.json` or `app/src/main/generated/**` by hand; they are generated.

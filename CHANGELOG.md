@@ -1,4 +1,4 @@
-# 📝 Changelog
+# Changelog
 
 All notable changes to the **ShopKeeper** project will be documented in this file.
 
@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **A release could be signed with the public debug key** (#71). If any signing value was missing, release signing fell back to the debug keystore without an error, and `release.yml` expected a `KEYSTORE_FILE` path secret that can never exist on a fresh runner.
+  - The release workflow now decodes the keystore from a `KEYSTORE_BASE64` secret and builds with `-PrequireReleaseSigning=true`, which fails when a signing value is missing.
+  - A final step refuses to publish an APK or AAB carrying the debug certificate.
+  - Releases fail until the four signing secrets are added; see `docs/architecture/release.md`.
+- **Errors showed as successes in Bengali and Spanish** (#72). The snackbar guessed error vs success from English words in the translated message. Messages now carry a typed kind (`UserMessage`: Success, Error, Info).
+- **The spec code field collapsed when its text was cleared** (#72). Its open state was reset on every keystroke.
 - **Google sign-in failed in release builds** with "Google Web Client ID is not configured in google-services.json". The app looked up `default_web_client_id` by name (`getIdentifier`), and the stricter resource shrinker that AGP 9 turns on by default removed it from release builds (debug builds were unaffected). Sign-in and the re-authentication before account deletion now use `R.string.default_web_client_id` directly. An architecture test forbids `getIdentifier()`, and CI checks that the release APK contains the client ID.
 
 ### Changed
@@ -17,7 +23,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Standard screen transitions**: going back with the swipe gesture no longer shrinks the page to 70% like a screenshot, and the back arrow no longer does a slow 0.7 s cross-fade. Opening Categories, Settings or Staff slides forward 30 dp with a fade (about 300 ms, Material 3 emphasized easing) and going back slides the other way; the back gesture plays the same slide under the finger. Sign-in, shop setup, logout and the tablet side rail use a quick fade. All of it lives in `ShopMotion` (`ui/theme/Motion.kt`), follows right-to-left layouts, and turns off with Android's "Remove animations" setting.
 - **One timing for expanding sections**: the search bar, form errors, low-stock alert, product-code rows and the search field's clear button share `ShopMotion` timing instead of mixed defaults.
 
+### Documentation
+- **Docs match the code.**
+  - AGENTS.md was rewritten: each rule names the test that enforces it, or says "review only", and known violations are listed.
+  - CLAUDE.md, `.cursorrules` and the Copilot instructions now point to it.
+  - New `docs/architecture/` pages (overview, data and sync, Firestore schema, CI and releases) replace `docs/ARCHITECTURE.md` and `docs/CI_CD_WORKFLOW.md`.
+  - New ADR-0006 records the transaction-based stock sync and supersedes ADR-0003.
+  - README, CONTRIBUTING, SECURITY and the PR template were trimmed to current facts.
+  - The plan for the remaining cleanup is in `docs/modernization/`.
+
 ### Tests & CI
+- **One gate command** (#73). `./gradlew qualityGate` runs unit tests with screenshot verification, lint and the R8 release build. CI and the release workflow run it, and the pre-push hook runs the faster `./gradlew quickCheck` (unit tests and lint).
 - **Tests run the real code**: the category list, picker chips, rename-clash check and next product code moved into `CatalogRules`, used by the screens and view models; `CategoryCrudLogicTest`, `CategoryResolutionLogicTest` and `ProductFilterLogicTest` call it instead of private copies. Category reassignment is tested against the real `ProductDao` query on in-memory Room, and "General cannot be deleted" against the view model.
 - **Room migrations run in every CI build**: the migration test moved to `src/sharedTest`, so it runs under Robolectric in the unit tests (and still on a device). The mock `execSQL` tests that only checked SQL strings are gone. Debug builds carry the exported schemas for this; release builds do not.
 - **GitHub Actions pinned to commit hashes** with the version in a comment; Dependabot keeps them current.
@@ -70,7 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `SECURITY.md`: Vulnerability disclosure policy, response timeline, and core security invariants.
   - `CODE_OF_CONDUCT.md`: Contributor Covenant v2.1 community guidelines.
   - `.github/dependabot.yml`: Automated weekly dependency & GitHub Actions version updates.
-- **Enterprise CI/CD & Protection Automation**:
+- **CI/CD and branch protection automation**:
   - Server-side GitHub branch protection on `main` requiring automated CI quality gates.
   - GitHub secret scanning and secret scanning push protection enabled.
   - Automated tag release pipeline ([`.github/workflows/release.yml`](.github/workflows/release.yml)) building release APKs, Google Play AABs, and R8 mapping files.

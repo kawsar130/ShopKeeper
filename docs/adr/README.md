@@ -1,19 +1,21 @@
-# 🏛️ Architecture Decision Records (ADRs)
+# Architecture Decision Records
 
-This directory documents the foundational architectural and design decisions for **ShopKeeper**.
-Each record explains the **Context**, **Decision**, **Rationale**, and **Consequences** of choices made in the codebase.
+Each ADR records one decision: the context, what was decided, the consequences, and what enforces it. Read the relevant ADRs before changing storage, money, sync, the Firestore model, the UI architecture or the release process.
 
-## 📋 Index of Architecture Decisions
+| ADR | Title | Status |
+| :--- | :--- | :--- |
+| [0001](0001-offline-first-single-source-of-truth.md) | Offline-first, with Room as the single source of truth | Accepted (2026-11-01) |
+| [0002](0002-monetary-precision-minor-units-long.md) | Money as `Long` minor units | Accepted (2026-11-01) |
+| [0003](0003-firestore-batch-chunking-400-ops.md) | Firestore batch writes in chunks of at most 400 | Superseded by 0006 (2026-12-01) |
+| [0004](0004-jetpack-compose-mvi-stateflow-presentation.md) | Jetpack Compose with `StateFlow` state | Accepted, partially implemented (2026-11-01) |
+| [0005](0005-trunk-based-branching-automated-ci-quality-gate.md) | Trunk-based branching, pre-push hook and CI quality gate | Accepted (2026-11-07) |
+| [0006](0006-product-sync-transactions-with-stock-deltas.md) | Product sync through transactions, with stock pushed as changes | Accepted (2026-12-01) |
 
-| ADR | Title | Status | Date |
-| :--- | :--- | :---: | :---: |
-| [**ADR-0001**](0001-offline-first-single-source-of-truth.md) | Offline-First Single Source of Truth via Room and WorkManager | ✅ Accepted | 2026-11-01 |
-| [**ADR-0002**](0002-monetary-precision-minor-units-long.md) | Monetary Precision via 64-bit Integer Minor Units (`Long` Cents) | ✅ Accepted | 2026-11-01 |
-| [**ADR-0003**](0003-firestore-batch-chunking-400-ops.md) | Cloud Firestore Batch Write Chunking ($\le 400$ Operations) | ✅ Accepted | 2026-11-01 |
-| [**ADR-0004**](0004-jetpack-compose-mvi-stateflow-presentation.md) | Jetpack Compose + MVI/MVVM Presentation with `StateFlow` | ✅ Accepted | 2026-11-01 |
-| [**ADR-0005**](0005-trunk-based-branching-automated-ci-quality-gate.md) | Trunk-Based Branching, Pre-Push Hooks & Automated PR CI Quality Gate | ✅ Accepted | 2026-11-07 |
+## Writing a new ADR
 
----
+1. Copy [`_template.md`](_template.md) to `NNNN-short-title.md`, using the next free number.
+2. Fill in every section, including **Enforced by**. Write "review only" if nothing checks it automatically.
+3. Add a row to the table above.
+4. Merge the ADR before, or together with, the code that implements it.
 
-> [!IMPORTANT]
-> **Instructions for AI Agents**: Before proposing structural refactorings or introducing new storage/pricing/network primitives, consult these ADRs. Changes that contradict accepted ADRs without an explicit approved superseding ADR are strictly forbidden.
+To reverse a decision, write a new ADR. Then set the old one's status to "Superseded by ADR-NNNN" and leave its text as it was. Code that contradicts an accepted ADR needs a superseding ADR first.

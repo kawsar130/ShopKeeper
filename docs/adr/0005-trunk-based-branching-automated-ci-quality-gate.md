@@ -17,9 +17,9 @@ In a solo-developer agentic workflow, manual testing and ad-hoc git branching le
    - Force pushes and branch deletions are permanently disabled.
 3. **Local Pre-Push Hooks**:
    - Version-controlled `.githooks/pre-push` executes `./gradlew quickCheck` (unit tests and lint) locally before permitting any push. CI runs the full `./gradlew qualityGate`.
-4. **Zero-Toil Tagged Releases**:
+4. **Tagged Releases**:
    - Pushing a version tag (`v*`) triggers [`.github/workflows/release.yml`](../../.github/workflows/release.yml) to build release APKs, Google Play AABs, and publish a GitHub Release automatically.
 
 ## Consequences
-- **Positive**: Complete defense against broken pushes; rapid automated PR verification (30-60s); clean linear git history with squash-merging; reproducible tag releases.
+- **Positive**: Broken changes are caught before they reach `main`; linear history through squash merges; releases built the same way every time. The full gate takes a few minutes in CI (see [release.md](../architecture/release.md)).
 - **Negative**: Requires opening a PR even for small fixes (automated via `gh pr create` & `gh pr merge`).
