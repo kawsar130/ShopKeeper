@@ -19,7 +19,7 @@
 - [x] P0-11 Fail the release build when signing secrets are missing (#71)
 - [x] P0-12 Give snackbar messages a typed severity (#72)
 - [x] P0-13 Fix the `SpecCodeInputRow` expanded state (#72)
-- [ ] P0-14 Add one `qualityGate` command and use it everywhere
+- [x] P0-14 Add one `qualityGate` command and use it everywhere (#73)
 - [ ] P0-15 Write the stable reference docs and the first playbooks
 
 Suggested PR grouping:
@@ -307,7 +307,7 @@ grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]|\$\\|sub-10ms|<10ms|Enterprise
 - Document only `qualityGate` and `quickCheck` as the gates.
 
 **Done when**
-- [ ] `./gradlew qualityGate` passes locally and in CI. Local: passes. CI: checked on the PR.
+- [x] `./gradlew qualityGate` passes locally and in CI. In CI, PR #73's "Run Quality Gate" step passed in 4 min 16 s, with the web-client-id check and the rules job also green. The unit tests came from the build cache: an identical verify-mode run on `main`.
 - [x] No doc lists a different gate. The archived planning docs (`docs/sprints/`, `docs/V2_*`) still show old commands; P0-06 archives them.
 
 **Result (2026-12-05)**

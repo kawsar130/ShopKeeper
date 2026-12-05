@@ -26,7 +26,7 @@ Update this table in the same PR that ticks the boxes.
 
 | Phase | Tasks | Done | Status | Notes |
 |---|---|---|---|---|
-| 0 Truth and hygiene | 15 | 3 | In progress | P0-11, P0-12, P0-13 done |
+| 0 Truth and hygiene | 15 | 4 | In progress | P0-11 to P0-14 done |
 | 1 Guardrails | 10 | 0 | Not started | needs Phase 0 |
 | 2 UI contract | 18 | 0 | Not started | needs Phase 1 |
 | 3 Data layer | 12 | 0 | Not started | needs Phase 2; P3-10 and P3-11 are optional |
