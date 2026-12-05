@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Releases fail until the four signing secrets are added; see `docs/architecture/release.md`.
 - **Errors showed as successes in Bengali and Spanish** (#72). The snackbar guessed error vs success from English words in the translated message. Messages now carry a typed kind (`UserMessage`: Success, Error, Info).
 - **The spec code field collapsed when its text was cleared** (#72). Its open state was reset on every keystroke.
+- **The chosen language was forgotten on Android 7–12.** After a restart the app went back to the system language. The manifest now lets AppCompat save the choice (`autoStoreLocales`); Android 13+ already saved it.
+- **A price typed as `1,500` was saved as 1.50.** Every comma was read as a decimal point. Prices are now read with the app language's decimal separator.
+  - Thousands grouping (`1,500`, `1.500` in Spanish) and lakh grouping (`1,50,000`) are understood.
+  - Bengali digits work.
+  - Ambiguous input such as `1,5,0` is rejected instead of guessed.
 - **Google sign-in failed in release builds** with "Google Web Client ID is not configured in google-services.json". The app looked up `default_web_client_id` by name (`getIdentifier`), and the stricter resource shrinker that AGP 9 turns on by default removed it from release builds (debug builds were unaffected). Sign-in and the re-authentication before account deletion now use `R.string.default_web_client_id` directly. An architecture test forbids `getIdentifier()`, and CI checks that the release APK contains the client ID.
 
 ### Changed
