@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,8 +58,13 @@ fun SpecCodeInputRow(
     errorMessage: String? = null,
     onScanBarcodeClick: () -> Unit = {}
 ) {
-    var isExpanded by rememberSaveable(code) {
-        mutableStateOf(code.isNotBlank())
+    // Not keyed on `code`: a key would reset this on every keystroke, so clearing the text
+    // collapsed the field. Only the hide button collapses it.
+    var isExpanded by rememberSaveable { mutableStateOf(code.isNotBlank()) }
+    // A code that arrives after the first composition (product loaded later) also expands it,
+    // so clearing that code keeps the field open too.
+    LaunchedEffect(code.isNotBlank()) {
+        if (code.isNotBlank()) isExpanded = true
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
