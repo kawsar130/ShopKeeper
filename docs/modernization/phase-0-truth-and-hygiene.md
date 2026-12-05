@@ -16,7 +16,7 @@
 - [ ] P0-08 Remove emoji, LaTeX and unverifiable claims from the remaining docs
 - [ ] P0-09 Prune `.agents/`
 - [ ] P0-10 Remove stale worktrees and merged branches
-- [x] P0-11 Fail the release build when signing secrets are missing
+- [x] P0-11 Fail the release build when signing secrets are missing (#71)
 - [ ] P0-12 Give snackbar messages a typed severity
 - [ ] P0-13 Fix the `SpecCodeInputRow` expanded state
 - [ ] P0-14 Add one `qualityGate` command and use it everywhere
