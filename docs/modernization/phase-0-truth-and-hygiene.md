@@ -6,14 +6,14 @@
 
 ## Checklist
 
-- [x] P0-01 Rewrite AGENTS.md as the single accurate entry point
-- [x] P0-02 Turn CLAUDE.md, .cursorrules and copilot-instructions into pointers
-- [x] P0-03 Replace docs/ARCHITECTURE.md with accurate architecture docs
-- [x] P0-04 Trim README.md and CONTRIBUTING.md
-- [x] P0-05 Correct the ADRs
+- [x] P0-01 Rewrite AGENTS.md as the single accurate entry point (#74)
+- [x] P0-02 Turn CLAUDE.md, .cursorrules and copilot-instructions into pointers (#74)
+- [x] P0-03 Replace docs/ARCHITECTURE.md with accurate architecture docs (#74)
+- [x] P0-04 Trim README.md and CONTRIBUTING.md (#74)
+- [x] P0-05 Correct the ADRs (#74)
 - [ ] P0-06 Archive planning docs and rewrite ROADMAP.md
-- [x] P0-07 Fix CI_CD_WORKFLOW.md, SECURITY.md and the PR template
-- [x] P0-08 Remove emoji, LaTeX and unverifiable claims from the remaining docs
+- [x] P0-07 Fix CI_CD_WORKFLOW.md, SECURITY.md and the PR template (#74)
+- [x] P0-08 Remove emoji, LaTeX and unverifiable claims from the remaining docs (#74)
 - [ ] P0-09 Prune `.agents/`
 - [ ] P0-10 Remove stale worktrees and merged branches
 - [x] P0-11 Fail the release build when signing secrets are missing (#71)
