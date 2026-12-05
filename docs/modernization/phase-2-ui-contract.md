@@ -212,7 +212,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 
 ## P2-10 Fix localization of text, money, numbers and dates
 
-**Fixes:** U-10
+**Fixes:** U-10, U-17, U-18
 **Files:** `ui/util/FormatUtils.kt`, `strings.xml` (en, bn, es), the screens listed in U-10, `AuthScreen.kt`, `GoogleSignInErrors.kt`
 
 **Change**
@@ -231,6 +231,8 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - `All`/`General`: display through string resources (the data change comes in P3-08).
 - `AuthScreen`: drop `contains("DEVELOPER_ERROR")`. `GoogleSignInErrors` maps the exception type and code to a typed error, and the screen shows the matching string.
 - Add a Konsist rule: no `String.format(Locale.US` and no `SimpleDateFormat(` in `ui`.
+- U-17: declare `androidx.appcompat.app.AppLocalesMetadataHolderService` with `autoStoreLocales=true` in the manifest, so the language choice survives a restart on API 24–32. Check it on an API 24–32 emulator: pick Bengali, kill the app, reopen.
+- U-18: `parseToMinorUnits` must not treat a thousands separator as the decimal point. Parse with the app locale's separators, or reject ambiguous input with a validation message. Add `FormatUtilsTest` cases for `1,500`, `1.500,50` (es) and `1,500.50`.
 
 **Done when**
 - [ ] Screenshots in `bn` and `es` show no English fragments in the product card, the product form, settings or categories.

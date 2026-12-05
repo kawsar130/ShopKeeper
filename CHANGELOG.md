@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - New ADR-0006 records the transaction-based stock sync and supersedes ADR-0003.
   - README, CONTRIBUTING, SECURITY and the PR template were trimmed to current facts.
   - The plan for the remaining cleanup is in `docs/modernization/`.
+  - New reference docs in `docs/architecture/`: testing, languages and formatting (i18n), design system, glossary.
+  - New step-by-step playbooks in `docs/playbooks/`: add a product field, change the Room schema, add a string, screenshot tests.
+  - The old sprint plans, V2 specs and reports moved to `docs/archive/`, and ROADMAP.md now shows the real status.
 
 ### Tests & CI
 - **One gate command** (#73). `./gradlew qualityGate` runs unit tests with screenshot verification, lint and the R8 release build. CI and the release workflow run it, and the pre-push hook runs the faster `./gradlew quickCheck` (unit tests and lint).

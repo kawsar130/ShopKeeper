@@ -20,7 +20,7 @@
 - [x] P0-12 Give snackbar messages a typed severity (#72)
 - [x] P0-13 Fix the `SpecCodeInputRow` expanded state (#72)
 - [x] P0-14 Add one `qualityGate` command and use it everywhere (#73)
-- [ ] P0-15 Write the stable reference docs and the first playbooks
+- [x] P0-15 Write the stable reference docs and the first playbooks
 
 Suggested PR grouping:
 - PR A: P0-11
@@ -404,5 +404,13 @@ grep -rnP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]|\$\\|sub-10ms|<10ms|Enterprise
   - `add-a-product-field.md`: entity field → migration + schema export + migration test → domain model → `toFirestoreMap`/mapper → `firestore.rules` + `rules.test.mjs` + `FirestoreRulesSchemaTest` → form UI → strings in en/bn/es → screenshots → CHANGELOG.
 
 **Done when**
-- [ ] Each file exists and is linked from AGENTS.md.
-- [ ] A dry run of `add-a-product-field.md` against an imaginary field touches every file it lists, with none missing.
+- [x] Each file exists and is linked from AGENTS.md.
+- [x] A dry run of `add-a-product-field.md` against an imaginary field touches every file it lists, with none missing.
+
+**Result (2026-12-05)**
+- **New reference docs:** `docs/architecture/testing.md`, `i18n.md`, `glossary.md`, `design-system.md`. `release.md` (written in P0-07) already had everything this task lists.
+- **New playbooks:** `docs/playbooks/add-a-product-field.md`, `add-a-room-migration.md`, `add-a-string.md`, `record-screenshots.md`. All are linked from AGENTS.md's repository map.
+- **Dry run:** every source file that touches the existing `lowStockThreshold` field is covered by a step in `add-a-product-field.md`. Its Firestore step names both parsing sites, `getProducts` and `observeProducts`.
+- **AGENTS.md §6** now says that adding an optional product field follows the playbook instead of needing an ADR.
+- **New findings:** U-17 (language choice probably not saved on API 24–32), U-18 (`1,500` typed as a price is saved as 1.50), A-18 (product parsing duplicated). They are added to P2-10 and P3-07.
+

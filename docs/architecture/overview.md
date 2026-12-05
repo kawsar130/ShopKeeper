@@ -115,5 +115,7 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 - [data-and-sync.md](data-and-sync.md): offline-first storage and the sync model
 - [firestore-schema.md](firestore-schema.md): cloud data and security rules
 - [release.md](release.md): CI, release workflow and signing
+- [testing.md](testing.md), [design-system.md](design-system.md), [i18n.md](i18n.md), [glossary.md](glossary.md)
+- [`docs/playbooks/`](../playbooks/add-a-product-field.md): step-by-step checklists for common changes
 - [`docs/adr/`](../adr/README.md): decisions and why they were made
 - [`AGENTS.md`](../../AGENTS.md): rules and commands for anyone changing the code
