@@ -18,6 +18,9 @@ val keystoreProperties = Properties()
 if (keystoreConfigFile.exists()) {
     FileInputStream(keystoreConfigFile).use { keystoreProperties.load(it) }
 }
+val requireReleaseSigning = providers.gradleProperty("requireReleaseSigning")
+    .map { it.toBoolean() }
+    .getOrElse(false)
 
 android {
     namespace = "com.shopkeeper"
@@ -50,22 +53,45 @@ android {
             keyPassword = "android"
         }
         create("release") {
-            val envStoreFile = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
-                ?: keystoreProperties.getProperty("storeFile")?.takeIf { it.isNotBlank() }
-            val envStorePassword = System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
-                ?: keystoreProperties.getProperty("storePassword")?.takeIf { it.isNotBlank() }
-            val envKeyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() }
-                ?: keystoreProperties.getProperty("keyAlias")?.takeIf { it.isNotBlank() }
-            val envKeyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() }
-                ?: keystoreProperties.getProperty("keyPassword")?.takeIf { it.isNotBlank() }
+            // Each value comes from the environment (CI) or keystore.properties (local), keyed by
+            // the environment variable name so a failure can say exactly what is missing.
+            val signingValues = linkedMapOf(
+                "KEYSTORE_FILE" to "storeFile",
+                "KEYSTORE_PASSWORD" to "storePassword",
+                "KEY_ALIAS" to "keyAlias",
+                "KEY_PASSWORD" to "keyPassword"
+            ).mapValues { (envName, propertyName) ->
+                System.getenv(envName)?.takeIf { it.isNotBlank() }
+                    ?: keystoreProperties.getProperty(propertyName)?.takeIf { it.isNotBlank() }
+            }
+            val missing = signingValues.filterValues { it == null }.keys
+            val releaseStoreFile = signingValues["KEYSTORE_FILE"]?.let {
+                if (File(it).isAbsolute) File(it) else rootProject.file(it)
+            }
 
-            if (envStoreFile != null && envStorePassword != null && envKeyAlias != null && envKeyPassword != null) {
-                storeFile = if (File(envStoreFile).isAbsolute) File(envStoreFile) else rootProject.file(envStoreFile)
-                storePassword = envStorePassword
-                keyAlias = envKeyAlias
-                keyPassword = envKeyPassword
+            // The release workflow passes -PrequireReleaseSigning=true: a real release must never
+            // be signed with the public debug key. Other builds (CI's R8 check, local
+            // assembleProdRelease) still fall back to the debug key below.
+            if (requireReleaseSigning) {
+                if (missing.isNotEmpty()) {
+                    throw GradleException(
+                        "Release signing secrets missing: ${missing.joinToString()}. Set them as " +
+                            "environment variables or in keystore.properties, or drop " +
+                            "-PrequireReleaseSigning=true for a debug-signed test build."
+                    )
+                }
+                if (releaseStoreFile?.isFile != true) {
+                    throw GradleException("Release keystore not found: $releaseStoreFile")
+                }
+            }
+
+            if (missing.isEmpty()) {
+                storeFile = releaseStoreFile
+                storePassword = signingValues.getValue("KEYSTORE_PASSWORD")
+                keyAlias = signingValues.getValue("KEY_ALIAS")
+                keyPassword = signingValues.getValue("KEY_PASSWORD")
             } else {
-                // Safe fallback to debug keystore for local & CI test builds without private release keystore
+                // Debug-key fallback for local and CI test builds that have no release keystore.
                 storeFile = file("${rootProject.rootDir}/keystore/debug.keystore")
                 storePassword = "android"
                 keyAlias = "androiddebugkey"

@@ -69,7 +69,7 @@ The project uses an external properties file (`keystore.properties`) to supply r
    ```bash
    cp keystore.properties.example keystore.properties
    ```
-2. For local debug builds, `keystore.properties` is **optional**—the build automatically falls back to `keystore/debug.keystore`.
+2. For local debug builds, `keystore.properties` is **optional**—the build automatically falls back to `keystore/debug.keystore`. Release builds fall back too, unless you pass `-PrequireReleaseSigning=true`, which makes the build fail when any signing value is missing. The release workflow always passes it.
 3. For release signing, populate `keystore.properties` with your signing configuration:
    ```properties
    storeFile=release.keystore

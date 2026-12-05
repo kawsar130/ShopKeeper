@@ -136,14 +136,14 @@ The repository `main` branch is protected on GitHub:
 - [x] **Block force pushes** (`allow_force_pushes: false`).
 - [x] **Block branch deletions** (`allow_deletions: false`).
 
-### Configuring Release Signing Secrets (Optional for Google Play Distribution):
-   - Go to **Settings** $\rightarrow$ **Secrets and variables** $\rightarrow$ **Actions**.
-   - If using a private production release keystore, add:
-     - `KEYSTORE_FILE`: Path or base64 decoded file.
+### Configuring Release Signing Secrets (required to publish a release):
+   - Go to **Settings** → **Secrets and variables** → **Actions** and add:
+     - `KEYSTORE_BASE64`: the release keystore, base64-encoded (`base64 -i release.keystore | pbcopy` on macOS, `base64 -w0 release.keystore` on Linux).
      - `KEYSTORE_PASSWORD`: Keystore password.
      - `KEY_ALIAS`: Key alias name.
      - `KEY_PASSWORD`: Key password.
-   - *Note:* If secrets are omitted, the build automatically and safely falls back to the bundled debug keystore configuration.
+   - The release workflow builds with `-PrequireReleaseSigning=true`. If any secret is missing, the release **fails** instead of being signed with the debug key. A last step also refuses to publish an APK or AAB that carries the debug certificate.
+   - Without that flag (CI's R8 check, local `assembleProdRelease`), builds that have no signing values still fall back to `keystore/debug.keystore`. Those builds are for testing only.
 
 ---
 

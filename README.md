@@ -123,7 +123,7 @@ For local release builds, copy the example signing properties:
 ```bash
 cp keystore.properties.example keystore.properties
 ```
-Fill in your keystore credentials. If omitted, the build safely falls back to the debug signing key.
+Fill in your keystore credentials. If omitted, local release builds fall back to the debug signing key (for testing only). Add `-PrequireReleaseSigning=true` to fail instead, as the release workflow does.
 
 ### 4. CLI Build & Test Commands
 
