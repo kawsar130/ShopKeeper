@@ -20,7 +20,7 @@
 - [x] P0-12 Give snackbar messages a typed severity (#72)
 - [x] P0-13 Fix the `SpecCodeInputRow` expanded state (#72)
 - [x] P0-14 Add one `qualityGate` command and use it everywhere (#73)
-- [x] P0-15 Write the stable reference docs and the first playbooks
+- [x] P0-15 Write the stable reference docs and the first playbooks (#76)
 
 Suggested PR grouping:
 - PR A: P0-11
