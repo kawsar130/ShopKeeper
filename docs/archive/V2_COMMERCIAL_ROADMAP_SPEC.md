@@ -1,5 +1,7 @@
 # 🏛️ ShopKeeper v2.0: Master Commercial Specification & Implementation Roadmap
 
+> **Archived 2026-12-05.** Historical record, kept as it was written; it is not current and its commands, versions and plans may be wrong. Current status: [ROADMAP.md](../../ROADMAP.md). Current architecture: [docs/architecture/](../../docs/architecture/overview.md).
+
 > **Author:** Senior Principal Engineer & Android Systems Architect  
 > **Target Version:** ShopKeeper v1.1.0 – v2.0.0  
 > **Status:** Strategic Proposal (Pending Final Review & Approval)  
@@ -14,7 +16,7 @@ This master document defines the end-to-end engineering roadmap to transform **S
 ### Non-Negotiable Engineering Invariants
 1. **Monetary Precision (Zero-Float Rule):** Every currency value across inventory, carts, transactions, discounts, tax, and customer credit MUST be stored and computed as a 64-bit integer (`Long`) representing the currency's minor unit (cents/poisha). Floating-point arithmetic (`Double`/`Float`) is strictly forbidden for money.
 2. **Room Database as the Single Source of Truth (SSOT):** The UI layer never mutates data in-memory or directly against remote services. All writes execute through Room DAOs inside `@Transaction` blocks; Cloud Firestore synchronization operates asynchronously in the background via Android `WorkManager`.
-3. **100% Internationalization & String Localization:** Zero hardcoded strings in Kotlin source code or layouts. All user-facing text, error messages, dialogs, button labels, and receipt headers must reside in [`res/values/strings.xml`](file:///Users/kawsar/Desktop/projects/personal/Android/shop-purchase-management-app/app/src/main/res/values/strings.xml).
+3. **100% Internationalization & String Localization:** Zero hardcoded strings in Kotlin source code or layouts. All user-facing text, error messages, dialogs, button labels, and receipt headers must reside in `res/values/strings.xml`.
 4. **Trunk-Based Delivery & Sub-Second Test Guardrails:** Every sprint delivers isolated, short-lived feature branches (`feat/<sprint-name>`). All PRs must pass tracked pre-push hooks (`testProdDebugUnitTest` + `lintProdDebug`) and GitHub Actions CI quality gates before merge. Unit test execution must remain sub-second.
 
 ---
@@ -295,10 +297,10 @@ No sprint may be marked complete or merged into `main` without satisfying:
 
 1. ✅ **Unit Test Pass Rate:** 100% passing unit tests (`./gradlew testProdDebugUnitTest`) with execution under 2 seconds.
 2. ✅ **Zero Android Lint Regressions:** Clean static analysis report (`./gradlew lintProdDebug`).
-3. ✅ **Architecture Invariant Verification:** [`ArchitectureInvariantsTest`](file:///Users/kawsar/Desktop/projects/personal/Android/shop-purchase-management-app/app/src/test/java/com/shopkeeper/architecture/ArchitectureInvariantsTest.kt) passes, ensuring zero `Double`/`Float` monetary fields and zero unlocalized strings.
+3. ✅ **Architecture Invariant Verification:** `ArchitectureInvariantsTest` passes, ensuring zero `Double`/`Float` monetary fields and zero unlocalized strings.
 4. ✅ **Release Compilation:** Successful ProGuard/R8 minified build (`./gradlew assembleProdRelease`).
 5. ✅ **Trunk-Based PR Flow:** Clean PR with concise description, atomic commits, and passing GitHub Actions CI quality gates.
-6. ✅ **Documentation Update:** Update [`ROADMAP.md`](file:///Users/kawsar/Desktop/projects/personal/Android/shop-purchase-management-app/ROADMAP.md) and [`docs/sprints/SPRINT_TRACKER.md`](file:///Users/kawsar/Desktop/projects/personal/Android/shop-purchase-management-app/docs/sprints/SPRINT_TRACKER.md).
+6. ✅ **Documentation Update:** Update `ROADMAP.md` and `docs/sprints/SPRINT_TRACKER.md`.
 
 ---
 

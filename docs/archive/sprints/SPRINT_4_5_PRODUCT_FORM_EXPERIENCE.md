@@ -1,5 +1,7 @@
 # 📋 Sprint 4.5 Implementation Plan: Frictionless Product Creation Experience
 
+> **Archived 2026-12-05.** Historical record, kept as it was written; it is not current and its commands, versions and plans may be wrong. Current status: [ROADMAP.md](../../../ROADMAP.md). Current architecture: [docs/architecture/](../../../docs/architecture/overview.md). The work this sprint describes shipped (spec code row, units, low-stock alert, category picker), although its checkboxes were never ticked.
+
 > **Milestone:** Foundation Enhancement (Pre-Milestone 1.1)  
 > **Sprint:** Sprint 4.5  
 > **Branch:** `feat/product-form-experience`  

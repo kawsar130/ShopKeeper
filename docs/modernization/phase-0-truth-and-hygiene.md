@@ -11,7 +11,7 @@
 - [x] P0-03 Replace docs/ARCHITECTURE.md with accurate architecture docs (#74)
 - [x] P0-04 Trim README.md and CONTRIBUTING.md (#74)
 - [x] P0-05 Correct the ADRs (#74)
-- [ ] P0-06 Archive planning docs and rewrite ROADMAP.md
+- [x] P0-06 Archive planning docs and rewrite ROADMAP.md
 - [x] P0-07 Fix CI_CD_WORKFLOW.md, SECURITY.md and the PR template (#74)
 - [x] P0-08 Remove emoji, LaTeX and unverifiable claims from the remaining docs (#74)
 - [x] P0-09 Prune `.agents/` (local, no PR)
@@ -164,8 +164,25 @@ grep -oE '\(([a-zA-Z0-9_./-]+\.(kt|md|kts|toml|yml|rules))\)' AGENTS.md | tr -d 
 - Remove absolute `file:///Users/...` paths wherever they appear.
 
 **Done when**
-- [ ] `docs/` contains no plan with dates that have passed outside `docs/archive/`.
-- [ ] `grep -rn "file:///" docs README.md AGENTS.md` returns nothing.
+- [x] `docs/` contains no plan with dates that have passed outside `docs/archive/`.
+- [x] `grep -rn "file:///" docs README.md AGENTS.md` returns nothing, apart from this checklist, which quotes the pattern.
+
+**Result (2026-12-05)**
+- **Moved to `docs/archive/`:**
+  - `docs/V2_EVOLUTION_SPEC.md`, `docs/V2_COMMERCIAL_ROADMAP_SPEC.md`;
+  - `docs/sprints/` → `docs/archive/sprints/`;
+  - `docs/reports/` → `docs/archive/reports/`.
+
+  Each moved file starts with an "Archived" notice that links to ROADMAP.md and `docs/architecture/`. Their relative links were fixed for the new folder; two links to files deleted long ago (`build-apk.yml`, `RoomMigrationTest.kt`) stay broken as part of the record.
+- `docs/sprints/PULL_REQUEST_TEMPLATE.md` is deleted.
+- The old-repo `file:///` links became plain text.
+- **ROADMAP.md, rewritten:**
+  - releases (1.0.0 released; 1.1.0 on `main`, blocked on signing secrets);
+  - what has shipped;
+  - in progress (this plan; new features wait for Phase 2);
+  - 11 ideas from the V2 plans, in a suggested order, each needing a spec.
+- AGENTS.md's repository map marks `docs/archive/` as historical.
+- The P0-08 sweep is now clean for every doc outside `docs/archive/` and `docs/modernization/`.
 
 ---
 

@@ -1,5 +1,7 @@
 # 🚀 ShopKeeper v2.0: Commercial Evolution & Advanced Capabilities Specification
 
+> **Archived 2026-12-05.** Historical record, kept as it was written; it is not current and its commands, versions and plans may be wrong. Current status: [ROADMAP.md](../../ROADMAP.md). Current architecture: [docs/architecture/](../../docs/architecture/overview.md).
+
 > **Engineering Vision:** Elevate ShopKeeper from a robust mobile pricing assistant into a full-featured, enterprise-grade retail Point-of-Sale (POS) and inventory platform. This specification outlines the architecture, dependencies, data flows, and verification criteria for **Phases 1 through 4**.
 
 ---

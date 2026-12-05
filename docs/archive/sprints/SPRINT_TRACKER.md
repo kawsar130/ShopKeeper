@@ -1,5 +1,7 @@
 # 📋 Sprint-by-Sprint Implementation Tracker
 
+> **Archived 2026-12-05.** Historical record, kept as it was written; it is not current and its commands, versions and plans may be wrong. Current status: [ROADMAP.md](../../../ROADMAP.md). Current architecture: [docs/architecture/](../../../docs/architecture/overview.md).
+
 > **Single Source of Truth:** Use this document to track granular progress, acceptance criteria, impacted files, and verification commands for every sprint. Mark tasks as `[x]` only when all acceptance criteria and quality gates are satisfied.
 
 ---
@@ -32,7 +34,7 @@
   - `git status` confirms wrapper scripts are properly tracked.
 
 ### S0-T2: Setup Testing Stack Dependencies
-- **Impacted Files:** [`app/build.gradle.kts`](../../app/build.gradle.kts)
+- **Impacted Files:** [`app/build.gradle.kts`](../../../app/build.gradle.kts)
 - **Subtasks:**
   - [x] Add `testImplementation("io.mockk:mockk:1.13.10")`.
   - [x] Add `testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")`.
@@ -42,7 +44,7 @@
   - Gradle syncs with zero dependency resolution conflicts.
 
 ### S0-T3: Baseline Unit Tests for Core Business Logic
-- **Impacted Files:** [`FormatUtilsTest.kt`](../../app/src/test/java/com/shopkeeper/ui/util/FormatUtilsTest.kt), [`ProductCalculationTest.kt`](../../app/src/test/java/com/shopkeeper/data/model/ProductCalculationTest.kt), [`ProductFilterLogicTest.kt`](../../app/src/test/java/com/shopkeeper/ui/viewmodel/ProductFilterLogicTest.kt)
+- **Impacted Files:** [`FormatUtilsTest.kt`](../../../app/src/test/java/com/shopkeeper/ui/util/FormatUtilsTest.kt), [`ProductCalculationTest.kt`](../../../app/src/test/java/com/shopkeeper/data/model/ProductCalculationTest.kt), [`ProductFilterLogicTest.kt`](../../../app/src/test/java/com/shopkeeper/ui/viewmodel/ProductFilterLogicTest.kt)
 - **Subtasks:**
   - [x] Test existing markup calculations in `Product.kt` across edge cases (zero cost, zero price, negative values).
   - [x] Test number formatters in `FormatUtils.kt` across standard and decimal values.
@@ -52,7 +54,7 @@
   - Command: `./gradlew testDebugUnitTest`.
 
 ### S0-T4: Update GitHub Actions CI Workflow
-- **Impacted Files:** [`.github/workflows/build-apk.yml`](../../.github/workflows/build-apk.yml), [`app/src/main/res/values/themes.xml`](../../app/src/main/res/values/themes.xml)
+- **Impacted Files:** [`.github/workflows/build-apk.yml`](../../../.github/workflows/build-apk.yml), [`app/src/main/res/values/themes.xml`](../../../app/src/main/res/values/themes.xml)
 - **Subtasks:**
   - [x] Remove on-the-fly `gradle wrapper` generation step.
   - [x] Add `./gradlew testDebugUnitTest --stacktrace` to CI pipeline.
@@ -75,7 +77,7 @@
 | **S1-T6** | Firestore WriteBatch Chunking (Max 400 Operations) | 🟢 DONE | 2 hrs |
 
 ### S1-T1: Room Schema Export & KSP Schema Configuration
-- **Impacted Files:** [`app/build.gradle.kts`](../../app/build.gradle.kts), [`AppDatabase.kt`](../../app/src/main/java/com/shopkeeper/data/local/AppDatabase.kt)
+- **Impacted Files:** [`app/build.gradle.kts`](../../../app/build.gradle.kts), [`AppDatabase.kt`](../../../app/src/main/java/com/shopkeeper/data/local/AppDatabase.kt)
 - **Subtasks:**
   - [x] Set `exportSchema = true` in `@Database` annotation.
   - [x] Configure `ksp { arg("room.schemaLocation", "$projectDir/schemas") }` in `app/build.gradle.kts`.
@@ -84,7 +86,7 @@
   - Building project generates `app/schemas/com.shopkeeper.data.local.AppDatabase/1.json`, `2.json`, and `3.json`.
 
 ### S1-T2: Remove Destructive Migration & Implement Safe Migrations
-- **Impacted Files:** [`AppDatabase.kt`](../../app/src/main/java/com/shopkeeper/data/local/AppDatabase.kt), [`RoomMigrationTest.kt`](../../app/src/test/java/com/shopkeeper/data/local/RoomMigrationTest.kt)
+- **Impacted Files:** [`AppDatabase.kt`](../../../app/src/main/java/com/shopkeeper/data/local/AppDatabase.kt), [`RoomMigrationTest.kt`](../../../app/src/test/java/com/shopkeeper/data/local/RoomMigrationTest.kt)
 - **Subtasks:**
   - [x] Remove `.fallbackToDestructiveMigration()`.
   - [x] Create explicit migration script `MIGRATION_2_3`.
@@ -94,7 +96,7 @@
   - Automated migration test passes with zero SQLite errors.
 
 ### S1-T3: Monetary Precision: Migrate Prices to `Long` Minor Units
-- **Impacted Files:** [`Product.kt`](../../app/src/main/java/com/shopkeeper/data/model/Product.kt), [`ProductEntity.kt`](../../app/src/main/java/com/shopkeeper/data/local/ProductEntity.kt), [`ProductDao.kt`](../../app/src/main/java/com/shopkeeper/data/local/ProductDao.kt), [`FirestoreService.kt`](../../app/src/main/java/com/shopkeeper/data/remote/FirestoreService.kt), [`FormatUtils.kt`](../../app/src/main/java/com/shopkeeper/ui/util/FormatUtils.kt), [`AddEditProductDialog.kt`](../../app/src/main/java/com/shopkeeper/ui/screens/AddEditProductDialog.kt)
+- **Impacted Files:** [`Product.kt`](../../../app/src/main/java/com/shopkeeper/data/model/Product.kt), [`ProductEntity.kt`](../../../app/src/main/java/com/shopkeeper/data/local/ProductEntity.kt), [`ProductDao.kt`](../../../app/src/main/java/com/shopkeeper/data/local/ProductDao.kt), [`FirestoreService.kt`](../../../app/src/main/java/com/shopkeeper/data/remote/FirestoreService.kt), [`FormatUtils.kt`](../../../app/src/main/java/com/shopkeeper/ui/util/FormatUtils.kt), [`AddEditProductDialog.kt`](../../../app/src/main/java/com/shopkeeper/ui/screens/AddEditProductDialog.kt)
 - **Subtasks:**
   - [x] Change `purchasePrice: Double` and `salesPrice: Double` to `purchasePriceMinor: Long` and `salesPriceMinor: Long` in domain and entity models.
   - [x] Migrate SQLite schema safely (`Double` to `INTEGER`).
@@ -105,7 +107,7 @@
   - All inventory valuation sums match exact ledger values.
 
 ### S1-T4: Fix Margin vs. Markup Calculation Formula
-- **Impacted Files:** [`Product.kt`](../../app/src/main/java/com/shopkeeper/data/model/Product.kt), [`ProductCard.kt`](../../app/src/main/java/com/shopkeeper/ui/screens/components/ProductCard.kt), [`AddEditProductDialog.kt`](../../app/src/main/java/com/shopkeeper/ui/screens/AddEditProductDialog.kt), [`ProductCalculationTest.kt`](../../app/src/test/java/com/shopkeeper/data/model/ProductCalculationTest.kt)
+- **Impacted Files:** [`Product.kt`](../../../app/src/main/java/com/shopkeeper/data/model/Product.kt), [`ProductCard.kt`](../../../app/src/main/java/com/shopkeeper/ui/screens/components/ProductCard.kt), [`AddEditProductDialog.kt`](../../../app/src/main/java/com/shopkeeper/ui/screens/AddEditProductDialog.kt), [`ProductCalculationTest.kt`](../../../app/src/test/java/com/shopkeeper/data/model/ProductCalculationTest.kt)
 - **Subtasks:**
   - [x] Add explicit `markupPercentage`: `(salesPrice - purchasePrice) / purchasePrice * 100`.
   - [x] Add explicit `profitMarginPercentage`: `(salesPrice - purchasePrice) / salesPrice * 100`.
@@ -114,7 +116,7 @@
   - Formulas pass all unit tests with zero division-by-zero crashes.
 
 ### S1-T5: Cloud Firestore Security Rules Hardening
-- **Impacted Files:** [`firestore.rules`](../../firestore.rules)
+- **Impacted Files:** [`firestore.rules`](../../../firestore.rules)
 - **Subtasks:**
   - [x] Require `request.resource.data.ownerUid == request.auth.uid` on `/shops/{shopId}` create.
   - [x] Add data validation functions on `/shops/{shopId}/products/{productId}`:
@@ -127,7 +129,7 @@
   - Unauthorized writes or invalid payload schemas are rejected with `PERMISSION_DENIED`.
 
 ### S1-T6: Firestore WriteBatch Chunking (Max 400 Operations)
-- **Impacted Files:** [`FirestoreService.kt`](../../app/src/main/java/com/shopkeeper/data/remote/FirestoreService.kt)
+- **Impacted Files:** [`FirestoreService.kt`](../../../app/src/main/java/com/shopkeeper/data/remote/FirestoreService.kt)
 - **Subtasks:**
   - [x] Split operations into chunks of 400 max (`operations.chunked(400)`).
   - [x] Commit each batch sequentially with proper error handling and fallback.
@@ -150,7 +152,7 @@
 | **S2-T8** | Network Validation via `NET_CAPABILITY_VALIDATED` | 🟢 DONE | 1 hr |
 
 ### S2-T1 to S2-T3: Dagger Hilt Integration
-- **Impacted Files:** [`app/build.gradle.kts`](../../app/build.gradle.kts), [`ShopApplication.kt`](../../app/src/main/java/com/shopkeeper/ShopApplication.kt), `di/*.kt`, ViewModels, [`MainActivity.kt`](../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt)
+- **Impacted Files:** [`app/build.gradle.kts`](../../../app/build.gradle.kts), [`ShopApplication.kt`](../../../app/src/main/java/com/shopkeeper/ShopApplication.kt), `di/*.kt`, ViewModels, [`MainActivity.kt`](../../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt)
 - **Subtasks:**
   - [x] Apply `com.google.dagger.hilt.android` plugin.
   - [x] Annotate `ShopApplication` with `@HiltAndroidApp` and `MainActivity` with `@AndroidEntryPoint`.
@@ -162,7 +164,7 @@
   - Zero manual factories remaining.
 
 ### S2-T4: Decouple `ProductRepository` from Android Context
-- **Impacted Files:** [`ProductRepository.kt`](../../app/src/main/java/com/shopkeeper/data/repository/ProductRepository.kt)
+- **Impacted Files:** [`ProductRepository.kt`](../../../app/src/main/java/com/shopkeeper/data/repository/ProductRepository.kt)
 - **Subtasks:**
   - [x] Remove `Context` parameter from `ProductRepository` constructor.
   - [x] Abstract sync scheduling behind `SyncScheduler` interface.
@@ -171,7 +173,7 @@
   - Repository contains only plain Kotlin / Coroutine / Room / Firestore code with no Android UI framework dependencies.
 
 ### S2-T5: Refactor `CsvExporter`
-- **Impacted Files:** [`CsvExporter.kt`](../../app/src/main/java/com/shopkeeper/data/export/CsvExporter.kt), [`SettingsScreen.kt`](../../app/src/main/java/com/shopkeeper/ui/screens/SettingsScreen.kt)
+- **Impacted Files:** [`CsvExporter.kt`](../../../app/src/main/java/com/shopkeeper/data/export/CsvExporter.kt), [`SettingsScreen.kt`](../../../app/src/main/java/com/shopkeeper/ui/screens/SettingsScreen.kt)
 - **Subtasks:**
   - [x] Refactor `CsvExporter` to only create and return `File`.
   - [x] Remove `Intent.FLAG_ACTIVITY_NEW_TASK` and `context.startActivity()` from the data layer.
@@ -180,7 +182,7 @@
   - Clean separation: data layer generates file; presentation layer launches system chooser.
 
 ### S2-T6: Credential Manager API Migration
-- **Impacted Files:** [`AuthViewModel.kt`](../../app/src/main/java/com/shopkeeper/ui/viewmodel/AuthViewModel.kt), [`AuthScreen.kt`](../../app/src/main/java/com/shopkeeper/ui/screens/AuthScreen.kt), [`app/build.gradle.kts`](../../app/build.gradle.kts)
+- **Impacted Files:** [`AuthViewModel.kt`](../../../app/src/main/java/com/shopkeeper/ui/viewmodel/AuthViewModel.kt), [`AuthScreen.kt`](../../../app/src/main/java/com/shopkeeper/ui/screens/AuthScreen.kt), [`app/build.gradle.kts`](../../../app/build.gradle.kts)
 - **Subtasks:**
   - [x] Replace `play-services-auth` with `androidx.credentials:credentials` and `googleid`.
   - [x] Implement `GetCredentialRequest` with Google ID Option (`GetGoogleIdOption`).
@@ -189,7 +191,7 @@
   - Users sign in with standard modern bottom sheet on Android 14/15 and older devices.
 
 ### S2-T7: WorkManager Guaranteed Offline Sync
-- **Impacted Files:** `com/shopkeeper/data/sync/SyncWorker.kt`, [`ProductRepository.kt`](../../app/src/main/java/com/shopkeeper/data/repository/ProductRepository.kt), [`ShopApplication.kt`](../../app/src/main/java/com/shopkeeper/ShopApplication.kt)
+- **Impacted Files:** `com/shopkeeper/data/sync/SyncWorker.kt`, [`ProductRepository.kt`](../../../app/src/main/java/com/shopkeeper/data/repository/ProductRepository.kt), [`ShopApplication.kt`](../../../app/src/main/java/com/shopkeeper/ShopApplication.kt)
 - **Subtasks:**
   - [x] Create `SyncWorker: CoroutineWorker` annotated with `@HiltWorker`.
   - [x] Trigger `OneTimeWorkRequestBuilder` with `Constraints(NetworkType.CONNECTED)` whenever local changes are saved offline.
@@ -198,7 +200,7 @@
   - Offline changes sync automatically in background even after closing or swiping away the app.
 
 ### S2-T8: Network Validation via `NET_CAPABILITY_VALIDATED`
-- **Impacted Files:** [`NetworkMonitor.kt`](../../app/src/main/java/com/shopkeeper/util/NetworkMonitor.kt)
+- **Impacted Files:** [`NetworkMonitor.kt`](../../../app/src/main/java/com/shopkeeper/util/NetworkMonitor.kt)
 - **Subtasks:**
   - [x] Update network capabilities check to verify both `NET_CAPABILITY_INTERNET` and `NET_CAPABILITY_VALIDATED`.
 - **Acceptance Criteria:**
@@ -219,7 +221,7 @@
 | **S3-T7** | Automated CI Workflow for Release AAB Bundle | 🟢 DONE | 2 hrs |
 
 ### S3-T1: Build Flavors (`dev` vs `prod`)
-- **Impacted Files:** [`app/build.gradle.kts`](../../app/build.gradle.kts), [`google-services.json`](../../app/google-services.json), [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml)
+- **Impacted Files:** [`app/build.gradle.kts`](../../../app/build.gradle.kts), [`google-services.json`](../../../app/google-services.json), [`AndroidManifest.xml`](../../../app/src/main/AndroidManifest.xml)
 - **Subtasks:**
   - [x] Add `flavorDimensions += "environment"`.
   - [x] Add `dev` flavor with `applicationIdSuffix = ".dev"`, `versionNameSuffix = "-dev"`, and app name `"ShopKeeper Dev"`.
@@ -229,7 +231,7 @@
   - Dev and Prod builds can be installed side-by-side on the same device without conflicting.
 
 ### S3-T2 & S3-T3: R8 Minification & Proguard Optimization
-- **Impacted Files:** [`app/build.gradle.kts`](../../app/build.gradle.kts), [`proguard-rules.pro`](../../app/proguard-rules.pro)
+- **Impacted Files:** [`app/build.gradle.kts`](../../../app/build.gradle.kts), [`proguard-rules.pro`](../../../app/proguard-rules.pro)
 - **Subtasks:**
   - [x] Set `isMinifyEnabled = true` and `isShrinkResources = true` in `release` build type.
   - [x] Add keep rules for Room entities, Firestore data models, Credential Manager, WorkManager, and Coroutines.
@@ -239,7 +241,7 @@
   - Clean R8 minification and resource shrinking without runtime crashes.
 
 ### S3-T4: Secure Keystore & Signing Configuration
-- **Impacted Files:** [`app/build.gradle.kts`](../../app/build.gradle.kts), `.gitignore`, `keystore.properties.example`
+- **Impacted Files:** [`app/build.gradle.kts`](../../../app/build.gradle.kts), `.gitignore`, `keystore.properties.example`
 - **Subtasks:**
   - [x] Add `keystore.properties`, `*.keystore`, and `*.jks` to `.gitignore`.
   - [x] Create template `keystore.properties.example` for secure developer onboarding.
@@ -249,7 +251,7 @@
   - Local and CI builds succeed without requiring committed production signing secrets.
 
 ### S3-T5 & S3-T6: Crashlytics & LeakCanary
-- **Impacted Files:** [`build.gradle.kts`](../../build.gradle.kts), [`app/build.gradle.kts`](../../app/build.gradle.kts), [`CrashLogger.kt`](../../app/src/main/java/com/shopkeeper/util/CrashLogger.kt)
+- **Impacted Files:** [`build.gradle.kts`](../../../build.gradle.kts), [`app/build.gradle.kts`](../../../app/build.gradle.kts), [`CrashLogger.kt`](../../../app/src/main/java/com/shopkeeper/util/CrashLogger.kt)
 - **Subtasks:**
   - [x] Apply `com.google.firebase.crashlytics` Gradle plugin.
   - [x] Add `com.google.firebase:firebase-crashlytics-ktx`.
@@ -260,7 +262,7 @@
   - LeakCanary monitors memory leaks in debug mode and is absent from release APK.
 
 ### S3-T7: Automated CI Workflow for Release AAB Bundle
-- **Impacted Files:** [`.github/workflows/build-apk.yml`](../../.github/workflows/build-apk.yml)
+- **Impacted Files:** [`.github/workflows/build-apk.yml`](../../../.github/workflows/build-apk.yml)
 - **Subtasks:**
   - [x] Configure workflow to execute `./gradlew lintProdDebug testProdDebugUnitTest`.
   - [x] Build both release APK and Play Store App Bundle (`bundleProdRelease`).
@@ -282,7 +284,7 @@
 | **S4-T6** | Optimize Flow Collection (`collectAsStateWithLifecycle`) | 🟢 DONE | 1 hr |
 
 ### S4-T1: String Resource Extraction
-- **Impacted Files:** [`strings.xml`](../../app/src/main/res/values/strings.xml), all screen composables
+- **Impacted Files:** [`strings.xml`](../../../app/src/main/res/values/strings.xml), all screen composables
 - **Subtasks:**
   - [x] Extract all dialog titles, buttons, error messages, and descriptions into `strings.xml`.
   - [x] Replace hardcoded strings with `stringResource()`.
@@ -291,7 +293,7 @@
   - Ready for multi-language localization.
 
 ### S4-T2 & S4-T3: Edge-to-Edge & Dark Theme
-- **Impacted Files:** [`MainActivity.kt`](../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt), [`Theme.kt`](../../app/src/main/java/com/shopkeeper/ui/theme/Theme.kt), [`themes.xml`](../../app/src/main/res/values/themes.xml)
+- **Impacted Files:** [`MainActivity.kt`](../../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt), [`Theme.kt`](../../../app/src/main/java/com/shopkeeper/ui/theme/Theme.kt), [`themes.xml`](../../../app/src/main/res/values/themes.xml)
 - **Subtasks:**
   - [x] Call `enableEdgeToEdge()` in `MainActivity.onCreate()`.
   - [x] Delete deprecated `window.statusBarColor = ...` assignments.
@@ -302,7 +304,7 @@
   - Content draws behind system bars with proper scrims on Android 15+.
 
 ### S4-T4: Type-Safe Navigation Compose
-- **Impacted Files:** [`Screen.kt`](../../app/src/main/java/com/shopkeeper/ui/navigation/Screen.kt), [`MainActivity.kt`](../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt)
+- **Impacted Files:** [`Screen.kt`](../../../app/src/main/java/com/shopkeeper/ui/navigation/Screen.kt), [`MainActivity.kt`](../../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt)
 - **Subtasks:**
   - [x] Define routes as sealed class hierarchy:
     - `Screen.Auth`
@@ -316,7 +318,7 @@
   - Navigation compile-time checked. No typos in route strings.
 
 ### S4-T5: Structured UI Events & Snackbar Architecture
-- **Impacted Files:** [`MainActivity.kt`](../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt), screens
+- **Impacted Files:** [`MainActivity.kt`](../../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt), screens
 - **Subtasks:**
   - [x] Create centralized snackbar event host using standard `SnackbarHostState`.
   - [x] Surface asynchronous user feedback cleanly with action dismissals.
@@ -324,7 +326,7 @@
   - Snackbar styling is driven cleanly without blocking screens.
 
 ### S4-T6: Optimize Flow Collection
-- **Impacted Files:** All Composable screens, [`MainActivity.kt`](../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt)
+- **Impacted Files:** All Composable screens, [`MainActivity.kt`](../../../app/src/main/java/com/shopkeeper/ui/MainActivity.kt)
 - **Subtasks:**
   - [x] Replace `collectAsState()` with `collectAsStateWithLifecycle()` across all screens.
   - [x] Cancel upstream state production when composables transition to STOPPED.

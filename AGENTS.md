@@ -23,6 +23,7 @@ ShopKeeper is an offline-first Android inventory app for small shops. The owner 
 | `gradle/libs.versions.toml`, `app/build.gradle.kts` | All versions and build settings. Docs never copy version numbers. |
 | `docs/architecture/` | [overview](docs/architecture/overview.md), [data and sync](docs/architecture/data-and-sync.md), [Firestore schema](docs/architecture/firestore-schema.md), [CI and releases](docs/architecture/release.md) |
 | `docs/adr/` | Decisions and why they were made ([index](docs/adr/README.md)) |
+| `docs/archive/` | Old sprint plans, V2 specs and reports. Historical only: do not follow their commands, versions or plans. |
 
 ## 3. Rules
 

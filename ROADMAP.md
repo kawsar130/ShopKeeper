@@ -1,80 +1,58 @@
-# 🗺️ ShopKeeper Production Roadmap
+# Roadmap
 
-> **Engineering Vision:** Transform ShopKeeper from an MVP prototype into an enterprise-ready, robust, and secure Android retail management and Point-of-Sale (POS) application ready for commercial deployment.
+What has shipped, what is being worked on, and what is planned. Keep one line per item and link to its spec, ADR or task. Update this file in the same PR that changes an item's status.
 
----
+Last updated: 2026-12-05.
 
-## 📊 Milestone Status Dashboard
+## Releases
 
-### Milestone 1.0: Production Readiness (Completed 🟢)
-| Sprint | Focus Area | Status | Progress | Target Milestone |
-| :--- | :--- | :---: | :---: | :--- |
-| **Sprint 0** | Tooling Baseline & Test Safety Net | 🟢 COMPLETED | 100% | Gradle Wrapper, Testing Harness, Baseline Regression Suite |
-| **Sprint 1** | Security & Data Integrity Foundation | 🟢 COMPLETED | 100% | Safe Room Migrations, Exact Money (`Long`), Firestore Rules |
-| **Sprint 2** | Architecture & Reliability Modernization | 🟢 COMPLETED | 100% | Hilt DI, Clean Repo, Credential Manager, WorkManager |
-| **Sprint 3** | Release Engineering & Observability | 🟢 COMPLETED | 100% | Proguard/R8, Signing, Build Flavors, Crashlytics, LeakCanary |
-| **Sprint 4** | UI/UX Quality, System Standards & i18n | 🟢 COMPLETED | 100% | `strings.xml`, Dark Theme, Android 15 Edge-to-Edge, Type-Safe Nav |
+| Version | Status |
+| :--- | :--- |
+| 1.0.0 | Released 2026-11-08 ([GitHub release](https://github.com/kawsar130/ShopKeeper/releases/tag/v1.0.0)). Very likely signed with the debug key; see [release.md](docs/architecture/release.md#signing). |
+| 1.1.0 | On `main`, not released. `versionName` is already 1.1.0. Blocked until the release signing secrets are added. Changes: `CHANGELOG.md` under `[Unreleased]`. |
 
----
+## Shipped (on `main`)
 
-### Milestone 2.0: Commercial Evolution & Advanced Capabilities (Active 🚀)
-*See detailed engineering design in [docs/V2_EVOLUTION_SPEC.md](docs/V2_EVOLUTION_SPEC.md).*
+- Offline-first product list: Room is the source of truth, and changes sync through Cloud Firestore ([data and sync](docs/architecture/data-and-sync.md)).
+- Stock changes from different phones add up instead of overwriting each other ([ADR-0006](docs/adr/0006-product-sync-transactions-with-stock-deltas.md)).
+- Money stored as `Long` minor units end to end ([ADR-0002](docs/adr/0002-monetary-precision-minor-units-long.md)).
+- Google sign-in (Credential Manager + Firebase Auth); shop creation, and selection when a user belongs to several shops.
+- Staff access by email. The owner adds and removes staff from Settings.
+- Per-shop data on the phone. Unsynced changes survive logout.
+- Products with spec code, unit, low-stock threshold, Buying Price and Selling Price, with profit, margin and markup shown.
+- Categories: create, rename, and delete with reassignment; stock value per category.
+- CSV export that opens cleanly in mobile spreadsheet apps.
+- Demo Mode with sample products, local only.
+- English, Bengali and Spanish; light and dark themes; phone, foldable and tablet layouts with a navigation rail.
+- Account deletion, with re-authentication first.
+- Baseline Profile and a startup benchmark.
+- Quality gate: unit tests, screenshot tests in three languages, lint, R8 release build, and Firestore rules tests on the emulator, all in CI.
 
-| Phase | Focus Area | Status | Progress | Key Deliverables & Skills |
-| :---: | :--- | :---: | :---: | :--- |
-| **Phase 1** | Baseline Audits & Binary Optimization | 🟢 COMPLETED | 100% | `play-policy-insights`, `r8-analyzer`, reports archived in `docs/reports/` |
-| **Phase 2** | Retail Utility (Barcode Scanner + Shortcuts) | ⚪ PENDING | 0% | `camerax`, ML Kit Barcode Scanning, Launcher Quick Shortcuts |
-| **Phase 3** | Adaptive Layouts & Tablet POS | ⚪ PENDING | 0% | `adaptive`, Two-Pane List-Detail Dashboard, Foldable support |
-| **Phase 4** | On-Device Inventory AI Assistant | ⚪ PENDING | 0% | `ml-kit-genai-prompt-api`, `litert-runtime`, Local NLP query parser |
+## In progress
 
----
+- **Codebase modernization.** Phased checklists in [docs/modernization/](docs/modernization/README.md):
+  - Phase 0: correct docs and hygiene, almost done.
+  - Phase 1: guardrails.
+  - Phase 2: one screen contract.
+  - Phase 3: data layer.
+  - Phase 4: modules.
 
-## 🎯 Architecture Target (v2.0 Evolution)
+  New features should wait until at least Phase 2 is done, so they are built on the screen contract instead of the old pattern.
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│                    Presentation Layer                        │
-│   Jetpack Compose (Material 3) + MVI/MVVM + Type-Safe Nav    │
-│   (Two-Pane Adaptive POS + CameraX Barcode Viewfinder)       │
-└──────────────────────────────▲───────────────────────────────┘
-                               │
-┌──────────────────────────────┴───────────────────────────────┐
-│                    Intelligence Layer                        │
-│   On-Device AI Assistant (LiteRT / Gemini Nano Prompt API)   │
-│   (Local Context Serializer - 100% Private, Zero Cloud Bills)│
-└──────────────────────────────▲───────────────────────────────┘
-                               │
-┌──────────────────────────────┴───────────────────────────────┐
-│                      Data Layer                              │
-│   Repositories (Hilt-Injected, Decoupled from Android Context)│
-├──────────────────────────────┬───────────────────────────────┤
-│    Local Data Source         │    Remote Data Source         │
-│    - Room Database (SSOT)    │    - Cloud Firestore          │
-│    - Safe Migrations (Long)  │    - Batch Chunking (<=400)   │
-│    - Preferences DataStore   │    - Credential Manager       │
-└──────────────────────────────┴───────────────────────────────┘
-                               │
-┌──────────────────────────────┴───────────────────────────────┐
-│                  Background Sync Engine                      │
-│   WorkManager (Guaranteed Offline-First Sync with Constraints)│
-└──────────────────────────────────────────────────────────────┘
-```
+## Next (ideas, each needs a spec)
 
----
+These come from the archived V2 plans ([commercial roadmap](docs/archive/V2_COMMERCIAL_ROADMAP_SPEC.md), [evolution spec](docs/archive/V2_EVOLUTION_SPEC.md)). None has started. Each needs a spec in `docs/specs/` (template: modernization task P5-01) before work begins, and its data model must be planned against the real schema (Room v6 today), not the archived numbering. The order below is a suggestion.
 
-## 🛡️ Governance Rules & Quality Gates
+1. **Stock movement log.** A record of every stock change (who, when, why). Sales, reports and audits all depend on it, so it comes first.
+2. **CSV import.** Bulk create and update products from a spreadsheet; the counterpart of the existing export.
+3. **Barcode scanning.** CameraX + ML Kit to fill the product code and to search. The form already shows a "coming soon" scan button.
+4. **Sale and cart checkout.** Sell several items at once, decreasing stock atomically.
+5. **Daily register and revenue reports.**
+6. **Staff roles and owner PIN.** Hide Buying Price and profit from cashiers.
+7. **Receipts.** Shareable digital receipts, then Bluetooth thermal printing.
+8. **Customer credit ledger ("khata")** with payment reminders.
+9. **Tablet point-of-sale layout.** Two panes, building on the adaptive layouts that already shipped.
+10. **On-device inventory assistant.** Natural-language questions answered from local data.
+11. **Launcher shortcuts.** For example "Add product" and "Search".
 
-1. **Strict Phase Dependency Order:**
-   - Tasks must be executed in order: **Phase 1 ➔ 2 ➔ 3 ➔ 4**.
-   - No feature from a later phase may be merged until the current phase's verification criteria are met.
-
-2. **Universal Quality Gate (Every PR Must Pass):**
-   ```bash
-   ./gradlew qualityGate
-   ```
-   No change may be merged if it introduces compile warnings as errors, lint errors, or failing unit tests.
-
-3. **Detailed Specifications:**
-   - Full technical specification: [`docs/V2_EVOLUTION_SPEC.md`](docs/V2_EVOLUTION_SPEC.md)
-   - Sprint tracking checklist: [`docs/sprints/SPRINT_TRACKER.md`](docs/sprints/SPRINT_TRACKER.md)
-   - Architectural reference: [`docs/architecture/overview.md`](docs/architecture/overview.md)
+Data model changes these will need, such as categories as an entity (modernization task P3-08), are planned in the modernization phases.
