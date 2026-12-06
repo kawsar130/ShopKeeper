@@ -79,7 +79,9 @@ Create the baseline with `./gradlew updateLintBaselineProdDebug`. From then on, 
   2. four hand fixes ktlint can't do: a property rename, two dangling KDocs, and a filename exception for `Motion.kt`;
   3. the formatting itself, whitespace, wrapping and import order only, which is the commit listed in `.git-blame-ignore-revs`.
 - **Blame:** the ignore file cuts the lines blamed on the formatting commit from 976 to 185. `git blame -w` cuts it to 27, the lines the formatter created.
-- **Merge method:** this PR must be merged with "Create a merge commit". A squash or rebase merge changes the commit SHA, and the ignore file would then point at nothing.
+- **Merge method:** #78 was squash-merged, so `.git-blame-ignore-revs` now lists the squash commit `ad734b5` instead of `95c33ac`; that was fixed in a follow-up PR.
+  - Lines blamed on `ad734b5` drop from 1015 to 201, and to 43 with `-w`. The remaining ones are its config and hand-fix lines, which should stay blamed on it.
+  - CONTRIBUTING now says to add the squash SHA after the merge.
 - **Gates:** `spotlessCheck` is part of `quickCheck` and `qualityGate`, which is part of P1-07, done early. `setup-git-hooks.sh` sets `blame.ignoreRevsFile`.
 ---
 
