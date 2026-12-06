@@ -1,0 +1,7 @@
+# Commits that only reformat code. git blame skips them, so it shows who wrote each line.
+# GitHub reads this file automatically; locally, ./scripts/setup-git-hooks.sh sets
+# blame.ignoreRevsFile (or run: git config blame.ignoreRevsFile .git-blame-ignore-revs).
+# Add a commit here only if it changes whitespace, wrapping or import order and nothing else.
+
+# style: format all Kotlin with ktlint (P1-02)
+95c33aca2ba080995749284faea8d408db52e5c3

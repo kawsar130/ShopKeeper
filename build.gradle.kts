@@ -41,8 +41,9 @@ spotless {
 // Everything CI checks on the app.
 tasks.register("qualityGate") {
     group = "verification"
-    description = "Unit tests with screenshot verification, Android Lint and the R8 release build: what CI runs."
+    description = "Formatting, unit tests with screenshot verification, Android Lint and the R8 release build: what CI runs."
     dependsOn(
+        "spotlessCheck",
         ":app:testProdDebugUnitTest",
         // Runs the same unit tests once, in verify mode, comparing every screenshot to its golden.
         ":app:verifyRoborazziProdDebug",
@@ -54,6 +55,6 @@ tasks.register("qualityGate") {
 // The fast local subset, run by the pre-push hook.
 tasks.register("quickCheck") {
     group = "verification"
-    description = "Unit tests and Android Lint: the fast subset of qualityGate, run before every push."
-    dependsOn(":app:testProdDebugUnitTest", ":app:lintProdDebug")
+    description = "Formatting, unit tests and Android Lint: the fast subset of qualityGate, run before every push."
+    dependsOn("spotlessCheck", ":app:testProdDebugUnitTest", ":app:lintProdDebug")
 }

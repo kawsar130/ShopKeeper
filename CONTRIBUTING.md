@@ -12,7 +12,7 @@ This guide covers setting up a machine and getting a change merged. The rules th
    ```bash
    git clone https://github.com/kawsar130/ShopKeeper.git
    cd ShopKeeper
-   ./scripts/setup-git-hooks.sh    # pre-push runs ./gradlew quickCheck
+   ./scripts/setup-git-hooks.sh    # pre-push runs ./gradlew quickCheck; git blame skips formatting-only commits
    ./gradlew assembleDevDebug
    ```
 3. **Firebase** (see the next section).
@@ -54,7 +54,8 @@ Debug builds use `keystore/debug.keystore`, which is committed on purpose. Relea
    ```bash
    ./gradlew qualityGate
    ```
-   - The pre-push hook runs the faster subset, `./gradlew quickCheck` (unit tests and lint).
+   - The pre-push hook runs the faster subset, `./gradlew quickCheck` (formatting, unit tests and lint).
+   - If formatting fails, run `./gradlew spotlessApply` and commit the result.
    - If you changed `firestore.rules`, also run `cd firestore-tests && npm ci && npm test`; CI runs it as a separate job.
 5. **Open a pull request** against `main` and fill in the template.
    - `main` requires the `Test, Lint & Release Compilation` check to pass, and the branch must be up to date.
@@ -68,6 +69,15 @@ Measured on an Apple M3 with 8 GB RAM, with the Gradle daemon already running (2
 | :--- | :--- | :--- | :--- |
 | `./gradlew qualityGate` | about 3 min 40 s | about 5 min | about 2 s |
 | `./gradlew quickCheck` | n/a | about 1 min 40 s | about 3 s |
+
+## Formatting
+
+All Kotlin and Gradle Kotlin scripts are formatted by ktlint, run through Spotless.
+- `./gradlew spotlessApply` formats everything.
+- `spotlessCheck` (part of `quickCheck` and `qualityGate`) fails on anything unformatted.
+- The rules live in `.editorconfig`, where each deviation from ktlint's `android_studio` style is explained. Android Studio and IntelliJ read the same file.
+
+**Formatting-only commits** (whitespace, wrapping, import order) go in their own commit, so they can be added to `.git-blame-ignore-revs`. `./scripts/setup-git-hooks.sh` makes `git blame` skip them, and GitHub does the same automatically. Lines that were only re-indented are traced back fully with `git blame -w`.
 
 ## Screenshot tests
 
