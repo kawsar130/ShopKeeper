@@ -59,7 +59,7 @@ Debug builds use `keystore/debug.keystore`, which is committed on purpose. Relea
    - If formatting fails, run `./gradlew spotlessApply` and commit the result.
    - If you changed `firestore.rules`, also run `cd firestore-tests && npm ci && npm test`; CI runs it as a separate job.
 5. **Open a pull request** against `main` and fill in the template.
-   - `main` requires the `Test, Lint & Release Compilation` check to pass, and the branch must be up to date.
+   - `main` requires the `Test, Lint & Release Compilation` and `Firestore Rules (Emulator)` checks to pass, and the branch must be up to date.
    - PRs are squash-merged.
 
 ### How long the gate takes

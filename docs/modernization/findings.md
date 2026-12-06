@@ -63,7 +63,7 @@ Severity:
 | G-02 | Medium | There is no `lint {}` block: no `warningsAsErrors`, no baseline and no explicit checks, so "0 warnings" is not enforced. | `app/build.gradle.kts` | P1-01 (**fixed**) |
 | G-03 | Medium | There is no formatter or static analysis: no ktlint/Spotless, no detekt and no Compose lint rules. `.editorconfig` exists but nothing applies it. | build files | P1-02, P1-03 (**fixed**) |
 | G-04 | Low | Test coverage is not measured (no Kover or JaCoCo). | build files | P1-06 (**fixed**) |
-| G-05 | Medium | The gates differ: pre-push runs only tests and lint (no Roborazzi), and `release.yml` skips Roborazzi and the rules tests. | `.githooks/pre-push`, `.github/workflows/release.yml` | P0-14, P1-07 |
+| G-05 | Medium | The gates differ: pre-push runs only tests and lint (no Roborazzi), and `release.yml` skips Roborazzi and the rules tests. | `.githooks/pre-push`, `.github/workflows/release.yml` | P0-14, P1-07 (**fixed**) |
 | G-06 | Medium | There is no single gate command that the pre-push hook, CI and docs all share. | n/a | P0-14 |
 | G-07 | Medium | Dependabot does not watch the Gradle dependencies (`gradle/libs.versions.toml`); only GitHub Actions and `firestore-tests` npm packages. Library updates and Gradle-side security fixes are not raised automatically. Found 2026-12-05. | `.github/dependabot.yml` | P1-11 |
 

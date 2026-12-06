@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Each rule lists today's known violations and fails if one is fixed but still listed.
   - It replaces five text-search checks.
   - Since P1-05 there are no known violations left for `Context` in ViewModels, palette colours or raw dialogs. The detekt baseline is down to 267 entries.
+- **The Firestore rules tests must pass before merging.** `Firestore Rules (Emulator)` is now a required check on `main`, next to `Test, Lint & Release Compilation`.
 - **Coverage floors** (Kover). Line coverage of the data layer (41%) and the ViewModels (58%) may not drop below today's level; `quickCheck` and `qualityGate` fail if it does. Generated code is not counted. `./gradlew :app:koverHtmlReportProdDebug` shows the full report.
 - **detekt with the Compose rules.** Static analysis (complexity, smells, Compose conventions such as not forwarding ViewModels) runs in `quickCheck`, `qualityGate` and CI. The 277 existing findings are listed in `config/detekt/baseline.xml`.
 - **Android Lint is strict.** Any new lint warning fails the build. The 54 issues that existed when this was turned on are listed in `app/lint-baseline.xml`, so they can be fixed one by one. Checks that depend on library release dates are switched off.

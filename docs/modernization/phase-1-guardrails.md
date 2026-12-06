@@ -12,7 +12,7 @@
 - [x] P1-04 Replace the grep architecture test with Konsist rules (#82)
 - [x] P1-05 Fix the violations the new rules find (#83)
 - [x] P1-06 Add Kover coverage with a floor (#84)
-- [ ] P1-07 Wire every check into `qualityGate` and the hook
+- [x] P1-07 Wire every check into `qualityGate` and the hook (#85)
 - [ ] P1-08 Add `.claude/settings.json` (permissions and format hook)
 - [ ] P1-09 Add project agents in `.claude/agents/`
 - [ ] P1-10 Add project skills in `.claude/skills/`
@@ -305,7 +305,19 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 - Make the Firestore rules job a required status check alongside `qualityGate`. This is done in GitHub branch protection; write it in `docs/architecture/release.md`.
 
 **Done when**
-- [ ] One command locally (`./gradlew qualityGate`) matches what CI runs.
+- [x] One command locally (`./gradlew qualityGate`) matches what CI runs.
+
+**Result (2026-12-06)**
+- Most of this landed with earlier tasks:
+  - `qualityGate` came with P0-14.
+  - detekt and Kover verify joined it in P1-03 and P1-06.
+  - The pre-push hook already runs `quickCheck`, and `release.yml` already runs `qualityGate` before it builds.
+- `quickCheck` also runs lint and the coverage floors, unlike the list above. Both are quick, and catching them before a push saves a CI round trip.
+- **This PR:** `Firestore Rules (Emulator)` is now a required status check on `main`, next to `Test, Lint & Release Compilation`. It was changed with `gh api` (the owner approved) and is written down in `docs/architecture/release.md` and CONTRIBUTING.md.
+- **What CI adds beyond `qualityGate`:**
+  - the Firestore rules job, which needs Node and Java 21 (`cd firestore-tests && npm ci && npm test` locally);
+  - a check that the release APK keeps `default_web_client_id`;
+  - CodeQL.
 
 ---
 
