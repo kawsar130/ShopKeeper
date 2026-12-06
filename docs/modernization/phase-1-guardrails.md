@@ -8,7 +8,7 @@
 
 - [x] P1-01 Configure Android Lint strictly (#80)
 - [x] P1-02 Add ktlint through Spotless and format once (#78)
-- [x] P1-03 Add detekt with the Compose rules
+- [x] P1-03 Add detekt with the Compose rules (#81)
 - [ ] P1-04 Replace the grep architecture test with Konsist rules
 - [ ] P1-05 Fix the violations the new rules find
 - [ ] P1-06 Add Kover coverage with a floor
