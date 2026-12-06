@@ -51,7 +51,7 @@ Severity:
 |---|---|---|---|---|
 | T-01 | Medium | `.agents/skills/` holds 28 copied Google Android skills (LiteRT, CameraX, Media3 Cast, Glance, Billing, Ink, credentials and more). Most do not apply to this app, they duplicate skills already installed at user level, nothing indexes them, and Claude Code does not read `.agents/`. The folder is untracked (`git status`: `?? .agents/`). | `.agents/skills/` | P0-09 |
 | T-02 | Medium | The `.agents/agents/*.md` personas are generic web reviewers (XSS, CORS, cookies, JS `describe/it`) and reference missing files. | `.agents/agents/*.md` | P0-09, P1-09 |
-| T-03 | Medium | There is no project-level Claude Code setup: no `.claude/settings.json` (permissions, hooks), no `.claude/skills/` and no `.claude/agents/`. | `.claude/` contains only `worktrees/` | P1-08, P1-09, P1-10 |
+| T-03 | Medium | There is no project-level Claude Code setup: no `.claude/settings.json` (permissions, hooks), no `.claude/skills/` and no `.claude/agents/`. | `.claude/` contains only `worktrees/` | P1-08 (**settings and hook added**), P1-09, P1-10 |
 | T-04 | Low | Two stale git worktrees (801 MB) under `.claude/worktrees/` contain old copies of the docs, which show up in searches. About 16 local branches report "not merged" because they were squash-merged. | `git worktree list`, `git branch --no-merged main` | P0-10 |
 | T-05 | Medium | `CLAUDE.md`, `.cursorrules` and `.github/copilot-instructions.md` are partial copies of AGENTS.md rather than pointers to it. | those files | P0-02 |
 

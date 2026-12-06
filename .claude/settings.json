@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew qualityGate *)",
+      "Bash(./gradlew quickCheck *)",
+      "Bash(./gradlew spotlessApply *)",
+      "Bash(./gradlew spotlessCheck *)",
+      "Bash(./gradlew detekt *)",
+      "Bash(./gradlew testProdDebugUnitTest *)",
+      "Bash(./gradlew lintProdDebug *)",
+      "Bash(./gradlew verifyRoborazziProdDebug *)",
+      "Bash(./gradlew recordRoborazziProdDebug *)",
+      "Bash(./gradlew assembleDevDebug *)",
+      "Bash(./gradlew :app:koverHtmlReportProdDebug *)",
+      "Bash(./gradlew :app:koverVerifyDataLayer *)",
+      "Bash(./gradlew :app:koverVerifyViewModels *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(npm ci)",
+      "Bash(npm test)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git tag *)",
+      "Bash(gh release *)",
+      "Bash(firebase deploy *)",
+      "Bash(./gradlew assembleProdRelease *)",
+      "Bash(./gradlew bundle* *)",
+      "Bash(./gradlew publish* *)"
+    ],
+    "deny": [
+      "Edit(app/schemas/**)",
+      "Edit(app/src/main/generated/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format-kotlin.sh",
+            "timeout": 60,
+            "statusMessage": "Formatting Kotlin"
+          }
+        ]
+      }
+    ]
+  }
+}
