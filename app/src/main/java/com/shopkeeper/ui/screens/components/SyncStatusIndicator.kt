@@ -49,6 +49,7 @@ fun SyncStatusIndicator(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+
             is SyncStatus.Success -> {
                 Icon(
                     imageVector = Icons.Default.CloudDone,
@@ -57,6 +58,7 @@ fun SyncStatusIndicator(
                     modifier = Modifier.size(20.dp)
                 )
             }
+
             is SyncStatus.PendingSync -> {
                 Icon(
                     imageVector = Icons.Default.CloudUpload,
@@ -65,6 +67,7 @@ fun SyncStatusIndicator(
                     modifier = Modifier.size(20.dp)
                 )
             }
+
             is SyncStatus.Offline -> {
                 Icon(
                     imageVector = Icons.Default.CloudOff,
@@ -73,6 +76,7 @@ fun SyncStatusIndicator(
                     modifier = Modifier.size(20.dp)
                 )
             }
+
             is SyncStatus.Error -> {
                 Icon(
                     imageVector = Icons.Default.SyncProblem,
@@ -81,6 +85,7 @@ fun SyncStatusIndicator(
                     modifier = Modifier.size(20.dp)
                 )
             }
+
             SyncStatus.Idle -> {
                 Icon(
                     imageVector = Icons.Default.CloudDone,

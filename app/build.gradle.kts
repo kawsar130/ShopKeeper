@@ -252,7 +252,6 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.google.identity.googleid)
 
-
     // Firebase (Auth, Cloud Firestore & Crashlytics). BoM 34+ ships the Kotlin APIs in the main modules (no -ktx).
     val firebaseBom = platform(libs.firebase.bom)
     implementation(firebaseBom)

@@ -21,13 +21,13 @@ import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.GoogleSignInErrors
 import com.shopkeeper.ui.util.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
-import javax.inject.Inject
 
 sealed class AuthState {
     object CheckingLogin : AuthState()
@@ -154,6 +154,7 @@ class AuthViewModel @Inject constructor(
                     )
                 }
             }
+
             else -> {
                 _authState.value = AuthState.Error(UiText.StringResource(R.string.auth_error_unsupported_credential))
             }
@@ -278,7 +279,6 @@ class AuthViewModel @Inject constructor(
     fun showError(msg: UiText) {
         _authState.value = AuthState.Error(msg)
     }
-
 
     /**
      * Signs out without losing data. Unsynced changes are uploaded first while the user is

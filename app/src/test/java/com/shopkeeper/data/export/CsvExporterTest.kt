@@ -1,10 +1,10 @@
 package com.shopkeeper.data.export
 
 import com.shopkeeper.data.model.Product
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class CsvExporterTest {
 

@@ -1,7 +1,6 @@
 package com.shopkeeper.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import com.shopkeeper.ui.theme.ShopMotion
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.CurrencySelector
 import com.shopkeeper.ui.screens.components.ShopTextField
+import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.viewmodel.AuthState
 import com.shopkeeper.ui.viewmodel.AuthViewModel
 

@@ -6,11 +6,11 @@ import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.ui.viewmodel.AuthViewModel
 import com.shopkeeper.ui.viewmodel.ProductViewModel
 import com.shopkeeper.ui.viewmodel.SettingsViewModel
+import java.io.File
+import java.lang.reflect.Modifier
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
-import java.lang.reflect.Modifier
 
 /**
  * Machine-enforced architectural guardrails for agentic and human development.

@@ -7,8 +7,7 @@ package com.shopkeeper.data.repository
  */
 
 /** Another active product of this shop already uses [code]. */
-class ProductCodeTakenException(val code: String) :
-    IllegalArgumentException("Product code '$code' is already used")
+class ProductCodeTakenException(val code: String) : IllegalArgumentException("Product code '$code' is already used")
 
 /** Shop settings are stored in the shop document, which only its owner may change. */
 class NotShopOwnerException : IllegalStateException("Only the shop owner can change this")

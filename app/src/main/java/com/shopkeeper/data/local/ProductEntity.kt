@@ -75,8 +75,7 @@ data class ProductEntity(
 
     companion object {
         /** A product as the cloud has it: its quantity is confirmed and nothing is pending. */
-        fun fromRemote(product: Product, shopId: String): ProductEntity =
-            fromDomain(product, shopId, isPendingSync = false).copy(serverQuantity = product.quantity, quantityDelta = 0)
+        fun fromRemote(product: Product, shopId: String): ProductEntity = fromDomain(product, shopId, isPendingSync = false).copy(serverQuantity = product.quantity, quantityDelta = 0)
 
         fun fromDomain(product: Product, shopId: String, isPendingSync: Boolean = false): ProductEntity {
             val generatedId = "PROD_" + System.currentTimeMillis() + "_" + UUID.randomUUID().toString().take(6)

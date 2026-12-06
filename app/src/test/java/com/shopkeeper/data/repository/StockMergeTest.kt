@@ -14,9 +14,10 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -27,7 +28,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Stock changes made on different phones must add up instead of overwriting each other.
@@ -43,7 +43,8 @@ class StockMergeTest {
 
     private inner class Phone {
         val db: AppDatabase = Room.inMemoryDatabaseBuilder(
-            ApplicationProvider.getApplicationContext<Context>(), AppDatabase::class.java
+            ApplicationProvider.getApplicationContext<Context>(),
+            AppDatabase::class.java
         ).allowMainThreadQueries().build()
         val dao = db.productDao()
         var online = false
@@ -98,8 +99,14 @@ class StockMergeTest {
     }
 
     private fun product(quantity: Int, name: String = "Rice") = Product(
-        id = "P1", code = "101", name = name, category = "Grocery",
-        purchasePriceMinor = 100L, salesPriceMinor = 150L, quantity = quantity, updatedAt = "1000"
+        id = "P1",
+        code = "101",
+        name = name,
+        category = "Grocery",
+        purchasePriceMinor = 100L,
+        salesPriceMinor = 150L,
+        quantity = quantity,
+        updatedAt = "1000"
     )
 
     @Before

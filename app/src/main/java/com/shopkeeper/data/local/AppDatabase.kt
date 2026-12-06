@@ -33,7 +33,8 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Migrate Double floating-point prices to exact Long minor units (cents/paisa).
                 // 1. Create temporary products table with INTEGER minor units
-                db.execSQL("""
+                db.execSQL(
+                    """
                     CREATE TABLE IF NOT EXISTS products_new (
                         id TEXT NOT NULL PRIMARY KEY,
                         code TEXT NOT NULL,
@@ -46,10 +47,12 @@ abstract class AppDatabase : RoomDatabase() {
                         isPendingSync INTEGER NOT NULL,
                         isDeletedLocally INTEGER NOT NULL
                     )
-                """.trimIndent())
+                    """.trimIndent()
+                )
 
                 // 2. Transfer existing data converting REAL to INTEGER cents
-                db.execSQL("""
+                db.execSQL(
+                    """
                     INSERT INTO products_new (
                         id, code, name, category, purchasePriceMinor, salesPriceMinor, quantity, updatedAt, isPendingSync, isDeletedLocally
                     )
@@ -59,7 +62,8 @@ abstract class AppDatabase : RoomDatabase() {
                         CAST(ROUND(salesPrice * 100) AS INTEGER),
                         quantity, updatedAt, isPendingSync, isDeletedLocally
                     FROM products
-                """.trimIndent())
+                    """.trimIndent()
+                )
 
                 // 3. Drop old table and rename new table
                 db.execSQL("DROP TABLE products")

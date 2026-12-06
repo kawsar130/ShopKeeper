@@ -9,6 +9,7 @@ import com.shopkeeper.ui.util.UserMessage
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -25,7 +26,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The product list must read Room once, filter off the main thread, and keep totals independent
@@ -113,7 +113,10 @@ class ProductViewModelFlowTest {
             purchasePriceMinor = 100L, salesPriceMinor = 150L, quantity = 1,
             onSuccess = {}, onError = { shown = it }
         )
-        awaitValue { kotlinx.coroutines.delay(50); shown }
+        awaitValue {
+            kotlinx.coroutines.delay(50)
+            shown
+        }
 
         val message = shown as com.shopkeeper.ui.util.UiText.StringResource
         assertEquals(com.shopkeeper.R.string.error_product_code_taken, message.resId)
@@ -154,8 +157,13 @@ class ProductViewModelFlowTest {
 
         val toasts = collectToasts {
             viewModel.saveProduct(
-                id = null, code = "", name = "Rice", category = "Grocery",
-                purchasePriceMinor = 100L, salesPriceMinor = 150L, quantity = 1,
+                id = null,
+                code = "",
+                name = "Rice",
+                category = "Grocery",
+                purchasePriceMinor = 100L,
+                salesPriceMinor = 150L,
+                quantity = 1,
                 onSuccess = {}
             )
         }

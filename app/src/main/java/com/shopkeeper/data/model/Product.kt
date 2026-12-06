@@ -34,7 +34,10 @@ data class Product(
     val markupPercentage: Double
         get() = when {
             purchasePriceMinor > 0L -> ((salesPriceMinor - purchasePriceMinor).toDouble() / purchasePriceMinor.toDouble()) * 100.0
-            salesPriceMinor > 0L -> 100.0 // Pure profit on promotional or zero-cost stock
+
+            salesPriceMinor > 0L -> 100.0
+
+            // Pure profit on promotional or zero-cost stock
             else -> 0.0
         }
 

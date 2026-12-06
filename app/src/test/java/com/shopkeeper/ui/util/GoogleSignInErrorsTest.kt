@@ -6,8 +6,7 @@ import org.junit.Test
 
 class GoogleSignInErrorsTest {
 
-    private fun messageFor(exceptionMessage: String?): Int =
-        (GoogleSignInErrors.noCredentialMessage(exceptionMessage) as UiText.StringResource).resId
+    private fun messageFor(exceptionMessage: String?): Int = (GoogleSignInErrors.noCredentialMessage(exceptionMessage) as UiText.StringResource).resId
 
     @Test
     fun `no matching credential from one tap means there is no Google account`() {
@@ -37,7 +36,7 @@ class GoogleSignInErrorsTest {
     fun `developer status code without a known reason still means Google refused the app`() {
         assertEquals(
             R.string.auth_error_google_rejected_app,
-            messageFor("During begin sign in, failure response from one tap: 10: Unknown error."),
+            messageFor("During begin sign in, failure response from one tap: 10: Unknown error.")
         )
     }
 
@@ -54,7 +53,7 @@ class GoogleSignInErrorsTest {
         assertEquals(R.string.auth_error_google_no_usable_account, messageFor(""))
         assertEquals(
             R.string.auth_error_google_no_usable_account,
-            messageFor("During begin sign in, failure response from one tap: 16: [28436] Caller has been temporarily blocked due to too many canceled sign-in prompts."),
+            messageFor("During begin sign in, failure response from one tap: 16: [28436] Caller has been temporarily blocked due to too many canceled sign-in prompts.")
         )
     }
 
@@ -62,7 +61,7 @@ class GoogleSignInErrorsTest {
     fun `matching ignores case`() {
         assertEquals(
             GoogleNoCredentialCause.NO_ACCOUNT,
-            GoogleSignInErrors.noCredentialCause("16: CANNOT FIND A MATCHING CREDENTIAL."),
+            GoogleSignInErrors.noCredentialCause("16: CANNOT FIND A MATCHING CREDENTIAL.")
         )
     }
 }

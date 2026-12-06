@@ -97,10 +97,13 @@ private fun toPlainDecimal(body: String, decimalSeparator: Char): String? {
     val decimalPoint: Char? = when {
         // Both kinds: the last one is the decimal point, the other is grouping.
         separators.toSet().size == 2 -> separators.last()
+
         // One kind, repeated: grouping only.
         separators.length > 1 -> null
+
         // One separator: grouping if it can only be thousands grouping, otherwise the decimal point.
         separators[0] != decimalSeparator && isGrouped(body, separators[0]) -> null
+
         else -> separators[0]
     }
 
