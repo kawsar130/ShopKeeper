@@ -4,12 +4,16 @@ This page covers how changes reach `main` and how a release is built and publish
 
 ## Branches
 
-- **`main`:** always releasable. Protected on GitHub (checked 2026-12-05):
+- **`main`:** always releasable. Protected on GitHub (checked 2026-12-06):
   - a pull request is required, with zero approvals, so a solo maintainer can merge their own green PR;
-  - the status check `Test, Lint & Release Compilation` must pass, and the branch must be up to date with `main`;
+  - two status checks must pass, and the branch must be up to date with `main`:
+    - `Test, Lint & Release Compilation` (`./gradlew qualityGate`);
+    - `Firestore Rules (Emulator)` (the `firestore.rules` tests). It runs on every PR, so it never blocks a PR that did not touch the rules;
+  - the rules apply to admins too;
   - force pushes and branch deletion are blocked.
 
-  These settings live in GitHub, not in the repository.
+  These settings live in GitHub, not in the repository. If you rename either CI job, update the required checks in the same PR, or every PR will wait for a check that never reports.
+  To read them: `gh api repos/kawsar130/ShopKeeper/branches/main/protection`.
 - **Work branches:** short-lived, branched from `main`, merged by squash:
   - `feat/<name>`, `fix/<name>`, `chore/<name>`;
   - `modernize/p<phase>-<nn>-<slug>` for tasks from the modernization plan.
