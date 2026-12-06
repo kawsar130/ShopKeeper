@@ -3,7 +3,6 @@ package com.shopkeeper.data.remote
 import android.util.Log
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.shopkeeper.data.model.MinorUnits
 import com.shopkeeper.data.model.Product

@@ -336,7 +336,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 **Fixes:** U-16, A-17
 
 - [ ] Remove the unreachable empty-state branch in `CurrencySelector`.
-- [ ] Remove unused imports (Spotless/ktlint does most of this).
+- [x] Remove unused imports. Done early, in the P1-05 follow-up: detekt's `UnusedImports` now fails on them; ktlint in this setup does not (finding G-08).
 - [ ] Remove the `@OptIn(ExperimentalFoundationApi::class)` annotations on expressions where the API is now stable.
 - [ ] Remove `appcompat` if nothing needs it after the locale work. Check per-app language support first.
 - [ ] `util/CrashLogger` (A-17): either call it where errors are caught (repositories, `SyncWorker`) or delete it. Decide in P3-03, where typed errors are introduced.

@@ -24,6 +24,10 @@ naming:
     excludes: ['**/test/**', '**/androidTest/**', '**/sharedTest/**']
 
 style:
+  UnusedImports:
+    # Off by default in detekt, and ktlint in this setup does not remove them either. Leftover imports
+    # after replacing a component hide which APIs a file really uses.
+    active: true
   MaxLineLength:
     # Same limit as .editorconfig. ktlint's line-length check is off because it cannot wrap long
     # strings or expressions; detekt reports them instead.

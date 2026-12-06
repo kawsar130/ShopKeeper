@@ -1,7 +1,5 @@
 package com.shopkeeper.data.model
 
-import java.util.UUID
-
 /**
  * Domain model representing a product in the shop.
  * All financial amounts are exact Long minor units (e.g. cents, paisa: 1.50 -> 150L). There are

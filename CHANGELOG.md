@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **A double tap on Delete account started two deletions.** The second one is now ignored while the first is running, and an interrupted deletion is no longer reported as "Account deletion failed: Job was cancelled". `PendingRequest`, which asks the screen for the Google account picker, also replaces an open request cleanly; `PendingRequestTest` and `AccountDeletionTest` cover both.
 - **A release could be signed with the public debug key** (#71). If any signing value was missing, release signing fell back to the debug keystore without an error, and `release.yml` expected a `KEYSTORE_FILE` path secret that can never exist on a fresh runner.
   - The release workflow now decodes the keystore from a `KEYSTORE_BASE64` secret and builds with `-PrequireReleaseSigning=true`, which fails when a signing value is missing.
   - A final step refuses to publish an APK or AAB carrying the debug certificate.
@@ -52,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Claude Code project agents** (`.claude/agents/`): `android-reviewer` reviews a change against AGENTS.md, `migration-reviewer` checks that Room, `firestore.rules` and their tests change together, and `test-writer` writes tests the way `docs/architecture/testing.md` describes.
 - **Claude Code project settings** (`.claude/settings.json`). Gate commands run without a permission prompt; `git push`, tags, releases and Firestore deploys always ask; generated schema and baseline-profile files cannot be edited. A hook formats each Kotlin file right after Claude Code edits it.
 - **The Firestore rules tests must pass before merging.** `Firestore Rules (Emulator)` is now a required check on `main`, next to `Test, Lint & Release Compilation`.
+- **Unused imports fail detekt** (`UnusedImports`). 57 that had built up in 18 files were removed.
 - **Coverage floors** (Kover). Line coverage of the data layer (41%) and the ViewModels (58%) may not drop below today's level; `quickCheck` and `qualityGate` fail if it does. Generated code is not counted. `./gradlew :app:koverHtmlReportProdDebug` shows the full report.
 - **detekt with the Compose rules.** Static analysis (complexity, smells, Compose conventions such as not forwarding ViewModels) runs in `quickCheck`, `qualityGate` and CI. The 277 existing findings are listed in `config/detekt/baseline.xml`.
 - **Android Lint is strict.** Any new lint warning fails the build. The 54 issues that existed when this was turned on are listed in `app/lint-baseline.xml`, so they can be fixed one by one. Checks that depend on library release dates are switched off.
