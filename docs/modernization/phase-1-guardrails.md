@@ -13,7 +13,7 @@
 - [x] P1-05 Fix the violations the new rules find (#83)
 - [x] P1-06 Add Kover coverage with a floor (#84)
 - [x] P1-07 Wire every check into `qualityGate` and the hook (#85)
-- [x] P1-08 Add `.claude/settings.json` (permissions and format hook)
+- [x] P1-08 Add `.claude/settings.json` (permissions and format hook) (#86)
 - [ ] P1-09 Add project agents in `.claude/agents/`
 - [ ] P1-10 Add project skills in `.claude/skills/`
 - [ ] P1-11 Add Gradle dependencies to Dependabot
