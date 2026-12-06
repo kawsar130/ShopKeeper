@@ -11,7 +11,7 @@
 - [x] P1-03 Add detekt with the Compose rules (#81)
 - [x] P1-04 Replace the grep architecture test with Konsist rules (#82)
 - [x] P1-05 Fix the violations the new rules find (#83)
-- [x] P1-06 Add Kover coverage with a floor
+- [x] P1-06 Add Kover coverage with a floor (#84)
 - [ ] P1-07 Wire every check into `qualityGate` and the hook
 - [ ] P1-08 Add `.claude/settings.json` (permissions and format hook)
 - [ ] P1-09 Add project agents in `.claude/agents/`
