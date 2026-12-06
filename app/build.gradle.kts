@@ -170,6 +170,18 @@ android {
     androidResources {
         generateLocaleConfig = true
     }
+    lint {
+        // Any new warning fails the build. Issues that existed when this was turned on are listed in
+        // lint-baseline.xml; fix them and regenerate it (./gradlew updateLintBaselineProdDebug) so
+        // the list only shrinks.
+        warningsAsErrors = true
+        abortOnError = true
+        checkDependencies = true
+        baseline = file("lint-baseline.xml")
+        // These depend on what was released today, not on this code, so with warningsAsErrors they
+        // would fail builds at random. Dependabot raises updates; targetSdk is raised on purpose.
+        disable += setOf("NewerVersionAvailable", "GradleDependency", "AndroidGradlePluginVersion", "OldTargetApi")
+    }
 }
 
 kotlin {
