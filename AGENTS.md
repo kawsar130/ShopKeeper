@@ -25,6 +25,7 @@ ShopKeeper is an offline-first Android inventory app for small shops. The owner 
 | `docs/playbooks/` | Step-by-step checklists: [add a product field](docs/playbooks/add-a-product-field.md), [change the Room schema](docs/playbooks/add-a-room-migration.md), [add a string](docs/playbooks/add-a-string.md), [screenshot tests](docs/playbooks/record-screenshots.md). Follow the matching playbook whenever one exists. |
 | `docs/adr/` | Decisions and why they were made ([index](docs/adr/README.md)) |
 | `docs/archive/` | Old sprint plans, V2 specs and reports. Historical only: do not follow their commands, versions or plans. |
+| `.claude/` | Claude Code project settings (`settings.json`, `hooks/`) and agents (`agents/`): **`android-reviewer`** reviews a change against these rules; **`test-writer`** writes tests the way [testing](docs/architecture/testing.md) describes; **`migration-reviewer`** checks that Room, `firestore.rules` and their tests change together. Other tools can use the agent files as checklists. |
 
 ## 3. Rules
 
