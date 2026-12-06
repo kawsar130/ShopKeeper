@@ -66,7 +66,7 @@ Severity:
 | G-05 | Medium | The gates differ: pre-push runs only tests and lint (no Roborazzi), and `release.yml` skips Roborazzi and the rules tests. | `.githooks/pre-push`, `.github/workflows/release.yml` | P0-14, P1-07 (**fixed**) |
 | G-06 | Medium | There is no single gate command that the pre-push hook, CI and docs all share. | n/a | P0-14 |
 | G-07 | Medium | Dependabot does not watch the Gradle dependencies (`gradle/libs.versions.toml`); only GitHub Actions and `firestore-tests` npm packages. Library updates and Gradle-side security fixes are not raised automatically. Found 2026-12-05. | `.github/dependabot.yml` | P1-11 |
-| G-08 | Low | Unused imports are not caught: ktlint in this setup leaves them, and detekt's `UnusedImports` is off by default. 57 had built up in 18 files, 18 of them left behind when P1-05 replaced the raw dialogs. Found 2026-12-06 by the `android-reviewer` smoke test. | `config/detekt/detekt.yml` | P1-05 follow-up (**fixed**: rule on, imports removed) |
+| G-08 | Low | Unused imports are not caught: ktlint in this setup leaves them, and detekt's `UnusedImports` is off by default. 57 had built up in 18 files, 18 of them left behind when P1-05 replaced the raw dialogs. Found 2026-12-06 by the `android-reviewer` smoke test. | `config/detekt/detekt.yml` | P1-05 follow-up (**fixed** in #90: rule on, imports removed) |
 
 ## R: Release
 
