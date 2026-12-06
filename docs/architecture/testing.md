@@ -86,7 +86,22 @@ Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScree
 - **Lint:** the report is at `app/build/reports/lint-results-prodDebug.html`. Any warning fails the build, unless it is listed in `app/lint-baseline.xml` (the issues that existed when this was turned on).
   - Fix new warnings, never add them to the baseline.
   - When you fix a baselined issue, regenerate the file with `./gradlew updateLintBaselineProdDebug` and commit it, so the list only shrinks.
+- **Coverage floor:** `koverVerifyDataLayer` or `koverVerifyViewModels` names the rule, today's percentage and the floor. Add tests for the code you changed; never lower a floor. The full report is `./gradlew :app:koverHtmlReportProdDebug`.
 - **Flaky test:** fix it or delete it. Never retry it until it passes.
+
+## Coverage (Kover)
+
+Kover measures line coverage of the `prodDebug` unit tests, Robolectric and screenshot tests included. Generated code (Hilt, Dagger, Room `_Impl`, `ComposableSingletons`, `BuildConfig`, `R`), `ui.theme` and `@Preview` functions are not counted.
+
+| Package | Floor | Measured (2026-12-06) |
+| :--- | ---: | :--- |
+| `com.shopkeeper.data` | 41% | 41.86% (414 of 989 lines) |
+| `com.shopkeeper.ui.viewmodel` | 58% | 58.24% (304 of 522 lines) |
+
+The whole app is at 32.6%; the screens are covered by screenshots rather than by line coverage, so there is no floor for them. The floors live in `app/build.gradle.kts` (`kover { reports { variant(...) { verify { … } } } }`).
+
+- **The floors only go up.** When a PR raises coverage, raise the floor to the new value rounded down in the same PR.
+- Both `quickCheck` and `qualityGate` check them.
 
 ## Coverage gaps (known)
 

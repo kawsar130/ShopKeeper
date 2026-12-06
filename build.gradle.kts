@@ -64,13 +64,17 @@ spotless {
 // Everything CI checks on the app.
 tasks.register("qualityGate") {
     group = "verification"
-    description = "Formatting, detekt, unit tests with screenshot verification, Android Lint and the R8 release build: what CI runs."
+    description = "Formatting, detekt, unit tests with screenshot verification and coverage floors, " +
+        "Android Lint and the R8 release build: what CI runs."
     dependsOn(
         "spotlessCheck",
         "detekt",
         ":app:testProdDebugUnitTest",
         // Runs the same unit tests once, in verify mode, comparing every screenshot to its golden.
         ":app:verifyRoborazziProdDebug",
+        // Line coverage floors for the data layer and the ViewModels (Kover, app/build.gradle.kts).
+        ":app:koverVerifyDataLayer",
+        ":app:koverVerifyViewModels",
         ":app:lintProdDebug",
         ":app:assembleProdRelease"
     )
@@ -79,6 +83,14 @@ tasks.register("qualityGate") {
 // The fast local subset, run by the pre-push hook.
 tasks.register("quickCheck") {
     group = "verification"
-    description = "Formatting, detekt, unit tests and Android Lint: the fast subset of qualityGate, run before every push."
-    dependsOn("spotlessCheck", "detekt", ":app:testProdDebugUnitTest", ":app:lintProdDebug")
+    description = "Formatting, detekt, unit tests with coverage floors and Android Lint: " +
+        "the fast subset of qualityGate, run before every push."
+    dependsOn(
+        "spotlessCheck",
+        "detekt",
+        ":app:testProdDebugUnitTest",
+        ":app:koverVerifyDataLayer",
+        ":app:koverVerifyViewModels",
+        ":app:lintProdDebug"
+    )
 }

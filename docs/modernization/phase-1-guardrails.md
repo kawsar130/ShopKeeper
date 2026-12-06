@@ -11,7 +11,7 @@
 - [x] P1-03 Add detekt with the Compose rules (#81)
 - [x] P1-04 Replace the grep architecture test with Konsist rules (#82)
 - [x] P1-05 Fix the violations the new rules find (#83)
-- [ ] P1-06 Add Kover coverage with a floor
+- [x] P1-06 Add Kover coverage with a floor
 - [ ] P1-07 Wire every check into `qualityGate` and the hook
 - [ ] P1-08 Add `.claude/settings.json` (permissions and format hook)
 - [ ] P1-09 Add project agents in `.claude/agents/`
@@ -276,7 +276,19 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 - Set `koverVerify` minimums at that measured value rounded down, so the floor ratchets and never drops.
 
 **Done when**
-- [ ] `./gradlew koverVerifyProdDebug` (or the variant task Kover creates) passes and is part of `qualityGate`.
+- [x] `./gradlew koverVerifyProdDebug` (or the variant task Kover creates) passes and is part of `qualityGate`.
+
+**Result (2026-12-06)**
+- Kover 0.9.11 is applied to `:app`. It works with AGP 9.
+- **Excluded:** Hilt and Dagger generated classes, Room `_Impl`, `ComposableSingletons`, `BuildConfig`, `R`, `com.shopkeeper.ui.theme`, and `@Preview` functions.
+  - A variant's own filters replace the shared ones, so every variant applies the same `excludeGeneratedCode()`. Without it, Room's generated DAO code lifted the data layer from 41.9% to 60.4%.
+- **Two report variants** copy `prodDebug`, so they reuse its test run:
+  - `dataLayer` (`com.shopkeeper.data`): measured 41.86% (414 of 989 lines), floor 41%.
+  - `viewModels` (`com.shopkeeper.ui.viewmodel`): measured 58.24% (304 of 522 lines), floor 58%.
+  - The whole app is at 32.6%, with no floor: screens are covered by screenshots.
+- **Gates:** `koverVerifyDataLayer` and `koverVerifyViewModels` are in both `qualityGate` and `quickCheck`, so the pre-push hook catches a drop too.
+- **Checked:** raising the data floor to 42% fails with "Rule 'Data layer line coverage' violated: lines covered percentage is 41.860500, but expected minimum is 42".
+- The hook, CI comment, README, CONTRIBUTING and release.md now describe `quickCheck` correctly. Some still said "unit tests and lint" and left out detekt.
 
 ---
 
