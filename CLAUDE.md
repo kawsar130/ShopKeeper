@@ -9,6 +9,14 @@ AGENTS.md (imported above) holds every project rule. This file adds only what is
 - For modernization work, follow `docs/modernization/README.md`: one task per PR, tick its boxes and update the progress table in the same PR.
 - Never edit `app/schemas/*.json` or `app/src/main/generated/**` by hand; they are generated. `.claude/settings.json` denies file edits there.
 
+## Project agents (`.claude/agents/`)
+
+- **`android-reviewer`:** before opening a PR, ask it to review the branch. It reads AGENTS.md and reports findings as `path:line` with the rule broken. Read-only.
+- **`migration-reviewer`:** whenever an entity, `AppDatabase`, `ProductDao`, `FirestoreService.toFirestoreMap()` or `firestore.rules` changes. It walks the migration and product-field playbooks and lists what is missing. Read-only.
+- **`test-writer`:** when new logic needs tests or a coverage floor fails. It follows `docs/architecture/testing.md`, runs the tests and reports how coverage moved.
+
+The agents point to AGENTS.md, the playbooks and the architecture docs instead of copying them, so update those docs, not the agents, when a rule changes.
+
 ## Project settings (`.claude/settings.json`)
 
 Shared with everyone who opens the repo in Claude Code. Personal overrides go in `.claude/settings.local.json`, which is git-ignored.
