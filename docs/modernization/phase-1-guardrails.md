@@ -6,7 +6,7 @@
 
 ## Checklist
 
-- [x] P1-01 Configure Android Lint strictly
+- [x] P1-01 Configure Android Lint strictly (#80)
 - [x] P1-02 Add ktlint through Spotless and format once (#78)
 - [ ] P1-03 Add detekt with the Compose rules
 - [ ] P1-04 Replace the grep architecture test with Konsist rules
