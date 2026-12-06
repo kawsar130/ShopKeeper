@@ -2,7 +2,6 @@ package com.shopkeeper.ui.screens.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,15 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
-import com.shopkeeper.ui.theme.AmberContainerDark
-import com.shopkeeper.ui.theme.AmberLight
-import com.shopkeeper.ui.theme.AmberWarning
-import com.shopkeeper.ui.theme.AmberWarningDark
-import com.shopkeeper.ui.theme.GreenContainerDark
-import com.shopkeeper.ui.theme.GreenLight
-import com.shopkeeper.ui.theme.GreenSuccess
-import com.shopkeeper.ui.theme.GreenSuccessDark
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.shopColors
 import com.shopkeeper.ui.util.formatMoney
 import com.shopkeeper.ui.util.formatProductCode
 import java.util.Locale
@@ -232,18 +224,18 @@ fun ProductCard(
             Spacer(modifier = Modifier.height(12.dp))
 
             // Stock Status & Profit Badges with Units
-            val isDark = isSystemInDarkTheme()
+            val shopColors = MaterialTheme.shopColors
             val isLow = product.isLowStock
             val isOut = product.quantity <= 0
             val stockBg = when {
                 isOut -> MaterialTheme.colorScheme.errorContainer
-                isLow -> if (isDark) AmberContainerDark else AmberLight
-                else -> if (isDark) GreenContainerDark else GreenLight
+                isLow -> shopColors.warningContainer
+                else -> shopColors.successContainer
             }
             val stockTextColor = when {
                 isOut -> MaterialTheme.colorScheme.error
-                isLow -> if (isDark) AmberWarningDark else AmberWarning
-                else -> if (isDark) GreenSuccessDark else GreenSuccess
+                isLow -> shopColors.onWarningContainer
+                else -> shopColors.onSuccessContainer
             }
             val stockText = when {
                 isOut -> stringResource(R.string.stock_out_of_stock)
@@ -276,12 +268,12 @@ fun ProductCard(
                 }
 
                 val profitBg = when {
-                    profitMinor > 0 -> if (isDark) GreenContainerDark else GreenLight
+                    profitMinor > 0 -> shopColors.successContainer
                     profitMinor < 0 -> MaterialTheme.colorScheme.errorContainer
                     else -> MaterialTheme.colorScheme.surfaceVariant
                 }
                 val profitTextColor = when {
-                    profitMinor > 0 -> if (isDark) GreenSuccessDark else GreenSuccess
+                    profitMinor > 0 -> shopColors.onSuccessContainer
                     profitMinor < 0 -> MaterialTheme.colorScheme.error
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }

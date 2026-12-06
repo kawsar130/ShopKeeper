@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,8 +48,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.util.rememberGoogleSignInLauncher
+import com.shopkeeper.ui.util.signInAndReport
 import com.shopkeeper.ui.viewmodel.AuthState
 import com.shopkeeper.ui.viewmodel.AuthViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun AuthScreen(
@@ -59,6 +63,8 @@ fun AuthScreen(
 ) {
     val state by authViewModel.authState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val googleSignIn = rememberGoogleSignInLauncher()
 
     LaunchedEffect(state) {
         if (state is AuthState.Authenticated) {
@@ -129,7 +135,13 @@ fun AuthScreen(
                 // One-Tap Google Sign-In Button
                 Button(
                     onClick = {
-                        authViewModel.signInWithCredentialManager(context)
+                        authViewModel.onGoogleSignInStarted()
+                        scope.launch {
+                            googleSignIn.signInAndReport(
+                                authorizedAccountsOnly = false,
+                                onResult = authViewModel::onGoogleSignInResult
+                            )
+                        }
                     },
                     modifier = Modifier
                         .fillMaxWidth()

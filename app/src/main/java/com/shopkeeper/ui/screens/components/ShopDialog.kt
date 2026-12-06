@@ -1,6 +1,7 @@
 package com.shopkeeper.ui.screens.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,13 +11,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -29,6 +36,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -36,8 +44,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.shopkeeper.R
 
 /**
- * Standard modal dialog scaffolding enforcing uniform width (0.92f),
- * Material 3 extraLarge shape (24.dp), surface background, and borders.
+ * Standard modal dialog: a [ShopDialogCard] in a dialog window. Put any custom dialog content in
+ * here; never call `Dialog()` or `AlertDialog()` directly (AGENTS.md rule 5).
  */
 @Composable
 fun ShopDialog(
@@ -50,20 +58,117 @@ fun ShopDialog(
         onDismissRequest = onDismissRequest,
         properties = properties
     ) {
-        Card(
-            modifier = modifier
-                .fillMaxWidth(0.92f)
-                .padding(vertical = 16.dp),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ShopDialogCard(modifier = modifier, content = content)
+    }
+}
+
+/**
+ * Full-width dialog for forms and pickers: a header with an optional icon badge, the [title], an
+ * optional [subtitle] and a close button, then [content]. It moves up with the keyboard.
+ *
+ * Set [scrollable] to false when [content] scrolls itself (a `LazyColumn`), and bound its height
+ * through [modifier], for example `Modifier.heightIn(max = 620.dp)`.
+ */
+@Composable
+fun ShopFormDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    scrollable: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        ShopDialogCard(
+            modifier = modifier.imePadding(),
+            widthFraction = 0.95f,
+            contentPadding = 20.dp,
+            scrollState = if (scrollable) rememberScrollState() else null
         ) {
-            Column(
+            ShopDialogHeader(title = title, subtitle = subtitle, icon = icon, onClose = onDismissRequest)
+            content()
+        }
+    }
+}
+
+/**
+ * The card every Shop dialog draws: theme surface, extra-large shape and an outline border. Use it
+ * on its own only to preview dialog content outside a dialog window.
+ */
+@Composable
+fun ShopDialogCard(
+    modifier: Modifier = Modifier,
+    widthFraction: Float = 0.92f,
+    contentPadding: Dp = 22.dp,
+    scrollState: ScrollState? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth(widthFraction)
+            .padding(vertical = 16.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(contentPadding)
+                .then(if (scrollState != null) Modifier.verticalScroll(scrollState) else Modifier),
+            content = content
+        )
+    }
+}
+
+@Composable
+private fun ShopDialogHeader(title: String, subtitle: String?, icon: ImageVector?, onClose: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (icon != null) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(22.dp),
-                content = content
+                    .size(42.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        IconButton(onClick = onClose) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = stringResource(R.string.action_close),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

@@ -37,13 +37,14 @@ Each rule names its check: tests in `ArchitectureRulesTest` (Konsist, parsed sou
 *Enforced by:* `composables show no hardcoded text`, `view models emit only string resources` (ArchitectureRulesTest); `all supported locales must have 100 percent string translation parity with default strings xml`, `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`, `auth state error payload must be typed UiText` (ArchitectureInvariantsTest); Android Lint (unused and missing translations). Concatenation (`"$a ${b}"`) is review only; it's finding U-10 [P2-10].
 
 **3. ViewModels take no `Context`, no callbacks and no `File`, and expose only read-only flows.**
-*Enforced by:* `view models do not use Android Context`, `view model functions take no callbacks`, `view models expose no mutable flows` (ArchitectureRulesTest). Known violations: `Context` in `AuthViewModel` and `SettingsViewModel` [P1-05]; callbacks in `ProductViewModel.saveProduct/renameCategory/deleteCategory` and `SettingsViewModel.exportInventory/deleteAccountAndData` [P2-04]. `File` parameters: review only.
+When a ViewModel needs the Activity (the Google account picker), the screen does that part with `GoogleSignInLauncher` and passes the result in; see `PendingRequest` for a ViewModel that waits for it.
+*Enforced by:* `view models do not use Android Context`, `view model functions take no callbacks`, `view models expose no mutable flows` (ArchitectureRulesTest). Known violations: callbacks in `ProductViewModel.saveProduct/renameCategory/deleteCategory` and `SettingsViewModel.exportInventory/deleteAccountAndData` [P2-04]. `File` parameters: review only.
 
-**4. Colors, shapes and type come from the theme.** Use `MaterialTheme.colorScheme`, `MaterialTheme.shapes` and `MaterialTheme.typography`. No `Color(0x…)` and no color-token imports outside `ui/theme/`.
-*Enforced by:* `ui uses theme colors, not palette constants` (ArchitectureRulesTest: no import of any `Color.kt` constant and no `Color(0x…)` outside `ui/theme`). Known violations: `ProductCard`, `ShopSnackbar`, `SyncStatusIndicator` [P1-05]. Shapes and type: review only; hardcoded `fontSize` and `RoundedCornerShape` across screens [P2-07].
+**4. Colors, shapes and type come from the theme.** Use `MaterialTheme.colorScheme`, `MaterialTheme.shopColors` (success and warning), `MaterialTheme.shapes` and `MaterialTheme.typography`. No `Color(0x…)`, no color-token imports and no `isSystemInDarkTheme()` colour switches outside `ui/theme/`.
+*Enforced by:* `ui uses theme colors, not palette constants` (ArchitectureRulesTest: no import of any `Color.kt` constant and no `Color(0x…)` outside `ui/theme`). Shapes and type: review only; hardcoded `fontSize` and `RoundedCornerShape` across screens [P2-07].
 
 **5. Use the shared components.**
-- Dialogs: `ShopDialog` / `ShopConfirmationDialog`.
+- Dialogs: `ShopDialog`, `ShopFormDialog` (full-width forms and pickers) / `ShopConfirmationDialog`.
 - Empty states: `ShopEmptyState`.
 - Search: `SearchBarComponent`.
 - Text input: `ShopTextField`.
@@ -52,7 +53,7 @@ Each rule names its check: tests in `ArchitectureRulesTest` (Konsist, parsed sou
 - Sync badge: `SyncStatusIndicator`.
 
 All live in `ui/screens/components/`.
-*Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField` (ArchitectureRulesTest); empty states and the rest: review only. Known violations: raw `Dialog()` in `AddEditProductDialog`, `CurrencySelector`, `SettingsScreen` [P1-05]; raw text fields in `CategoryScreen`, `CurrencySelector`, `QuantityUnitRow` [P2-08].
+*Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField` (ArchitectureRulesTest); empty states and the rest: review only. Known violations: raw text fields in `CategoryScreen`, `CurrencySelector`, `QuantityUnitRow` [P2-08].
 
 **6. Room is the only source the UI observes. Only the data layer talks to Firebase.** Writes go to Room first, marked pending, then sync. See [data and sync](docs/architecture/data-and-sync.md).
 *Enforced by:* `ui never talks to FirestoreService`, `only the data layer and DI use Firebase` (ArchitectureRulesTest); `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly` (ArchitectureInvariantsTest). Known violations: `AuthViewModel` and `SettingsViewModel` use `FirebaseAuth` [P3-05]; `util/CrashLogger` [P2-17].

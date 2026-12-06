@@ -63,17 +63,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.CurrencySelector
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopDialog
+import com.shopkeeper.ui.screens.components.ShopDialogCard
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.util.AppLanguage
 import com.shopkeeper.ui.util.LanguageManager
+import com.shopkeeper.ui.util.rememberGoogleSignInLauncher
 import com.shopkeeper.ui.util.showUserMessage
+import com.shopkeeper.ui.util.signInAndReport
 import com.shopkeeper.ui.viewmodel.SettingsViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -97,6 +99,15 @@ fun SettingsScreen(
     val lastSync by viewModel.lastSyncTime.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val isDeletingAccount by viewModel.isDeletingAccount.collectAsStateWithLifecycle()
+    val isReauthenticationRequested by viewModel.reauthentication.isRequested.collectAsStateWithLifecycle()
+    val googleSignIn = rememberGoogleSignInLauncher()
+
+    // Account deletion asks for the Google account again; the picker needs the Activity, so it runs here.
+    LaunchedEffect(isReauthenticationRequested) {
+        if (isReauthenticationRequested) {
+            googleSignIn.signInAndReport(authorizedAccountsOnly = true, onResult = viewModel.reauthentication::answer)
+        }
+    }
     val pendingCount by viewModel.pendingCount.collectAsStateWithLifecycle()
     val showSyncSuccess by viewModel.showSyncSuccess.collectAsStateWithLifecycle()
 
@@ -647,7 +658,7 @@ fun SettingsScreen(
 
     // Account & Data Deletion Confirmation Dialog
     if (showDeleteAccountConfirmation) {
-        Dialog(
+        ShopDialog(
             onDismissRequest = {
                 if (!isDeletingAccount) showDeleteAccountConfirmation = false
             },
@@ -662,7 +673,7 @@ fun SettingsScreen(
                 isDeletingAccount = isDeletingAccount,
                 onCancel = { showDeleteAccountConfirmation = false },
                 onConfirmDelete = {
-                    viewModel.deleteAccountAndData(context) {
+                    viewModel.deleteAccountAndData {
                         showDeleteAccountConfirmation = false
                         onAccountDeleted()
                     }
@@ -683,150 +694,138 @@ fun DeleteAccountDialogContent(
 ) {
     var isAcknowledged by remember { mutableStateOf(initialAcknowledged) }
 
-    Card(
-        modifier = modifier
-            .fillMaxWidth(0.92f)
-            .padding(vertical = 16.dp),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.colorScheme.errorContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.DeleteForever,
+                contentDescription = stringResource(R.string.dialog_delete_account_title),
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = stringResource(R.string.dialog_delete_account_title),
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = if (isOwner) {
+                stringResource(R.string.dialog_delete_account_owner_desc)
+            } else {
+                stringResource(R.string.dialog_delete_account_staff_desc)
+            },
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            lineHeight = 18.sp
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Non-technical friendly Acknowledgment Checkbox Gate
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(22.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))
+                .clickable(enabled = !isDeletingAccount) { isAcknowledged = !isAcknowledged }
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(MaterialTheme.shapes.large)
-                    .background(MaterialTheme.colorScheme.errorContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.DeleteForever,
-                    contentDescription = stringResource(R.string.dialog_delete_account_title),
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(28.dp)
+            Checkbox(
+                checked = isAcknowledged,
+                onCheckedChange = { isAcknowledged = it },
+                enabled = !isDeletingAccount,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = MaterialTheme.colorScheme.error,
+                    checkmarkColor = MaterialTheme.colorScheme.onError
                 )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = stringResource(R.string.dialog_delete_account_title),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
+            Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = if (isOwner) {
-                    stringResource(R.string.dialog_delete_account_owner_desc)
-                } else {
-                    stringResource(R.string.dialog_delete_account_staff_desc)
-                },
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                lineHeight = 18.sp
+                text = stringResource(R.string.dialog_delete_account_ack),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                lineHeight = 16.sp
             )
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
-            // Non-technical friendly Acknowledgment Checkbox Gate
+        if (isDeletingAccount) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))
-                    .clickable(enabled = !isDeletingAccount) { isAcknowledged = !isAcknowledged }
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Checkbox(
-                    checked = isAcknowledged,
-                    onCheckedChange = { isAcknowledged = it },
-                    enabled = !isDeletingAccount,
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = MaterialTheme.colorScheme.error,
-                        checkmarkColor = MaterialTheme.colorScheme.onError
-                    )
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.error
                 )
-                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = stringResource(R.string.dialog_delete_account_ack),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    lineHeight = 16.sp
+                    text = stringResource(R.string.dialog_delete_account_progress),
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            if (isDeletingAccount) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.error
+        } else {
+            // Stacked Full-Width Buttons (Zero truncation, accessible on any screen width)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Button(
+                    onClick = onConfirmDelete,
+                    enabled = isAcknowledged,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
+                ) {
                     Text(
-                        text = stringResource(R.string.dialog_delete_account_progress),
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = stringResource(R.string.dialog_delete_account_confirm),
+                        fontWeight = FontWeight.Bold
                     )
                 }
-            } else {
-                // Stacked Full-Width Buttons (Zero truncation, accessible on any screen width)
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Button(
-                        onClick = onConfirmDelete,
-                        enabled = isAcknowledged,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                        shape = MaterialTheme.shapes.medium,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError,
-                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.dialog_delete_account_confirm),
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
 
-                    OutlinedButton(
-                        onClick = onCancel,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_cancel),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.action_cancel),
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
@@ -843,13 +842,15 @@ fun DeleteAccountDialogPreview() {
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            DeleteAccountDialogContent(
-                isOwner = true,
-                isDeletingAccount = false,
-                initialAcknowledged = false,
-                onCancel = {},
-                onConfirmDelete = {}
-            )
+            ShopDialogCard {
+                DeleteAccountDialogContent(
+                    isOwner = true,
+                    isDeletingAccount = false,
+                    initialAcknowledged = false,
+                    onCancel = {},
+                    onConfirmDelete = {}
+                )
+            }
         }
     }
 }
@@ -864,13 +865,15 @@ fun DeleteAccountDialogActivePreview() {
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            DeleteAccountDialogContent(
-                isOwner = true,
-                isDeletingAccount = false,
-                initialAcknowledged = true,
-                onCancel = {},
-                onConfirmDelete = {}
-            )
+            ShopDialogCard {
+                DeleteAccountDialogContent(
+                    isOwner = true,
+                    isDeletingAccount = false,
+                    initialAcknowledged = true,
+                    onCancel = {},
+                    onConfirmDelete = {}
+                )
+            }
         }
     }
 }

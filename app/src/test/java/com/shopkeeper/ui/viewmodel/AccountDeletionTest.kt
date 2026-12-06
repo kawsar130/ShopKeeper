@@ -1,17 +1,15 @@
 package com.shopkeeper.ui.viewmodel
 
-import android.content.Context
-import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.credentials.exceptions.NoCredentialException
-import androidx.test.core.app.ApplicationProvider
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseUser
 import com.shopkeeper.R
 import com.shopkeeper.data.auth.AccountReauthenticator
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
+import com.shopkeeper.ui.util.GoogleSignInResult
 import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.util.NetworkMonitor
 import io.mockk.Runs
@@ -49,7 +47,6 @@ import org.robolectric.annotation.Config
 class AccountDeletionTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
-    private lateinit var context: Context
     private lateinit var session: UserSessionRepository
     private lateinit var repository: ProductRepository
     private lateinit var auth: FirebaseAuth
@@ -57,10 +54,12 @@ class AccountDeletionTest {
     private lateinit var reauthenticator: AccountReauthenticator
     private var isOwner = true
 
+    /** What the account picker returns when the screen shows it for re-authentication. */
+    private lateinit var reauthResult: GoogleSignInResult
+
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        context = ApplicationProvider.getApplicationContext()
 
         session = mockk(relaxed = true)
         every { session.shopNameFlow } returns flowOf("Shop")
@@ -87,6 +86,7 @@ class AccountDeletionTest {
 
         reauthenticator = mockk()
         coEvery { reauthenticator.reauthenticate(any(), any()) } just Runs
+        reauthResult = GoogleSignInResult.Success(idToken = "token", displayName = null, email = "owner@example.com")
     }
 
     @After
@@ -102,10 +102,17 @@ class AccountDeletionTest {
         val job = launch(dispatcher) {
             vm.message.collect { messages += (it.text as UiText.StringResource).resId }
         }
+        // Plays the screen's part: show the picker when asked and pass its result back.
+        val picker = launch(dispatcher) {
+            vm.reauthentication.isRequested.collect { requested ->
+                if (requested) vm.reauthentication.answer(reauthResult)
+            }
+        }
         var succeeded = false
-        vm.deleteAccountAndData(context) { succeeded = true }
+        vm.deleteAccountAndData { succeeded = true }
         advanceUntilIdle()
         job.cancel()
+        picker.cancel()
         return succeeded to messages
     }
 
@@ -118,6 +125,7 @@ class AccountDeletionTest {
 
         assertTrue(succeeded)
         assertEquals(emptyList<Int>(), messages)
+        coVerify { reauthenticator.reauthenticate(user, "token") }
         coVerify { repository.clearLocalData() }
         coVerify { session.clearSession() }
     }
@@ -150,7 +158,7 @@ class AccountDeletionTest {
 
     @Test
     fun `nothing is deleted when the user does not confirm their account`() = runTest(dispatcher) {
-        coEvery { reauthenticator.reauthenticate(any(), any()) } throws GetCredentialCancellationException()
+        reauthResult = GoogleSignInResult.Cancelled
 
         val (succeeded, messages) = delete(viewModel())
 
@@ -162,7 +170,7 @@ class AccountDeletionTest {
 
     @Test
     fun `Google refusing the app is not reported as a missing account`() = runTest(dispatcher) {
-        coEvery { reauthenticator.reauthenticate(any(), any()) } throws NoCredentialException(
+        reauthResult = GoogleSignInResult.NoCredential(
             "During begin sign in, failure response from one tap: 10: [28444] Developer console is not set up correctly."
         )
 
@@ -195,5 +203,34 @@ class AccountDeletionTest {
         assertEquals(listOf(R.string.account_delete_leave_shop_failed), messages)
         coVerify(exactly = 0) { repository.deleteShopInCloud(any()) }
         io.mockk.verify(exactly = 0) { user.delete() }
+    }
+
+    @Test
+    fun `a token Firebase rejects stops before anything is deleted`() = runTest(dispatcher) {
+        // What Firebase throws when the picked Google account is not the signed-in user.
+        coEvery { reauthenticator.reauthenticate(any(), any()) } throws
+            FirebaseAuthInvalidUserException("ERROR_USER_MISMATCH", "different account")
+
+        val (succeeded, messages) = delete(viewModel())
+
+        assertFalse(succeeded)
+        assertEquals(listOf(R.string.account_delete_reauth_failed), messages)
+        coVerify(exactly = 0) { repository.deleteShopInCloud(any()) }
+        io.mockk.verify(exactly = 0) { user.delete() }
+    }
+
+    @Test
+    fun `a demo shop is deleted without asking for the Google account`() = runTest(dispatcher) {
+        coEvery { session.getShopId() } returns "DEMO_123"
+        val vm = viewModel()
+        val requested = mutableListOf<Boolean>()
+        val watcher = launch(dispatcher) { vm.reauthentication.isRequested.collect { requested += it } }
+
+        val (succeeded, _) = delete(vm)
+        watcher.cancel()
+
+        assertTrue(succeeded)
+        assertEquals(listOf(false), requested)
+        coVerify(exactly = 0) { reauthenticator.reauthenticate(any(), any()) }
     }
 }

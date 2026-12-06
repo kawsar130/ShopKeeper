@@ -8,9 +8,9 @@ What the UI is built from: theme tokens, shared components and motion. Rules 4, 
 - **Colors (`Color.kt`, `Theme.kt`):**
   - The palette is blue for the brand (`BluePrimary`), green for success and profit (`GreenSuccess`), amber for low-stock warnings (`AmberWarning`), red for errors and deletion (`RedAlert`), and slate neutrals. Each has a dark-surface variant.
   - The light and dark `ColorScheme`s map them onto Material roles (`primary`, `error`, `surface`, …).
-  - **Use the roles.** Read `MaterialTheme.colorScheme.*`, never the palette constants, outside `ui/theme/`.
+  - **Success and warning (`ShopExtendedColors.kt`):** Material 3 has no slot for them, so the theme adds `success`, `onSuccess`, `successContainer`, `onSuccessContainer` and the same four for `warning`. Read them through `MaterialTheme.shopColors.*`. Use the `on…Container` roles for text and icons on the matching container (stock and profit badges).
+  - **Use the roles.** Read `MaterialTheme.colorScheme.*` and `MaterialTheme.shopColors.*`, never the palette constants, outside `ui/theme/`. Never pick a colour with `isSystemInDarkTheme()`: the theme's `darkTheme` decides, and screenshot tests set it.
   - **Gaps:**
-    - There are no theme roles for success and warning, so a few components import `Green*` directly (finding U-06); task P1-05 adds them as extended colors.
     - `outlineVariant`, `inverseSurface`, `inversePrimary` and the `surfaceContainer*` roles are not set, so they fall back to Material's default purple tints (task P2-07).
 - **Shapes (`Shape.kt`, `ShopShapes`):**
 
@@ -32,7 +32,8 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 
 | Component | Use it for |
 | :--- | :--- |
-| `ShopDialog` | Any dialog with custom content (forms, pickers). |
+| `ShopDialog` | Any dialog with custom content. `ShopDialogCard` is its card on its own, for previews. |
+| `ShopFormDialog` | Full-width forms and pickers: title, optional subtitle and icon, close button, scrolling content that moves up with the keyboard. Pass `scrollable = false` when the content is a `LazyColumn`. |
 | `ShopConfirmationDialog` | Confirm or cancel prompts, including destructive ones. |
 | `ShopEmptyState` | Empty lists, no search results, first-run states. |
 | `SearchBarComponent` | Every search field. |
@@ -48,7 +49,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | `ShopSnackbarHost`, `ShopSnackbar` | Snackbars. Show messages with `snackbarHostState.showUserMessage(message, context)`, so the icon and colour follow `UserMessage.Kind`. |
 
 **Gaps:**
-- Raw `Dialog()` calls remain in three places, raw `OutlinedTextField` in three, and hand-built empty states in two (findings G-01, U-07).
+- Raw `OutlinedTextField` remains in three places, and hand-built empty states in two (finding U-07, task P2-08).
 - About 15 hand-built section cards should become one `ShopCard`. The same goes for the icon badge, error banner, filter chip and top bar (finding U-08, task P2-08).
 
 ## Motion (`ui/theme/Motion.kt`, `ShopMotion`)

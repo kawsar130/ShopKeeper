@@ -10,7 +10,7 @@
 - [x] P1-02 Add ktlint through Spotless and format once (#78)
 - [x] P1-03 Add detekt with the Compose rules (#81)
 - [x] P1-04 Replace the grep architecture test with Konsist rules (#82)
-- [ ] P1-05 Fix the violations the new rules find
+- [x] P1-05 Fix the violations the new rules find
 - [ ] P1-06 Add Kover coverage with a floor
 - [ ] P1-07 Wire every check into `qualityGate` and the hook
 - [ ] P1-08 Add `.claude/settings.json` (permissions and format hook)
@@ -239,9 +239,28 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 5. **Remove the fixed items.** Take them off the `knownViolations` lists and the detekt and lint baselines.
 
 **Done when**
-- [ ] The Konsist tests pass with no exceptions for colors, dialogs or Context.
-- [ ] The Roborazzi goldens change only where colors intentionally changed, and those are re-recorded in the same PR.
-- [ ] Sign-in and account deletion still work on a device (dev flavor, real Google account). Record this manual check in the PR.
+- [x] The Konsist tests pass with no exceptions for colors, dialogs or Context.
+- [x] The Roborazzi goldens change only where colors intentionally changed, and those are re-recorded in the same PR.
+- [ ] Sign-in and account deletion still work on a device (dev flavor, real Google account). Record this manual check in the PR. *(Owner check: not done by the agent, which has no Google account on a device.)*
+
+**Result (2026-12-06)**
+- **Colors.** `ui/theme/ShopExtendedColors.kt` adds `success`, `warning` and their `on`, container and on-container roles, provided by `ShopKeeperTheme` through `LocalShopColors` and read as `MaterialTheme.shopColors`. `ProductCard`, `ShopSnackbar` and `SyncStatusIndicator` use them. `MainActivity` and `SettingsScreen` no longer imported `Green*` when this started.
+  - These components picked colours with `isSystemInDarkTheme()`, which ignores the theme's `darkTheme`. So dark screenshots showed light-mode badges. Three dark goldens changed on purpose: `productCard_inStock_dark`, `productCard_lowStock_dark`, `syncStatusIndicator_offlinePending_dark`.
+- **Dialogs.**
+  - `ShopDialog.kt` gains `ShopFormDialog`: full width, a header with title, optional subtitle and icon, and a close button; content that scrolls (or not, for a `LazyColumn`) and moves up with the keyboard. It also gains `ShopDialogCard`, the shared card, for previews.
+  - `AddEditProductDialog` and `CurrencyPickerDialog` use `ShopFormDialog`; the delete-account dialog uses `ShopDialog`.
+  - No confirm and dismiss slots: neither form needed them, since their buttons are part of the form.
+- **Context.**
+  - `ui/util/GoogleSignInLauncher.kt` runs Credential Manager and returns a sealed `GoogleSignInResult` (Success, Cancelled, NoCredential, ClientIdMissing, UnexpectedCredential, UnsupportedCredential, Failed). `signInAndReport` reports `Cancelled` if the screen goes away while the picker is open, so a ViewModel never waits forever.
+  - `AuthViewModel` has `onGoogleSignInStarted()` and `onGoogleSignInResult(result)`.
+  - `SettingsViewModel.deleteAccountAndData(onSuccess)` still checks the connection, demo shops and the signed-in user first. It then asks for the account through `reauthentication`, a `PendingRequest<GoogleSignInResult>` that `SettingsScreen` answers.
+  - `AccountReauthenticator.reauthenticate(user, googleIdToken)` only checks the token with Firebase.
+- **Known lists.** `ArchitectureRulesTest` has no known violations left for Context, palette colours or dialogs.
+- **Baselines.**
+  - detekt: 275 → 267 entries. 13 were removed. 5 were renamed because the two dialogs' signatures changed (a `modifier` parameter; `onSave` moved before it, as the Compose rules want).
+  - `CompositionLocalAllowlist` now allows `LocalShopColors`.
+  - Lint: unchanged at 54; none of its entries were about this code.
+- **Tests.** `GoogleSignInResultTest` (6) covers each picker outcome in `AuthViewModel`. `AccountDeletionTest` answers the re-auth request like the screen does and gains two cases: a token Firebase rejects, and a demo shop that never asks for the account.
 
 ---
 

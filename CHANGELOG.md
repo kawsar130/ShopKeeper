@@ -21,9 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Thousands grouping (`1,500`, `1.500` in Spanish) and lakh grouping (`1,50,000`) are understood.
   - Bengali digits work.
   - Ambiguous input such as `1,5,0` is rejected instead of guessed.
+- **Dark mode showed light-mode greens and ambers** on product cards (stock and profit badges), the sync icon and success snackbars whenever the app's theme and the system setting disagreed, as in dark screenshot tests. These components now read success and warning colours from the theme (`MaterialTheme.shopColors`), so the dark badges use dark green and amber containers.
 - **Google sign-in failed in release builds** with "Google Web Client ID is not configured in google-services.json". The app looked up `default_web_client_id` by name (`getIdentifier`), and the stricter resource shrinker that AGP 9 turns on by default removed it from release builds (debug builds were unaffected). Sign-in and the re-authentication before account deletion now use `R.string.default_web_client_id` directly. An architecture test forbids `getIdentifier()`, and CI checks that the release APK contains the client ID.
 
 ### Changed
+- **One look for full-width dialogs.** The product form, the currency picker and the delete-account dialog now use the shared dialog components (`ShopFormDialog`, `ShopDialog`) instead of drawing their own, so they share the same width, corners, border and close button.
+- **ViewModels no longer hold a `Context` for Google sign-in.** The account picker runs in the UI (`GoogleSignInLauncher`) and the ViewModels receive its result. Account deletion still checks for a connection and for demo shops before it asks for the Google account.
 - **Google sign-in reads the email from `GoogleIdTokenCredential.email`** instead of the deprecated `id`, which removes the deprecation warning from every build. Behaviour is unchanged: it is only the fallback when Firebase returns no email.
 - **Standard screen transitions**: going back with the swipe gesture no longer shrinks the page to 70% like a screenshot, and the back arrow no longer does a slow 0.7 s cross-fade. Opening Categories, Settings or Staff slides forward 30 dp with a fade (about 300 ms, Material 3 emphasized easing) and going back slides the other way; the back gesture plays the same slide under the finger. Sign-in, shop setup, logout and the tablet side rail use a quick fade. All of it lives in `ShopMotion` (`ui/theme/Motion.kt`), follows right-to-left layouts, and turns off with Android's "Remove animations" setting.
 - **One timing for expanding sections**: the search bar, form errors, low-stock alert, product-code rows and the search field's clear button share `ShopMotion` timing instead of mixed defaults.
@@ -45,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `ArchitectureRulesTest` checks 14 AGENTS.md rules against the parsed sources: no `Context` or callbacks in ViewModels, no Firebase outside the data layer, theme colors only, shared dialogs and text fields, animated list items, no hardcoded text in composables, money never floating point, Buying/Selling Price terminology.
   - Each rule lists today's known violations and fails if one is fixed but still listed.
   - It replaces five text-search checks.
+  - Since P1-05 there are no known violations left for `Context` in ViewModels, palette colours or raw dialogs. The detekt baseline is down to 267 entries.
 - **detekt with the Compose rules.** Static analysis (complexity, smells, Compose conventions such as not forwarding ViewModels) runs in `quickCheck`, `qualityGate` and CI. The 277 existing findings are listed in `config/detekt/baseline.xml`.
 - **Android Lint is strict.** Any new lint warning fails the build. The 54 issues that existed when this was turned on are listed in `app/lint-baseline.xml`, so they can be fixed one by one. Checks that depend on library release dates are switched off.
 - **Formatting is checked.**

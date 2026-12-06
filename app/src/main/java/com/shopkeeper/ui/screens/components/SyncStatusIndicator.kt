@@ -1,6 +1,5 @@
 package com.shopkeeper.ui.screens.components
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -18,10 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.data.model.SyncStatus
-import com.shopkeeper.ui.theme.AmberWarning
-import com.shopkeeper.ui.theme.AmberWarningDark
-import com.shopkeeper.ui.theme.GreenSuccess
-import com.shopkeeper.ui.theme.GreenSuccessDark
+import com.shopkeeper.ui.theme.shopColors
 
 /**
  * Minimal icon-only sync status indicator.
@@ -32,9 +28,8 @@ fun SyncStatusIndicator(
     status: SyncStatus,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
-    val successTint = if (isDark) GreenSuccessDark else GreenSuccess
-    val warningTint = if (isDark) AmberWarningDark else AmberWarning
+    val successTint = MaterialTheme.shopColors.success
+    val warningTint = MaterialTheme.shopColors.warning
     val errorTint = MaterialTheme.colorScheme.error
 
     Box(
