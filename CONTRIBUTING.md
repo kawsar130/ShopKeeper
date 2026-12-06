@@ -54,7 +54,8 @@ Debug builds use `keystore/debug.keystore`, which is committed on purpose. Relea
    ```bash
    ./gradlew qualityGate
    ```
-   - The pre-push hook runs the faster subset, `./gradlew quickCheck` (formatting, unit tests and lint).
+   - The pre-push hook runs the faster subset, `./gradlew quickCheck` (formatting, detekt, unit tests with coverage floors, and lint).
+   - If a coverage floor fails, add tests for the code you changed. The floors only go up: when coverage rises, raise the floor in `app/build.gradle.kts` to the new value rounded down.
    - If formatting fails, run `./gradlew spotlessApply` and commit the result.
    - If you changed `firestore.rules`, also run `cd firestore-tests && npm ci && npm test`; CI runs it as a separate job.
 5. **Open a pull request** against `main` and fill in the template.

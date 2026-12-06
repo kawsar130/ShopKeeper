@@ -76,8 +76,9 @@ All live in `ui/screens/components/`.
 ## 4. Commands
 
 ```bash
-./gradlew qualityGate          # everything CI runs on the app: formatting, detekt, unit tests with screenshot verification, lint, R8 release build
-./gradlew quickCheck           # formatting, detekt, unit tests and lint (the pre-push hook)
+./gradlew qualityGate          # everything CI runs on the app: formatting, detekt, unit tests with screenshot verification and coverage floors, lint, R8 release build
+./gradlew quickCheck           # formatting, detekt, unit tests with coverage floors, and lint (the pre-push hook)
+./gradlew :app:koverHtmlReportProdDebug   # coverage report, at app/build/reports/kover/htmlProdDebug/index.html
 ./gradlew spotlessApply        # format all Kotlin with ktlint; run it before committing (rules: .editorconfig)
 ./gradlew lintProdDebug        # Android Lint; any warning not in app/lint-baseline.xml fails
 ./gradlew detekt               # static analysis + Compose rules (config/detekt/); any finding not in its baseline fails
@@ -93,7 +94,7 @@ Avoid the generic `./gradlew test` and `./gradlew build`; they run every variant
 ## 5. Definition of done
 
 - [ ] `./gradlew qualityGate` passes. If `firestore.rules` changed, the rules tests also pass.
-- [ ] New logic has tests. New or changed UI has screenshot goldens, re-recorded only for intended changes.
+- [ ] New logic has tests, and the coverage floors hold (raise a floor when coverage goes up; never lower one). New or changed UI has screenshot goldens, re-recorded only for intended changes.
 - [ ] New strings exist in all three locales.
 - [ ] Room schema changes have a migration, the exported schema JSON, and a case in `AppDatabaseMigrationTest`.
 - [ ] Docs that describe what you changed are updated in the same PR (`docs/architecture/`, this file, `CHANGELOG.md` under `[Unreleased]`).

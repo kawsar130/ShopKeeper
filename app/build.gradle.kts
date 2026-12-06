@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.baselineprofile)
+    alias(libs.plugins.kover)
 }
 
 val keystoreConfigFile = rootProject.file("keystore.properties")
@@ -305,4 +306,63 @@ dependencies {
 
 tasks.matching { it.name.startsWith("uploadCrashlyticsMappingFile") }.configureEach {
     mustRunAfter(tasks.matching { it.name.contains("GoogleServices") })
+}
+
+// Test coverage (Kover). qualityGate runs koverVerifyDataLayer and koverVerifyViewModels, which
+// fail if line coverage of com.shopkeeper.data or com.shopkeeper.ui.viewmodel drops below its
+// floor. The floors are the measured coverage rounded down: raise them when coverage goes up,
+// never lower them. Full report: ./gradlew :app:koverHtmlReportProdDebug
+
+// Generated code and theme tokens are not counted. A variant's own filters replace the shared
+// ones, so every variant applies this.
+fun kotlinx.kover.gradle.plugin.dsl.KoverReportFiltersConfig.excludeGeneratedCode() {
+    excludes {
+        // Hilt and Dagger, Room, Compose singletons, BuildConfig and R.
+        classes(
+            "*Hilt_*",
+            "*_HiltModules*",
+            "*_Factory",
+            "*_Factory\$*",
+            "*_MembersInjector",
+            "*_Provide*Factory*",
+            "hilt_aggregated_deps.*",
+            "dagger.hilt.internal.*",
+            "*_Impl",
+            "*_Impl\$*",
+            "*ComposableSingletons*",
+            "*.BuildConfig",
+            "*.R",
+            "*.R\$*"
+        )
+        // Theme tokens are values, not logic.
+        packages("com.shopkeeper.ui.theme")
+        annotatedBy("androidx.compose.ui.tooling.preview.Preview")
+    }
+}
+
+kover {
+    currentProject {
+        // The same unit test run as prodDebug, reported for one layer each.
+        copyVariant("dataLayer", "prodDebug")
+        copyVariant("viewModels", "prodDebug")
+    }
+    reports {
+        filters { excludeGeneratedCode() }
+        variant("dataLayer") {
+            filters {
+                excludeGeneratedCode()
+                includes { packages("com.shopkeeper.data") }
+            }
+            // Measured 41.86% (414 of 989 lines) on 2026-12-06.
+            verify { rule("Data layer line coverage") { minBound(41) } }
+        }
+        variant("viewModels") {
+            filters {
+                excludeGeneratedCode()
+                includes { packages("com.shopkeeper.ui.viewmodel") }
+            }
+            // Measured 58.24% (304 of 522 lines) on 2026-12-06.
+            verify { rule("ViewModel line coverage") { minBound(58) } }
+        }
+    }
 }

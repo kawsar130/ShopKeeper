@@ -17,7 +17,7 @@ This page covers how changes reach `main` and how a release is built and publish
 
 ## Local hook
 
-Run `./scripts/setup-git-hooks.sh` once per clone. It points `core.hooksPath` at `.githooks/`, whose `pre-push` hook runs `./gradlew quickCheck` (unit tests and lint). `git push --no-verify` skips it in an emergency.
+Run `./scripts/setup-git-hooks.sh` once per clone. It points `core.hooksPath` at `.githooks/`, whose `pre-push` hook runs `./gradlew quickCheck` (formatting, detekt, unit tests with coverage floors, and lint). `git push --no-verify` skips it in an emergency.
 
 ## Workflows
 

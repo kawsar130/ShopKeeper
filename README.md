@@ -35,7 +35,7 @@ ShopKeeper is an offline-first Android app for small retail shops. The owner and
 ```bash
 ./scripts/setup-git-hooks.sh   # once per clone: pre-push runs unit tests and lint
 ./gradlew assembleDevDebug     # dev build (com.shopkeeper.dev), installs next to the production app
-./gradlew qualityGate          # everything CI checks: unit tests with screenshot verification, lint, R8 release build
+./gradlew qualityGate          # everything CI checks: formatting, detekt, unit tests with screenshot verification and coverage floors, lint, R8 release build
 ```
 
 Library and tool versions live in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).

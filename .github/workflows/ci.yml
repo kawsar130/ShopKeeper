@@ -39,8 +39,8 @@ jobs:
       - name: Make Gradlew Executable
         run: chmod +x gradlew
 
-      # The same command as locally: unit tests with screenshot verification, lint and the R8
-      # release build. --continue reports every failing check, not only the first one.
+      # The same command as locally: formatting, detekt, unit tests with screenshot verification and
+      # coverage floors, lint and the R8 release build. --continue reports every failing check, not only the first one.
       - name: Run Quality Gate
         run: ./gradlew qualityGate --continue --stacktrace
 

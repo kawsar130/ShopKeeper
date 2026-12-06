@@ -12,6 +12,7 @@ ktlint = "1.8.0"
 
 # Static analysis. detekt 1.23 is the last stable line; composeRules 0.4.x is the last built for it.
 detekt = "1.23.8"
+kover = "0.9.11"
 composeRules = "0.4.28"
 
 # AndroidX Core & Lifecycle
@@ -166,3 +167,4 @@ hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
