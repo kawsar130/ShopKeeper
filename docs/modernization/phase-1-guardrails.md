@@ -10,7 +10,7 @@
 - [x] P1-02 Add ktlint through Spotless and format once (#78)
 - [x] P1-03 Add detekt with the Compose rules (#81)
 - [x] P1-04 Replace the grep architecture test with Konsist rules (#82)
-- [x] P1-05 Fix the violations the new rules find
+- [x] P1-05 Fix the violations the new rules find (#83)
 - [ ] P1-06 Add Kover coverage with a floor
 - [ ] P1-07 Wire every check into `qualityGate` and the hook
 - [ ] P1-08 Add `.claude/settings.json` (permissions and format hook)
