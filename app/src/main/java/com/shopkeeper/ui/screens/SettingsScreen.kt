@@ -79,7 +79,6 @@ import com.shopkeeper.ui.util.signInAndReport
 import com.shopkeeper.ui.viewmodel.SettingsViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable

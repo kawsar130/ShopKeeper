@@ -385,7 +385,7 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
   - **`android-reviewer` on P1-05 (`5f6cf98..7e4cecb`):** a clean report in the specified format, with no must-fix items. Two of its findings held up when checked:
     - unused imports left in `AddEditProductDialog` and `CurrencySelector`, which nothing in the gates catches;
     - a `PendingRequest` comment that promises a recreated screen still sees an open request, while the launcher answers `Cancelled` when the screen goes away.
-    - Both are fixed separately, outside this task.
+    - Both were fixed in a follow-up PR (#90): detekt's `UnusedImports` is on and 57 unused imports are gone (finding G-08). `PendingRequest`'s comment now says what happens, a newer request replaces an open one cleanly, and `PendingRequestTest` covers it.
   - **`migration-reviewer` on #58 (`1fa5a08`, Room 5→6 and stock deltas):** walked the full checklist. It found the real gap: the stock-merge model changed with no ADR (ADR-0006 came later).
   - Their feedback on the instructions was applied: a narrowed diff command, how to find migration tests, how to check an ADR exists, the `isDemoShop` guard, the Firestore read mapping, reading files at a commit, where the `known` lists live, and severity for review-only rules.
   - **`test-writer`** was not run, because it edits code. It was checked by reading it against `testing.md` and the existing tests.

@@ -233,4 +233,30 @@ class AccountDeletionTest {
         assertEquals(listOf(false), requested)
         coVerify(exactly = 0) { reauthenticator.reauthenticate(any(), any()) }
     }
+
+    @Test
+    fun `a second tap on Delete while the account picker is open is ignored`() = runTest(dispatcher) {
+        coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.success(Unit)
+        every { user.delete() } returns Tasks.forResult(null)
+        val vm = viewModel()
+        val messages = mutableListOf<Int>()
+        val collector = launch(dispatcher) {
+            vm.message.collect { messages += (it.text as UiText.StringResource).resId }
+        }
+        var successes = 0
+
+        vm.deleteAccountAndData { successes++ }
+        vm.deleteAccountAndData { successes++ }
+        advanceUntilIdle()
+        assertTrue("Still waiting for the picker", vm.isDeletingAccount.value)
+
+        vm.reauthentication.answer(reauthResult)
+        advanceUntilIdle()
+        collector.cancel()
+
+        assertEquals(1, successes)
+        assertEquals(emptyList<Int>(), messages)
+        assertFalse(vm.isDeletingAccount.value)
+        coVerify(exactly = 1) { repository.deleteShopInCloud("SHOP_A") }
+    }
 }

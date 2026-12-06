@@ -7,7 +7,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.shopkeeper.data.local.AppDatabase
 import com.shopkeeper.data.local.ProductDao
 import com.shopkeeper.data.local.ProductEntity
-import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.remote.FirestoreService
 import com.shopkeeper.data.remote.ProductPush
 import com.shopkeeper.util.NetworkMonitor

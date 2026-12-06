@@ -22,6 +22,7 @@ import com.shopkeeper.ui.util.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -237,6 +238,8 @@ class SettingsViewModel @Inject constructor(
      * only when everything was deleted.
      */
     fun deleteAccountAndData(onSuccess: () -> Unit) {
+        // A second tap on Delete before the dialog redraws: the deletion already running wins.
+        if (_isDeletingAccount.value) return
         if (!productRepository.networkMonitor.isCurrentlyOnline()) {
             viewModelScope.launch {
                 _message.emit(UserMessage.error(UiText.StringResource(R.string.error_delete_account_offline)))
@@ -289,6 +292,9 @@ class SettingsViewModel @Inject constructor(
                 userSession.clearSession()
                 cloudDataDeleted = false
                 onSuccess()
+            } catch (e: CancellationException) {
+                // The ViewModel was cleared or a newer request replaced this one: not a failure to report.
+                throw e
             } catch (e: Exception) {
                 _message.emit(UserMessage.error(UiText.StringResource(R.string.settings_account_deletion_failed, e.message ?: "")))
             } finally {
