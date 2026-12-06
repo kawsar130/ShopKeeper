@@ -41,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The old sprint plans, V2 specs and reports moved to `docs/archive/`, and ROADMAP.md now shows the real status.
 
 ### Tests & CI
+- **Architecture rules read the code** (Konsist).
+  - `ArchitectureRulesTest` checks 14 AGENTS.md rules against the parsed sources: no `Context` or callbacks in ViewModels, no Firebase outside the data layer, theme colors only, shared dialogs and text fields, animated list items, no hardcoded text in composables, money never floating point, Buying/Selling Price terminology.
+  - Each rule lists today's known violations and fails if one is fixed but still listed.
+  - It replaces five text-search checks.
 - **detekt with the Compose rules.** Static analysis (complexity, smells, Compose conventions such as not forwarding ViewModels) runs in `quickCheck`, `qualityGate` and CI. The 277 existing findings are listed in `config/detekt/baseline.xml`.
 - **Android Lint is strict.** Any new lint warning fails the build. The 54 issues that existed when this was turned on are listed in `app/lint-baseline.xml`, so they can be fixed one by one. Checks that depend on library release dates are switched off.
 - **Formatting is checked.**

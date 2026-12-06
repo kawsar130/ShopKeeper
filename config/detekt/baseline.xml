@@ -83,11 +83,9 @@
     <ID>MaxLineLength:AppDatabase.kt$AppDatabase.Companion$.</ID>
     <ID>MaxLineLength:AppDatabaseMigrationTest.kt$AppDatabaseMigrationTest$db.query("SELECT id, quantity, serverQuantity, quantityDelta, isPendingSync FROM products ORDER BY id")</ID>
     <ID>MaxLineLength:AppLocalesStorageTest.kt$AppLocalesStorageTest$"AppLocalesMetadataHolderService needs &lt;meta-data android:name=\"autoStoreLocales\" android:value=\"true\" /&gt;"</ID>
-    <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$"Architecture Violation in '${file.name}': imports forbidden static alert color '$forbidden'. "</ID>
     <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$"Architecture Violation: FormatUtils method '${method.name}' accepts floating-point type '${paramType.simpleName}'. "</ID>
     <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$"Architecture Violation: Inventory ViewModel '${vmClass.simpleName}' accepts forbidden remote type "</ID>
     <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$"Architecture Violation: ViewModel '${vm.simpleName}' exposes raw String flow '${field.name}'. "</ID>
-    <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$"Layering Violation in '${file.name}': UI code must go through ProductRepository, not FirestoreService."</ID>
     <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$"Monetary Precision Violation: '${modelClass.simpleName}.${method.name}' returns a floating-point "</ID>
     <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$val returnsFloatingPoint = method.returnType == java.lang.Double.TYPE || method.returnType == java.lang.Float.TYPE</ID>
     <ID>MaxLineLength:AuthViewModel.kt$AuthViewModel$UiText.StringResource(R.string.auth_error_shop_lookup_failed, err?.localizedMessage ?: err?.message ?: "")</ID>

@@ -70,7 +70,6 @@ import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.CurrencySelector
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopDialog
-import com.shopkeeper.ui.theme.GreenSuccess
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.util.AppLanguage
 import com.shopkeeper.ui.util.LanguageManager
