@@ -77,7 +77,7 @@ All Kotlin and Gradle Kotlin scripts are formatted by ktlint, run through Spotle
 - `spotlessCheck` (part of `quickCheck` and `qualityGate`) fails on anything unformatted.
 - The rules live in `.editorconfig`, where each deviation from ktlint's `android_studio` style is explained. Android Studio and IntelliJ read the same file.
 
-**Formatting-only commits** (whitespace, wrapping, import order) go in their own commit, so they can be added to `.git-blame-ignore-revs`. `./scripts/setup-git-hooks.sh` makes `git blame` skip them, and GitHub does the same automatically. Lines that were only re-indented are traced back fully with `git blame -w`.
+**Formatting-only changes** (whitespace, wrapping, import order) go in their own PR. After it is merged, add the commit that landed on `main` to `.git-blame-ignore-revs` in a follow-up PR. PRs are squash-merged, so the SHA is only known after the merge. `./scripts/setup-git-hooks.sh` makes `git blame` skip them, and GitHub does the same automatically. Lines that were only re-indented are traced back fully with `git blame -w`.
 
 ## Screenshot tests
 

@@ -1,7 +1,9 @@
 # Commits that only reformat code. git blame skips them, so it shows who wrote each line.
 # GitHub reads this file automatically; locally, ./scripts/setup-git-hooks.sh sets
 # blame.ignoreRevsFile (or run: git config blame.ignoreRevsFile .git-blame-ignore-revs).
-# Add a commit here only if it changes whitespace, wrapping or import order and nothing else.
+# Add a commit here only if it is mostly whitespace, wrapping or import order. Add the commit as it
+# landed on main (PRs are squash-merged, so take the SHA after the merge).
 
-# style: format all Kotlin with ktlint (P1-02)
-95c33aca2ba080995749284faea8d408db52e5c3
+# build: format all Kotlin with ktlint (Spotless) (#78, P1-02). Squash-merged, so this commit also
+# holds the Spotless config and four small hand fixes; lines those added stay blamed on it.
+ad734b5f9e35aa8ce2fe6387a196eea01429e7c8
