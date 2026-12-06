@@ -75,8 +75,9 @@ All live in `ui/screens/components/`.
 ## 4. Commands
 
 ```bash
-./gradlew qualityGate          # everything CI runs on the app: unit tests with screenshot verification, lint, R8 release build
-./gradlew quickCheck           # unit tests and lint (the pre-push hook)
+./gradlew qualityGate          # everything CI runs on the app: formatting, unit tests with screenshot verification, lint, R8 release build
+./gradlew quickCheck           # formatting, unit tests and lint (the pre-push hook)
+./gradlew spotlessApply        # format all Kotlin with ktlint; run it before committing (rules: .editorconfig)
 ./gradlew testProdDebugUnitTest --tests '*SomeTest'   # one test class
 ./gradlew recordRoborazziProdDebug --tests '*SomeScreenshotTest*'  # re-record goldens you changed on purpose; look at each image before committing
 ./gradlew assembleDevDebug     # installable dev build (com.shopkeeper.dev)

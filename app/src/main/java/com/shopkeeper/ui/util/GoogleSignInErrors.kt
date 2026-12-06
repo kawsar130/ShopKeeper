@@ -11,7 +11,7 @@ enum class GoogleNoCredentialCause {
     APP_REJECTED,
 
     /** The reason was not reported, which is how Android 14+ answers in both cases above. */
-    UNKNOWN,
+    UNKNOWN
 }
 
 /**
@@ -39,7 +39,7 @@ object GoogleSignInErrors {
         "developer console is not set up correctly",
         "not registered to use oauth",
         "developer_error",
-        "one tap: 10:",
+        "one tap: 10:"
     )
 
     fun noCredentialCause(exceptionMessage: String?): GoogleNoCredentialCause {

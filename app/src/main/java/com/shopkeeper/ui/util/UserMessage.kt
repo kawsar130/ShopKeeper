@@ -32,5 +32,4 @@ class ShopSnackbarVisuals(
 }
 
 /** Shows [message] with its kind. Use this instead of `showSnackbar(String)`. */
-suspend fun SnackbarHostState.showUserMessage(message: UserMessage, context: Context): SnackbarResult =
-    showSnackbar(ShopSnackbarVisuals(message.text.asString(context), message.kind))
+suspend fun SnackbarHostState.showUserMessage(message: UserMessage, context: Context): SnackbarResult = showSnackbar(ShopSnackbarVisuals(message.text.asString(context), message.kind))

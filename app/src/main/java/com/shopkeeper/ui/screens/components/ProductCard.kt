@@ -33,10 +33,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
-import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.ui.theme.AmberContainerDark
@@ -47,6 +46,7 @@ import com.shopkeeper.ui.theme.GreenContainerDark
 import com.shopkeeper.ui.theme.GreenLight
 import com.shopkeeper.ui.theme.GreenSuccess
 import com.shopkeeper.ui.theme.GreenSuccessDark
+import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.util.formatMoney
 import com.shopkeeper.ui.util.formatProductCode
 import java.util.Locale

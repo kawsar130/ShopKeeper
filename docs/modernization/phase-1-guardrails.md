@@ -7,7 +7,7 @@
 ## Checklist
 
 - [ ] P1-01 Configure Android Lint strictly
-- [ ] P1-02 Add ktlint through Spotless and format once
+- [x] P1-02 Add ktlint through Spotless and format once (#78)
 - [ ] P1-03 Add detekt with the Compose rules
 - [ ] P1-04 Replace the grep architecture test with Konsist rules
 - [ ] P1-05 Fix the violations the new rules find
@@ -62,9 +62,25 @@ Create the baseline with `./gradlew updateLintBaselineProdDebug`. From then on, 
 - Add that commit to a new `.git-blame-ignore-revs` file.
 
 **Done when**
-- [ ] `./gradlew spotlessCheck` passes.
-- [ ] The formatting commit appears in `.git-blame-ignore-revs`.
+- [x] `./gradlew spotlessCheck` passes.
+- [x] The formatting commit appears in `.git-blame-ignore-revs`.
 
+
+**Result (2026-12-06)**
+- Spotless 8.12.0 runs ktlint 1.8.0 (`android_studio` style, 120 columns) on every `.kt` and `.kts` file.
+- `.editorconfig` is the single place for ktlint settings. The root build passes its `ktlint_*` keys to Spotless, which otherwise ignores them. The settings:
+  - composables may be named like types;
+  - `function-expression-body` is off, because it rewrites code rather than formatting it;
+  - `max-line-length` is off, because ktlint can't wrap strings or long expressions; detekt checks line length with a baseline (P1-03).
+
+  The ktlint Compose rule set was not added. The Compose rules come through detekt in P1-03, so they aren't run twice.
+- **Three commits:**
+  1. the config;
+  2. four hand fixes ktlint can't do: a property rename, two dangling KDocs, and a filename exception for `Motion.kt`;
+  3. the formatting itself, whitespace, wrapping and import order only, which is the commit listed in `.git-blame-ignore-revs`.
+- **Blame:** the ignore file cuts the lines blamed on the formatting commit from 976 to 185. `git blame -w` cuts it to 27, the lines the formatter created.
+- **Merge method:** this PR must be merged with "Create a merge commit". A squash or rebase merge changes the commit SHA, and the ignore file would then point at nothing.
+- **Gates:** `spotlessCheck` is part of `quickCheck` and `qualityGate`, which is part of P1-07, done early. `setup-git-hooks.sh` sets `blame.ignoreRevsFile`.
 ---
 
 ## P1-03 Add detekt with the Compose rules

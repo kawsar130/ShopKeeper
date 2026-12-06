@@ -10,14 +10,11 @@ import org.junit.Test
 class CategoryResolutionLogicTest {
 
     // These call the production rules (CatalogRules), not copies of them.
-    private fun resolveCatalogCategories(productCategories: List<String>, customCategories: Set<String>) =
-        CatalogRules.filterChips(productCategories, customCategories)
+    private fun resolveCatalogCategories(productCategories: List<String>, customCategories: Set<String>) = CatalogRules.filterChips(productCategories, customCategories)
 
-    private fun resolvePickerCleanCategories(availableCategories: List<String>, localCreatedCategories: Set<String>) =
-        CatalogRules.managedCategories(availableCategories + localCreatedCategories)
+    private fun resolvePickerCleanCategories(availableCategories: List<String>, localCreatedCategories: Set<String>) = CatalogRules.managedCategories(availableCategories + localCreatedCategories)
 
-    private fun resolveTopChips(cleanCategories: List<String>, selectedCategory: String) =
-        CatalogRules.pickerTopChips(cleanCategories, selectedCategory)
+    private fun resolveTopChips(cleanCategories: List<String>, selectedCategory: String) = CatalogRules.pickerTopChips(cleanCategories, selectedCategory)
 
     @Test
     fun `empty inventory and empty custom categories returns empty catalog categories`() {

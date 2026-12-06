@@ -64,7 +64,9 @@ fun ShopTextField(
                         fontWeight = FontWeight.Medium
                     )
                 }
-            } else null,
+            } else {
+                null
+            },
             placeholder = placeholder?.let {
                 {
                     Text(

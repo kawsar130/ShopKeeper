@@ -43,8 +43,7 @@ object ProductFilter {
             .map { it.product }
     }
 
-    fun filterProducts(products: List<Product>, query: String, category: String): List<Product> =
-        filter(index(products), query, category)
+    fun filterProducts(products: List<Product>, query: String, category: String): List<Product> = filter(index(products), query, category)
 
     fun stats(products: List<Product>): InventoryStats = InventoryStats(
         totalCount = products.size,

@@ -14,6 +14,8 @@ import com.shopkeeper.data.remote.FirestoreService
 import com.shopkeeper.data.remote.ProductPush
 import com.shopkeeper.data.sync.SyncScheduler
 import com.shopkeeper.util.NetworkMonitor
+import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,8 +37,6 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.File
-import java.util.UUID
 
 class ProductRepository(
     private val productDao: ProductDao,
@@ -114,8 +114,7 @@ class ProductRepository(
         }
     }
 
-    private fun isDemoShop(shopId: String): Boolean =
-        shopId.isEmpty() || shopId.startsWith("DEMO", ignoreCase = true)
+    private fun isDemoShop(shopId: String): Boolean = shopId.isEmpty() || shopId.startsWith("DEMO", ignoreCase = true)
 
     /**
      * Verifies that FirebaseAuth has a valid active session so that Cloud Firestore security rules
@@ -446,9 +445,6 @@ class ProductRepository(
         }
     }
 
-    /**
-     * Starts real-time listening so updates made by staff on other devices reflect automatically.
-     */
     /** Shop whose realtime listeners are attached, or null. Guarded by [listenerLock]. */
     private var listeningShopId: String? = null
     private val listenerLock = Any()
@@ -672,11 +668,9 @@ class ProductRepository(
     }
 
     /** Shops the signed-in user owns or works in (staff). A failure must not be read as "no shops". */
-    suspend fun findUserShops(email: String, uid: String): Result<List<ShopInfo>> =
-        firestoreService.findUserShops(email, uid)
+    suspend fun findUserShops(email: String, uid: String): Result<List<ShopInfo>> = firestoreService.findUserShops(email, uid)
 
-    suspend fun createShop(shopName: String, currency: String, ownerEmail: String, ownerUid: String): Result<ShopInfo> =
-        firestoreService.createShop(shopName = shopName, currency = currency, ownerUid = ownerUid, ownerEmail = ownerEmail)
+    suspend fun createShop(shopName: String, currency: String, ownerEmail: String, ownerUid: String): Result<ShopInfo> = firestoreService.createShop(shopName = shopName, currency = currency, ownerUid = ownerUid, ownerEmail = ownerEmail)
 
     /** Owner deleting their account: removes the shop and all its products from the cloud. */
     suspend fun deleteShopInCloud(shopId: String): Result<Unit> = firestoreService.deleteShop(shopId)

@@ -174,7 +174,7 @@ class AccountDeletionTest {
     }
 
     @Test
-    fun `failed cloud deletion stops before the account is deleted`()= runTest(dispatcher) {
+    fun `failed cloud deletion stops before the account is deleted`() = runTest(dispatcher) {
         coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.failure(IllegalStateException("denied"))
 
         val (succeeded, messages) = delete(viewModel())

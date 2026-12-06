@@ -9,9 +9,9 @@ import com.shopkeeper.data.model.MinorUnits
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.data.model.StaffMember
-import kotlinx.coroutines.Dispatchers
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -44,11 +44,6 @@ class FirestoreService(
         private const val GET_TIMEOUT_MS = 15000L
 
         /**
-         * Single source of truth for the product document written to Cloud Firestore.
-         * Every key here must be allowed by `isValidProductData` in firestore.rules;
-         * FirestoreRulesSchemaTest enforces that.
-         */
-        /**
          * The stock a product gets in the cloud when [push] is written over [cloudQuantity]
          * (null if the cloud has no such product). A stock change is added to the cloud's
          * current stock; without a known base the pushed absolute quantity is written.
@@ -58,6 +53,11 @@ class FirestoreService(
             return if (delta == null || cloudQuantity == null) push.product.quantity else cloudQuantity + delta
         }
 
+        /**
+         * Single source of truth for the product document written to Cloud Firestore.
+         * Every key here must be allowed by `isValidProductData` in firestore.rules;
+         * FirestoreRulesSchemaTest enforces that.
+         */
         internal fun Product.toFirestoreMap(): Map<String, Any?> = hashMapOf(
             "id" to id,
             "code" to code.trim(),
@@ -209,12 +209,14 @@ class FirestoreService(
                 val category = doc.getString("category") ?: "General"
                 val purchasePriceMinor = when (val raw = doc.get("purchasePriceMinor")) {
                     is Number -> raw.toLong()
+
                     else -> {
                         MinorUnits.fromLegacyMajor((doc.get("purchasePrice") as? Number)?.toDouble() ?: 0.0)
                     }
                 }
                 val salesPriceMinor = when (val raw = doc.get("salesPriceMinor")) {
                     is Number -> raw.toLong()
+
                     else -> {
                         MinorUnits.fromLegacyMajor((doc.get("salesPrice") as? Number)?.toDouble() ?: 0.0)
                     }
@@ -318,12 +320,14 @@ class FirestoreService(
                         val category = doc.getString("category") ?: "General"
                         val purchasePriceMinor = when (val raw = doc.get("purchasePriceMinor")) {
                             is Number -> raw.toLong()
+
                             else -> {
                                 MinorUnits.fromLegacyMajor((doc.get("purchasePrice") as? Number)?.toDouble() ?: 0.0)
                             }
                         }
                         val salesPriceMinor = when (val raw = doc.get("salesPriceMinor")) {
                             is Number -> raw.toLong()
+
                             else -> {
                                 MinorUnits.fromLegacyMajor((doc.get("salesPrice") as? Number)?.toDouble() ?: 0.0)
                             }

@@ -55,7 +55,9 @@ fun ShopSnackbar(message: String, kind: UserMessage.Kind, modifier: Modifier = M
             if (isDark) GreenSuccessDark else GreenSuccess,
             R.string.status_success
         )
+
         UserMessage.Kind.Error -> Triple(Icons.Default.ErrorOutline, MaterialTheme.colorScheme.error, R.string.status_error)
+
         UserMessage.Kind.Info -> Triple(Icons.Default.Info, MaterialTheme.colorScheme.inverseOnSurface, R.string.status_info)
     }
 

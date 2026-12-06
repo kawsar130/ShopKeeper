@@ -58,10 +58,10 @@ fun AdaptiveNavigationShell(
 ) {
     val showRail = isExpandedOrMedium && (
         currentRoute == Screen.Products.route ||
-        currentRoute == Screen.Categories.route ||
-        currentRoute == Screen.Settings.route ||
-        currentRoute == Screen.Staff.route
-    )
+            currentRoute == Screen.Categories.route ||
+            currentRoute == Screen.Settings.route ||
+            currentRoute == Screen.Staff.route
+        )
 
     if (showRail) {
         Row(

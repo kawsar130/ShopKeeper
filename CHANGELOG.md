@@ -41,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The old sprint plans, V2 specs and reports moved to `docs/archive/`, and ROADMAP.md now shows the real status.
 
 ### Tests & CI
+- **Formatting is checked.**
+  - All Kotlin is formatted by ktlint through Spotless; `./gradlew spotlessApply` applies it.
+  - `quickCheck`, `qualityGate` and CI fail on unformatted code. The rules are in `.editorconfig`.
+  - The one-time reformat commit is listed in `.git-blame-ignore-revs`.
 - **One gate command** (#73). `./gradlew qualityGate` runs unit tests with screenshot verification, lint and the R8 release build. CI and the release workflow run it, and the pre-push hook runs the faster `./gradlew quickCheck` (unit tests and lint).
 - **Tests run the real code**: the category list, picker chips, rename-clash check and next product code moved into `CatalogRules`, used by the screens and view models; `CategoryCrudLogicTest`, `CategoryResolutionLogicTest` and `ProductFilterLogicTest` call it instead of private copies. Category reassignment is tested against the real `ProductDao` query on in-memory Room, and "General cannot be deleted" against the view model.
 - **Room migrations run in every CI build**: the migration test moved to `src/sharedTest`, so it runs under Robolectric in the unit tests (and still on a device). The mock `execSQL` tests that only checked SQL strings are gone. Debug builds carry the exported schemas for this; release builds do not.

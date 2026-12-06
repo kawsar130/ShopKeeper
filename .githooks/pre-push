@@ -2,16 +2,17 @@
 # -----------------------------------------------------------------------------
 # ShopKeeper pre-push check
 # -----------------------------------------------------------------------------
-# Runs ./gradlew quickCheck (unit tests and Android Lint) so a broken change is
+# Runs ./gradlew quickCheck (formatting, unit tests and Android Lint) so a broken change is
 # caught before it reaches CI. CI runs the full ./gradlew qualityGate.
 #
 # To bypass in an emergency: git push --no-verify
 # -----------------------------------------------------------------------------
 
-echo "[pre-push] Running ./gradlew quickCheck (unit tests and lint)..."
+echo "[pre-push] Running ./gradlew quickCheck (formatting, unit tests and lint)..."
 
 if ! ./gradlew quickCheck --daemon --quiet; then
     echo "[pre-push] quickCheck failed. Push aborted."
+    echo "[pre-push] Formatting: run ./gradlew spotlessApply, then commit the result."
     echo "[pre-push] Test report: app/build/reports/tests/testProdDebugUnitTest/index.html"
     echo "[pre-push] Lint report: app/build/reports/lint-results-prodDebug.html"
     exit 1

@@ -1,7 +1,6 @@
 package com.shopkeeper.ui.screens.components
 
 import androidx.compose.animation.AnimatedVisibility
-import com.shopkeeper.ui.theme.ShopMotion
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
+import com.shopkeeper.ui.theme.ShopMotion
 
 /**
  * Canonical search bar input for ShopKeeper.

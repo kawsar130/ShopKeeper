@@ -15,8 +15,7 @@ class ProductFilterLogicTest {
     )
 
     // Tests the production filter (ProductFilter), not a copy of it.
-    private fun filterProducts(products: List<Product>, query: String, category: String): List<Product> =
-        ProductFilter.filterProducts(products, query, category)
+    private fun filterProducts(products: List<Product>, query: String, category: String): List<Product> = ProductFilter.filterProducts(products, query, category)
 
     @Test
     fun `category filter returns all products when category is All`() {
@@ -83,8 +82,7 @@ class ProductFilterLogicTest {
         assertEquals(0, emptyResult.size)
     }
 
-    private fun deriveCategories(products: List<Product>): List<String> =
-        CatalogRules.filterChips(products.map { it.category }, emptySet())
+    private fun deriveCategories(products: List<Product>): List<String> = CatalogRules.filterChips(products.map { it.category }, emptySet())
 
     @Test
     fun `deriveCategories returns empty list when inventory has 0 products`() {
@@ -109,8 +107,7 @@ class ProductFilterLogicTest {
         assertEquals(emptyList<String>(), result)
     }
 
-    private fun calculateNextProductCode(products: List<Product>): String =
-        "#${CatalogRules.nextProductNumber(products)}"
+    private fun calculateNextProductCode(products: List<Product>): String = "#${CatalogRules.nextProductNumber(products)}"
 
     @Test
     fun `calculateNextProductCode returns 1001 when inventory is empty`() {

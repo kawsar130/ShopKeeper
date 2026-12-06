@@ -83,11 +83,17 @@ object CsvExporter {
     fun getSafeCurrencyHeader(symbol: String): String {
         return when (symbol.trim()) {
             "৳" -> "BDT"
+
             "₹" -> "INR"
+
             "€" -> "EUR"
+
             "£" -> "GBP"
+
             "¥" -> "JPY"
+
             "$" -> "$"
+
             else -> {
                 val clean = symbol.replace("[^a-zA-Z0-9$]".toRegex(), "").trim()
                 if (clean.isNotEmpty()) clean else "BDT"

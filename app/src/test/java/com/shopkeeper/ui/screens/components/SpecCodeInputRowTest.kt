@@ -29,8 +29,7 @@ class SpecCodeInputRowTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    private fun string(id: Int): String =
-        ApplicationProvider.getApplicationContext<android.content.Context>().getString(id)
+    private fun string(id: Int): String = ApplicationProvider.getApplicationContext<android.content.Context>().getString(id)
 
     private fun setRow(initialCode: String = "") {
         composeTestRule.setContent {

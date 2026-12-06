@@ -2,9 +2,9 @@ package com.shopkeeper.data.remote
 
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.remote.FirestoreService.Companion.toFirestoreMap
+import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /**
  * Guards against drift between the product document the client writes and the

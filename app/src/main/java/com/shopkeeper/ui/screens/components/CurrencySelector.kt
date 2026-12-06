@@ -33,9 +33,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,12 +52,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.shopkeeper.R
@@ -240,9 +240,9 @@ fun CurrencyPickerDialog(
             val q = searchQuery.trim().lowercase()
             ALL_WORLD_CURRENCIES.filter {
                 it.code.lowercase().contains(q) ||
-                it.symbol.lowercase().contains(q) ||
-                it.name.lowercase().contains(q) ||
-                it.country.lowercase().contains(q)
+                    it.symbol.lowercase().contains(q) ||
+                    it.name.lowercase().contains(q) ||
+                    it.country.lowercase().contains(q)
             }
         }
     }

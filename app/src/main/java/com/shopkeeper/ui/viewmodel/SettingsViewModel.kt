@@ -20,6 +20,8 @@ import com.shopkeeper.ui.util.GoogleSignInErrors
 import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.ui.util.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -31,8 +33,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
-import java.io.File
-import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -308,10 +308,9 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun staffErrorText(error: Throwable?, failedMessage: Int): UiText =
-        if (error is DemoModeException) {
-            UiText.StringResource(R.string.staff_demo_mode_error)
-        } else {
-            UiText.StringResource(failedMessage, error?.message ?: "")
-        }
+    private fun staffErrorText(error: Throwable?, failedMessage: Int): UiText = if (error is DemoModeException) {
+        UiText.StringResource(R.string.staff_demo_mode_error)
+    } else {
+        UiText.StringResource(failedMessage, error?.message ?: "")
+    }
 }

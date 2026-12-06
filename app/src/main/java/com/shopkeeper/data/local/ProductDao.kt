@@ -18,11 +18,13 @@ interface ProductDao {
     @Query("SELECT * FROM products WHERE shopId = :shopId AND isDeleted = 0 AND isDeletedLocally = 0 ORDER BY name COLLATE NOCASE ASC")
     fun getAllProducts(shopId: String): Flow<List<ProductEntity>>
 
-    @Query("""
+    @Query(
+        """
         SELECT DISTINCT category FROM products
         WHERE shopId = :shopId AND isDeleted = 0 AND isDeletedLocally = 0 AND category != ''
         ORDER BY category COLLATE NOCASE ASC
-    """)
+    """
+    )
     fun getAllCategories(shopId: String): Flow<List<String>>
 
     @Query("SELECT * FROM products WHERE shopId = :shopId AND isDeleted = 0 AND isDeletedLocally = 0 AND code = :code COLLATE NOCASE LIMIT 1")
@@ -72,11 +74,13 @@ interface ProductDao {
     suspend fun getLocallyDeletedIds(shopId: String): List<String>
 
     /** Unsynced edits plus deletions not yet pushed, for one shop. */
-    @Query("""
+    @Query(
+        """
         SELECT COUNT(*) FROM products
         WHERE shopId = :shopId
         AND ((isPendingSync = 1 AND isDeleted = 0 AND isDeletedLocally = 0) OR isDeleted = 1 OR isDeletedLocally = 1)
-    """)
+    """
+    )
     fun observePendingCount(shopId: String): Flow<Int>
 
     @Query("UPDATE products SET isDeleted = 1, isDeletedLocally = 1, isPendingSync = 1, deletedAt = :deletedAt, code = '__del__' || id || '__' || code WHERE id = :id AND (isDeletedLocally = 0 OR isDeleted = 0)")
@@ -90,37 +94,43 @@ interface ProductDao {
      * Only the uploaded part of the change is removed, so a change made while the upload was in
      * flight stays pending. The row stops being pending only if it was not edited meanwhile.
      */
-    @Query("""
+    @Query(
+        """
         UPDATE products SET
             serverQuantity = :serverQuantity,
             quantityDelta = quantityDelta - :pushedDelta,
             quantity = :serverQuantity + quantityDelta - :pushedDelta,
             isPendingSync = CASE WHEN updatedAt = :pushedUpdatedAt THEN 0 ELSE isPendingSync END
         WHERE id = :id AND isDeleted = 0 AND isDeletedLocally = 0
-    """)
+    """
+    )
     suspend fun confirmDeltaPush(id: String, pushedUpdatedAt: String, pushedDelta: Int, serverQuantity: Int): Int
 
     /**
      * Confirms an upload that sent the absolute quantity (the cloud's stock was unknown). The
      * cloud's stock is known from now on; an edit made meanwhile becomes a change on top of it.
      */
-    @Query("""
+    @Query(
+        """
         UPDATE products SET
             serverQuantity = :serverQuantity,
             quantityDelta = quantity - :serverQuantity,
             isPendingSync = CASE WHEN updatedAt = :pushedUpdatedAt THEN 0 ELSE isPendingSync END
         WHERE id = :id AND isDeleted = 0 AND isDeletedLocally = 0
-    """)
+    """
+    )
     suspend fun confirmAbsolutePush(id: String, pushedUpdatedAt: String, serverQuantity: Int): Int
 
     /**
      * New cloud stock for a row with unsynced changes: keep the changes, move the base.
      * Rows whose cloud stock is unknown keep their absolute quantity.
      */
-    @Query("""
+    @Query(
+        """
         UPDATE products SET serverQuantity = :serverQuantity, quantity = :serverQuantity + quantityDelta
         WHERE id = :id AND serverQuantity IS NOT NULL AND isDeleted = 0 AND isDeletedLocally = 0
-    """)
+    """
+    )
     suspend fun rebaseStock(id: String, serverQuantity: Int): Int
 
     /** Removes a tombstone after its deletion reached the cloud, only if it is still deleted. */
@@ -131,10 +141,12 @@ interface ProductDao {
      * Removes rows of one shop that already match the cloud. Unsynced edits and pending
      * deletions stay, so nothing the user changed is lost (used on refresh and on logout).
      */
-    @Query("""
+    @Query(
+        """
         DELETE FROM products
         WHERE shopId = :shopId AND isPendingSync = 0 AND isDeleted = 0 AND isDeletedLocally = 0
-    """)
+    """
+    )
     suspend fun clearSyncedProducts(shopId: String): Int
 
     @Query("DELETE FROM products WHERE shopId = :shopId")
@@ -171,16 +183,20 @@ interface ProductDao {
     @Query("SELECT COUNT(*) FROM products WHERE shopId = :shopId AND isDeleted = 0 AND isDeletedLocally = 0")
     suspend fun getProductCount(shopId: String): Int
 
-    @Query("""
+    @Query(
+        """
         UPDATE products
         SET category = :newCategory, isPendingSync = 1, updatedAt = :updatedAt
         WHERE shopId = :shopId AND category = :oldCategory COLLATE NOCASE AND isDeleted = 0 AND isDeletedLocally = 0
-    """)
+    """
+    )
     suspend fun reassignCategory(shopId: String, oldCategory: String, newCategory: String, updatedAt: String): Int
 
-    @Query("""
+    @Query(
+        """
         SELECT COUNT(*) FROM products
         WHERE shopId = :shopId AND category = :category COLLATE NOCASE AND isDeleted = 0 AND isDeletedLocally = 0
-    """)
+    """
+    )
     suspend fun getProductCountForCategory(shopId: String, category: String): Int
 }

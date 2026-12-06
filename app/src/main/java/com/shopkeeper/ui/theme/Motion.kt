@@ -1,3 +1,6 @@
+// Named Motion.kt, like Color.kt, Shape.kt and Type.kt beside it: theme files are named by concern.
+@file:Suppress("ktlint:standard:filename")
+
 package com.shopkeeper.ui.theme
 
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -86,6 +89,7 @@ object ShopMotion {
         }
         return when (kind) {
             Kind.Fade -> fade
+
             else -> slideIntoContainer(
                 towards = if (kind == Kind.Forward) SlideDirection.Start else SlideDirection.End,
                 animationSpec = tween(MEDIUM_MILLIS, easing = Emphasized),
@@ -103,6 +107,7 @@ object ShopMotion {
         val fade = fadeOut(tween(if (gesture) GESTURE_FADE_OUT_MILLIS else SHORT_MILLIS))
         return when (kind) {
             Kind.Fade -> fade
+
             else -> slideOutOfContainer(
                 towards = if (kind == Kind.Forward) SlideDirection.Start else SlideDirection.End,
                 animationSpec = tween(MEDIUM_MILLIS, easing = Emphasized),
@@ -112,19 +117,15 @@ object ShopMotion {
     }
 
     /** A section opening inside a screen (search bar, form errors, alerts). */
-    fun expandIn(): EnterTransition =
-        expandVertically(tween(MEDIUM_MILLIS, easing = Emphasized)) +
-            fadeIn(tween(FADE_IN_MILLIS, delayMillis = SHORT_MILLIS))
+    fun expandIn(): EnterTransition = expandVertically(tween(MEDIUM_MILLIS, easing = Emphasized)) +
+        fadeIn(tween(FADE_IN_MILLIS, delayMillis = SHORT_MILLIS))
 
     /** A section closing inside a screen. */
-    fun collapseOut(): ExitTransition =
-        shrinkVertically(tween(MEDIUM_MILLIS, easing = Emphasized)) + fadeOut(tween(SHORT_MILLIS))
+    fun collapseOut(): ExitTransition = shrinkVertically(tween(MEDIUM_MILLIS, easing = Emphasized)) + fadeOut(tween(SHORT_MILLIS))
 
     /** A small icon appearing (the search field's clear button). */
-    fun iconIn(): EnterTransition =
-        fadeIn(tween(SHORT_MILLIS * 2)) + scaleIn(tween(SHORT_MILLIS * 2), initialScale = 0.8f)
+    fun iconIn(): EnterTransition = fadeIn(tween(SHORT_MILLIS * 2)) + scaleIn(tween(SHORT_MILLIS * 2), initialScale = 0.8f)
 
     /** A small icon disappearing. */
-    fun iconOut(): ExitTransition =
-        fadeOut(tween(SHORT_MILLIS)) + scaleOut(tween(SHORT_MILLIS), targetScale = 0.8f)
+    fun iconOut(): ExitTransition = fadeOut(tween(SHORT_MILLIS)) + scaleOut(tween(SHORT_MILLIS), targetScale = 0.8f)
 }
