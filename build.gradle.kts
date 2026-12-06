@@ -10,6 +10,29 @@ plugins {
     alias(libs.plugins.hilt.android) apply false
     alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.spotless)
+    alias(libs.plugins.detekt)
+}
+
+// Static analysis: Kotlin smells, complexity and the Compose rules (io.nlopez.compose.rules).
+// Rules: config/detekt/detekt.yml, on top of detekt's defaults. Existing findings are listed in
+// config/detekt/baseline.xml; fix them and regenerate it (./gradlew detektBaseline) so it shrinks.
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(files("config/detekt/detekt.yml"))
+    baseline = file("config/detekt/baseline.xml")
+    source.setFrom(
+        files(
+            "app/src/main/java",
+            "app/src/test/java",
+            "app/src/sharedTest/java",
+            "baselineprofile/src/main/java"
+        )
+    )
+    parallel = true
+}
+
+dependencies {
+    detektPlugins(libs.compose.rules.detekt)
 }
 
 // Formatting for every Kotlin source and build script in the repository. ktlint reads its rules
@@ -41,9 +64,10 @@ spotless {
 // Everything CI checks on the app.
 tasks.register("qualityGate") {
     group = "verification"
-    description = "Formatting, unit tests with screenshot verification, Android Lint and the R8 release build: what CI runs."
+    description = "Formatting, detekt, unit tests with screenshot verification, Android Lint and the R8 release build: what CI runs."
     dependsOn(
         "spotlessCheck",
+        "detekt",
         ":app:testProdDebugUnitTest",
         // Runs the same unit tests once, in verify mode, comparing every screenshot to its golden.
         ":app:verifyRoborazziProdDebug",
@@ -55,6 +79,6 @@ tasks.register("qualityGate") {
 // The fast local subset, run by the pre-push hook.
 tasks.register("quickCheck") {
     group = "verification"
-    description = "Formatting, unit tests and Android Lint: the fast subset of qualityGate, run before every push."
-    dependsOn("spotlessCheck", ":app:testProdDebugUnitTest", ":app:lintProdDebug")
+    description = "Formatting, detekt, unit tests and Android Lint: the fast subset of qualityGate, run before every push."
+    dependsOn("spotlessCheck", "detekt", ":app:testProdDebugUnitTest", ":app:lintProdDebug")
 }

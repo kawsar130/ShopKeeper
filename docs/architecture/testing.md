@@ -76,6 +76,7 @@ Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScree
 - **Screenshot:** Roborazzi writes `*_actual.png` and `*_compare.png` to `app/build/outputs/roborazzi/` (CI artifact `roborazzi-diffs`).
   - If the change was not intended, fix the code.
   - If it was intended, re-record only that test and look at the new image.
+- **detekt:** the report is at `build/reports/detekt/detekt.html` (CI artifact `detekt-report`). As with lint, fix new findings; the baseline `config/detekt/baseline.xml` only shrinks.
 - **Lint:** the report is at `app/build/reports/lint-results-prodDebug.html`. Any warning fails the build, unless it is listed in `app/lint-baseline.xml` (the issues that existed when this was turned on).
   - Fix new warnings, never add them to the baseline.
   - When you fix a baselined issue, regenerate the file with `./gradlew updateLintBaselineProdDebug` and commit it, so the list only shrinks.

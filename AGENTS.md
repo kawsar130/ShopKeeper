@@ -75,10 +75,11 @@ All live in `ui/screens/components/`.
 ## 4. Commands
 
 ```bash
-./gradlew qualityGate          # everything CI runs on the app: formatting, unit tests with screenshot verification, lint, R8 release build
-./gradlew quickCheck           # formatting, unit tests and lint (the pre-push hook)
+./gradlew qualityGate          # everything CI runs on the app: formatting, detekt, unit tests with screenshot verification, lint, R8 release build
+./gradlew quickCheck           # formatting, detekt, unit tests and lint (the pre-push hook)
 ./gradlew spotlessApply        # format all Kotlin with ktlint; run it before committing (rules: .editorconfig)
 ./gradlew lintProdDebug        # Android Lint; any warning not in app/lint-baseline.xml fails
+./gradlew detekt               # static analysis + Compose rules (config/detekt/); any finding not in its baseline fails
 ./gradlew testProdDebugUnitTest --tests '*SomeTest'   # one test class
 ./gradlew recordRoborazziProdDebug --tests '*SomeScreenshotTest*'  # re-record goldens you changed on purpose; look at each image before committing
 ./gradlew assembleDevDebug     # installable dev build (com.shopkeeper.dev)
