@@ -14,7 +14,7 @@
 - [x] P1-06 Add Kover coverage with a floor (#84)
 - [x] P1-07 Wire every check into `qualityGate` and the hook (#85)
 - [x] P1-08 Add `.claude/settings.json` (permissions and format hook) (#86)
-- [ ] P1-09 Add project agents in `.claude/agents/`
+- [x] P1-09 Add project agents in `.claude/agents/` (#87)
 - [ ] P1-10 Add project skills in `.claude/skills/`
 - [ ] P1-11 Add Gradle dependencies to Dependabot
 
@@ -370,7 +370,25 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 - **`migration-reviewer.md`:** for any change to entities, `firestore.rules` or `toFirestoreMap`, it checks the migration, the exported schema, the migration test, the rules, the rules tests and `FirestoreRulesSchemaTest` together.
 
 **Done when**
-- [ ] The three files exist and AGENTS.md lists them.
+- [x] The three files exist and AGENTS.md lists them.
+
+**Result (2026-12-06)**
+- **`.claude/agents/`** has three agents, each 36–55 lines:
+  - `android-reviewer` (read-only);
+  - `test-writer` (may edit and run tests);
+  - `migration-reviewer` (read-only).
+  - Each points to AGENTS.md, the playbooks and `docs/architecture/` instead of copying them. AGENTS.md (repository map) and CLAUDE.md list them.
+- **Matched to the code, not the plan:**
+  - There is no `MainDispatcherRule` and no `:core:testing` yet. `test-writer` describes the real setup from `testing.md`: `Dispatchers.setMain`, MockK, `FakeCloud`, and Turbine, which is a test dependency.
+  - The screen contract doesn't exist until Phase 2, so `android-reviewer` doesn't mention it.
+- **Smoke tests** (each agent's file followed by a subagent on a real, merged change):
+  - **`android-reviewer` on P1-05 (`5f6cf98..7e4cecb`):** a clean report in the specified format, with no must-fix items. Two of its findings held up when checked:
+    - unused imports left in `AddEditProductDialog` and `CurrencySelector`, which nothing in the gates catches;
+    - a `PendingRequest` comment that promises a recreated screen still sees an open request, while the launcher answers `Cancelled` when the screen goes away.
+    - Both are fixed separately, outside this task.
+  - **`migration-reviewer` on #58 (`1fa5a08`, Room 5→6 and stock deltas):** walked the full checklist. It found the real gap: the stock-merge model changed with no ADR (ADR-0006 came later).
+  - Their feedback on the instructions was applied: a narrowed diff command, how to find migration tests, how to check an ADR exists, the `isDemoShop` guard, the Firestore read mapping, reading files at a commit, where the `known` lists live, and severity for review-only rules.
+  - **`test-writer`** was not run, because it edits code. It was checked by reading it against `testing.md` and the existing tests.
 
 ---
 
