@@ -31,7 +31,7 @@ ShopKeeper is an offline-first Android app for small retail shops. The owner and
 | `data/remote/` | `FirestoreService`: every Cloud Firestore read and write, and the product document mapping (`toFirestoreMap`). |
 | `data/repository/` | `ProductRepository` (products, sync, shop, staff, export), `UserSessionRepository` (DataStore session), and `ShopErrors.kt` (typed failures). |
 | `data/sync/` | `SyncScheduler` interface, `WorkManagerSyncScheduler`, and `SyncWorker`. |
-| `data/auth/` | `AccountReauthenticator`: Google re-authentication before account deletion. |
+| `data/auth/` | `AccountReauthenticator`: re-authenticates the Firebase user with a Google ID token before account deletion. The token comes from `ui/util/GoogleSignInLauncher`, which shows the account picker (it needs the Activity). |
 | `data/export/` | `CsvExporter`: CSV file and share intent. |
 | `di/` | Hilt modules (see below). |
 | `ui/` | `MainActivity` (splash, theme, NavHost), `navigation/`, `screens/`, `screens/components/` (shared `Shop*` components), `theme/` (colors, shapes, type, `ShopMotion`), `util/` (`UiText`, `UserMessage`, formatting, language), `viewmodel/`. |

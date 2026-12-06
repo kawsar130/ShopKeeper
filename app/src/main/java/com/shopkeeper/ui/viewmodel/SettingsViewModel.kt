@@ -1,11 +1,10 @@
 package com.shopkeeper.ui.viewmodel
 
-import android.content.Context
-import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.shopkeeper.R
 import com.shopkeeper.data.auth.AccountReauthenticator
 import com.shopkeeper.data.model.StaffMember
@@ -17,6 +16,7 @@ import com.shopkeeper.data.repository.OfflineException
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.GoogleSignInErrors
+import com.shopkeeper.ui.util.GoogleSignInResult
 import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.ui.util.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -74,6 +74,12 @@ class SettingsViewModel @Inject constructor(
 
     private val _isDeletingAccount = MutableStateFlow(false)
     val isDeletingAccount: StateFlow<Boolean> = _isDeletingAccount.asStateFlow()
+
+    /**
+     * Account deletion asks the user to confirm their Google account here. The screen shows the
+     * account picker while [PendingRequest.isRequested] is true and passes back what it returned.
+     */
+    val reauthentication = PendingRequest<GoogleSignInResult>()
 
     private val _staffMembers = MutableStateFlow<List<StaffMember>>(emptyList())
     val staffMembers: StateFlow<List<StaffMember>> = _staffMembers.asStateFlow()
@@ -230,7 +236,7 @@ class SettingsViewModel @Inject constructor(
      * signed-in user for that), then the account. Every failure is reported and [onSuccess] runs
      * only when everything was deleted.
      */
-    fun deleteAccountAndData(context: Context, onSuccess: () -> Unit) {
+    fun deleteAccountAndData(onSuccess: () -> Unit) {
         if (!productRepository.networkMonitor.isCurrentlyOnline()) {
             viewModelScope.launch {
                 _message.emit(UserMessage.error(UiText.StringResource(R.string.error_delete_account_offline)))
@@ -252,34 +258,17 @@ class SettingsViewModel @Inject constructor(
                     }
 
                     // 1. Confirm identity so the account deletion in step 3 cannot be refused.
-                    try {
-                        reauthenticator.reauthenticate(context, user)
-                    } catch (e: GetCredentialCancellationException) {
-                        _message.emit(UserMessage.info(UiText.StringResource(R.string.account_delete_reauth_cancelled)))
-                        return@launch
-                    } catch (e: NoCredentialException) {
-                        _message.emit(UserMessage.error(GoogleSignInErrors.noCredentialMessage(e.message)))
-                        return@launch
-                    } catch (e: Exception) {
-                        _message.emit(UserMessage.error(UiText.StringResource(R.string.account_delete_reauth_failed, e.message ?: "")))
+                    val reauthFailure = reauthenticator.confirm(user, reauthentication.request())
+                    if (reauthFailure != null) {
+                        _message.emit(reauthFailure)
                         return@launch
                     }
 
                     // 2. Owner: delete the shop and its products. Staff: leave the shop.
                     if (!cloudDataDeleted) {
-                        val email = user.email?.takeIf { it.isNotBlank() } ?: userSession.getEmail()
-                        // Read the session directly: isOwner is a WhileSubscribed StateFlow that
-                        // reports its initial `true` when nothing is collecting it.
-                        val isShopOwner = userSession.isOwnerFlow.first()
-                        val result = if (isShopOwner) {
-                            productRepository.deleteShopInCloud(currentShopId)
-                        } else {
-                            productRepository.leaveShop(currentShopId, email)
-                        }
-                        if (result.isFailure) {
-                            val err = result.exceptionOrNull()?.message ?: ""
-                            val msg = if (isShopOwner) R.string.account_delete_cloud_failed else R.string.account_delete_leave_shop_failed
-                            _message.emit(UserMessage.error(UiText.StringResource(msg, err)))
+                        val cloudFailure = deleteCloudData(user, currentShopId)
+                        if (cloudFailure != null) {
+                            _message.emit(cloudFailure)
                             return@launch
                         }
                         cloudDataDeleted = true
@@ -308,9 +297,57 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Owner: deletes the shop and its products. Staff: leaves the shop. Returns the failure to show. */
+    private suspend fun deleteCloudData(user: FirebaseUser, shopId: String): UserMessage? {
+        val email = user.email?.takeIf { it.isNotBlank() } ?: userSession.getEmail()
+        // Read the session directly: isOwner is a WhileSubscribed StateFlow that reports its
+        // initial `true` when nothing is collecting it.
+        val isShopOwner = userSession.isOwnerFlow.first()
+        val result = if (isShopOwner) {
+            productRepository.deleteShopInCloud(shopId)
+        } else {
+            productRepository.leaveShop(shopId, email)
+        }
+        val error = result.exceptionOrNull() ?: return null
+        val msg = if (isShopOwner) R.string.account_delete_cloud_failed else R.string.account_delete_leave_shop_failed
+        return UserMessage.error(UiText.StringResource(msg, error.message ?: ""))
+    }
+
     private fun staffErrorText(error: Throwable?, failedMessage: Int): UiText = if (error is DemoModeException) {
         UiText.StringResource(R.string.staff_demo_mode_error)
     } else {
         UiText.StringResource(failedMessage, error?.message ?: "")
     }
+}
+
+/**
+ * Re-authenticates [user] with the account picked for account deletion. Returns the message to
+ * show if that did not happen, or null when the user is confirmed.
+ */
+private suspend fun AccountReauthenticator.confirm(
+    user: FirebaseUser,
+    picked: GoogleSignInResult
+): UserMessage? = when (picked) {
+    is GoogleSignInResult.Success -> try {
+        reauthenticate(user, picked.idToken)
+        null
+    } catch (e: FirebaseException) {
+        UserMessage.error(UiText.StringResource(R.string.account_delete_reauth_failed, e.message ?: ""))
+    }
+
+    GoogleSignInResult.Cancelled -> UserMessage.info(UiText.StringResource(R.string.account_delete_reauth_cancelled))
+
+    is GoogleSignInResult.NoCredential -> UserMessage.error(GoogleSignInErrors.noCredentialMessage(picked.message))
+
+    GoogleSignInResult.ClientIdMissing ->
+        UserMessage.error(UiText.StringResource(R.string.auth_error_google_client_id_missing))
+
+    is GoogleSignInResult.UnexpectedCredential ->
+        UserMessage.error(UiText.StringResource(R.string.auth_error_unexpected_credential, picked.type))
+
+    GoogleSignInResult.UnsupportedCredential ->
+        UserMessage.error(UiText.StringResource(R.string.auth_error_unsupported_credential))
+
+    is GoogleSignInResult.Failed ->
+        UserMessage.error(UiText.StringResource(R.string.account_delete_reauth_failed, picked.message))
 }

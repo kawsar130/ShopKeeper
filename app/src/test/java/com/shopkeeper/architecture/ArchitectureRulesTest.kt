@@ -49,8 +49,7 @@ class ArchitectureRulesTest {
             rule = "ViewModels take no Context (rule 3)",
             violations = viewModelFiles.filter { file -> file.imports.any { it.name == "android.content.Context" } }
                 .map { it.nameWithExtension },
-            // P1-05 moves sign-in and re-authentication to the UI.
-            known = setOf("AuthViewModel.kt", "SettingsViewModel.kt")
+            known = emptySet()
         )
     }
 
@@ -157,8 +156,7 @@ class ArchitectureRulesTest {
             violations = outsideTheme.filter { file ->
                 file.imports.any { it.name in palette } || file.text.contains("Color(0x")
             }.map { it.nameWithExtension },
-            // P1-05 adds success and warning roles to the theme.
-            known = setOf("ProductCard.kt", "ShopSnackbar.kt", "SyncStatusIndicator.kt")
+            known = emptySet()
         )
     }
 
@@ -170,8 +168,7 @@ class ArchitectureRulesTest {
             violations = uiFiles.filterNot { it.nameWithExtension == "ShopDialog.kt" }
                 .filter { file -> file.imports.any { it.name in raw } }
                 .map { it.nameWithExtension },
-            // P1-05 moves them onto a full-width ShopDialog variant.
-            known = setOf("AddEditProductDialog.kt", "CurrencySelector.kt", "SettingsScreen.kt")
+            known = emptySet()
         )
     }
 

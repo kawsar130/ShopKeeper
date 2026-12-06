@@ -54,13 +54,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.ui.screens.components.CategoryPickerBottomSheet
 import com.shopkeeper.ui.screens.components.LowStockAlertRow
 import com.shopkeeper.ui.screens.components.QuantityUnitRow
+import com.shopkeeper.ui.screens.components.ShopFormDialog
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.screens.components.SpecCodeInputRow
 import com.shopkeeper.ui.theme.ShopKeeperTheme
@@ -87,10 +87,6 @@ fun AddEditProductDialog(
     currencySymbol: String,
     availableCategories: List<String>,
     onDismiss: () -> Unit,
-    totalProductsCount: Int = 0,
-    categoryItemCounts: Map<String, Int> = emptyMap(),
-    onScanBarcodeClick: (() -> Unit)? = null,
-    onCategoryCreated: ((String) -> Unit)? = null,
     onSave: (
         id: String?,
         code: String,
@@ -102,7 +98,12 @@ fun AddEditProductDialog(
         unit: String,
         lowStockThreshold: Int,
         onError: (String) -> Unit
-    ) -> Unit
+    ) -> Unit,
+    modifier: Modifier = Modifier,
+    totalProductsCount: Int = 0,
+    categoryItemCounts: Map<String, Int> = emptyMap(),
+    onScanBarcodeClick: (() -> Unit)? = null,
+    onCategoryCreated: ((String) -> Unit)? = null
 ) {
     val isEditing = productToEdit != null
     val autoCodeFallback = remember(totalProductsCount) {
@@ -157,497 +158,458 @@ fun AddEditProductDialog(
     val quantityTooLargeErrorMsg = stringResource(R.string.quantity_too_large_error)
     val formFixErrorsMsg = stringResource(R.string.form_fix_errors_message)
 
-    Dialog(
+    ShopFormDialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        modifier = modifier,
+        title = if (isEditing) {
+            stringResource(R.string.dialog_edit_title)
+        } else {
+            stringResource(R.string.dialog_add_title)
+        }
     ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth(0.95f)
-                .imePadding()
-                .padding(vertical = 16.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        // In-Dialog Error Banner
+        AnimatedVisibility(
+            visible = formErrorMessage != null,
+            enter = ShopMotion.expandIn(),
+            exit = ShopMotion.collapseOut()
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                // Header
+            if (formErrorMessage != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.errorContainer)
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ErrorOutline,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = formErrorMessage!!,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 1. Product Name (Strictly Required)
+        ShopTextField(
+            value = name,
+            onValueChange = {
+                name = it
+                if (nameError != null) {
+                    nameError = null
+                    formErrorMessage = null
+                }
+            },
+            label = stringResource(R.string.product_name_label) + " *",
+            placeholder = stringResource(R.string.product_name_placeholder),
+            isError = nameError != null,
+            errorMessage = nameError,
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Inventory,
+                    contentDescription = null,
+                    tint = if (nameError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                )
+            },
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                imeAction = ImeAction.Next
+            )
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // 2. Spec & Code Input (Progressive Disclosure - Optional)
+        SpecCodeInputRow(
+            code = code,
+            onCodeChange = {
+                code = it
+                formErrorMessage = null
+            },
+            autoGeneratedPlaceholder = autoCodeFallback,
+            onScanBarcodeClick = {
+                onScanBarcodeClick?.invoke()
+            }
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // 3. Category Selector (2-Tier Quick Chips + Search Sheet - Defaults to General)
+        CategoryPickerBottomSheet(
+            selectedCategory = category,
+            availableCategories = availableCategories,
+            onCategorySelected = { category = it },
+            categoryItemCounts = categoryItemCounts,
+            onCategoryCreated = { newCat ->
+                category = newCat
+                onCategoryCreated?.invoke(newCat)
+            }
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 4. Pricing Row (Buying Price Optional, Selling Price Required)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ShopTextField(
+                value = purchasePriceStr,
+                onValueChange = {
+                    purchasePriceStr = it
+                    if (purchasePriceError != null) purchasePriceError = null
+                },
+                label = stringResource(R.string.buying_price_optional_label),
+                placeholder = stringResource(R.string.price_zero_placeholder),
+                isError = purchasePriceError != null,
+                errorMessage = purchasePriceError,
+                leadingIcon = {
+                    Text(
+                        text = currencySymbol,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Next
+                ),
+                modifier = Modifier.weight(1f)
+            )
+
+            ShopTextField(
+                value = salesPriceStr,
+                onValueChange = {
+                    salesPriceStr = it
+                    if (salesPriceError != null) salesPriceError = null
+                },
+                label = stringResource(R.string.selling_price_label) + " *",
+                placeholder = stringResource(R.string.price_zero_placeholder),
+                isError = salesPriceError != null,
+                errorMessage = salesPriceError,
+                leadingIcon = {
+                    Text(
+                        text = currencySymbol,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Next
+                ),
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 5. Quantity Stepper & Unit Selector
+        QuantityUnitRow(
+            quantityStr = quantityStr,
+            onQuantityChange = {
+                quantityStr = it
+                if (quantityError != null) quantityError = null
+            },
+            selectedUnit = unit,
+            onUnitSelected = { unit = it },
+            errorMessage = quantityError
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 6. Low Stock Alert Toggle & Threshold Stepper
+        LowStockAlertRow(
+            enabled = isLowStockAlertEnabled,
+            onEnabledChange = { isLowStockAlertEnabled = it },
+            threshold = lowStockThreshold,
+            onThresholdChange = { lowStockThreshold = it },
+            unit = unit
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 7. Live Profit & Loss Preview Box
+        val isLoss = profitMinor < 0L
+        val isBreakEven = profitMinor == 0L && salesPriceMinor > 0L
+        val containerColor = if (isLoss) {
+            MaterialTheme.colorScheme.errorContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        }
+        val borderColor = if (isLoss) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.outlineVariant
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(containerColor)
+                .border(1.dp, borderColor, RoundedCornerShape(12.dp))
+                .padding(horizontal = 14.dp, vertical = 11.dp)
+        ) {
+            if (isLoss) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.profit_loss_alert),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                        Text(
+                            text = "-$currencySymbol${formatMoney(kotlin.math.abs(profitMinor))}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = if (isEditing) {
-                            stringResource(R.string.dialog_edit_title)
-                        } else {
-                            stringResource(R.string.dialog_add_title)
-                        },
-                        fontSize = 21.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    IconButton(onClick = onDismiss) {
+                    Row(
+                        modifier = Modifier.weight(1f, fill = false),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(R.string.action_close),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-
-                // In-Dialog Error Banner
-                AnimatedVisibility(
-                    visible = formErrorMessage != null,
-                    enter = ShopMotion.expandIn(),
-                    exit = ShopMotion.collapseOut()
-                ) {
-                    if (formErrorMessage != null) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 12.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.errorContainer)
-                                .padding(horizontal = 14.dp, vertical = 10.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.ErrorOutline,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = formErrorMessage!!,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // 1. Product Name (Strictly Required)
-                ShopTextField(
-                    value = name,
-                    onValueChange = {
-                        name = it
-                        if (nameError != null) {
-                            nameError = null
-                            formErrorMessage = null
-                        }
-                    },
-                    label = stringResource(R.string.product_name_label) + " *",
-                    placeholder = stringResource(R.string.product_name_placeholder),
-                    isError = nameError != null,
-                    errorMessage = nameError,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Inventory,
+                            imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                             contentDescription = null,
-                            tint = if (nameError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
                         )
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Next
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // 2. Spec & Code Input (Progressive Disclosure - Optional)
-                SpecCodeInputRow(
-                    code = code,
-                    onCodeChange = {
-                        code = it
-                        formErrorMessage = null
-                    },
-                    autoGeneratedPlaceholder = autoCodeFallback,
-                    onScanBarcodeClick = {
-                        onScanBarcodeClick?.invoke()
+                        Text(
+                            text = stringResource(R.string.profit_markup_label),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    val profitSign = if (profitMinor >= 0) "+" else "-"
+                    val profitVal = formatMoney(kotlin.math.abs(profitMinor))
+                    val markupSign = if (markupPercent > 0) "+" else ""
+                    Text(
+                        text = if (isBreakEven) {
+                            stringResource(R.string.profit_break_even_label)
+                        } else {
+                            stringResource(
+                                R.string.profit_markup_format,
+                                profitSign,
+                                currencySymbol,
+                                profitVal,
+                                markupSign,
+                                String.format(Locale.US, "%.1f", markupPercent)
+                            )
+                        },
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = when {
+                            profitMinor > 0 -> MaterialTheme.colorScheme.secondary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Action Buttons
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedButton(
+                onClick = onDismiss,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                modifier = Modifier.height(48.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.action_cancel),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
+            }
 
-                Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
-                // 3. Category Selector (2-Tier Quick Chips + Search Sheet - Defaults to General)
-                CategoryPickerBottomSheet(
-                    selectedCategory = category,
-                    availableCategories = availableCategories,
-                    onCategorySelected = { category = it },
-                    categoryItemCounts = categoryItemCounts,
-                    onCategoryCreated = { newCat ->
-                        category = newCat
-                        onCategoryCreated?.invoke(newCat)
+            Button(
+                onClick = {
+                    val trimmedName = name.trim()
+                    val parsedSalesPriceMinor = parseToMinorUnits(salesPriceStr, decimalSeparator)
+                    val parsedPurchasePriceMinor = if (purchasePriceStr.isBlank()) 0L else parseToMinorUnits(purchasePriceStr, decimalSeparator)
+                    val parsedQty = quantityStr.trim().toIntOrNull()
+
+                    var hasError = false
+
+                    // 1. Name is strictly required
+                    if (trimmedName.isEmpty()) {
+                        nameError = nameRequiredErrorMsg
+                        hasError = true
+                    } else {
+                        nameError = null
                     }
-                )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                    // 2. Code is optional: fallback to auto-generated #1001 if left blank
+                    val finalCode = if (code.trim().isEmpty()) {
+                        "#$autoCodeFallback"
+                    } else {
+                        code.trim()
+                    }
 
-                // 4. Pricing Row (Buying Price Optional, Selling Price Required)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ShopTextField(
-                        value = purchasePriceStr,
-                        onValueChange = {
-                            purchasePriceStr = it
-                            if (purchasePriceError != null) purchasePriceError = null
-                        },
-                        label = stringResource(R.string.buying_price_optional_label),
-                        placeholder = stringResource(R.string.price_zero_placeholder),
-                        isError = purchasePriceError != null,
-                        errorMessage = purchasePriceError,
-                        leadingIcon = {
-                            Text(
-                                text = currencySymbol,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Decimal,
-                            imeAction = ImeAction.Next
-                        ),
-                        modifier = Modifier.weight(1f)
-                    )
+                    // 3. Selling price is strictly required
+                    if (salesPriceStr.isBlank()) {
+                        salesPriceError = sellingPriceRequiredErrorMsg
+                        hasError = true
+                    } else if (parsedSalesPriceMinor == null) {
+                        salesPriceError = invalidPriceErrorMsg
+                        hasError = true
+                    } else if (parsedSalesPriceMinor < 0L) {
+                        salesPriceError = priceNegativeErrorMsg
+                        hasError = true
+                    } else if (parsedSalesPriceMinor > 100_000_000_000L) {
+                        salesPriceError = priceTooLargeErrorMsg
+                        hasError = true
+                    } else {
+                        salesPriceError = null
+                    }
 
-                    ShopTextField(
-                        value = salesPriceStr,
-                        onValueChange = {
-                            salesPriceStr = it
-                            if (salesPriceError != null) salesPriceError = null
-                        },
-                        label = stringResource(R.string.selling_price_label) + " *",
-                        placeholder = stringResource(R.string.price_zero_placeholder),
-                        isError = salesPriceError != null,
-                        errorMessage = salesPriceError,
-                        leadingIcon = {
-                            Text(
-                                text = currencySymbol,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Decimal,
-                            imeAction = ImeAction.Next
-                        ),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // 5. Quantity Stepper & Unit Selector
-                QuantityUnitRow(
-                    quantityStr = quantityStr,
-                    onQuantityChange = {
-                        quantityStr = it
-                        if (quantityError != null) quantityError = null
-                    },
-                    selectedUnit = unit,
-                    onUnitSelected = { unit = it },
-                    errorMessage = quantityError
-                )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // 6. Low Stock Alert Toggle & Threshold Stepper
-                LowStockAlertRow(
-                    enabled = isLowStockAlertEnabled,
-                    onEnabledChange = { isLowStockAlertEnabled = it },
-                    threshold = lowStockThreshold,
-                    onThresholdChange = { lowStockThreshold = it },
-                    unit = unit
-                )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // 7. Live Profit & Loss Preview Box
-                val isLoss = profitMinor < 0L
-                val isBreakEven = profitMinor == 0L && salesPriceMinor > 0L
-                val containerColor = if (isLoss) {
-                    MaterialTheme.colorScheme.errorContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceVariant
-                }
-                val borderColor = if (isLoss) {
-                    MaterialTheme.colorScheme.error
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(containerColor)
-                        .border(1.dp, borderColor, RoundedCornerShape(12.dp))
-                        .padding(horizontal = 14.dp, vertical = 11.dp)
-                ) {
-                    if (isLoss) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.profit_loss_alert),
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                                Text(
-                                    text = "-$currencySymbol${formatMoney(kotlin.math.abs(profitMinor))}",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            }
+                    // 4. Buying price is optional (defaults to $0.00 if blank)
+                    if (purchasePriceStr.isNotBlank()) {
+                        if (parsedPurchasePriceMinor == null) {
+                            purchasePriceError = invalidPriceErrorMsg
+                            hasError = true
+                        } else if (parsedPurchasePriceMinor < 0L) {
+                            purchasePriceError = priceNegativeErrorMsg
+                            hasError = true
+                        } else if (parsedPurchasePriceMinor > 100_000_000_000L) {
+                            purchasePriceError = priceTooLargeErrorMsg
+                            hasError = true
+                        } else {
+                            purchasePriceError = null
                         }
                     } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                modifier = Modifier.weight(1f, fill = false),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.TrendingUp,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.profit_markup_label),
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            val profitSign = if (profitMinor >= 0) "+" else "-"
-                            val profitVal = formatMoney(kotlin.math.abs(profitMinor))
-                            val markupSign = if (markupPercent > 0) "+" else ""
-                            Text(
-                                text = if (isBreakEven) {
-                                    stringResource(R.string.profit_break_even_label)
-                                } else {
-                                    stringResource(
-                                        R.string.profit_markup_format,
-                                        profitSign,
-                                        currencySymbol,
-                                        profitVal,
-                                        markupSign,
-                                        String.format(Locale.US, "%.1f", markupPercent)
-                                    )
-                                },
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = when {
-                                    profitMinor > 0 -> MaterialTheme.colorScheme.secondary
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                        purchasePriceError = null
                     }
-                }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                    // 5. Quantity validation
+                    if (quantityStr.isNotBlank() && parsedQty == null) {
+                        quantityError = quantityInvalidErrorMsg
+                        hasError = true
+                    } else if (parsedQty != null && parsedQty < 0 && parsedQty != productToEdit?.quantity) {
+                        // Oversold stock (merged sales from several phones) may be kept
+                        // as is while editing other fields; a new negative value may not.
+                        quantityError = quantityNegativeErrorMsg
+                        hasError = true
+                    } else if (parsedQty != null && parsedQty > 1_000_000) {
+                        quantityError = quantityTooLargeErrorMsg
+                        hasError = true
+                    } else {
+                        quantityError = null
+                    }
 
-                // Action Buttons
+                    if (hasError) {
+                        formErrorMessage = formFixErrorsMsg
+                        return@Button
+                    }
+
+                    isSubmitting = true
+                    formErrorMessage = null
+
+                    val finalCategory = category.trim().ifEmpty { "General" }
+                    val finalUnit = unit.ifBlank { "pcs" }
+                    val finalThreshold = if (isLowStockAlertEnabled) lowStockThreshold.coerceAtLeast(1) else 0
+
+                    onSave(
+                        productToEdit?.id,
+                        finalCode,
+                        trimmedName,
+                        finalCategory,
+                        parsedPurchasePriceMinor ?: 0L,
+                        parsedSalesPriceMinor ?: 0L,
+                        parsedQty ?: 1,
+                        finalUnit,
+                        finalThreshold
+                    ) { errorMsg ->
+                        isSubmitting = false
+                        formErrorMessage = errorMsg
+                    }
+                },
+                enabled = !isSubmitting,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.height(48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = MaterialTheme.colorScheme.primary,
+                    disabledContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
                 ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        ),
-                        modifier = Modifier.height(48.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.action_cancel),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold
+                    if (isSubmitting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = 2.dp
                         )
+                        Spacer(modifier = Modifier.width(8.dp))
                     }
-
-                    Spacer(modifier = Modifier.width(10.dp))
-
-                    Button(
-                        onClick = {
-                            val trimmedName = name.trim()
-                            val parsedSalesPriceMinor = parseToMinorUnits(salesPriceStr, decimalSeparator)
-                            val parsedPurchasePriceMinor = if (purchasePriceStr.isBlank()) 0L else parseToMinorUnits(purchasePriceStr, decimalSeparator)
-                            val parsedQty = quantityStr.trim().toIntOrNull()
-
-                            var hasError = false
-
-                            // 1. Name is strictly required
-                            if (trimmedName.isEmpty()) {
-                                nameError = nameRequiredErrorMsg
-                                hasError = true
-                            } else {
-                                nameError = null
-                            }
-
-                            // 2. Code is optional: fallback to auto-generated #1001 if left blank
-                            val finalCode = if (code.trim().isEmpty()) {
-                                "#$autoCodeFallback"
-                            } else {
-                                code.trim()
-                            }
-
-                            // 3. Selling price is strictly required
-                            if (salesPriceStr.isBlank()) {
-                                salesPriceError = sellingPriceRequiredErrorMsg
-                                hasError = true
-                            } else if (parsedSalesPriceMinor == null) {
-                                salesPriceError = invalidPriceErrorMsg
-                                hasError = true
-                            } else if (parsedSalesPriceMinor < 0L) {
-                                salesPriceError = priceNegativeErrorMsg
-                                hasError = true
-                            } else if (parsedSalesPriceMinor > 100_000_000_000L) {
-                                salesPriceError = priceTooLargeErrorMsg
-                                hasError = true
-                            } else {
-                                salesPriceError = null
-                            }
-
-                            // 4. Buying price is optional (defaults to $0.00 if blank)
-                            if (purchasePriceStr.isNotBlank()) {
-                                if (parsedPurchasePriceMinor == null) {
-                                    purchasePriceError = invalidPriceErrorMsg
-                                    hasError = true
-                                } else if (parsedPurchasePriceMinor < 0L) {
-                                    purchasePriceError = priceNegativeErrorMsg
-                                    hasError = true
-                                } else if (parsedPurchasePriceMinor > 100_000_000_000L) {
-                                    purchasePriceError = priceTooLargeErrorMsg
-                                    hasError = true
-                                } else {
-                                    purchasePriceError = null
-                                }
-                            } else {
-                                purchasePriceError = null
-                            }
-
-                            // 5. Quantity validation
-                            if (quantityStr.isNotBlank() && parsedQty == null) {
-                                quantityError = quantityInvalidErrorMsg
-                                hasError = true
-                            } else if (parsedQty != null && parsedQty < 0 && parsedQty != productToEdit?.quantity) {
-                                // Oversold stock (merged sales from several phones) may be kept
-                                // as is while editing other fields; a new negative value may not.
-                                quantityError = quantityNegativeErrorMsg
-                                hasError = true
-                            } else if (parsedQty != null && parsedQty > 1_000_000) {
-                                quantityError = quantityTooLargeErrorMsg
-                                hasError = true
-                            } else {
-                                quantityError = null
-                            }
-
-                            if (hasError) {
-                                formErrorMessage = formFixErrorsMsg
-                                return@Button
-                            }
-
-                            isSubmitting = true
-                            formErrorMessage = null
-
-                            val finalCategory = category.trim().ifEmpty { "General" }
-                            val finalUnit = unit.ifBlank { "pcs" }
-                            val finalThreshold = if (isLowStockAlertEnabled) lowStockThreshold.coerceAtLeast(1) else 0
-
-                            onSave(
-                                productToEdit?.id,
-                                finalCode,
-                                trimmedName,
-                                finalCategory,
-                                parsedPurchasePriceMinor ?: 0L,
-                                parsedSalesPriceMinor ?: 0L,
-                                parsedQty ?: 1,
-                                finalUnit,
-                                finalThreshold
-                            ) { errorMsg ->
-                                isSubmitting = false
-                                formErrorMessage = errorMsg
-                            }
+                    Text(
+                        text = if (isEditing) {
+                            stringResource(R.string.action_save)
+                        } else {
+                            stringResource(R.string.action_add)
                         },
-                        enabled = !isSubmitting,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.height(48.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                            disabledContainerColor = MaterialTheme.colorScheme.primary,
-                            disabledContentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            if (isSubmitting) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                            }
-                            Text(
-                                text = if (isEditing) {
-                                    stringResource(R.string.action_save)
-                                } else {
-                                    stringResource(R.string.action_add)
-                                },
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
-                            )
-                        }
-                    }
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
+                    )
                 }
             }
         }

@@ -95,7 +95,7 @@ The `message` strings are English and come from the data layer (finding A-06; P3
   - It then deletes the shop's synced rows. Unsynced rows stay on the phone, scoped to their shop, and upload the next time anyone signs in to that shop on this phone.
   - A local-only shop is cleared completely.
 - **Account deletion** (`SettingsViewModel.deleteAccountAndData`) runs in this order:
-  1. Re-authentication with Google.
+  1. Re-authentication with Google. The account picker needs the Activity, so the ViewModel asks for it through `reauthentication` (a `PendingRequest`); `SettingsScreen` shows the picker with `GoogleSignInLauncher` and answers with the result, and `AccountReauthenticator` checks the token with Firebase. Demo shops skip this step.
   2. Cloud data: the owner deletes the shop and its products; a staff member removes themselves from `collaborators`.
   3. Deletion of the Firebase Auth user.
   4. `clearLocalData()` and clearing the session.

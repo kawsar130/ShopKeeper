@@ -1,6 +1,5 @@
 package com.shopkeeper.ui.screens.components
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,8 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
-import com.shopkeeper.ui.theme.GreenSuccess
-import com.shopkeeper.ui.theme.GreenSuccessDark
+import com.shopkeeper.ui.theme.shopColors
 import com.shopkeeper.ui.util.ShopSnackbarVisuals
 import com.shopkeeper.ui.util.UserMessage
 
@@ -47,12 +45,10 @@ fun ShopSnackbarHost(hostState: SnackbarHostState) {
 /** One snackbar: the icon and its color come from [kind], never from the (translated) text. */
 @Composable
 fun ShopSnackbar(message: String, kind: UserMessage.Kind, modifier: Modifier = Modifier) {
-    val isDark = isSystemInDarkTheme()
-    // Success green moves to a semantic theme token in task P1-05.
     val (icon, tint, description) = when (kind) {
         UserMessage.Kind.Success -> Triple(
             Icons.Default.CheckCircle,
-            if (isDark) GreenSuccessDark else GreenSuccess,
+            MaterialTheme.shopColors.success,
             R.string.status_success
         )
 

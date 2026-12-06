@@ -40,6 +40,10 @@ style:
 Compose:
   ComposableParamOrder:
     active: true
+  CompositionLocalAllowlist:
+    # Theme roles Material 3 has no slot for (success, warning), read through MaterialTheme.shopColors.
+    # A theme extension is the one accepted use of a new CompositionLocal.
+    allowedCompositionLocals: ['LocalShopColors']
   ModifierMissing:
     active: true
   ModifierReused:

@@ -1,17 +1,8 @@
 package com.shopkeeper.ui.viewmodel
 
-import android.content.Context
 import android.util.Log
-import androidx.credentials.Credential
-import androidx.credentials.CredentialManager
-import androidx.credentials.CustomCredential
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.exceptions.GetCredentialCancellationException
-import androidx.credentials.exceptions.NoCredentialException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.shopkeeper.R
@@ -19,6 +10,7 @@ import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import com.shopkeeper.ui.util.GoogleSignInErrors
+import com.shopkeeper.ui.util.GoogleSignInResult
 import com.shopkeeper.ui.util.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -90,74 +82,41 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Modern Google Authentication via Jetpack Credential Manager.
-     */
-    fun signInWithCredentialManager(context: Context) {
-        viewModelScope.launch {
-            _authState.value = AuthState.Loading
-            try {
-                val credentialManager = CredentialManager.create(context)
-                // Referenced directly (generated from google-services.json), so the release
-                // resource shrinker keeps it; a lookup by name was stripped from release builds.
-                val serverClientId = context.getString(R.string.default_web_client_id)
-
-                if (serverClientId.isBlank()) {
-                    _authState.value = AuthState.Error(UiText.StringResource(R.string.auth_error_google_client_id_missing))
-                    return@launch
-                }
-
-                val googleIdOption = GetGoogleIdOption.Builder()
-                    .setFilterByAuthorizedAccounts(false)
-                    .setServerClientId(serverClientId)
-                    .setAutoSelectEnabled(false)
-                    .build()
-
-                val request = GetCredentialRequest.Builder()
-                    .addCredentialOption(googleIdOption)
-                    .build()
-
-                val result = credentialManager.getCredential(
-                    request = request,
-                    context = context
-                )
-
-                handleCredential(result.credential)
-            } catch (e: GetCredentialCancellationException) {
-                _authState.value = AuthState.Idle
-            } catch (e: NoCredentialException) {
-                // Thrown both when the device has no Google account and when Google refuses
-                // this app (package name / SHA-1 not registered): only the message tells them apart.
-                Log.w(TAG, "Google sign-in returned no credential: ${e.message}")
-                _authState.value = AuthState.Error(GoogleSignInErrors.noCredentialMessage(e.message))
-            } catch (e: Exception) {
-                _authState.value = AuthState.Error(
-                    UiText.StringResource(R.string.auth_error_sign_in_failed, e.localizedMessage ?: e.message ?: "")
-                )
-            }
-        }
+    /** The Google account picker is opening; the screen runs it with GoogleSignInLauncher. */
+    fun onGoogleSignInStarted() {
+        _authState.value = AuthState.Loading
     }
 
-    private suspend fun handleCredential(credential: Credential) {
-        when (credential) {
-            is CustomCredential -> {
-                if (credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                    val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data)
-                    authenticateWithFirebaseToken(
-                        idToken = googleIdToken.idToken,
-                        displayName = googleIdToken.displayName,
-                        email = googleIdToken.email
-                    )
-                } else {
-                    _authState.value = AuthState.Error(
-                        UiText.StringResource(R.string.auth_error_unexpected_credential, credential.type)
-                    )
-                }
+    /** Signs in to Firebase with the account the user picked, or shows why there is none. */
+    fun onGoogleSignInResult(result: GoogleSignInResult) {
+        when (result) {
+            is GoogleSignInResult.Success -> viewModelScope.launch {
+                _authState.value = AuthState.Loading
+                authenticateWithFirebaseToken(result.idToken, result.displayName, result.email)
             }
 
-            else -> {
-                _authState.value = AuthState.Error(UiText.StringResource(R.string.auth_error_unsupported_credential))
+            GoogleSignInResult.Cancelled -> _authState.value = AuthState.Idle
+
+            is GoogleSignInResult.NoCredential -> {
+                Log.w(TAG, "Google sign-in returned no credential: ${result.message}")
+                _authState.value = AuthState.Error(GoogleSignInErrors.noCredentialMessage(result.message))
             }
+
+            GoogleSignInResult.ClientIdMissing ->
+                _authState.value =
+                    AuthState.Error(UiText.StringResource(R.string.auth_error_google_client_id_missing))
+
+            is GoogleSignInResult.UnexpectedCredential ->
+                _authState.value =
+                    AuthState.Error(UiText.StringResource(R.string.auth_error_unexpected_credential, result.type))
+
+            GoogleSignInResult.UnsupportedCredential ->
+                _authState.value =
+                    AuthState.Error(UiText.StringResource(R.string.auth_error_unsupported_credential))
+
+            is GoogleSignInResult.Failed ->
+                _authState.value =
+                    AuthState.Error(UiText.StringResource(R.string.auth_error_sign_in_failed, result.message))
         }
     }
 
