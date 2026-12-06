@@ -54,6 +54,54 @@ class FormatUtilsTest {
         assertNull(parseToMinorUnits("12..50"))
     }
 
+    // U-18: "1,500" used to become 1.50 because every comma was read as a decimal point.
+
+    @Test
+    fun `a comma between thousands is grouping, not the decimal point (English, Bengali)`() {
+        assertEquals(150000L, parseToMinorUnits("1,500"))
+        assertEquals(150050L, parseToMinorUnits("1,500.50"))
+        assertEquals(123456700L, parseToMinorUnits("1,234,567"))
+        // Lakh grouping, as typed in Bangladesh and India.
+        assertEquals(15000000L, parseToMinorUnits("1,50,000"))
+        assertEquals(15000050L, parseToMinorUnits("1,50,000.50"))
+        // A comma that cannot be thousands grouping is still a decimal comma.
+        assertEquals(1250L, parseToMinorUnits("12,5"))
+        assertEquals(50L, parseToMinorUnits("0,500"))
+    }
+
+    @Test
+    fun `Spanish reads a dot between thousands as grouping and a comma as the decimal`() {
+        assertEquals(150000L, parseToMinorUnits("1.500", decimalSeparator = ','))
+        assertEquals(150050L, parseToMinorUnits("1.500,50", decimalSeparator = ','))
+        assertEquals(1250L, parseToMinorUnits("12,5", decimalSeparator = ','))
+        assertEquals(1234500L, parseToMinorUnits("12.345", decimalSeparator = ','))
+        // The form pre-fills prices as "1500.50" in every language; that must read back unchanged.
+        assertEquals(150050L, parseToMinorUnits(formatInputNumber(150050L), decimalSeparator = ','))
+    }
+
+    @Test
+    fun `Bengali digits and spaces are accepted`() {
+        assertEquals(1250L, parseToMinorUnits("১২.৫০"))
+        assertEquals(150000L, parseToMinorUnits("১,৫০০"))
+        assertEquals(150000L, parseToMinorUnits(" 1 500 "))
+    }
+
+    @Test
+    fun `badly grouped numbers are rejected instead of guessed`() {
+        assertNull(parseToMinorUnits("1,5,0"))
+        assertNull(parseToMinorUnits("1,500,5"))
+        assertNull(parseToMinorUnits("1.500.50,5", decimalSeparator = ','))
+        assertNull(parseToMinorUnits("1,500.50.5"))
+        assertNull(parseToMinorUnits("12a"))
+    }
+
+    @Test
+    fun `the decimal separator follows the locale`() {
+        assertEquals('.', decimalSeparatorOf(java.util.Locale.ENGLISH))
+        assertEquals('.', decimalSeparatorOf(java.util.Locale.forLanguageTag("bn")))
+        assertEquals(',', decimalSeparatorOf(java.util.Locale.forLanguageTag("es")))
+    }
+
     @Test
     fun `formatProductCode prefixes non-prefixed codes with hash`() {
         assertEquals("#105", formatProductCode("105"))
