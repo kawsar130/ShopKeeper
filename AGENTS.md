@@ -113,6 +113,6 @@ Write the ADR first ([`docs/adr/`](docs/adr/README.md), template `_template.md`)
 
 - **CSV export:** no UTF-8 BOM, and currency headers must be ASCII (`CsvExporter.getSafeCurrencyHeader`). Spreadsheet apps on phones corrupt anything else.
 - **Custom top bars:** full-screen composables need `Modifier.statusBarsPadding()`.
-- **Generated files:** never edit `app/schemas/*.json` or `app/src/main/generated/**` by hand.
+- **Generated files:** never edit `app/schemas/*.json` or `app/src/main/generated/**` by hand. (Claude Code's project settings deny it.)
 - **Release builds:** these fall back to the debug key unless `-PrequireReleaseSigning=true` is passed. Never distribute such a build. See [CI and releases](docs/architecture/release.md).
 - **Demo Mode:** shops whose id is empty or starts with `DEMO` are local-only and never sync. Keep it that way.
