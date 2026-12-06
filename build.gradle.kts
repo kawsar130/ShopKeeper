@@ -9,6 +9,30 @@ plugins {
     alias(libs.plugins.firebase.crashlytics) apply false
     alias(libs.plugins.hilt.android) apply false
     alias(libs.plugins.roborazzi) apply false
+    alias(libs.plugins.spotless)
+}
+
+// Formatting for every Kotlin source and build script in the repository. ktlint reads its rules
+// from .editorconfig. ./gradlew spotlessApply fixes what it can; spotlessCheck fails on the rest.
+spotless {
+    val excluded = listOf("**/build/**", "**/generated/**", ".gradle/**", ".kotlin/**", ".claude/**")
+    // .editorconfig is the one place for ktlint settings (the IDE reads it too). Spotless reads
+    // max_line_length from it but ignores ktlint_* keys such as disabled rules, so pass those on.
+    val editorConfig = rootProject.file(".editorconfig")
+    val ktlintSettings = editorConfig.readLines()
+        .map { it.trim() }
+        .filter { it.startsWith("ktlint_") && "=" in it }
+        .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+    kotlin {
+        target("**/*.kt")
+        targetExclude(excluded)
+        ktlint(libs.versions.ktlint.get()).setEditorConfigPath(editorConfig).editorConfigOverride(ktlintSettings)
+    }
+    kotlinGradle {
+        target("**/*.kts")
+        targetExclude(excluded)
+        ktlint(libs.versions.ktlint.get()).setEditorConfigPath(editorConfig).editorConfigOverride(ktlintSettings)
+    }
 }
 
 // The quality gates. Use these two names everywhere (CI, the pre-push hook, docs, PR template)
