@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The old sprint plans, V2 specs and reports moved to `docs/archive/`, and ROADMAP.md now shows the real status.
 
 ### Tests & CI
+- **Android Lint is strict.** Any new lint warning fails the build. The 54 issues that existed when this was turned on are listed in `app/lint-baseline.xml`, so they can be fixed one by one. Checks that depend on library release dates are switched off.
 - **Formatting is checked.**
   - All Kotlin is formatted by ktlint through Spotless; `./gradlew spotlessApply` applies it.
   - `quickCheck`, `qualityGate` and CI fail on unformatted code. The rules are in `.editorconfig`.

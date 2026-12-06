@@ -79,6 +79,13 @@ All Kotlin and Gradle Kotlin scripts are formatted by ktlint, run through Spotle
 
 **Formatting-only changes** (whitespace, wrapping, import order) go in their own PR. After it is merged, add the commit that landed on `main` to `.git-blame-ignore-revs` in a follow-up PR. PRs are squash-merged, so the SHA is only known after the merge. `./scripts/setup-git-hooks.sh` makes `git blame` skip them, and GitHub does the same automatically. Lines that were only re-indented are traced back fully with `git blame -w`.
 
+## Android Lint
+
+`./gradlew lintProdDebug` is part of both gates.
+- **Warnings fail the build** (`warningsAsErrors`).
+- **The baseline:** issues that existed when this was turned on are listed in `app/lint-baseline.xml` and are ignored until fixed. After fixing one, run `./gradlew updateLintBaselineProdDebug` and commit the shorter file. Never regenerate the baseline to hide a new warning.
+- **Switched off:** checks that depend on what was released, not on the code: `NewerVersionAvailable`, `GradleDependency`, `AndroidGradlePluginVersion` and `OldTargetApi`.
+
 ## Screenshot tests
 
 Screenshot tests (Roborazzi) compare UI against the goldens in `app/src/test/snapshots/images/`.

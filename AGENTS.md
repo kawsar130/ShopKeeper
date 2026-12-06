@@ -34,7 +34,7 @@ Each rule names its check. "Review only" means no automated check exists yet; th
 *Enforced by:* `ArchitectureInvariantsTest`: `room entities must never use Double or Float for database persistence`, `monetary fields in data models must be Long minor units`, `data models have no floating-point money getters`, `format utilities must never accept floating-point types`.
 
 **2. No hardcoded user-facing text.** Composables use `stringResource(R.string.…)`. Every string exists in `values/`, `values-bn/` and `values-es/`. ViewModels emit `UiText.StringResource` only (never `UiText.DynamicString` or a raw `String`), and send snackbar messages as `UserMessage` with a typed `Kind`. Never build sentences by concatenating strings.
-*Enforced by:* `all supported locales must have 100 percent string translation parity with default strings xml`, `view models must not show untranslated text`, `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`, `auth state error payload must be typed UiText`. Hardcoded strings in composables: review only [P1-01, P1-04].
+*Enforced by:* `all supported locales must have 100 percent string translation parity with default strings xml`, `view models must not show untranslated text`, `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`, `auth state error payload must be typed UiText`. Hardcoded strings in composables: review only [P1-04]; Android Lint covers unused and missing translations.
 
 **3. ViewModels take no `Context`, no callbacks and no `File`.**
 *Enforced by:* review only [P1-04]. Known violations: `AuthViewModel.signInWithCredentialManager(context)` and `SettingsViewModel.deleteAccountAndData(context, onSuccess)` [P1-05]; callback parameters in `ProductViewModel` and `SettingsViewModel` [P2-04].
@@ -78,6 +78,7 @@ All live in `ui/screens/components/`.
 ./gradlew qualityGate          # everything CI runs on the app: formatting, unit tests with screenshot verification, lint, R8 release build
 ./gradlew quickCheck           # formatting, unit tests and lint (the pre-push hook)
 ./gradlew spotlessApply        # format all Kotlin with ktlint; run it before committing (rules: .editorconfig)
+./gradlew lintProdDebug        # Android Lint; any warning not in app/lint-baseline.xml fails
 ./gradlew testProdDebugUnitTest --tests '*SomeTest'   # one test class
 ./gradlew recordRoborazziProdDebug --tests '*SomeScreenshotTest*'  # re-record goldens you changed on purpose; look at each image before committing
 ./gradlew assembleDevDebug     # installable dev build (com.shopkeeper.dev)

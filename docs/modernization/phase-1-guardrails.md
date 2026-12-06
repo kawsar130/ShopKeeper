@@ -6,7 +6,7 @@
 
 ## Checklist
 
-- [ ] P1-01 Configure Android Lint strictly
+- [x] P1-01 Configure Android Lint strictly
 - [x] P1-02 Add ktlint through Spotless and format once (#78)
 - [ ] P1-03 Add detekt with the Compose rules
 - [ ] P1-04 Replace the grep architecture test with Konsist rules
@@ -45,10 +45,29 @@ lint {
 Create the baseline with `./gradlew updateLintBaselineProdDebug`. From then on, lint fails only on new issues.
 
 **Done when**
-- [ ] `./gradlew lintProdDebug` passes.
-- [ ] A new hardcoded `Text("x")` in a View or XML, or an unused string, fails lint.
-- [ ] `lint-baseline.xml` is committed, and its entry count is written in the PR description so later PRs can shrink it.
+- [x] `./gradlew lintProdDebug` passes.
+- [x] An unused string fails lint. (A hardcoded `Text("x")` can't be tested: lint's `HardcodedText` only covers XML layouts, and the app has none; see the note below.)
+- [x] `lint-baseline.xml` is committed, and its entry count is written in the PR description so later PRs can shrink it.
 
+
+**Result (2026-12-06)**
+- `app/build.gradle.kts` has a `lint {}` block: `warningsAsErrors`, `abortOnError`, `checkDependencies`, and the baseline `app/lint-baseline.xml`.
+- `UnusedResources`, `MissingTranslation` and `StringFormatInvalid` were already running at their default severities, so they didn't need enabling.
+- **Switched off because they depend on the date, not the code:** `NewerVersionAvailable`, `GradleDependency`, `AndroidGradlePluginVersion` and `OldTargetApi`. Dependabot handles updates (P1-11).
+- **Baseline:** 54 entries.
+
+  | Count | Issue |
+  | ---: | :--- |
+  | 43 | `UnusedResources` |
+  | 5 | `PluralsCandidate` |
+  | 2 | `ConfigurationScreenWidthHeight` (U-15) |
+  | 2 | `MonochromeLauncherIcon` |
+  | 1 | `DataExtractionRules` |
+  | 1 | `UseKtx` |
+- **Checked:**
+  - an unused string fails lint;
+  - a new composable that reads `screenWidthDp` fails with `ConfigurationScreenWidthHeight` and `ComposableNaming`.
+- **Not covered:** lint's `HardcodedText` only checks XML layouts, and this app has none. Hardcoded strings in composables stay review-only until P1-04.
 ---
 
 ## P1-02 Add ktlint through Spotless and format once
