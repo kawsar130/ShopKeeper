@@ -1,3 +1,6 @@
+// Named Motion.kt, like Color.kt, Shape.kt and Type.kt beside it: theme files are named by concern.
+@file:Suppress("ktlint:standard:filename")
+
 package com.shopkeeper.ui.theme
 
 import androidx.compose.animation.AnimatedContentTransitionScope

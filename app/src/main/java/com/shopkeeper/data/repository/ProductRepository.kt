@@ -446,9 +446,6 @@ class ProductRepository(
         }
     }
 
-    /**
-     * Starts real-time listening so updates made by staff on other devices reflect automatically.
-     */
     /** Shop whose realtime listeners are attached, or null. Guarded by [listenerLock]. */
     private var listeningShopId: String? = null
     private val listenerLock = Any()

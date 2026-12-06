@@ -44,11 +44,6 @@ class FirestoreService(
         private const val GET_TIMEOUT_MS = 15000L
 
         /**
-         * Single source of truth for the product document written to Cloud Firestore.
-         * Every key here must be allowed by `isValidProductData` in firestore.rules;
-         * FirestoreRulesSchemaTest enforces that.
-         */
-        /**
          * The stock a product gets in the cloud when [push] is written over [cloudQuantity]
          * (null if the cloud has no such product). A stock change is added to the cloud's
          * current stock; without a known base the pushed absolute quantity is written.
@@ -58,6 +53,11 @@ class FirestoreService(
             return if (delta == null || cloudQuantity == null) push.product.quantity else cloudQuantity + delta
         }
 
+        /**
+         * Single source of truth for the product document written to Cloud Firestore.
+         * Every key here must be allowed by `isValidProductData` in firestore.rules;
+         * FirestoreRulesSchemaTest enforces that.
+         */
         internal fun Product.toFirestoreMap(): Map<String, Any?> = hashMapOf(
             "id" to id,
             "code" to code.trim(),
