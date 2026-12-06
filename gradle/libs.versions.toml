@@ -10,6 +10,10 @@ hilt = "2.60.1"
 spotless = "8.12.0"
 ktlint = "1.8.0"
 
+# Static analysis. detekt 1.23 is the last stable line; composeRules 0.4.x is the last built for it.
+detekt = "1.23.8"
+composeRules = "0.4.28"
+
 # AndroidX Core & Lifecycle
 coreKtx = "1.19.1"
 lifecycle = "2.11.1"
@@ -145,6 +149,8 @@ androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscree
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmarkMacro" }
 androidx-test-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 
+compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", version.ref = "composeRules" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-test = { id = "com.android.test", version.ref = "agp" }
@@ -157,3 +163,4 @@ firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

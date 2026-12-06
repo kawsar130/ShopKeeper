@@ -86,6 +86,14 @@ All Kotlin and Gradle Kotlin scripts are formatted by ktlint, run through Spotle
 - **The baseline:** issues that existed when this was turned on are listed in `app/lint-baseline.xml` and are ignored until fixed. After fixing one, run `./gradlew updateLintBaselineProdDebug` and commit the shorter file. Never regenerate the baseline to hide a new warning.
 - **Switched off:** checks that depend on what was released, not on the code: `NewerVersionAvailable`, `GradleDependency`, `AndroidGradlePluginVersion` and `OldTargetApi`.
 
+## detekt
+
+`./gradlew detekt` is part of both gates. It covers Kotlin code smells and complexity (long methods, deep nesting, broad `catch`), plus the [Compose rules](https://mrmans0n.github.io/compose-rules/rules/): no ViewModel passed down through composables, modifier parameters, stable collections, present-tense event names, private previews and more.
+
+- **Configuration:** `config/detekt/detekt.yml`. It lists only the differences from detekt's defaults, each with its reason.
+- **Baseline:** findings that existed when detekt was added are in `config/detekt/baseline.xml`. Fix them over time and regenerate the baseline with `./gradlew detektBaseline`. Never add a new finding to it.
+- **Report:** `build/reports/detekt/detekt.html`. In CI it is uploaded as the `detekt-report` artifact when the job fails.
+
 ## Screenshot tests
 
 Screenshot tests (Roborazzi) compare UI against the goldens in `app/src/test/snapshots/images/`.

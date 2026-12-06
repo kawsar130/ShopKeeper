@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - The old sprint plans, V2 specs and reports moved to `docs/archive/`, and ROADMAP.md now shows the real status.
 
 ### Tests & CI
+- **detekt with the Compose rules.** Static analysis (complexity, smells, Compose conventions such as not forwarding ViewModels) runs in `quickCheck`, `qualityGate` and CI. The 277 existing findings are listed in `config/detekt/baseline.xml`.
 - **Android Lint is strict.** Any new lint warning fails the build. The 54 issues that existed when this was turned on are listed in `app/lint-baseline.xml`, so they can be fixed one by one. Checks that depend on library release dates are switched off.
 - **Formatting is checked.**
   - All Kotlin is formatted by ktlint through Spotless; `./gradlew spotlessApply` applies it.

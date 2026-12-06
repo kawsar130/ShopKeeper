@@ -1,0 +1,56 @@
+# detekt rules for ShopKeeper. Applied on top of detekt's defaults (buildUponDefaultConfig = true),
+# so only differences from the defaults are listed here, each with its reason.
+# Findings that existed when detekt was added are in config/detekt/baseline.xml. Fix them over time
+# and regenerate the baseline (./gradlew detektBaseline) so it only shrinks; never add new findings to it.
+
+complexity:
+  LongMethod:
+    # Default 60. Composables run longer than ordinary functions; 80 still flags screens that
+    # should be split into smaller composables.
+    threshold: 80
+  LargeClass:
+    # Default 600 lines.
+    threshold: 400
+  LongParameterList:
+    # Defaults 6 and 7.
+    functionThreshold: 8
+    constructorThreshold: 10
+
+naming:
+  FunctionNaming:
+    # Composables are named like types (ProductCard), which is the Compose convention.
+    ignoreAnnotated: ['Composable']
+    # Test names are sentences or underscore names; src/sharedTest also runs on devices.
+    excludes: ['**/test/**', '**/androidTest/**', '**/sharedTest/**']
+
+style:
+  MaxLineLength:
+    # Same limit as .editorconfig. ktlint's line-length check is off because it cannot wrap long
+    # strings or expressions; detekt reports them instead.
+    maxLineLength: 120
+  MagicNumber:
+    # Compose layouts are full of dp, sp, alpha and weight literals; naming each would hurt
+    # readability. Theme files define the tokens themselves.
+    ignoreAnnotated: ['Composable', 'Preview']
+    ignorePropertyDeclaration: true
+    excludes: ['**/test/**', '**/sharedTest/**', '**/ui/theme/**']
+
+# Compose rules (io.nlopez.compose.rules). Most are on by default; these are turned on explicitly
+# because AGENTS.md and the screen contract depend on them.
+Compose:
+  ComposableParamOrder:
+    active: true
+  ModifierMissing:
+    active: true
+  ModifierReused:
+    active: true
+  MutableParams:
+    active: true
+  RememberMissing:
+    active: true
+  UnstableCollections:
+    active: true
+  ViewModelForwarding:
+    active: true
+  ViewModelInjection:
+    active: true

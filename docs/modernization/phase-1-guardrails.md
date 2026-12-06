@@ -8,7 +8,7 @@
 
 - [x] P1-01 Configure Android Lint strictly (#80)
 - [x] P1-02 Add ktlint through Spotless and format once (#78)
-- [ ] P1-03 Add detekt with the Compose rules
+- [x] P1-03 Add detekt with the Compose rules (#81)
 - [ ] P1-04 Replace the grep architecture test with Konsist rules
 - [ ] P1-05 Fix the violations the new rules find
 - [ ] P1-06 Add Kover coverage with a floor
@@ -121,9 +121,44 @@ Create the baseline with `./gradlew updateLintBaselineProdDebug`. From then on, 
 - Generate a baseline with `./gradlew detektBaseline`.
 
 **Done when**
-- [ ] `./gradlew detekt` passes with the baseline.
-- [ ] A new 900-line screen, or a new composable that takes a ViewModel parameter below the route level, fails.
+- [x] `./gradlew detekt` passes with the baseline.
+- [x] A new 900-line screen, or a new composable that takes a ViewModel parameter below the route level, fails.
 
+
+**Result (2026-12-06)**
+- **Versions:** detekt 1.23.8 (the last stable line) with Compose rules 0.4.28 (the last release built for detekt 1.x). The newer Compose rules (0.5+) need detekt 2.0, which is still alpha; move to 2.0 when it is stable.
+- **Setup:** detekt 1.23 runs fine on Kotlin 2.4 / AGP 9 / Gradle 9.9. It is applied at the root, over explicit source folders: `app` main, test and sharedTest, plus `baselineprofile`. That way it doesn't depend on AGP 9's built-in Kotlin. It runs without type resolution.
+- **Config** (`config/detekt/detekt.yml`): only the differences from the defaults, each with a reason.
+  - LongMethod 80, LargeClass 400, LongParameterList 8/10.
+  - FunctionNaming ignores `@Composable` and the test folders, including `sharedTest`.
+  - MaxLineLength 120, taking over from ktlint.
+  - MagicNumber ignores composables, previews, property declarations, tests and `ui/theme`.
+  - These Compose rules are on explicitly: ComposableParamOrder, ModifierMissing, ModifierReused, MutableParams, RememberMissing, UnstableCollections, ViewModelForwarding, ViewModelInjection.
+- **Baseline:** `config/detekt/baseline.xml`, 277 entries.
+
+  | Count | Rule |
+  | ---: | :--- |
+  | 139 | MaxLineLength |
+  | 20 | LongMethod |
+  | 18 | PreviewPublic |
+  | 15 | CyclomaticComplexMethod |
+  | 15 | MagicNumber |
+  | 10 | ParameterNaming |
+  | 9 | LongParameterList |
+  | 8 | UnstableCollections |
+  | 7 | ReturnCount |
+  | 7 | TooGenericExceptionCaught |
+  | 6 | TooManyFunctions |
+  | 5 | SwallowedException |
+  | 4 | LambdaParameterInRestartableEffect |
+  | 3 | ViewModelForwarding |
+  | 2 each | ComplexCondition, LargeClass, MatchingDeclarationName, ModifierMissing |
+  | 1 each | ContentSlotReused, NestedBlockDepth, SpreadOperator |
+- **Checked:**
+  - a new composable that forwards a ViewModel to a child fails with ViewModelForwarding;
+  - a new 93-line function fails with LongMethod.
+- **Note:** there is no file-length rule in detekt 1.23, and LargeClass only applies to classes, so a long *screen file* made of top-level composables is caught function by function (LongMethod), not as a file.
+- **Wiring:** `detekt` is part of `quickCheck` and `qualityGate`. CI uploads `build/reports/detekt/` as `detekt-report` when the job fails.
 ---
 
 ## P1-04 Replace the grep architecture test with Konsist rules
