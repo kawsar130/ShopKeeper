@@ -55,7 +55,13 @@ Example: `SpecCodeInputRowTest`.
 
 Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScreenshotTest` (whole screens). See the [screenshot playbook](../playbooks/record-screenshots.md).
 
-**Architecture rules.** `ArchitectureInvariantsTest` checks the rules in AGENTS.md by reflection and by reading source files. When you add a rule to AGENTS.md, add its check here, or say "review only" there. (Task P1-04 replaces these checks with Konsist.)
+**Architecture rules.** The rules in AGENTS.md are checked by two test classes. AGENTS.md names the test for each rule.
+- **`ArchitectureRulesTest`** uses [Konsist](https://docs.konsist.lemonappdev.com/) to read the parsed Kotlin sources: imports, declarations, and the code inside functions.
+  - Each rule lists the code that already broke it, with the task that fixes it, in a `known` set.
+  - A new violation fails with "New violations, fix them".
+  - A listed one that has been fixed fails with "Fixed, so remove them from the known list", so the lists only shrink.
+- **`ArchitectureInvariantsTest`** holds checks that need reflection on compiled classes (money types, `UiText` payloads) or resource files (translation parity, resources looked up by name).
+- **Adding a rule to AGENTS.md:** add its test to `ArchitectureRulesTest` in the same PR, or write "review only" in AGENTS.md.
 
 **Firestore rules.** In `firestore-tests/rules.test.mjs`, using `@firebase/rules-unit-testing`:
 - `describe` blocks group cases by area;

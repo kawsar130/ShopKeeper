@@ -61,3 +61,6 @@ keystore.properties
 node_modules/
 firebase-debug.log
 firestore-debug.log
+
+# Kotlin 2.x compiler session data
+.kotlin/

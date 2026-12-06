@@ -28,19 +28,19 @@ ShopKeeper is an offline-first Android inventory app for small shops. The owner 
 
 ## 3. Rules
 
-Each rule names its check. "Review only" means no automated check exists yet; the task that adds one is in brackets. Known violations are listed so you don't copy them.
+Each rule names its check: tests in `ArchitectureRulesTest` (Konsist, parsed sources) and `ArchitectureInvariantsTest` (reflection, resources), plus lint and detekt. "Review only" means no automated check exists. Known violations are listed so you don't copy them; the rule tests list them too, and fail if one is fixed but still listed.
 
 **1. Money is `Long` minor units.** Buying Price is `purchasePriceMinor`, Selling Price is `salesPriceMinor` (cents, poisha). No `Double`/`Float` for money anywhere. Convert only through `MinorUnits` (exact, `BigDecimal`) or the formatters in `ui/util/FormatUtils.kt`. Percentages (markup, margin) may be `Double`.
-*Enforced by:* `ArchitectureInvariantsTest`: `room entities must never use Double or Float for database persistence`, `monetary fields in data models must be Long minor units`, `data models have no floating-point money getters`, `format utilities must never accept floating-point types`.
+*Enforced by:* `money is never floating point`, `room entities have no floating-point columns` (ArchitectureRulesTest); `monetary fields in data models must be Long minor units`, `data models have no floating-point money getters`, `format utilities must never accept floating-point types` (ArchitectureInvariantsTest).
 
 **2. No hardcoded user-facing text.** Composables use `stringResource(R.string.…)`. Every string exists in `values/`, `values-bn/` and `values-es/`. ViewModels emit `UiText.StringResource` only (never `UiText.DynamicString` or a raw `String`), and send snackbar messages as `UserMessage` with a typed `Kind`. Never build sentences by concatenating strings.
-*Enforced by:* `all supported locales must have 100 percent string translation parity with default strings xml`, `view models must not show untranslated text`, `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`, `auth state error payload must be typed UiText`. Hardcoded strings in composables: review only [P1-04]; Android Lint covers unused and missing translations.
+*Enforced by:* `composables show no hardcoded text`, `view models emit only string resources` (ArchitectureRulesTest); `all supported locales must have 100 percent string translation parity with default strings xml`, `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`, `auth state error payload must be typed UiText` (ArchitectureInvariantsTest); Android Lint (unused and missing translations). Concatenation (`"$a ${b}"`) is review only; it's finding U-10 [P2-10].
 
-**3. ViewModels take no `Context`, no callbacks and no `File`.**
-*Enforced by:* review only [P1-04]. Known violations: `AuthViewModel.signInWithCredentialManager(context)` and `SettingsViewModel.deleteAccountAndData(context, onSuccess)` [P1-05]; callback parameters in `ProductViewModel` and `SettingsViewModel` [P2-04].
+**3. ViewModels take no `Context`, no callbacks and no `File`, and expose only read-only flows.**
+*Enforced by:* `view models do not use Android Context`, `view model functions take no callbacks`, `view models expose no mutable flows` (ArchitectureRulesTest). Known violations: `Context` in `AuthViewModel` and `SettingsViewModel` [P1-05]; callbacks in `ProductViewModel.saveProduct/renameCategory/deleteCategory` and `SettingsViewModel.exportInventory/deleteAccountAndData` [P2-04]. `File` parameters: review only.
 
 **4. Colors, shapes and type come from the theme.** Use `MaterialTheme.colorScheme`, `MaterialTheme.shapes` and `MaterialTheme.typography`. No `Color(0x…)` and no color-token imports outside `ui/theme/`.
-*Enforced by:* `presentation layer must never import static alert color tokens directly` (covers the `Red*` tokens only); the rest is review only [P1-04]. Known violations: `Green*` tokens in `MainActivity`, `ProductCard`, `SyncStatusIndicator`, `ShopSnackbar` [P1-05]; hardcoded `fontSize` and `RoundedCornerShape` across screens [P2-07].
+*Enforced by:* `ui uses theme colors, not palette constants` (ArchitectureRulesTest: no import of any `Color.kt` constant and no `Color(0x…)` outside `ui/theme`). Known violations: `ProductCard`, `ShopSnackbar`, `SyncStatusIndicator` [P1-05]. Shapes and type: review only; hardcoded `fontSize` and `RoundedCornerShape` across screens [P2-07].
 
 **5. Use the shared components.**
 - Dialogs: `ShopDialog` / `ShopConfirmationDialog`.
@@ -52,10 +52,10 @@ Each rule names its check. "Review only" means no automated check exists yet; th
 - Sync badge: `SyncStatusIndicator`.
 
 All live in `ui/screens/components/`.
-*Enforced by:* `presentation layer must never import raw Material AlertDialog directly`; the rest is review only [P1-04]. Known violations: raw `Dialog()` in `AddEditProductDialog`, `CurrencySelector`, `SettingsScreen` [P1-05].
+*Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField` (ArchitectureRulesTest); empty states and the rest: review only. Known violations: raw `Dialog()` in `AddEditProductDialog`, `CurrencySelector`, `SettingsScreen` [P1-05]; raw text fields in `CategoryScreen`, `CurrencySelector`, `QuantityUnitRow` [P2-08].
 
 **6. Room is the only source the UI observes. Only the data layer talks to Firebase.** Writes go to Room first, marked pending, then sync. See [data and sync](docs/architecture/data-and-sync.md).
-*Enforced by:* `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly`, `only the repository talks to Cloud Firestore`. Known violation: `AuthViewModel` and `SettingsViewModel` inject `FirebaseAuth` [P3-05].
+*Enforced by:* `ui never talks to FirestoreService`, `only the data layer and DI use Firebase` (ArchitectureRulesTest); `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly` (ArchitectureInvariantsTest). Known violations: `AuthViewModel` and `SettingsViewModel` use `FirebaseAuth` [P3-05]; `util/CrashLogger` [P2-17].
 
 **7. The Firestore contract stays in step.** Every key `FirestoreService.toFirestoreMap()` writes must be allowed by `firestore.rules`. Rules changes need passing emulator tests. See [Firestore schema](docs/architecture/firestore-schema.md).
 *Enforced by:* `FirestoreRulesSchemaTest`, and `firestore-tests/` in CI.
@@ -67,10 +67,10 @@ All live in `ui/screens/components/`.
 *Enforced by:* review only [P2-12].
 
 **10. Terminology: "Buying Price" and "Selling Price"** in UI text, comments and docs. Never "Purchase Price" or "Sales Price" in user-facing text. Code names stay `purchasePriceMinor`/`salesPriceMinor` until P3-09.
-*Enforced by:* review only.
+*Enforced by:* `ui text says Buying Price and Selling Price` (ArchitectureRulesTest, English `strings.xml`); comments and docs: review only.
 
 **11. One motion system.** Durations, easing and transitions come from `ShopMotion` (`ui/theme/Motion.kt`); no ad-hoc `tween(...)` and no default `fadeIn()`/`expandVertically()`. Collapsible content uses `AnimatedVisibility(enter = ShopMotion.expandIn(), exit = ShopMotion.collapseOut())`. Lazy list items use `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)`. A new screen gets its level in `ShopMotion.depth`.
-*Enforced by:* `ShopMotionTest` (screen transitions); the rest is review only [P1-04].
+*Enforced by:* `lazy list items animate` (ArchitectureRulesTest), `ShopMotionTest` (screen transitions); ad-hoc `tween`/`fadeIn`: review only. Known violations: `CategoryPickerBottomSheet`, `CurrencySelector`, `ShopSetupScreen` [P2-11].
 
 ## 4. Commands
 

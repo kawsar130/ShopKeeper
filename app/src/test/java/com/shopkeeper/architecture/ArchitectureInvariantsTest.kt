@@ -1,6 +1,5 @@
 package com.shopkeeper.architecture
 
-import com.shopkeeper.data.local.ProductEntity
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.ui.viewmodel.AuthViewModel
@@ -19,37 +18,10 @@ import org.junit.Test
  */
 class ArchitectureInvariantsTest {
 
-    private val entityClasses = listOf(
-        ProductEntity::class.java
-    )
-
     private val domainModelClasses = listOf(
         Product::class.java,
         ShopInfo::class.java
     )
-
-    @Test
-    fun `room entities must never use Double or Float for database persistence`() {
-        entityClasses.forEach { entityClass ->
-            for (field in entityClass.declaredFields) {
-                if (Modifier.isStatic(field.modifiers)) continue
-
-                val type = field.type
-                val isFloatingPoint = type == java.lang.Double.TYPE ||
-                    type == java.lang.Double::class.java ||
-                    type == java.lang.Float.TYPE ||
-                    type == java.lang.Float::class.java
-
-                assertFalse(
-                    "Architecture Violation: Entity '${entityClass.simpleName}' has field '${field.name}' " +
-                        "of floating-point type '${type.simpleName}'. " +
-                        "All monetary and numeric quantities must be stored as 64-bit integer minor units (Long) " +
-                        "per the Monetary Precision Invariant.",
-                    isFloatingPoint
-                )
-            }
-        }
-    }
 
     @Test
     fun `monetary fields in data models must be Long minor units`() {
@@ -160,58 +132,6 @@ class ArchitectureInvariantsTest {
     }
 
     @Test
-    fun `presentation layer must never import static alert color tokens directly`() {
-        val projectDir = File(System.getProperty("user.dir") ?: ".")
-        val srcDir = if (File(projectDir, "src").exists()) File(projectDir, "src") else File(projectDir, "app/src")
-        val uiDir = File(srcDir, "main/java/com/shopkeeper/ui")
-
-        val forbiddenImports = listOf(
-            "com.shopkeeper.ui.theme.RedAlert",
-            "com.shopkeeper.ui.theme.RedLight",
-            "com.shopkeeper.ui.theme.RedAlertDark",
-            "com.shopkeeper.ui.theme.RedContainerDark"
-        )
-
-        uiDir.walkTopDown()
-            .filter { it.extension == "kt" && !it.path.contains("/theme/") }
-            .forEach { file ->
-                val lines = file.readLines()
-                for (forbidden in forbiddenImports) {
-                    assertFalse(
-                        "Architecture Violation in '${file.name}': imports forbidden static alert color '$forbidden'. " +
-                            "All error styling must strictly use MaterialTheme.colorScheme.error or errorContainer.",
-                        lines.any { it.contains("import $forbidden") }
-                    )
-                }
-            }
-    }
-
-    @Test
-    fun `presentation layer must never import raw Material AlertDialog directly`() {
-        val projectDir = File(System.getProperty("user.dir") ?: ".")
-        val srcDir = if (File(projectDir, "src").exists()) File(projectDir, "src") else File(projectDir, "app/src")
-        val uiDir = File(srcDir, "main/java/com/shopkeeper/ui")
-
-        val forbiddenDialogs = listOf(
-            "androidx.compose.material3.AlertDialog",
-            "androidx.compose.material3.BasicAlertDialog"
-        )
-
-        uiDir.walkTopDown()
-            .filter { it.extension == "kt" && !it.name.contains("ShopDialog") }
-            .forEach { file ->
-                val lines = file.readLines()
-                for (forbidden in forbiddenDialogs) {
-                    assertFalse(
-                        "Architecture Violation in '${file.name}': imports raw Material '$forbidden'. " +
-                            "All dialogs must use the canonical ShopDialog or ShopConfirmationDialog component.",
-                        lines.any { it.contains("import $forbidden") }
-                    )
-                }
-            }
-    }
-
-    @Test
     fun `all supported locales must have 100 percent string translation parity with default strings xml`() {
         val projectDir = File(System.getProperty("user.dir") ?: ".")
         val resDir = if (File(projectDir, "src/main/res").exists()) {
@@ -271,27 +191,6 @@ class ArchitectureInvariantsTest {
         val projectDir = File(System.getProperty("user.dir") ?: ".")
         return listOf(File(projectDir, "src/main/java/$relative"), File(projectDir, "app/src/main/java/$relative"))
             .first { it.exists() }
-    }
-
-    @Test
-    fun `view models must not show untranslated text`() {
-        sourceDir("com/shopkeeper/ui/viewmodel").walkTopDown().filter { it.extension == "kt" }.forEach { file ->
-            assertFalse(
-                "Localization Invariant Violation in '${file.name}': UiText.DynamicString shows text that " +
-                    "is not translated. Use UiText.StringResource (map repository errors to resources).",
-                file.readText().contains("UiText.DynamicString(")
-            )
-        }
-    }
-
-    @Test
-    fun `only the repository talks to Cloud Firestore`() {
-        sourceDir("com/shopkeeper/ui").walkTopDown().filter { it.extension == "kt" }.forEach { file ->
-            assertFalse(
-                "Layering Violation in '${file.name}': UI code must go through ProductRepository, not FirestoreService.",
-                file.readText().contains("firestoreService")
-            )
-        }
     }
 
     @Test

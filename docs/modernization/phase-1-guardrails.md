@@ -9,7 +9,7 @@
 - [x] P1-01 Configure Android Lint strictly (#80)
 - [x] P1-02 Add ktlint through Spotless and format once (#78)
 - [x] P1-03 Add detekt with the Compose rules (#81)
-- [ ] P1-04 Replace the grep architecture test with Konsist rules
+- [x] P1-04 Replace the grep architecture test with Konsist rules
 - [ ] P1-05 Fix the violations the new rules find
 - [ ] P1-06 Add Kover coverage with a floor
 - [ ] P1-07 Wire every check into `qualityGate` and the hook
@@ -186,9 +186,40 @@ Create the baseline with `./gradlew updateLintBaselineProdDebug`. From then on, 
 Allowed exceptions live in one `knownViolations` list per test. The list holds file names and links to the task that removes each one. The test fails if an exception is no longer needed, so the list only shrinks.
 
 **Done when**
-- [ ] Every rule in AGENTS.md has a test or lint/detekt rule, and the AGENTS.md "Enforced by" lines name them.
-- [ ] `ArchitectureInvariantsTest` contains only checks that Konsist cannot express, or is deleted.
+- [x] Every rule in AGENTS.md has a test or lint/detekt rule, and the AGENTS.md "Enforced by" lines name them. Exceptions: rule 9 (touch targets; P2-12 adds a check), and the parts AGENTS.md marks "review only" (shapes and type, `File` parameters, ad-hoc `tween`, string concatenation, terminology in comments and docs).
+- [x] `ArchitectureInvariantsTest` contains only checks that Konsist cannot express, or is deleted. It keeps the reflection and resource checks.
 
+
+**Result (2026-12-06)**
+- Konsist 0.18.1, the latest stable release, built on the same Kotlin compiler (2.4.21). New `ArchitectureRulesTest` has 14 rules. Each `known` set fails both on new violations and on fixed ones still listed.
+
+  | Rule | Known violations | Fixed by |
+  | :--- | :--- | :--- |
+  | view models do not use Android Context | AuthViewModel, SettingsViewModel | P1-05 |
+  | view model functions take no callbacks | 5 functions | P2-04 |
+  | view models expose no mutable flows | none | |
+  | view models emit only string resources | none | |
+  | composables show no hardcoded text | none | |
+  | only the data layer and DI use Firebase | AuthViewModel, SettingsViewModel | P3-05 |
+  | | CrashLogger | P2-17 |
+  | ui never talks to FirestoreService | none | |
+  | ui uses theme colors, not palette constants | ProductCard, ShopSnackbar, SyncStatusIndicator | P1-05 |
+  | dialogs go through ShopDialog | AddEditProductDialog, CurrencySelector, SettingsScreen | P1-05 |
+  | text fields go through ShopTextField | CategoryScreen, CurrencySelector, QuantityUnitRow | P2-08 |
+  | lazy list items animate | CategoryPickerBottomSheet, CurrencySelector, ShopSetupScreen | P2-11 |
+  | money is never floating point | none | |
+  | room entities have no floating-point columns | none | |
+  | ui text says Buying Price and Selling Price | none | |
+- **Removed from `ArchitectureInvariantsTest`:** five grep checks now covered more broadly. The `Red*`-only color check is now every `Color.kt` constant plus `Color(0x`; the `material3.AlertDialog` check now also covers `ui.window.Dialog`. The other three were the entity `Double` check, the untranslated-text check and the Firestore-in-UI check. The 9 reflection and resource checks stay.
+- **Fixed on the way:**
+  - unused `Dialog`/`DialogProperties` imports in `CategoryScreen`, `ProductListScreen` and `StaffManagementScreen`;
+  - an unused `GreenSuccess` import in `SettingsScreen`, which also proved the "fixed but still listed" failure.
+- **Checked:**
+  - adding `import android.content.Context` to `ProductViewModel` fails "New violations: [ProductViewModel.kt]";
+  - `Text(text = "Save changes")` in a composable fails `composables show no hardcoded text`.
+- **The hardcoded-text rule's limits:** it looks at literals passed to `Text(...)` and `contentDescription`, outside `@Preview` functions, and ignores template parts (`$x`, `${…}`). The 11 templates that join translated pieces are finding U-10 (P2-10), not hardcoded English.
+- **detekt baseline:** 277 → 275 entries. Two long lines went with the removed checks, and detekt also caught long lines in the new test, which were wrapped.
+- **The money rule's limits:** it checks properties and parameters named like money (`price`, `minor`, `amount`, `cost`, `profit`, but not `percent`). Local variables aren't checked: Konsist 0.18 doesn't list them at file level.
 ---
 
 ## P1-05 Fix the violations the new rules find

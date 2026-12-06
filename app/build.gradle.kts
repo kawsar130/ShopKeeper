@@ -298,6 +298,8 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
     testImplementation(libs.robolectric)
+    // Architecture rules (ArchitectureRulesTest) read the Kotlin sources
+    testImplementation(libs.konsist)
     testImplementation(libs.androidx.compose.ui.test.junit4)
 }
 
