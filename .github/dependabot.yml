@@ -37,6 +37,17 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     open-pull-requests-limit: 5
+    # Updates the project cannot take yet. Each rule says when to remove it.
+    ignore:
+      # Compose rules 0.5 and later are built for detekt 2, which is still in alpha; 0.4.x is the
+      # last line for detekt 1.23. Remove together with the move to a stable detekt 2.
+      - dependency-name: "io.nlopez.compose.rules*"
+        versions: [">=0.5.0"]
+      # Kotlin 2.5: Hilt's code generator reads Kotlin metadata only up to 2.4, and CodeQL supports
+      # Kotlin only below 2.4.30 (the failed run is on PR #96). Kotlin 2.4.x patches still arrive.
+      # Remove once a Hilt release and the CodeQL action both support Kotlin 2.5.
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [">=2.5.0"]
     groups:
       test-libraries:
         patterns:

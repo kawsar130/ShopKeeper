@@ -444,7 +444,7 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 - Each update PR must pass `qualityGate`. Some updates need a recorded screenshot change or code change; those are handled per PR, not merged blindly.
 
 **Done when**
-- [ ] Dependabot opens Gradle update PRs (check the repository's Insights → Dependency graph → Dependabot tab after the next weekly run). *(Check after merging: Dependabot also runs when its config changes on `main`.)*
+- [x] Dependabot opens Gradle update PRs (check the repository's Insights → Dependency graph → Dependabot tab after the next weekly run). *(Checked 2026-12-07: the run after merging opened #94–#97.)*
 
 **Result (2026-12-07)**
 - **`.github/dependabot.yml`** has a weekly `gradle` entry for `/`. It covers `gradle/libs.versions.toml` (libraries and plugins) and the Gradle wrapper, with at most 5 open PRs.
@@ -458,3 +458,10 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 - **Checked** by simulating the first-match rule on every entry in the catalog: 31 AndroidX and Compose, 15 test, 6 Firebase, 6 Kotlin and KSP, 3 static analysis, and 7 on their own.
 - **Not checked:** the actual Dependabot run. It happens after this is on `main`.
 - `release.md`'s workflow table and `SECURITY.md` describe the new coverage.
+
+**First run (2026-12-07)**
+- The run right after the merge opened four grouped PRs, so the grouping works as planned: test libraries (#94), static analysis (#95), Kotlin and KSP (#96), AndroidX and Compose (#97). No Firebase or single-dependency PRs: those were already current.
+- **Merged:** #94 (MockK, Roborazzi) and #97 (Compose BOM), with screenshots unchanged.
+- **Closed, and now ignored in `dependabot.yml`,** because the project cannot take them yet:
+  - **Compose rules 0.5 and later (#95).** They are built for detekt 2, still in alpha; 0.4.x is the last line for detekt 1.23. They come back with a stable detekt 2.
+  - **Kotlin 2.5 (#96).** Hilt's code generator reads Kotlin metadata only up to 2.4 (even Hilt 2.61), and CodeQL supports Kotlin only below 2.4.30. Kotlin 2.4.x patches still arrive. Remove the rule once both support 2.5.
