@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -36,6 +37,7 @@ import com.shopkeeper.ui.screens.components.SearchBarComponent
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopSnackbar
+import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.util.UserMessage
@@ -740,6 +742,34 @@ class CanonicalComponentsScreenshotTest {
                 )
             }
         }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    // -------------------------------------------------------------------------
+    // ShopTopBar Tests
+    // -------------------------------------------------------------------------
+
+    @Composable
+    private fun TopBarSample() {
+        ShopTopBar(title = stringResource(R.string.staff_title), onBack = {})
+    }
+
+    @Test
+    fun shopTopBar_light() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { TopBarSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun shopTopBar_dark() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = true) { TopBarSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
+    fun shopTopBar_bengali() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { TopBarSample() } }
         composeTestRule.onRoot().captureScreenshot()
     }
 }

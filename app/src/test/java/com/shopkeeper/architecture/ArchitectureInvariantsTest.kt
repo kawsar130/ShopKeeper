@@ -5,6 +5,7 @@ import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.ui.viewmodel.AuthViewModel
 import com.shopkeeper.ui.viewmodel.ProductViewModel
 import com.shopkeeper.ui.viewmodel.SettingsViewModel
+import com.shopkeeper.ui.viewmodel.StaffViewModel
 import java.io.File
 import java.lang.reflect.Modifier
 import org.junit.Assert.assertFalse
@@ -97,7 +98,8 @@ class ArchitectureInvariantsTest {
         val viewModelClasses = listOf(
             ProductViewModel::class.java,
             SettingsViewModel::class.java,
-            AuthViewModel::class.java
+            AuthViewModel::class.java,
+            StaffViewModel::class.java
         )
 
         for (vm in viewModelClasses) {

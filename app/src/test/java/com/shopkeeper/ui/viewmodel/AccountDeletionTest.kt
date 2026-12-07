@@ -77,7 +77,6 @@ class AccountDeletionTest {
         every { repository.networkMonitor } returns network
         every { repository.syncStatus } returns MutableStateFlow(SyncStatus.Idle)
         every { repository.pendingCount } returns flowOf(0)
-        coEvery { repository.getStaffList() } returns Result.success(emptyList())
 
         user = mockk()
         every { user.email } returns "owner@example.com"

@@ -172,7 +172,7 @@
     <string name="staff_error_invalid_email">Please enter a valid email address</string>
     <string name="staff_error_cannot_add_self">You cannot add yourself as staff.</string>
     <string name="staff_error_already_added">This staff member is already added.</string>
-    <string name="staff_list_header">Authorized Staff</string>
+    <string name="staff_list_header">Authorized Staff (%1$d)</string>
     <string name="staff_empty">No collaborators added yet.</string>
     <string name="staff_remove_confirm">Remove access for %1$s?</string>
     <string name="product_delete_confirm">Delete %1$s? It will be removed for everyone in this shop.</string>

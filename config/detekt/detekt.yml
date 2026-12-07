@@ -24,6 +24,9 @@ naming:
     excludes: ['**/test/**', '**/androidTest/**', '**/sharedTest/**']
 
 style:
+  UnusedPrivateMember:
+    # Previews are private (the Compose rules' PreviewPublic) and only the IDE calls them.
+    ignoreAnnotated: ['Preview']
   UnusedImports:
     # Off by default in detekt, and ktlint in this setup does not remove them either. Leftover imports
     # after replacing a component hide which APIs a file really uses.

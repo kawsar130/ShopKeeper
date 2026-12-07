@@ -50,7 +50,7 @@ import com.shopkeeper.ui.screens.CategoryScreen
 import com.shopkeeper.ui.screens.ProductListScreen
 import com.shopkeeper.ui.screens.SettingsScreen
 import com.shopkeeper.ui.screens.ShopSetupScreen
-import com.shopkeeper.ui.screens.StaffManagementScreen
+import com.shopkeeper.ui.screens.StaffRoute
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.viewmodel.AuthState
@@ -89,7 +89,7 @@ class MainActivity : AppCompatActivity() {
                     MainAppNavHost(
                         authViewModel = authViewModel,
                         productViewModel = productViewModel,
-                        // Created on first use (Settings/Staff), not at launch: its init loads staff over the network.
+                        // Created on first use (Settings), not at launch; P2-03 gives Settings its own hiltViewModel().
                         settingsViewModel = { settingsViewModel }
                     )
                 }
@@ -276,43 +276,7 @@ fun MainAppNavHost(
 
                     // Staff
                     composable<Destination.Staff> {
-                        val staffSnackbarHostState = remember { SnackbarHostState() }
-                        Scaffold(
-                            snackbarHost = { ShopSnackbarHost(staffSnackbarHostState) },
-                            topBar = {
-                                Column {
-                                    TopAppBar(
-                                        title = {
-                                            Text(
-                                                text = stringResource(R.string.staff_title),
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 18.sp
-                                            )
-                                        },
-                                        navigationIcon = {
-                                            IconButton(onClick = { navController.popBackStack() }) {
-                                                Icon(
-                                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                                    contentDescription = stringResource(R.string.action_back)
-                                                )
-                                            }
-                                        },
-                                        colors = TopAppBarDefaults.topAppBarColors(
-                                            containerColor = MaterialTheme.colorScheme.surface,
-                                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                                }
-                            }
-                        ) { padding ->
-                            StaffManagementScreen(
-                                viewModel = settingsViewModel(),
-                                snackbarHostState = staffSnackbarHostState,
-                                modifier = Modifier.padding(padding)
-                            )
-                        }
+                        StaffRoute(onBack = { navController.popBackStack() })
                     }
                 }
             )

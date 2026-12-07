@@ -158,7 +158,7 @@
     <string name="staff_error_invalid_email">Por favor ingresa un correo electrónico válido</string>
     <string name="staff_error_cannot_add_self">No puedes agregarte a ti mismo como personal.</string>
     <string name="staff_error_already_added">Este miembro del personal ya está agregado.</string>
-    <string name="staff_list_header">Personal Autorizado</string>
+    <string name="staff_list_header">Personal Autorizado (%1$d)</string>
     <string name="staff_empty">Aún no hay colaboradores agregados.</string>
     <string name="staff_remove_confirm">¿Remover acceso para %1$s?</string>
     <string name="product_delete_confirm">¿Eliminar %1$s? Se eliminará para todos en esta tienda.</string>

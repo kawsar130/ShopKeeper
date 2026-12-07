@@ -1,7 +1,7 @@
 # ADR-0007: One contract for every screen
 
 ## Status
-Accepted (2026-12-07). Completes the UI-state part of [ADR-0004](0004-jetpack-compose-mvi-stateflow-presentation.md). The code does not follow it yet: screens move to it one per PR in Phase 2 of the [modernization plan](../modernization/phase-2-ui-contract.md) (P2-02 to P2-06), and the rules below that are marked as added in a later task arrive with that task.
+Accepted (2026-12-07). Completes the UI-state part of [ADR-0004](0004-jetpack-compose-mvi-stateflow-presentation.md). Screens move to it one per PR in Phase 2 of the [modernization plan](../modernization/phase-2-ui-contract.md) (P2-02 to P2-06). Staff is the first (`ui/screens/StaffScreen.kt`, `ui/viewmodel/StaffViewModel.kt`) and is the example to copy; the rule tests' known lists name the screens still to migrate.
 
 ## Context
 ADR-0004 chose Compose with `StateFlow` state, but did not say what a screen looks like. Today:
@@ -20,6 +20,7 @@ Every navigation destination `X` has these parts:
 1. **Route and Screen.**
    - `XRoute` is the only composable that knows the ViewModel. It gets it with `hiltViewModel()` as a default parameter, collects `state` with `collectAsStateWithLifecycle()`, collects `effects` and calls `XScreen`.
    - `XScreen(state, onAction, modifier: Modifier = Modifier)` is stateless: no ViewModel, `Context` or `Flow` parameters. It has `@Preview` functions and Roborazzi screenshots.
+   - `XScreen` draws its own `Scaffold` and top bar (`ShopTopBar`), so it may also take the navigation it shows there (`onBack`) and a `snackbarHostState` that defaults to a remembered one; `XRoute` passes the one it shows effects in.
    - Navigation goes up as lambda parameters of `XRoute`, for example `onOpenProduct: (ProductId) -> Unit`.
 2. **One UiState.** `XUiState` is an `@Immutable` data class holding every value `XScreen` reads. Collections are `ImmutableList` or `ImmutableMap` from kotlinx-collections-immutable, which the first migrated screen adds (P2-04). The ViewModel exposes it as one `StateFlow<XUiState>`.
 3. **One Action type.** `sealed interface XAction` lists every user interaction, and the ViewModel has one entry point, `fun onAction(action: XAction)`.
@@ -32,7 +33,7 @@ Every navigation destination `X` has these parts:
    - **The one shared ViewModel is `SessionViewModel`,** created by the activity. It owns exactly: the signed-in and shop-chosen state, keeping the splash up until that state is known, the choice of graph, logout, and the sync status shown by the app's navigation shell.
    - Sharing any other ViewModel between destinations needs a new ADR.
 7. **ViewModels hold no Android pieces.** No `Context`, no callbacks and no `File` in constructors or public functions, and only read-only flows are public. Results come back as state or effects. When the work needs the Activity (the Google account picker), the screen does that part and passes the result in, as `GoogleSignInLauncher` and `PendingRequest` already do.
-8. **Forms.** Form input lives in the ViewModel's `SavedStateHandle` or in `rememberSaveable`, so it survives rotation and process death. Validation is a pure Kotlin validator with its own unit tests (P2-06 does this for the product form).
+8. **Forms.** Form input lives in the ViewModel's `SavedStateHandle` or in `rememberSaveable`, so it survives rotation and process death. In the ViewModel, read it with `savedStateHandle.getStateFlow(key, …)` into the UiState and write it synchronously in `onAction`. A dialog's subject is saved whole, not looked up in loaded data that may not be back yet. Validation is a pure Kotlin validator with its own unit tests (`StaffEmailValidatorTest`; P2-06 does this for the product form).
 9. **Navigation.**
    - Routes are `@Serializable` types (P2-02); no screen or shell code reads a route string.
    - There are two nested graphs, `AuthGraph` (sign-in, shop setup and picker) and `MainGraph` (products, categories, settings, staff). **Only `SessionViewModel`'s state chooses the graph and its start screen.** Signing in, creating or choosing a shop, Demo Mode and logout change that state, and the NavHost follows it.
@@ -62,12 +63,12 @@ In place now:
   - `ModifierMissing` (2 baselined, `MainAppNavHost` and `ShopSnackbarHost`, removed by P2-05).
   - `ViewModelInjection`, `MutableParams` and `ComposableParamOrder`, with nothing baselined.
 
-Added by the Phase 2 task that makes them pass, each with a known list that only shrinks:
-- **P2-03:** ViewModels are created only with `hiltViewModel()`; no `by viewModels()` except `SessionViewModel` (Konsist).
+Added with the first migrated screen (Staff), each with a known list of the screens still to migrate, which only shrinks (Konsist, `ArchitectureRulesTest`):
+- **P2-03:** `view models come from hiltViewModel, not by viewModels` (no `by viewModels()` except `SessionViewModel`).
 - **P2-04:**
-  - `XScreen` composables take no ViewModel, `Context` or `Flow` parameters, directly or through a provider lambda (Konsist);
-  - classes ending in `UiState` are annotated `@Immutable` (Konsist);
-  - ViewModels expose no `SharedFlow`, so effects go through a channel (Konsist);
-  - ViewModel public functions take no `File` (Konsist; review only until then).
+  - `screens take state, not ViewModels, Context or flows` (directly or through a provider lambda);
+  - `ui states are immutable` (classes ending in `UiState` are `@Immutable`);
+  - `view models send effects through a channel, not a SharedFlow`;
+  - `view model functions take no File`.
 
 Review only: the Action and Effect shapes, form state in `SavedStateHandle` or `rememberSaveable`, the pure validator, and the tests per screen. The P2-04 checklist covers them for each migrated screen, and the `android-reviewer` agent reads this ADR for screen changes.

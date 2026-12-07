@@ -7,9 +7,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.shopkeeper.R
 import com.shopkeeper.data.auth.AccountReauthenticator
-import com.shopkeeper.data.model.StaffMember
 import com.shopkeeper.data.model.SyncStatus
-import com.shopkeeper.data.repository.DemoModeException
 import com.shopkeeper.data.repository.NotShopOwnerException
 import com.shopkeeper.data.repository.NothingToExportException
 import com.shopkeeper.data.repository.OfflineException
@@ -82,15 +80,8 @@ class SettingsViewModel @Inject constructor(
      */
     val reauthentication = PendingRequest<GoogleSignInResult>()
 
-    private val _staffMembers = MutableStateFlow<List<StaffMember>>(emptyList())
-    val staffMembers: StateFlow<List<StaffMember>> = _staffMembers.asStateFlow()
-
     private val _message = MutableSharedFlow<UserMessage>()
     val message: SharedFlow<UserMessage> = _message.asSharedFlow()
-
-    init {
-        loadStaff()
-    }
 
     /** Changes the shop currency in the cloud first; only the owner can, and only online. */
     fun updateCurrencySymbol(newCurrency: String) {
@@ -162,66 +153,6 @@ class SettingsViewModel @Inject constructor(
                         UserMessage.error(UiText.StringResource(R.string.settings_export_error, error?.message ?: ""))
                     }
                 )
-            }
-        }
-    }
-
-    fun loadStaff() {
-        if (!productRepository.networkMonitor.isCurrentlyOnline()) return
-        viewModelScope.launch {
-            val result = productRepository.getStaffList()
-            if (result.isSuccess) {
-                _staffMembers.value = result.getOrNull() ?: emptyList()
-            }
-        }
-    }
-
-    fun addStaff(email: String) {
-        if (!isOwner.value) {
-            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_owner_only_error))) }
-            return
-        }
-
-        if (!productRepository.networkMonitor.isCurrentlyOnline()) {
-            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_add_offline_error))) }
-            return
-        }
-
-        val trimmed = email.trim().lowercase()
-        if (trimmed.isEmpty() || !trimmed.contains("@")) {
-            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_error_invalid_email))) }
-            return
-        }
-
-        viewModelScope.launch {
-            val result = productRepository.addStaffMember(trimmed)
-            if (result.isSuccess) {
-                _message.emit(UserMessage.success(UiText.StringResource(R.string.staff_added_success, trimmed)))
-                loadStaff()
-            } else {
-                _message.emit(UserMessage.error(staffErrorText(result.exceptionOrNull(), R.string.staff_add_failed)))
-            }
-        }
-    }
-
-    fun removeStaff(email: String) {
-        if (!isOwner.value) {
-            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_owner_only_error))) }
-            return
-        }
-
-        if (!productRepository.networkMonitor.isCurrentlyOnline()) {
-            viewModelScope.launch { _message.emit(UserMessage.error(UiText.StringResource(R.string.staff_remove_offline_error))) }
-            return
-        }
-
-        viewModelScope.launch {
-            val result = productRepository.removeStaffMember(email.trim().lowercase())
-            if (result.isSuccess) {
-                _message.emit(UserMessage.success(UiText.StringResource(R.string.staff_removed_success)))
-                loadStaff()
-            } else {
-                _message.emit(UserMessage.error(staffErrorText(result.exceptionOrNull(), R.string.staff_remove_failed)))
             }
         }
     }
@@ -317,12 +248,6 @@ class SettingsViewModel @Inject constructor(
         val error = result.exceptionOrNull() ?: return null
         val msg = if (isShopOwner) R.string.account_delete_cloud_failed else R.string.account_delete_leave_shop_failed
         return UserMessage.error(UiText.StringResource(msg, error.message ?: ""))
-    }
-
-    private fun staffErrorText(error: Throwable?, failedMessage: Int): UiText = if (error is DemoModeException) {
-        UiText.StringResource(R.string.staff_demo_mode_error)
-    } else {
-        UiText.StringResource(failedMessage, error?.message ?: "")
     }
 }
 

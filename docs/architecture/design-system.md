@@ -45,6 +45,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | `CategoryPickerBottomSheet` | Choosing or creating a category in the product form. |
 | `CurrencySelector`, `CurrencyPickerDialog` | Choosing the shop currency. |
 | `ProductCard` | One product in the list: prices, profit, stock state, edit and delete. |
+| `ShopTopBar` | The top bar of the shop's inner screens: title, optional back arrow, divider below. Used by Staff; Categories and Settings move to it as they migrate. |
 | `SyncStatusIndicator` | The sync status badge in the top bar and Settings. |
 | `ShopSnackbarHost`, `ShopSnackbar` | Snackbars. Show messages with `snackbarHostState.showUserMessage(message, context)`, so the icon and colour follow `UserMessage.Kind`. |
 

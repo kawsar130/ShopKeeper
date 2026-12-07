@@ -69,13 +69,15 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 
 ## Presentation layer
 
-- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and hosts the `NavHost`. It also builds the Categories, Settings and Staff scaffolds inline (moving out in P2-05).
-- **ViewModels:** three, all scoped to the activity with `by viewModels()` and shared across screens:
-  - `AuthViewModel`: sign-in, shop setup and selection, Demo Mode, logout.
-  - `ProductViewModel`: product list, search and filter, the product form, categories.
-  - `SettingsViewModel`: currency, manual sync, export, staff, account deletion.
+- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and hosts the `NavHost`. It also builds the Categories and Settings scaffolds inline (moving out in P2-05); Staff draws its own.
+- **ViewModels:** being split to one per screen (Phase 2, one screen per PR):
+  - `StaffViewModel`: the Staff screen, already on the [screen contract](#screen-contract): obtained with `hiltViewModel()` in `StaffRoute`, one `StaffUiState`, `StaffAction`s and `StaffEffect`s.
+  - Not yet migrated, scoped to the activity with `by viewModels()` and shared across screens:
+    - `AuthViewModel`: sign-in, shop setup and selection, Demo Mode, logout.
+    - `ProductViewModel`: product list, search and filter, the product form, categories.
+    - `SettingsViewModel`: currency, manual sync, export, account deletion.
 
-  Each exposes several `StateFlow`s plus a one-time message flow of `UserMessage`. There is no single UiState per screen yet; see [Screen contract](#screen-contract) below.
+    Each exposes several `StateFlow`s plus a one-time message flow of `UserMessage`.
 - **Navigation:** typed destinations in `ui/navigation/Destinations.kt` (`Destination.SignIn`, `ShopSetup`, `Products`, `Categories`, `Settings`, `Staff`), in two nested graphs: `AuthGraph` (sign-in, shop setup) and `MainGraph` (the shop).
   - Only the session state moves the user between them. `sessionTargetFor(AuthState)` picks the target, and `FollowSession` in `ui/navigation/SessionNavigation.kt` shows it with a fresh back stack and drops the sections' saved state. Screens never navigate between graphs; signing in, picking a shop and logging out only change the state. Logging out goes to sign-in at once (`AuthState.SigningOut`), which shows it as loading.
   - `SessionNavHost` (`ui/navigation/SessionNavHost.kt`) holds the graphs, `FollowSession` and the screen transitions; `MainActivity` passes the screens in.
@@ -100,7 +102,7 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 - One ViewModel per destination. The product form becomes its own dialog destination, and the only shared ViewModel is an app-level `SessionViewModel` (session state, splash, graph choice, logout, the shell's sync status).
 - ViewModels take no `Context`, callbacks or `File`. Routes are `@Serializable`, and only the session state picks the graph.
 
-Until a screen is migrated it keeps the shape described above. The ADR lists the rule tests that check each part and the Phase 2 task that adds each new one.
+Migrated so far: Staff (`ui/screens/StaffScreen.kt`, `ui/viewmodel/StaffViewModel.kt`), the example to copy. Until a screen is migrated it keeps the shape described above. The ADR lists the rule tests that check each part; their known lists name the screens still to migrate.
 
 ## Build variants
 

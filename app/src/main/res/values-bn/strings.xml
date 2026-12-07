@@ -155,7 +155,7 @@
     <string name="staff_error_invalid_email">অনুগ্রহ করে একটি সঠিক ইমেল ঠিকানা লিখুন</string>
     <string name="staff_error_cannot_add_self">আপনি নিজেকে কর্মী হিসেবে যোগ করতে পারবেন না।</string>
     <string name="staff_error_already_added">এই কর্মী ইতিমধ্যে যুক্ত আছেন।</string>
-    <string name="staff_list_header">অনুমোদিত কর্মীবৃন্দ</string>
+    <string name="staff_list_header">অনুমোদিত কর্মীবৃন্দ (%1$d)</string>
     <string name="staff_empty">এখনও কোনো সহযোগী যোগ করা হয়নি।</string>
     <string name="staff_remove_confirm">%1$s-এর অ্যাক্সেস সরিয়ে ফেলবেন?</string>
     <string name="product_delete_confirm">%1$s মুছে ফেলবেন? এই দোকানের সবার জন্য এটি সরিয়ে ফেলা হবে।</string>
