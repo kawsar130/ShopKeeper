@@ -73,6 +73,8 @@ Writing rules for every doc:
 
 ## 4. Screen contract (Phase 2)
 
+Decided in [ADR-0007](../adr/0007-screen-contract.md), which also lists the rule tests for each part.
+
 Every navigation destination follows this shape:
 
 ```kotlin
@@ -91,7 +93,11 @@ fun ProductListRoute(
 
 // Stateless, previewable, screenshot-tested
 @Composable
-fun ProductListScreen(state: ProductListUiState, onAction: (ProductListAction) -> Unit)
+fun ProductListScreen(
+    state: ProductListUiState,
+    onAction: (ProductListAction) -> Unit,
+    modifier: Modifier = Modifier,
+)
 
 @Immutable
 data class ProductListUiState(

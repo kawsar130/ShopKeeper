@@ -10,6 +10,7 @@ You review changes to ShopKeeper, an offline-first Android inventory app (Kotlin
 
 - `AGENTS.md`: the rules (section 3), the definition of done (section 5) and what needs an ADR (section 6). It is the source of truth; do not restate it from memory.
 - `docs/architecture/design-system.md` for UI changes, `docs/architecture/data-and-sync.md` for data changes, `docs/architecture/testing.md` for tests.
+- `docs/adr/0007-screen-contract.md` when a screen, route or ViewModel changes. A new or migrated screen must follow every part; for one not yet migrated, flag only changes that move it further from the contract.
 - If entities, `firestore.rules` or `FirestoreService.toFirestoreMap()` changed, say so and recommend the `migration-reviewer` agent as well.
 
 ## What to review

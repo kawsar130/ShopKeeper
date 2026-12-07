@@ -6,7 +6,7 @@
 
 ## Checklist
 
-- [ ] P2-01 Write ADR-0007: the screen contract
+- [x] P2-01 Write ADR-0007: the screen contract (#100)
 - [ ] P2-02 Type-safe navigation with one source of truth
 - [ ] P2-03 One ViewModel per destination
 - [ ] P2-04 Route/Screen split for every screen
@@ -51,7 +51,21 @@
 Name the Konsist and detekt rules that enforce each part.
 
 **Done when**
-- [ ] The ADR is merged before the first screen migrates.
+- [x] The ADR is merged before the first screen migrates.
+
+**Result (2026-12-07)**
+- [ADR-0007](../adr/0007-screen-contract.md) records the ten parts of the contract. A short version is in [overview.md, Screen contract](../architecture/overview.md#screen-contract). ADR-0004's status and the ADR index point to it.
+- **Decisions the target sketch left open,** now fixed in the ADR and in the tasks below:
+  - the product form becomes its own `dialog<…>` destination with its own ViewModel (P2-03);
+  - `SessionViewModel` is the one shared ViewModel and owns a fixed list: session state, splash, graph choice, logout and the shell's sync status (P2-03);
+  - only session state chooses the graph; Auth and Setup effects carry messages only (P2-02);
+  - kotlinx-collections-immutable comes with the first migrated screen, not in P2-13 (P2-04);
+  - `ObserveEffects` collects on `Dispatchers.Main.immediate` inside `repeatOnLifecycle(STARTED)` (P2-04);
+  - screenshots follow testing.md: light and dark always, `bn`/`es` where text length matters.
+- **Enforced by:** the ADR names the Konsist, reflection and detekt rules that already check parts of the contract, with their baselined counts and the task that empties each baseline (P2-03 `ViewModelForwarding`, P2-05 `ModifierMissing`, P2-13 `UnstableCollections`). The rules that would fail today are assigned to the task that makes them pass, and those tasks now list them: no route strings (P2-02); ViewModels only through `hiltViewModel()` (P2-03); screens take no ViewModel, `Context` or `Flow`, UiStates are `@Immutable`, no `SharedFlow` in ViewModels, and no `File` parameters (P2-04).
+- **Found while writing it:** detekt's `ViewModelForwarding` misses `SettingsScreen` and `StaffManagementScreen`, which get their ViewModel through a provider lambda, so five of six screens take a ViewModel, not three. P2-03's check now says so.
+- `android-reviewer` reads the ADR for screen changes, and AGENTS.md rule 3 links it.
+- **Effects through a channel:** today's messages use a `MutableSharedFlow` with no replay, which drops a message sent while nothing collects. A buffered channel keeps it until the route collects again.
 
 ---
 
@@ -63,11 +77,12 @@ Name the Konsist and detekt rules that enforce each part.
 **Change**
 - Replace `sealed class Screen(val route: String)` with `@Serializable` destination objects or classes.
 - Build two nested graphs, `AuthGraph` (sign-in, setup, shop picker) and `MainGraph` (products, categories, settings, staff).
-- The decision is made once: auth state chooses the graph. Remove the `LaunchedEffect`-driven navigation from the Auth and Setup screens; they report results through effects, and the NavHost reacts.
+- The decision is made once: `SessionViewModel`'s state (signed in, shop chosen) chooses the graph and its start screen. Remove the `LaunchedEffect`-driven navigation from the Auth and Setup screens. Signing in or choosing a shop changes the session state and the NavHost follows it; their effects carry messages only (ADR-0007 part 9).
 - `ShopMotion.depth` takes destination types instead of strings.
+- Add the Konsist rule ADR-0007 assigns here: no route strings in `ui/` (no `route: String` property, no `.route` read on a destination, no string literal passed to `navigate(…)` or `composable(…)`). Use `hasRoute<T>()` where the shell or `ShopMotion` needs the current destination.
 
 **Done when**
-- [ ] `grep -rn '"products"\|"settings"\|route ==' app/src/main` returns nothing.
+- [ ] `grep -rnE '"products"|"settings"|[Rr]oute ==|\.route\b' app/src/main/java` returns nothing, and the Konsist rule has no known entries.
 - [ ] Signing in, signing out, Demo Mode and the shop picker all still land on the right screen. Cover this with a navigation test using `TestNavHostController`.
 
 ---
@@ -81,15 +96,15 @@ Name the Konsist and detekt rules that enforce each part.
 
 | Today | Becomes |
 |---|---|
-| `ProductViewModel` | `ProductListViewModel`, `ProductFormViewModel`, `CategoriesViewModel` |
+| `ProductViewModel` | `ProductListViewModel`, `ProductFormViewModel` (the form becomes a `dialog<ProductFormDestination>` entry, ADR-0007 part 6), `CategoriesViewModel` |
 | `SettingsViewModel` | `SettingsViewModel`, `StaffViewModel` |
-| `AuthViewModel` | `AuthViewModel` (sign-in), `ShopSetupViewModel` (create/select shop), plus an app-level `SessionViewModel` for the splash/graph decision and logout |
+| `AuthViewModel` | `AuthViewModel` (sign-in), `ShopSetupViewModel` (create/select shop), plus an app-level `SessionViewModel` that owns exactly what ADR-0007 part 6 lists: signed-in and shop-chosen state, the splash, the graph choice, logout and the shell's sync status |
 
-Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewModels()` fields from `MainActivity`, except `SessionViewModel`.
+Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewModels()` fields from `MainActivity`, except `SessionViewModel`. Add the Konsist rule ADR-0007 assigns here: no `by viewModels()` except `SessionViewModel`.
 
 **Done when**
 - [ ] No ViewModel is passed through more than one composable layer.
-- [ ] detekt `ViewModelForwarding` passes without baseline entries.
+- [ ] detekt `ViewModelForwarding` passes without baseline entries. This does not cover Settings and Staff, whose ViewModel is passed through a provider lambda; the P2-04 Konsist rule does.
 
 ---
 
@@ -100,11 +115,11 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 
 **Per screen, tick all of these:**
 - [ ] `XRoute` collects one `state` and the `effects`, and calls `XScreen(state, onAction)`.
-- [ ] `XScreen` has no ViewModel, `Context` or `Flow` parameters, and has `@Preview` functions.
-- [ ] `XUiState` is `@Immutable` and holds every value the screen reads.
+- [ ] `XScreen(state, onAction, modifier: Modifier = Modifier)` has no ViewModel, `Context` or `Flow` parameters, and has `@Preview` functions.
+- [ ] `XUiState` is `@Immutable`, holds every value the screen reads, and types its collections `ImmutableList`/`ImmutableMap`. The first screen (Staff) adds `org.jetbrains.kotlinx:kotlinx-collections-immutable`.
 - [ ] The `XAction` sealed interface covers every user interaction.
 - [ ] The ViewModel has no public function parameters of function type, and no `Context`/`File` parameters. Export returns a `ShareFile(uri)` effect, and the route builds the share intent.
-- [ ] One-time messages go through `Channel(Channel.BUFFERED).receiveAsFlow()` and carry `UserMessage`.
+- [ ] One-time messages go through `Channel(Channel.BUFFERED).receiveAsFlow()` and carry `UserMessage`. The route collects them with `ObserveEffects` (`ui/util/`, added with the first screen), which collects inside `repeatOnLifecycle(STARTED)` on `Dispatchers.Main.immediate`.
 - [ ] Dialog text inputs use `rememberSaveable`.
 - [ ] There is a ViewModel unit test covering every Action.
 - [ ] The Roborazzi tests render `XScreen` with fixed states.
@@ -113,6 +128,7 @@ Screens: `StaffManagementScreen`, `CategoryScreen`, `SettingsScreen`, `AuthScree
 
 **Done when**
 - [ ] The Konsist test "view model functions take no callbacks" has an empty `knownViolations` list.
+- [ ] The Konsist rules ADR-0007 assigns here exist, with known lists that shrink as each screen migrates and are empty at the end: `XScreen` takes no ViewModel, `Context` or `Flow`; `*UiState` classes are `@Immutable`; ViewModels expose no `SharedFlow`; ViewModel public functions take no `File`.
 
 ---
 
@@ -128,6 +144,7 @@ Screens: `StaffManagementScreen`, `CategoryScreen`, `SettingsScreen`, `AuthScree
 
 **Done when**
 - [ ] `MainActivity.kt` is under 120 lines and contains no business calls (`viewModel.someAction(`).
+- [ ] detekt `ModifierMissing` passes without baseline entries (`MainAppNavHost` and `ShopSnackbarHost` today).
 
 ---
 
@@ -274,7 +291,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 **Fixes:** U-13
 
 **Change**
-- Add `org.jetbrains.kotlinx:kotlinx-collections-immutable`. UiState collections become `ImmutableList`/`ImmutableMap`.
+- kotlinx-collections-immutable arrives with the first migrated screen (P2-04). Here, the collection parameters left in shared components (`CategoryChips`, `CategoryPickerBottomSheet`, the product form) become `ImmutableList`/`ImmutableMap`.
 - Add `compose_compiler_config.conf` (stability configuration) marking `com.shopkeeper.data.model.*` as stable.
 - The ViewModel computes `categoryCounts`, the suggested code and the category grouping. Screens do not collect `unfilteredProducts`.
 - Make the language selection observable (state from the ViewModel, or `AppCompatDelegate` locales held in state).
@@ -282,6 +299,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 
 **Done when**
 - [ ] The Compose compiler report shows `ProductCard` and the `ProductListScreen` lambdas as skippable.
+- [ ] detekt `UnstableCollections` passes without baseline entries.
 - [ ] The Baseline Profile is re-recorded (`./gradlew :app:generateBaselineProfile`) and the startup benchmark is no worse than before. Record both numbers in the PR.
 
 ---

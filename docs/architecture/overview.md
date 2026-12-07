@@ -75,7 +75,7 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
   - `ProductViewModel`: product list, search and filter, the product form, categories.
   - `SettingsViewModel`: currency, manual sync, export, staff, account deletion.
 
-  Each exposes several `StateFlow`s plus a one-time message flow of `UserMessage`. There is no single UiState per screen yet. The target contract (Route/Screen split, one `UiState`, `Action`, `Effect`) is in [target-architecture.md §4](../modernization/target-architecture.md#4-screen-contract-phase-2) and is planned in Phase 2.
+  Each exposes several `StateFlow`s plus a one-time message flow of `UserMessage`. There is no single UiState per screen yet; see [Screen contract](#screen-contract) below.
 - **Navigation:** string routes in `ui/navigation/Screen.kt` (`auth`, `setup`, `products`, `categories`, `settings`, `staff`). The start destination is chosen from `AuthState`. On medium and wide screens (`screenWidthDp >= 600`), `AdaptiveNavigationShell` shows a navigation rail.
 - **Motion:** all screen transitions and expand/collapse animations come from `ShopMotion` (`ui/theme/Motion.kt`):
   - Each screen has a level in `ShopMotion.depth`: Products 0, Categories and Settings 1, Staff 2.
@@ -85,6 +85,18 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
   - ViewModels emit `UiText.StringResource`, never raw strings or `UiText.DynamicString`.
   - Snackbars carry a typed `UserMessage.Kind` (Success, Error, Info) and are shown with `showUserMessage(...)` in `ShopSnackbarHost`.
 - **Locales:** English (default), Bengali (`values-bn`) and Spanish (`values-es`). A test requires every string in all three.
+
+### Screen contract
+
+[ADR-0007](../adr/0007-screen-contract.md) sets the shape every screen moves to in Phase 2, one screen per PR. In short, for a destination `X`:
+
+- `XRoute` gets its own ViewModel with `hiltViewModel()`, collects `state` and `effects`, and calls `XScreen`. Navigation goes up as lambdas.
+- `XScreen(state, onAction, modifier)` is stateless, previewable and screenshot-tested.
+- One `@Immutable` `XUiState`, one `sealed interface XAction` handled by `onAction`, and one-time `XEffect`s sent through `Channel(Channel.BUFFERED)`. Snackbars carry a `UserMessage`.
+- One ViewModel per destination. The product form becomes its own dialog destination, and the only shared ViewModel is an app-level `SessionViewModel` (session state, splash, graph choice, logout, the shell's sync status).
+- ViewModels take no `Context`, callbacks or `File`. Routes are `@Serializable`, and only the session state picks the graph.
+
+Until a screen is migrated it keeps the shape described above. The ADR lists the rule tests that check each part and the Phase 2 task that adds each new one.
 
 ## Build variants
 
