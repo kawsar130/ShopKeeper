@@ -7,9 +7,10 @@ Each ADR records one decision: the context, what was decided, the consequences, 
 | [0001](0001-offline-first-single-source-of-truth.md) | Offline-first, with Room as the single source of truth | Accepted (2026-11-01) |
 | [0002](0002-monetary-precision-minor-units-long.md) | Money as `Long` minor units | Accepted (2026-11-01) |
 | [0003](0003-firestore-batch-chunking-400-ops.md) | Firestore batch writes in chunks of at most 400 | Superseded by 0006 (2026-12-01) |
-| [0004](0004-jetpack-compose-mvi-stateflow-presentation.md) | Jetpack Compose with `StateFlow` state | Accepted, partially implemented (2026-11-01) |
+| [0004](0004-jetpack-compose-mvi-stateflow-presentation.md) | Jetpack Compose with `StateFlow` state | Accepted, partially implemented (2026-11-01); completed by 0007 |
 | [0005](0005-trunk-based-branching-automated-ci-quality-gate.md) | Trunk-based branching, pre-push hook and CI quality gate | Accepted (2026-11-07) |
 | [0006](0006-product-sync-transactions-with-stock-deltas.md) | Product sync through transactions, with stock pushed as changes | Accepted (2026-12-01) |
+| [0007](0007-screen-contract.md) | One contract for every screen | Accepted (2026-12-07), screens migrate in Phase 2 |
 
 ## Writing a new ADR
 

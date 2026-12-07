@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **One timing for expanding sections**: the search bar, form errors, low-stock alert, product-code rows and the search field's clear button share `ShopMotion` timing instead of mixed defaults.
 
 ### Documentation
+- **ADR-0007: one contract for every screen.** Route and Screen, one `@Immutable` UiState, a sealed Action, effects through a buffered channel, `UserMessage`, one `hiltViewModel()` per destination, `@Serializable` routes and the tests each screen needs. It names the rule tests for each part; screens move to it in Phase 2.
 - **Docs match the code.**
   - AGENTS.md was rewritten: each rule names the test that enforces it, or says "review only", and known violations are listed.
   - CLAUDE.md, `.cursorrules` and the Copilot instructions now point to it.
