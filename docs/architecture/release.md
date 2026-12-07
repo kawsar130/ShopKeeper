@@ -31,7 +31,7 @@ Run `./scripts/setup-git-hooks.sh` once per clone. It points `core.hooksPath` at
 | `ci.yml`, job `Firestore Rules (Emulator)` | same | `npm ci && npm test` in `firestore-tests/`, on the Firestore emulator. |
 | `codeql.yml` | PRs and pushes to `main`, and weekly (Monday 04:00 UTC) | CodeQL analysis for `actions` and `java-kotlin`. |
 | `release.yml` | a pushed `v*` tag, or a manual run | 1. `./gradlew qualityGate`.<br>2. Decodes the release keystore.<br>3. Builds the APK and AAB with `-PrequireReleaseSigning=true`.<br>4. Refuses to continue if either is signed with the debug certificate.<br>5. Publishes a GitHub Release with the APK, AAB and R8 mapping file. |
-| `dependabot.yml` | weekly | Update PRs for GitHub Actions and for `firestore-tests` npm packages. Gradle dependencies are not covered (finding G-07). |
+| `dependabot.yml` | weekly | Update PRs for the Gradle libraries and plugins (`gradle/libs.versions.toml`, the Gradle wrapper), GitHub Actions and the `firestore-tests` npm packages.<br>Gradle updates come grouped: test libraries; detekt, its Compose rules and Spotless; Kotlin and KSP; Firebase; AndroidX and Compose. The Android Gradle Plugin, Hilt, Google sign-in and LeakCanary come one PR each.<br>Each must pass the required checks; a Compose or Robolectric update may move screenshots, which are re-recorded in that PR only once the change is understood. |
 
 Every action is pinned to a full commit SHA, with the version in a comment.
 

@@ -34,4 +34,4 @@ The maintainer aims to acknowledge reports within 48 hours and to assess them wi
 - **Automated checks.**
   - CodeQL scans every PR and runs weekly.
   - GitHub secret scanning and push protection are on (checked 2026-12-05).
-  - Dependabot security updates are on, and Dependabot raises version-update PRs for GitHub Actions and the `firestore-tests` npm packages.
+  - Dependabot security updates are on, and Dependabot raises version-update PRs for the app's Gradle libraries and plugins, GitHub Actions and the `firestore-tests` npm packages.

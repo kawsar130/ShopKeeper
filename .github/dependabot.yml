@@ -23,3 +23,48 @@ updates:
     groups:
       firestore-tests:
         patterns: ["*"]
+
+  # App libraries and Gradle plugins: gradle/libs.versions.toml and the Gradle wrapper.
+  # A dependency joins the first group whose pattern matches, so the order below matters.
+  # Not grouped on purpose, one PR each, because their updates often need code changes:
+  # the Android Gradle Plugin (com.android.*), Hilt (com.google.dagger*), Google sign-in.
+  # Every PR must pass qualityGate; Compose and Robolectric updates may move screenshots,
+  # which are re-recorded in that PR only when the change is understood.
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(deps)"
+    open-pull-requests-limit: 5
+    groups:
+      test-libraries:
+        patterns:
+          - "junit*"
+          - "io.mockk*"
+          - "org.robolectric*"
+          - "app.cash.turbine*"
+          - "io.github.takahirom.roborazzi*"
+          - "com.lemonappdev*"
+          - "androidx.test*"
+          - "androidx.benchmark*"
+          - "androidx.arch.core*"
+          - "org.jetbrains.kotlinx.kover*"
+      static-analysis:
+        # The Compose rules are built for one detekt version, so they move together.
+        patterns:
+          - "io.gitlab.arturbosch.detekt*"
+          - "io.nlopez.compose.rules*"
+          - "com.diffplug.spotless*"
+      kotlin-and-ksp:
+        # KSP releases follow Kotlin versions; the Compose compiler is a Kotlin plugin.
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "com.google.devtools.ksp*"
+      firebase:
+        patterns:
+          - "com.google.firebase*"
+          - "com.google.gms*"
+      androidx-and-compose:
+        patterns:
+          - "androidx.*"

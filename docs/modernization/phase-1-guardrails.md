@@ -16,7 +16,7 @@
 - [x] P1-08 Add `.claude/settings.json` (permissions and format hook) (#86)
 - [x] P1-09 Add project agents in `.claude/agents/` (#87)
 - [x] P1-10 Add project skills in `.claude/skills/` (#91)
-- [ ] P1-11 Add Gradle dependencies to Dependabot
+- [x] P1-11 Add Gradle dependencies to Dependabot (#92)
 
 Order:
 1. P1-02 goes first, as a formatting-only PR, so later diffs stay readable.
@@ -444,4 +444,17 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 - Each update PR must pass `qualityGate`. Some updates need a recorded screenshot change or code change; those are handled per PR, not merged blindly.
 
 **Done when**
-- [ ] Dependabot opens Gradle update PRs (check the repository's Insights → Dependency graph → Dependabot tab after the next weekly run).
+- [ ] Dependabot opens Gradle update PRs (check the repository's Insights → Dependency graph → Dependabot tab after the next weekly run). *(Check after merging: Dependabot also runs when its config changes on `main`.)*
+
+**Result (2026-12-07)**
+- **`.github/dependabot.yml`** has a weekly `gradle` entry for `/`. It covers `gradle/libs.versions.toml` (libraries and plugins) and the Gradle wrapper, with at most 5 open PRs.
+- **Five groups.** Dependabot puts a dependency in the first group that matches, so the order matters:
+  1. **test libraries:** JUnit, MockK, Robolectric, Turbine, Roborazzi, Konsist, `androidx.test`, `androidx.benchmark`, `androidx.arch.core`, Kover. Listed first so the AndroidX test artifacts land here.
+  2. **static analysis:** detekt, its Compose rules (built for one detekt version) and Spotless.
+  3. **Kotlin and KSP**, including the Compose compiler plugin and kotlinx coroutines.
+  4. **Firebase**, including the Google services and Crashlytics plugins.
+  5. **AndroidX and Compose:** everything else under `androidx.*`, including the Compose BOM, Room and the AndroidX Hilt artifacts.
+- **One PR each, on purpose:** the Android Gradle Plugin, Hilt (`com.google.dagger`), Google sign-in (`googleid`) and LeakCanary. Their updates often need code changes.
+- **Checked** by simulating the first-match rule on every entry in the catalog: 31 AndroidX and Compose, 15 test, 6 Firebase, 6 Kotlin and KSP, 3 static analysis, and 7 on their own.
+- **Not checked:** the actual Dependabot run. It happens after this is on `main`.
+- `release.md`'s workflow table and `SECURITY.md` describe the new coverage.
