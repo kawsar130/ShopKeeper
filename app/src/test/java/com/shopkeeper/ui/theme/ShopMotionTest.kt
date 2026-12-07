@@ -1,6 +1,6 @@
 package com.shopkeeper.ui.theme
 
-import com.shopkeeper.ui.navigation.Screen
+import com.shopkeeper.ui.navigation.Destination
 import com.shopkeeper.ui.theme.ShopMotion.Kind
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -8,15 +8,15 @@ import org.junit.Test
 /** Which way the screen moves: one level deeper slides forward, back slides back, the rest fades. */
 class ShopMotionTest {
 
-    private val products = Screen.Products.route
-    private val categories = Screen.Categories.route
-    private val settings = Screen.Settings.route
-    private val staff = Screen.Staff.route
-    private val auth = Screen.Auth.route
-    private val setup = Screen.Setup.route
+    private val products = Destination.Products
+    private val categories = Destination.Categories
+    private val settings = Destination.Settings
+    private val staff = Destination.Staff
+    private val auth = Destination.SignIn
+    private val setup = Destination.ShopSetup
 
-    private fun phone(from: String?, to: String?) = ShopMotion.kind(from, to, sideRailShown = false)
-    private fun tablet(from: String?, to: String?) = ShopMotion.kind(from, to, sideRailShown = true)
+    private fun phone(from: Destination?, to: Destination?) = ShopMotion.kind(from, to, sideRailShown = false)
+    private fun tablet(from: Destination?, to: Destination?) = ShopMotion.kind(from, to, sideRailShown = true)
 
     @Test
     fun `on a phone, opening Categories or Settings slides forward and returning slides back`() {

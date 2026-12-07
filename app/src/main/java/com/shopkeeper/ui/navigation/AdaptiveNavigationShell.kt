@@ -46,7 +46,7 @@ import com.shopkeeper.ui.screens.components.SyncStatusIndicator
  */
 @Composable
 fun AdaptiveNavigationShell(
-    currentRoute: String?,
+    currentDestination: Destination?,
     syncStatus: SyncStatus,
     onNavigateToProducts: () -> Unit,
     onNavigateToCategories: () -> Unit,
@@ -56,12 +56,11 @@ fun AdaptiveNavigationShell(
     isExpandedOrMedium: Boolean = LocalConfiguration.current.screenWidthDp >= 600,
     content: @Composable () -> Unit
 ) {
-    val showRail = isExpandedOrMedium && (
-        currentRoute == Screen.Products.route ||
-            currentRoute == Screen.Categories.route ||
-            currentRoute == Screen.Settings.route ||
-            currentRoute == Screen.Staff.route
-        )
+    // The rail belongs to an open shop, not to sign-in and shop setup.
+    val showRail = isExpandedOrMedium && when (currentDestination) {
+        Destination.Products, Destination.Categories, Destination.Settings, Destination.Staff -> true
+        Destination.SignIn, Destination.ShopSetup, null -> false
+    }
 
     if (showRail) {
         Row(
@@ -96,7 +95,7 @@ fun AdaptiveNavigationShell(
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
-                val isProducts = currentRoute == Screen.Products.route
+                val isProducts = currentDestination == Destination.Products
                 NavigationRailItem(
                     selected = isProducts,
                     onClick = onNavigateToProducts,
@@ -125,7 +124,7 @@ fun AdaptiveNavigationShell(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                val isCategories = currentRoute == Screen.Categories.route
+                val isCategories = currentDestination == Destination.Categories
                 NavigationRailItem(
                     selected = isCategories,
                     onClick = onNavigateToCategories,
@@ -154,7 +153,7 @@ fun AdaptiveNavigationShell(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                val isSettings = currentRoute == Screen.Settings.route || currentRoute == Screen.Staff.route
+                val isSettings = currentDestination == Destination.Settings || currentDestination == Destination.Staff
                 NavigationRailItem(
                     selected = isSettings,
                     onClick = onNavigateToSettings,

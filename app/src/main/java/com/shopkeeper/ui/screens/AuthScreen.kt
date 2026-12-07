@@ -32,7 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -57,8 +56,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun AuthScreen(
     authViewModel: AuthViewModel,
-    onNeedsSetup: () -> Unit,
-    onAuthenticated: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by authViewModel.authState.collectAsStateWithLifecycle()
@@ -66,14 +63,8 @@ fun AuthScreen(
     val scope = rememberCoroutineScope()
     val googleSignIn = rememberGoogleSignInLauncher()
 
-    LaunchedEffect(state) {
-        if (state is AuthState.Authenticated) {
-            onAuthenticated()
-        } else if (state is AuthState.NeedsShopSetup || state is AuthState.SelectExistingShop) {
-            onNeedsSetup()
-        }
-    }
-
+    // Where the user goes after signing in is decided by the session state in the NavHost
+    // (ADR-0007 part 9), not here.
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -151,9 +142,9 @@ fun AuthScreen(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
-                    enabled = state !is AuthState.Loading
+                    enabled = !state.isBusy
                 ) {
-                    if (state is AuthState.Loading) {
+                    if (state.isBusy) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(22.dp),
                             color = MaterialTheme.colorScheme.onPrimary,
@@ -189,7 +180,7 @@ fun AuthScreen(
                 // Explore Demo / Offline Mode Button
                 OutlinedButton(
                     onClick = { authViewModel.continueInDemoMode() },
-                    enabled = state !is AuthState.Loading,
+                    enabled = !state.isBusy,
                     modifier = Modifier
                         .testTag("demo_mode_button")
                         .fillMaxWidth()

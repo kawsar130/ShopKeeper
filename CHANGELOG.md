@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Shop setup no longer flashes the sign-in screen.** Creating or picking a shop briefly showed sign-in while it worked, and a failed shop creation showed its error there instead of on setup. Setup now stays on screen through both.
+- **Logging out can't be tapped twice.** Log out now goes to the sign-in screen at once and shows it as loading while unsynced changes upload, instead of leaving Settings usable during the upload.
 - **A double tap on Delete account started two deletions.** The second one is now ignored while the first is running, and an interrupted deletion is no longer reported as "Account deletion failed: Job was cancelled". `PendingRequest`, which asks the screen for the Google account picker, also replaces an open request cleanly; `PendingRequestTest` and `AccountDeletionTest` cover both.
 - **A release could be signed with the public debug key** (#71). If any signing value was missing, release signing fell back to the debug keystore without an error, and `release.yml` expected a `KEYSTORE_FILE` path secret that can never exist on a fresh runner.
   - The release workflow now decodes the keystore from a `KEYSTORE_BASE64` secret and builds with `-PrequireReleaseSigning=true`, which fails when a signing value is missing.
@@ -26,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Google sign-in failed in release builds** with "Google Web Client ID is not configured in google-services.json". The app looked up `default_web_client_id` by name (`getIdentifier`), and the stricter resource shrinker that AGP 9 turns on by default removed it from release builds (debug builds were unaffected). Sign-in and the re-authentication before account deletion now use `R.string.default_web_client_id` directly. An architecture test forbids `getIdentifier()`, and CI checks that the release APK contains the client ID.
 
 ### Changed
+- **Navigation uses typed destinations and follows the session.** Screens are `@Serializable` types in two graphs, sign-in and setup on one side and the shop on the other. Only the sign-in state moves the user between them, with a fresh back stack, so Back never leads from the shop to a signed-out screen, and the next account starts with fresh screens. `SessionNavigationTest` covers sign-in, setup, the shop picker, Demo Mode and logout.
 - **One look for full-width dialogs.** The product form, the currency picker and the delete-account dialog now use the shared dialog components (`ShopFormDialog`, `ShopDialog`) instead of drawing their own, so they share the same width, corners, border and close button.
 - **ViewModels no longer hold a `Context` for Google sign-in.** The account picker runs in the UI (`GoogleSignInLauncher`) and the ViewModels receive its result. Account deletion still checks for a connection and for demo shops before it asks for the Google account.
 - **Google sign-in reads the email from `GoogleIdTokenCredential.email`** instead of the deprecated `id`, which removes the deprecation warning from every build. Behaviour is unchanged: it is only the fallback when Firebase returns no email.

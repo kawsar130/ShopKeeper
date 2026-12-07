@@ -16,7 +16,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.ui.unit.dp
-import com.shopkeeper.ui.navigation.Screen
+import com.shopkeeper.ui.navigation.Destination
 import kotlin.math.sign
 
 /**
@@ -48,12 +48,15 @@ object ShopMotion {
     /** How the app moves between two screens. */
     enum class Kind { Forward, Back, Fade }
 
-    /** Steps below the product list: Products 0, Categories and Settings 1, Staff 2. */
-    private fun depth(route: String?): Int? = when (route) {
-        Screen.Products.route -> 0
-        Screen.Categories.route, Screen.Settings.route -> 1
-        Screen.Staff.route -> 2
-        else -> null // sign-in and shop setup are a flow of their own, not a level
+    /**
+     * Steps below the product list: Products 0, Categories and Settings 1, Staff 2. Sign-in and shop
+     * setup are a flow of their own, not a level. A new screen gets its level here.
+     */
+    private fun depth(destination: Destination?): Int? = when (destination) {
+        Destination.Products -> 0
+        Destination.Categories, Destination.Settings -> 1
+        Destination.Staff -> 2
+        Destination.SignIn, Destination.ShopSetup, null -> null
     }
 
     /**
@@ -61,7 +64,7 @@ object ShopMotion {
      * sign-in and shop setup, logout, and switching sections on the tablet side rail (where
      * Products, Categories and Settings sit side by side rather than one inside another).
      */
-    fun kind(from: String?, to: String?, sideRailShown: Boolean): Kind {
+    fun kind(from: Destination?, to: Destination?, sideRailShown: Boolean): Kind {
         val fromDepth = depth(from) ?: return Kind.Fade
         val toDepth = depth(to) ?: return Kind.Fade
         if (sideRailShown && fromDepth <= 1 && toDepth <= 1) return Kind.Fade

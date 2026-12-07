@@ -6,7 +6,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.ui.navigation.AdaptiveNavigationShell
-import com.shopkeeper.ui.navigation.Screen
+import com.shopkeeper.ui.navigation.Destination
 import com.shopkeeper.ui.screens.CategoryScreen
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import org.junit.Rule
@@ -221,7 +221,7 @@ class ScreensScreenshotTest {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
                 AdaptiveNavigationShell(
-                    currentRoute = Screen.Categories.route,
+                    currentDestination = Destination.Categories,
                     syncStatus = SyncStatus.Success(),
                     onNavigateToProducts = {},
                     onNavigateToCategories = {},

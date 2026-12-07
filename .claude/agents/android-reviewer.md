@@ -17,7 +17,7 @@ You review changes to ShopKeeper, an offline-first Android inventory app (Kotlin
 
 Get the change with `git diff origin/main...HEAD` (plus `git status` for uncommitted work), unless you were given files or a commit range. For a range, read files as they were with `git show <sha>:<path>`, because the working tree may differ. Read changed files in full where the diff is not enough. Then check:
 
-1. **AGENTS.md rules 1–11.** For each finding, name the rule. Many have tests in `app/src/test/.../architecture/ArchitectureRulesTest.kt`; still flag a violation. Its `known = setOf(...)` lists may only shrink, so an added entry there is itself a finding: check that file's diff.
+1. **AGENTS.md rules 1–12.** For each finding, name the rule. Many have tests in `app/src/test/.../architecture/ArchitectureRulesTest.kt`; still flag a violation. Its `known = setOf(...)` lists may only shrink, so an added entry there is itself a finding: check that file's diff.
    - Where a component was replaced (a raw `Dialog`, `Card` or text field), check that its old helpers and parameters are gone too; detekt catches unused imports, but not unused private code that is still referenced.
 2. **Money.** `Long` minor units end to end; parsing and formatting only through `MinorUnits` or `ui/util/FormatUtils.kt`; no `toDouble()` on prices.
 3. **Text.** Every new string in `values/`, `values-bn/` and `values-es/`; no sentences built by concatenation; "Buying Price" and "Selling Price" wording.

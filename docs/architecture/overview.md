@@ -76,7 +76,11 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
   - `SettingsViewModel`: currency, manual sync, export, staff, account deletion.
 
   Each exposes several `StateFlow`s plus a one-time message flow of `UserMessage`. There is no single UiState per screen yet; see [Screen contract](#screen-contract) below.
-- **Navigation:** string routes in `ui/navigation/Screen.kt` (`auth`, `setup`, `products`, `categories`, `settings`, `staff`). The start destination is chosen from `AuthState`. On medium and wide screens (`screenWidthDp >= 600`), `AdaptiveNavigationShell` shows a navigation rail.
+- **Navigation:** typed destinations in `ui/navigation/Destinations.kt` (`Destination.SignIn`, `ShopSetup`, `Products`, `Categories`, `Settings`, `Staff`), in two nested graphs: `AuthGraph` (sign-in, shop setup) and `MainGraph` (the shop).
+  - Only the session state moves the user between them. `sessionTargetFor(AuthState)` picks the target, and `FollowSession` in `ui/navigation/SessionNavigation.kt` shows it with a fresh back stack and drops the sections' saved state. Screens never navigate between graphs; signing in, picking a shop and logging out only change the state. Logging out goes to sign-in at once (`AuthState.SigningOut`), which shows it as loading.
+  - `SessionNavHost` (`ui/navigation/SessionNavHost.kt`) holds the graphs, `FollowSession` and the screen transitions; `MainActivity` passes the screens in.
+  - Inside the shop, routes navigate with `navController.navigate(Destination.X)`, and the rail uses `openShopSection`. Code that needs the current screen uses `NavDestination.toDestination()`, never a route string (AGENTS.md rule 12).
+  - On medium and wide screens (`screenWidthDp >= 600`), `AdaptiveNavigationShell` shows a navigation rail for the shop's screens.
 - **Motion:** all screen transitions and expand/collapse animations come from `ShopMotion` (`ui/theme/Motion.kt`):
   - Each screen has a level in `ShopMotion.depth`: Products 0, Categories and Settings 1, Staff 2.
   - Going deeper slides forward, and coming back slides back. Everything else fades.

@@ -74,6 +74,9 @@ All live in `ui/screens/components/`.
 **11. One motion system.** Durations, easing and transitions come from `ShopMotion` (`ui/theme/Motion.kt`); no ad-hoc `tween(...)` and no default `fadeIn()`/`expandVertically()`. Collapsible content uses `AnimatedVisibility(enter = ShopMotion.expandIn(), exit = ShopMotion.collapseOut())`. Lazy list items use `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)`. A new screen gets its level in `ShopMotion.depth`.
 *Enforced by:* `lazy list items animate` (ArchitectureRulesTest), `ShopMotionTest` (screen transitions); ad-hoc `tween`/`fadeIn`: review only. Known violations: `CategoryPickerBottomSheet`, `CurrencySelector`, `ShopSetupScreen` [P2-11].
 
+**12. Navigation uses typed destinations, and only the session moves the user between graphs.** Screens are `@Serializable` objects in `Destination` (`ui/navigation/Destinations.kt`), listed in `Destination.all` and registered once in `SessionNavHost`. No code reads, builds or compares a route string; use `NavDestination.toDestination()`. Sign-in and shop setup (`AuthGraph`) and the shop (`MainGraph`) are switched only by the session state (`sessionTargetFor`, `FollowSession`); screens change that state and never navigate between the graphs. See [ADR-0007](docs/adr/0007-screen-contract.md) part 9.
+*Enforced by:* `navigation uses typed destinations, not route strings`, `every destination is listed and has a screen` (ArchitectureRulesTest); `SessionNavigationTest`.
+
 ## 4. Commands
 
 ```bash
