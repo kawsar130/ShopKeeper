@@ -7,7 +7,7 @@
 ## Checklist
 
 - [x] P2-01 Write ADR-0007: the screen contract (#100)
-- [x] P2-02 Type-safe navigation with one source of truth
+- [x] P2-02 Type-safe navigation with one source of truth (#101)
 - [ ] P2-03 One ViewModel per destination
 - [ ] P2-04 Route/Screen split for every screen
 - [ ] P2-05 Slim `MainActivity` to theme, splash and NavHost
