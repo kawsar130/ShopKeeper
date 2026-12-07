@@ -55,6 +55,7 @@ Every navigation destination `X` has these parts:
 In place now:
 - **Konsist (`ArchitectureRulesTest`):** `view models do not use Android Context`; `view model functions take no callbacks` (five known entries, emptied by P2-04); `view models expose no mutable flows`; `view models emit only string resources`; `ui never talks to FirestoreService`.
 - **Reflection tests (`ArchitectureInvariantsTest`):** `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`; `auth state error payload must be typed UiText`.
+- **Added by P2-02 (AGENTS.md rule 12):** Konsist `navigation uses typed destinations, not route strings` (no `route: String` property, no `.route` read, and no string literal passed to `navigate(…)`, `composable(…)`, `popUpTo(…)` or `navigation(…)` in `ui/`) and `every destination is listed and has a screen`; `SessionNavigationTest` for the graph choice, which runs the app's own `SessionNavHost`.
 - **detekt Compose rules (`config/detekt/detekt.yml`):**
   - `ViewModelForwarding` (3 baselined, removed by P2-03). An empty baseline does not prove every screen is done, because it misses ViewModels passed through provider lambdas; the P2-04 Konsist rule below covers those.
   - `UnstableCollections` (8 baselined, removed by P2-13).
@@ -62,7 +63,6 @@ In place now:
   - `ViewModelInjection`, `MutableParams` and `ComposableParamOrder`, with nothing baselined.
 
 Added by the Phase 2 task that makes them pass, each with a known list that only shrinks:
-- **P2-02:** no route strings in `ui/` (Konsist): no class with a `route: String` property, no `.route` read on a destination, and no string literal passed to `navigate(…)` or `composable(…)`.
 - **P2-03:** ViewModels are created only with `hiltViewModel()`; no `by viewModels()` except `SessionViewModel` (Konsist).
 - **P2-04:**
   - `XScreen` composables take no ViewModel, `Context` or `Flow` parameters, directly or through a provider lambda (Konsist);

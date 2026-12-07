@@ -37,7 +37,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,9 +61,7 @@ import com.shopkeeper.ui.viewmodel.AuthViewModel
 @Composable
 fun ShopSetupScreen(
     authViewModel: AuthViewModel,
-    onSetupCompleted: () -> Unit,
-    modifier: Modifier = Modifier,
-    onSignedOut: () -> Unit = {}
+    modifier: Modifier = Modifier
 ) {
     val state by authViewModel.authState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -73,14 +70,8 @@ fun ShopSetupScreen(
     var shopNameError by remember { mutableStateOf<String?>(null) }
     var selectedCurrency by remember { mutableStateOf("$") }
 
-    LaunchedEffect(state) {
-        if (state is AuthState.Authenticated) {
-            onSetupCompleted()
-        } else if (state is AuthState.Idle) {
-            onSignedOut()
-        }
-    }
-
+    // Creating or picking a shop, and signing out, change the session state; the NavHost follows
+    // it (ADR-0007 part 9).
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -196,10 +187,7 @@ fun ShopSetupScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
                         TextButton(
-                            onClick = {
-                                authViewModel.logout()
-                                onSignedOut()
-                            },
+                            onClick = { authViewModel.logout() },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
@@ -392,10 +380,7 @@ fun ShopSetupScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
                         TextButton(
-                            onClick = {
-                                authViewModel.logout()
-                                onSignedOut()
-                            },
+                            onClick = { authViewModel.logout() },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(

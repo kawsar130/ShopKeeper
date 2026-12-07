@@ -19,15 +19,11 @@
     <ID>CyclomaticComplexMethod:ProductRepository.kt$ProductRepository$suspend fun syncFromRemote(): Result&lt;Int&gt;</ID>
     <ID>CyclomaticComplexMethod:ProductViewModel.kt$ProductViewModel$fun saveProduct( id: String?, code: String, name: String, category: String, purchasePriceMinor: Long, salesPriceMinor: Long, quantity: Int, unit: String = "pcs", lowStockThreshold: Int = 0, onSuccess: () -&gt; Unit, onError: ((UiText) -&gt; Unit)? = null )</ID>
     <ID>CyclomaticComplexMethod:SettingsScreen.kt$@Composable fun SettingsScreen( viewModel: SettingsViewModel, onNavigateToStaff: () -&gt; Unit, onLogout: () -&gt; Unit, modifier: Modifier = Modifier, snackbarHostState: SnackbarHostState? = null, onAccountDeleted: () -&gt; Unit = {} )</ID>
-    <ID>LambdaParameterInRestartableEffect:AuthScreen.kt$onAuthenticated</ID>
-    <ID>LambdaParameterInRestartableEffect:AuthScreen.kt$onNeedsSetup</ID>
-    <ID>LambdaParameterInRestartableEffect:ShopSetupScreen.kt$onSetupCompleted</ID>
-    <ID>LambdaParameterInRestartableEffect:ShopSetupScreen.kt$onSignedOut</ID>
     <ID>LargeClass:CanonicalComponentsScreenshotTest.kt$CanonicalComponentsScreenshotTest</ID>
     <ID>LargeClass:ProductRepository.kt$ProductRepository</ID>
-    <ID>LongMethod:AdaptiveNavigationShell.kt$@Composable fun AdaptiveNavigationShell( currentRoute: String?, syncStatus: SyncStatus, onNavigateToProducts: () -&gt; Unit, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, onRefreshSync: () -&gt; Unit, modifier: Modifier = Modifier, isExpandedOrMedium: Boolean = LocalConfiguration.current.screenWidthDp &gt;= 600, content: @Composable () -&gt; Unit )</ID>
+    <ID>LongMethod:AdaptiveNavigationShell.kt$@Composable fun AdaptiveNavigationShell( currentDestination: Destination?, syncStatus: SyncStatus, onNavigateToProducts: () -&gt; Unit, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, onRefreshSync: () -&gt; Unit, modifier: Modifier = Modifier, isExpandedOrMedium: Boolean = LocalConfiguration.current.screenWidthDp &gt;= 600, content: @Composable () -&gt; Unit )</ID>
     <ID>LongMethod:AddEditProductDialog.kt$@Composable fun AddEditProductDialog( productToEdit: Product?, currencySymbol: String, availableCategories: List&lt;String&gt;, onDismiss: () -&gt; Unit, onSave: ( id: String?, code: String, name: String, category: String, purchasePriceMinor: Long, salesPriceMinor: Long, quantity: Int, unit: String, lowStockThreshold: Int, onError: (String) -&gt; Unit ) -&gt; Unit, modifier: Modifier = Modifier, totalProductsCount: Int = 0, categoryItemCounts: Map&lt;String, Int&gt; = emptyMap(), onScanBarcodeClick: (() -&gt; Unit)? = null, onCategoryCreated: ((String) -&gt; Unit)? = null )</ID>
-    <ID>LongMethod:AuthScreen.kt$@Composable fun AuthScreen( authViewModel: AuthViewModel, onNeedsSetup: () -&gt; Unit, onAuthenticated: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:AuthScreen.kt$@Composable fun AuthScreen( authViewModel: AuthViewModel, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:CategoryPickerBottomSheet.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun CategoryPickerBottomSheet( selectedCategory: String, availableCategories: List&lt;String&gt;, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, categoryItemCounts: Map&lt;String, Int&gt; = emptyMap(), onCategoryCreated: ((String) -&gt; Unit)? = null )</ID>
     <ID>LongMethod:CategoryScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun CategoryScreen( products: List&lt;Product&gt;, categories: List&lt;String&gt;, currencySymbol: String, onCategoryClick: (String) -&gt; Unit, onProductClick: (Product) -&gt; Unit, onAddCategory: (String) -&gt; Unit, onRenameCategory: (oldName: String, newName: String) -&gt; Unit, onDeleteCategory: (categoryToDelete: String, reassignTo: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:CurrencySelector.kt$@Composable fun CurrencyPickerDialog( currentCurrency: String, onDismiss: () -&gt; Unit, onSelectCurrency: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
@@ -42,10 +38,10 @@
     <ID>LongMethod:SettingsScreen.kt$@Composable fun SettingsScreen( viewModel: SettingsViewModel, onNavigateToStaff: () -&gt; Unit, onLogout: () -&gt; Unit, modifier: Modifier = Modifier, snackbarHostState: SnackbarHostState? = null, onAccountDeleted: () -&gt; Unit = {} )</ID>
     <ID>LongMethod:ShopDialog.kt$@Composable fun ShopConfirmationDialog( onDismissRequest: () -&gt; Unit, title: String, onConfirm: () -&gt; Unit, modifier: Modifier = Modifier, subtitle: String? = null, icon: ImageVector? = null, iconTint: Color = MaterialTheme.colorScheme.primary, iconContainerColor: Color = MaterialTheme.colorScheme.primaryContainer, confirmButtonText: String = stringResource(R.string.action_delete), confirmButtonColor: Color = MaterialTheme.colorScheme.error, confirmButtonContentColor: Color = MaterialTheme.colorScheme.onError, cancelButtonText: String = stringResource(R.string.action_cancel), isConfirmEnabled: Boolean = true, properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false), content: (@Composable ColumnScope.() -&gt; Unit)? = null )</ID>
     <ID>LongMethod:ShopEmptyState.kt$@Composable fun ShopEmptyState( icon: ImageVector, title: String, modifier: Modifier = Modifier, subtitle: String? = null, actionText: String? = null, actionIcon: ImageVector? = null, onActionClick: (() -&gt; Unit)? = null, secondaryActionText: String? = null, onSecondaryActionClick: (() -&gt; Unit)? = null )</ID>
-    <ID>LongMethod:ShopSetupScreen.kt$@Composable fun ShopSetupScreen( authViewModel: AuthViewModel, onSetupCompleted: () -&gt; Unit, modifier: Modifier = Modifier, onSignedOut: () -&gt; Unit = {} )</ID>
+    <ID>LongMethod:ShopSetupScreen.kt$@Composable fun ShopSetupScreen( authViewModel: AuthViewModel, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:SpecCodeInputRow.kt$@Composable fun SpecCodeInputRow( code: String, onCodeChange: (String) -&gt; Unit, modifier: Modifier = Modifier, autoGeneratedPlaceholder: String = "1001", errorMessage: String? = null, onScanBarcodeClick: () -&gt; Unit = {} )</ID>
     <ID>LongMethod:StaffManagementScreen.kt$@Composable fun StaffManagementScreen( viewModel: SettingsViewModel, modifier: Modifier = Modifier, snackbarHostState: SnackbarHostState? = null )</ID>
-    <ID>LongParameterList:AdaptiveNavigationShell.kt$( currentRoute: String?, syncStatus: SyncStatus, onNavigateToProducts: () -&gt; Unit, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, onRefreshSync: () -&gt; Unit, modifier: Modifier = Modifier, isExpandedOrMedium: Boolean = LocalConfiguration.current.screenWidthDp &gt;= 600, content: @Composable () -&gt; Unit )</ID>
+    <ID>LongParameterList:AdaptiveNavigationShell.kt$( currentDestination: Destination?, syncStatus: SyncStatus, onNavigateToProducts: () -&gt; Unit, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, onRefreshSync: () -&gt; Unit, modifier: Modifier = Modifier, isExpandedOrMedium: Boolean = LocalConfiguration.current.screenWidthDp &gt;= 600, content: @Composable () -&gt; Unit )</ID>
     <ID>LongParameterList:AddEditProductDialog.kt$( productToEdit: Product?, currencySymbol: String, availableCategories: List&lt;String&gt;, onDismiss: () -&gt; Unit, onSave: ( id: String?, code: String, name: String, category: String, purchasePriceMinor: Long, salesPriceMinor: Long, quantity: Int, unit: String, lowStockThreshold: Int, onError: (String) -&gt; Unit ) -&gt; Unit, modifier: Modifier = Modifier, totalProductsCount: Int = 0, categoryItemCounts: Map&lt;String, Int&gt; = emptyMap(), onScanBarcodeClick: (() -&gt; Unit)? = null, onCategoryCreated: ((String) -&gt; Unit)? = null )</ID>
     <ID>LongParameterList:CategoryScreen.kt$( products: List&lt;Product&gt;, categories: List&lt;String&gt;, currencySymbol: String, onCategoryClick: (String) -&gt; Unit, onProductClick: (Product) -&gt; Unit, onAddCategory: (String) -&gt; Unit, onRenameCategory: (oldName: String, newName: String) -&gt; Unit, onDeleteCategory: (categoryToDelete: String, reassignTo: String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongParameterList:ProductListScreen.kt$( totalCount: Int, filteredCount: Int, isFiltered: Boolean, syncStatus: SyncStatus, searchQuery: String, onSearchQueryChange: (String) -&gt; Unit, categories: List&lt;String&gt;, selectedCategory: String, onCategorySelected: (String) -&gt; Unit, onRefreshSync: () -&gt; Unit, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
@@ -207,7 +203,6 @@
     <ID>ModifierMissing:ShopSnackbar.kt$ShopSnackbarHost</ID>
     <ID>NestedBlockDepth:CsvExporter.kt$CsvExporter$fun generateCsvFile( cacheDir: File, shopName: String, currencySymbol: String, products: List&lt;Product&gt; ): Result&lt;File&gt;</ID>
     <ID>ParameterNaming:AddEditProductDialog.kt$onCategoryCreated</ID>
-    <ID>ParameterNaming:AuthScreen.kt$onAuthenticated</ID>
     <ID>ParameterNaming:CategoryChips.kt$onCategorySelected</ID>
     <ID>ParameterNaming:CategoryPickerBottomSheet.kt$onCategoryCreated</ID>
     <ID>ParameterNaming:CategoryPickerBottomSheet.kt$onCategorySelected</ID>
@@ -215,7 +210,6 @@
     <ID>ParameterNaming:ProductListScreen.kt$onCategorySelected</ID>
     <ID>ParameterNaming:QuantityUnitRow.kt$onUnitSelected</ID>
     <ID>ParameterNaming:SettingsScreen.kt$onAccountDeleted</ID>
-    <ID>ParameterNaming:ShopSetupScreen.kt$onSetupCompleted</ID>
     <ID>PreviewPublic:AddEditProductDialog.kt$AddProductDialogNewFlowPreview</ID>
     <ID>PreviewPublic:AddEditProductDialog.kt$EditProductDialogLossWarningPreview</ID>
     <ID>PreviewPublic:CategoryPickerBottomSheet.kt$CategoryPickerRowPreview</ID>
@@ -236,7 +230,7 @@
     <ID>PreviewPublic:SpecCodeInputRow.kt$SpecCodeInputRowExpandedPreview</ID>
     <ID>ReturnCount:FormatUtils.kt$fun parseToMinorUnits(input: String, decimalSeparator: Char = '.'): Long?</ID>
     <ID>ReturnCount:FormatUtils.kt$private fun toPlainDecimal(body: String, decimalSeparator: Char): String?</ID>
-    <ID>ReturnCount:Motion.kt$ShopMotion$fun kind(from: String?, to: String?, sideRailShown: Boolean): Kind</ID>
+    <ID>ReturnCount:Motion.kt$ShopMotion$fun kind(from: Destination?, to: Destination?, sideRailShown: Boolean): Kind</ID>
     <ID>ReturnCount:NetworkMonitor.kt$NetworkMonitor$private fun checkIsOnline(): Boolean</ID>
     <ID>ReturnCount:ProductViewModel.kt$ProductViewModel$fun saveProduct( id: String?, code: String, name: String, category: String, purchasePriceMinor: Long, salesPriceMinor: Long, quantity: Int, unit: String = "pcs", lowStockThreshold: Int = 0, onSuccess: () -&gt; Unit, onError: ((UiText) -&gt; Unit)? = null )</ID>
     <ID>ReturnCount:SettingsViewModel.kt$SettingsViewModel$fun addStaff(email: String)</ID>
@@ -266,8 +260,8 @@
     <ID>UnstableCollections:CategoryScreen.kt$List&lt;Product&gt;</ID>
     <ID>UnstableCollections:CategoryScreen.kt$List&lt;String&gt;</ID>
     <ID>UnstableCollections:ProductListScreen.kt$List&lt;String&gt;</ID>
-    <ID>ViewModelForwarding:MainActivity.kt$AuthScreen( authViewModel = authViewModel, onNeedsSetup = { navController.navigate(Screen.Setup.route) { popUpTo(Screen.Auth.route) { inclusive = true } } }, onAuthenticated = { navController.navigate(Screen.Products.route) { popUpTo(Screen.Auth.route) { inclusive = true } } } )</ID>
-    <ID>ViewModelForwarding:MainActivity.kt$ProductListScreen( viewModel = productViewModel, onNavigateToCategories = { navController.navigate(Screen.Categories.route) }, onNavigateToSettings = { navController.navigate(Screen.Settings.route) } )</ID>
-    <ID>ViewModelForwarding:MainActivity.kt$ShopSetupScreen( authViewModel = authViewModel, onSetupCompleted = { navController.navigate(Screen.Products.route) { popUpTo(Screen.Setup.route) { inclusive = true } } }, onSignedOut = { navController.navigate(Screen.Auth.route) { popUpTo(0) { inclusive = true } } } )</ID>
+    <ID>ViewModelForwarding:MainActivity.kt$AuthScreen(authViewModel = authViewModel)</ID>
+    <ID>ViewModelForwarding:MainActivity.kt$ProductListScreen( viewModel = productViewModel, onNavigateToCategories = { navController.navigate(Destination.Categories) }, onNavigateToSettings = { navController.navigate(Destination.Settings) } )</ID>
+    <ID>ViewModelForwarding:MainActivity.kt$ShopSetupScreen(authViewModel = authViewModel)</ID>
   </CurrentIssues>
 </SmellBaseline>

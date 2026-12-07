@@ -7,7 +7,7 @@
 ## Checklist
 
 - [x] P2-01 Write ADR-0007: the screen contract (#100)
-- [ ] P2-02 Type-safe navigation with one source of truth
+- [x] P2-02 Type-safe navigation with one source of truth
 - [ ] P2-03 One ViewModel per destination
 - [ ] P2-04 Route/Screen split for every screen
 - [ ] P2-05 Slim `MainActivity` to theme, splash and NavHost
@@ -72,7 +72,7 @@ Name the Konsist and detekt rules that enforce each part.
 ## P2-02 Type-safe navigation with one source of truth
 
 **Fixes:** U-05
-**Files:** `ui/navigation/*`, `MainActivity.kt`, `gradle/libs.versions.toml` (kotlinx-serialization plugin and json)
+**Files:** `ui/navigation/*`, `MainActivity.kt`, `gradle/libs.versions.toml` (kotlinx-serialization plugin)
 
 **Change**
 - Replace `sealed class Screen(val route: String)` with `@Serializable` destination objects or classes.
@@ -82,8 +82,37 @@ Name the Konsist and detekt rules that enforce each part.
 - Add the Konsist rule ADR-0007 assigns here: no route strings in `ui/` (no `route: String` property, no `.route` read on a destination, no string literal passed to `navigate(…)` or `composable(…)`). Use `hasRoute<T>()` where the shell or `ShopMotion` needs the current destination.
 
 **Done when**
-- [ ] `grep -rnE '"products"|"settings"|[Rr]oute ==|\.route\b' app/src/main/java` returns nothing, and the Konsist rule has no known entries.
-- [ ] Signing in, signing out, Demo Mode and the shop picker all still land on the right screen. Cover this with a navigation test using `TestNavHostController`.
+- [x] `grep -rnE '"products"|"settings"|[Rr]oute ==|\.route\b' app/src/main/java/com/shopkeeper/ui` returns nothing, and the Konsist rule has no known entries. (Limited to `ui/`: the Room table and the Firestore collection are also named `"products"`.)
+- [x] Signing in, signing out, Demo Mode and the shop picker all still land on the right screen. Cover this with a navigation test using `TestNavHostController`.
+
+**Result (2026-12-07)**
+- **Destinations** (`ui/navigation/Destinations.kt`): `sealed interface Destination` with one `@Serializable data object` per screen (`SignIn`, `ShopSetup`, `Products`, `Categories`, `Settings`, `Staff`), the graphs `AuthGraph` and `MainGraph`, `SessionTarget`, and `NavDestination?.toDestination()` for code that needs to know where the user is. `Screen.kt` is gone.
+- **One decision** (`ui/navigation/SessionNavigation.kt`, `SessionNavHost.kt`):
+  - `sessionTargetFor(authState)` maps the session to sign-in, shop setup or the shop. Checking, loading and error states return null, so they never move the user.
+  - `FollowSession` is the one place that acts on it, through `NavController.showSession`. That clears the back stack, so Back never crosses between the signed-out screens and the shop, and drops the sections' saved state, so the next account starts fresh.
+  - `SessionNavHost` holds the graphs, `FollowSession` and the screen transitions. `MainActivity` passes its screens in, and `SessionNavigationTest` runs the same NavHost with empty screens.
+  - The rail's section switching moved to `NavController.openShopSection`, with the same behaviour as before.
+  - The Auth and Setup screens lost their `LaunchedEffect` navigation and their navigation callbacks. Logout and account deletion only call `logout()`.
+  - `SessionViewModel` does not exist yet (P2-03), so the session state is still `AuthViewModel.authState`. P2-03 changes only where `SessionNavHost` reads it from.
+- **Logout:** a new `AuthState.SigningOut` sends the user to sign-in at once, which shows it as loading while `prepareForLogout` uploads pending changes (up to 10 s online). Settings can no longer be used during that time, and a second tap on Log out does nothing.
+- **Fixed on the way:** on `main`, a `Loading` or `Error` state during shop setup rebuilt the graph and briefly showed sign-in, so a failed shop creation showed its error on the sign-in screen. Creating, picking and failing to create a shop now all stay on setup.
+- **Shell and motion:** `AdaptiveNavigationShell` takes `currentDestination: Destination?`, and `ShopMotion.kind` takes destination types. The `when` in `ShopMotion.depth` is exhaustive, so a new screen does not compile until it has a level.
+- **Konsist (AGENTS.md rule 12):**
+  - `navigation uses typed destinations, not route strings`: no `.route` read, no `route: String`, and no string passed to `navigate`, `composable`, `popUpTo` or `navigation` in `ui/`, named arguments included. It flags all four files that used routes on `main`.
+  - `every destination is listed and has a screen`: each `Destination` is in `Destination.all` and registered exactly once.
+- **Tests:** `SessionNavigationTest` (16, Robolectric with `TestNavHostController`) runs the real `SessionNavHost` and covers:
+  - sign-in to an existing shop, a new account through setup, the shop picker and Demo Mode;
+  - logout from Settings and sign-out from setup;
+  - a failed sign-in, and cold starts signed in and on setup;
+  - sections keeping their state within a session but not across accounts, and Staff counting as Settings;
+  - `showSession` leaving the current screen alone when the target is already showing, as after a rotation.
+
+  Removing `clearSavedScreens()` or the "already showing" guard makes the matching tests fail. `ShopMotionTest` uses destination types.
+- **detekt baseline:** 267 → 261. Six entries went with the removed navigation callbacks; eight were renamed because signatures changed (the same findings). Nothing new.
+- **Release build:** R8 keeps each destination's `INSTANCE` and `serializer()` by name (checked in `mapping.txt`), which is what navigation looks up.
+- **Not checked here (owner checks):**
+  - sign-in, sign-out, Demo Mode and the shop picker on a device;
+  - re-recording the Baseline Profile (`./gradlew :app:generateBaselineProfile`, API 33+ device). The startup path changed: the profile still lists `Screen` and the old shell signature.
 
 ---
 

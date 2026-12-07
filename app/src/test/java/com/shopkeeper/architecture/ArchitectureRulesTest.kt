@@ -200,6 +200,45 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `navigation uses typed destinations, not route strings`() {
+        val patterns = mapOf(
+            "reads .route" to Regex("""\.route\b"""),
+            "declares a route: String" to Regex("""\broute\s*:\s*String\b"""),
+            // Also with a named argument: navigate(route = "x").
+            "passes a string route" to Regex("""\b(navigate|composable|popUpTo|navigation)\(\s*(\w+\s*=\s*)?"""")
+        )
+        assertOnlyKnown(
+            rule = "Routes are @Serializable destination types (ui/navigation/Destinations.kt); " +
+                "no code in ui/ builds, reads or compares a route string (ADR-0007 part 9)",
+            violations = uiFiles.flatMap { file ->
+                patterns.filterValues { it.containsMatchIn(file.text) }.keys.map { "${file.nameWithExtension} $it" }
+            },
+            known = emptySet()
+        )
+    }
+
+    @Test
+    fun `every destination is listed and has a screen`() {
+        val destinations = files.single { it.nameWithExtension == "Destinations.kt" }.text
+        val declared = Regex("""data object (\w+) : Destination\b""").findAll(destinations)
+            .map { it.groupValues[1] }.toSet()
+        val listed = Regex("""val all: List<Destination> = listOf\(([^)]*)\)""").find(destinations)
+            ?.groupValues?.get(1)?.split(",")?.map { it.trim() }?.toSet().orEmpty()
+        val registered = uiFiles.flatMap { file ->
+            Regex("""composable<Destination\.(\w+)>""").findAll(file.text).map { it.groupValues[1] }.toList()
+        }
+        val notListed = declared.filterNot { it in listed }.map { "$it is not in Destination.all" }
+        val notRegisteredOnce = declared.filter { name -> registered.count { it == name } != 1 }
+            .map { name -> "$name has ${registered.count { it == name }} screens" }
+        assertOnlyKnown(
+            rule = "Every Destination is in Destination.all, so toDestination() finds it, and the app " +
+                "registers exactly one screen for it (ADR-0007 part 9)",
+            violations = notListed + notRegisteredOnce,
+            known = emptySet()
+        )
+    }
+
+    @Test
     fun `money is never floating point`() {
         val moneyName = Regex("(price|minor|amount|cost|profit)", RegexOption.IGNORE_CASE)
         val floating = setOf("Double", "Float", "Double?", "Float?")

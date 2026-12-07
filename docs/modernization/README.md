@@ -28,7 +28,7 @@ Update this table in the same PR that ticks the boxes.
 |---|---|---|---|---|
 | 0 Truth and hygiene | 15 | 15 | Done | |
 | 1 Guardrails | 11 | 11 | Done | Owner checks still open: P1-05 sign-in and deletion on a device, P1-08 no prompt in a new session |
-| 2 UI contract | 18 | 1 | In progress | one item of P2-17 (unused imports) was done early, in #90 |
+| 2 UI contract | 18 | 2 | In progress | one item of P2-17 (unused imports) was done early, in #90 |
 | 3 Data layer | 12 | 0 | Not started | needs Phase 2; P3-10 and P3-11 are optional |
 | 4 Modularization | 11 | 0 | Not started | needs Phase 3 |
 | 5 Feature readiness | 5 | 0 | Not started | P5-01 and P5-02 can start any time |

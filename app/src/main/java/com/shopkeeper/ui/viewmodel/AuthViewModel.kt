@@ -25,10 +25,19 @@ sealed class AuthState {
     object CheckingLogin : AuthState()
     object Idle : AuthState()
     object Loading : AuthState()
+
+    /**
+     * Logging out: the user is already back on sign-in (it shows this as loading) while pending
+     * changes upload, which can take a few seconds.
+     */
+    object SigningOut : AuthState()
     data class NeedsShopSetup(val email: String, val displayName: String) : AuthState()
     data class SelectExistingShop(val email: String, val availableShops: List<ShopInfo>) : AuthState()
     data class Authenticated(val email: String, val shopName: String, val shopId: String) : AuthState()
     data class Error(val message: UiText) : AuthState()
+
+    /** Work is in progress: sign-in, shop setup or logout. Buttons that start new work are disabled. */
+    val isBusy: Boolean get() = this is Loading || this is SigningOut
 }
 
 @HiltViewModel
@@ -245,8 +254,10 @@ class AuthViewModel @Inject constructor(
      * upload the next time anyone signs in to it.
      */
     fun logout() {
+        // A second tap while the first logout is still uploading changes does nothing.
+        if (_authState.value is AuthState.SigningOut) return
+        _authState.value = AuthState.SigningOut
         viewModelScope.launch {
-            _authState.value = AuthState.Loading
             try {
                 val kept = productRepository.prepareForLogout()
                 if (kept > 0) Log.i(TAG, "Logout kept $kept unsynced change(s) on this device")

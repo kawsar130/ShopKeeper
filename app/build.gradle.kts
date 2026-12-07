@@ -5,6 +5,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
@@ -244,6 +245,8 @@ dependencies {
 
     // Navigation
     implementation(libs.androidx.navigation.compose)
+    // @Serializable destinations (ui/navigation/Destinations.kt)
+    implementation(libs.kotlinx.serialization.core)
 
     // Room Database (Offline Cache)
     implementation(libs.androidx.room.runtime)
@@ -302,6 +305,8 @@ dependencies {
     // Architecture rules (ArchitectureRulesTest) read the Kotlin sources
     testImplementation(libs.konsist)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    // TestNavHostController for the navigation test
+    testImplementation(libs.androidx.navigation.testing)
 }
 
 tasks.matching { it.name.startsWith("uploadCrashlyticsMappingFile") }.configureEach {

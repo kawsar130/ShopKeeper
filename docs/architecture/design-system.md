@@ -59,7 +59,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | `SHORT_MILLIS` (90), `MEDIUM_MILLIS` (300), `FADE_IN_MILLIS` | The only durations. |
 | `Emphasized` | Material 3 emphasized easing. |
 | `SlideDistance` | 30dp, how far a screen slides. |
-| `depth(route)` | Each screen's level: Products 0, Categories and Settings 1, Staff 2. Sign-in and setup have no level. |
+| `depth(destination)` | Each screen's level, by `Destination` type: Products 0, Categories and Settings 1, Staff 2. Sign-in and setup have no level. The `when` is exhaustive, so a new screen needs a level to compile. |
 | `kind(from, to, sideRailShown)` | `Forward`, `Back` or `Fade` for a navigation step. |
 | `screenEnter` / `screenExit` | Screen transitions, set once on the `NavHost`. |
 | `expandIn()` / `collapseOut()` | Collapsible sections and error banners, with `AnimatedVisibility`. |

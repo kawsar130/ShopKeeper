@@ -6,7 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -38,14 +36,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.shopkeeper.R
 import com.shopkeeper.ui.navigation.AdaptiveNavigationShell
-import com.shopkeeper.ui.navigation.Screen
+import com.shopkeeper.ui.navigation.Destination
+import com.shopkeeper.ui.navigation.SessionNavHost
+import com.shopkeeper.ui.navigation.openShopSection
+import com.shopkeeper.ui.navigation.toDestination
 import com.shopkeeper.ui.screens.AuthScreen
 import com.shopkeeper.ui.screens.CategoryScreen
 import com.shopkeeper.ui.screens.ProductListScreen
@@ -54,9 +53,6 @@ import com.shopkeeper.ui.screens.ShopSetupScreen
 import com.shopkeeper.ui.screens.StaffManagementScreen
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.theme.ShopKeeperTheme
-import com.shopkeeper.ui.theme.ShopMotion
-import com.shopkeeper.ui.theme.ShopMotion.screenEnter
-import com.shopkeeper.ui.theme.ShopMotion.screenExit
 import com.shopkeeper.ui.viewmodel.AuthState
 import com.shopkeeper.ui.viewmodel.AuthViewModel
 import com.shopkeeper.ui.viewmodel.ProductViewModel
@@ -111,7 +107,7 @@ fun MainAppNavHost(
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
+    val currentDestination = navBackStackEntry?.destination.toDestination()
     val authState by authViewModel.authState.collectAsStateWithLifecycle()
     // Only whether the first list is ready: reading the full list state here would recompose the
     // whole app shell (and rebuild the nav graph) on every keystroke and database change.
@@ -128,269 +124,198 @@ fun MainAppNavHost(
         // The system splash (see MainActivity.onCreate) covers the screen until this changes.
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
     } else {
-        val startDestination = when (authState) {
-            is AuthState.Authenticated -> Screen.Products.route
-            is AuthState.NeedsShopSetup, is AuthState.SelectExistingShop -> Screen.Setup.route
-            else -> Screen.Auth.route
-        }
-
         AdaptiveNavigationShell(
-            currentRoute = currentRoute,
+            currentDestination = currentDestination,
             syncStatus = syncStatus,
-            onNavigateToProducts = {
-                if (currentRoute != Screen.Products.route) {
-                    navController.navigate(Screen.Products.route) {
-                        popUpTo(Screen.Products.route) { inclusive = false }
-                        launchSingleTop = true
-                    }
-                }
-            },
-            onNavigateToCategories = {
-                if (currentRoute != Screen.Categories.route) {
-                    navController.navigate(Screen.Categories.route) {
-                        popUpTo(Screen.Products.route) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-            },
-            onNavigateToSettings = {
-                if (currentRoute != Screen.Settings.route && currentRoute != Screen.Staff.route) {
-                    navController.navigate(Screen.Settings.route) {
-                        popUpTo(Screen.Products.route) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-            },
+            onNavigateToProducts = { navController.openShopSection(Destination.Products) },
+            onNavigateToCategories = { navController.openShopSection(Destination.Categories) },
+            onNavigateToSettings = { navController.openShopSection(Destination.Settings) },
             onRefreshSync = { productViewModel.refresh() },
             isExpandedOrMedium = isExpandedOrMedium
         ) {
-            // One set of screen transitions for taps, the back arrow and the back gesture (which
-            // plays the same slide under the finger), so every way back looks the same.
-            val slidePx = with(LocalDensity.current) { ShopMotion.SlideDistance.roundToPx() }
-            fun AnimatedContentTransitionScope<NavBackStackEntry>.motion() = ShopMotion.kind(
-                from = initialState.destination.route,
-                to = targetState.destination.route,
-                sideRailShown = isExpandedOrMedium
-            )
-            NavHost(
+            // The session state alone moves the user between sign-in, shop setup and the shop
+            // (ADR-0007 part 9); screens only change that state.
+            SessionNavHost(
                 navController = navController,
-                startDestination = startDestination,
+                authState = authState,
+                sideRailShown = isExpandedOrMedium,
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
-                enterTransition = { screenEnter(motion(), slidePx) },
-                exitTransition = { screenExit(motion(), slidePx) },
-                popEnterTransition = { screenEnter(motion(), slidePx) },
-                popExitTransition = { screenExit(motion(), slidePx) },
-                predictivePopEnterTransition = { _ -> screenEnter(motion(), slidePx, gesture = true) },
-                predictivePopExitTransition = { _ -> screenExit(motion(), slidePx, gesture = true) }
-            ) {
-                // 1. Google Sign-In Screen
-                composable(Screen.Auth.route) {
-                    AuthScreen(
-                        authViewModel = authViewModel,
-                        onNeedsSetup = {
-                            navController.navigate(Screen.Setup.route) {
-                                popUpTo(Screen.Auth.route) { inclusive = true }
-                            }
-                        },
-                        onAuthenticated = {
-                            navController.navigate(Screen.Products.route) {
-                                popUpTo(Screen.Auth.route) { inclusive = true }
-                            }
-                        }
-                    )
-                }
+                signedOutScreens = {
+                    // Google sign-in and Demo Mode
+                    composable<Destination.SignIn> {
+                        AuthScreen(authViewModel = authViewModel)
+                    }
 
-                // 2. Automated Shop Setup Screen
-                composable(Screen.Setup.route) {
-                    ShopSetupScreen(
-                        authViewModel = authViewModel,
-                        onSetupCompleted = {
-                            navController.navigate(Screen.Products.route) {
-                                popUpTo(Screen.Setup.route) { inclusive = true }
-                            }
-                        },
-                        onSignedOut = {
-                            navController.navigate(Screen.Auth.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
-                        }
-                    )
-                }
-
-                // 3. Main Product List & Instant Price Checker Screen
-                composable(Screen.Products.route) {
-                    ProductListScreen(
-                        viewModel = productViewModel,
-                        onNavigateToCategories = { navController.navigate(Screen.Categories.route) },
-                        onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
-                    )
-                }
-
-                // 4. Category Grouping Screen
-                composable(Screen.Categories.route) {
-                    val products by productViewModel.unfilteredProducts.collectAsStateWithLifecycle()
-                    val categories by productViewModel.categories.collectAsStateWithLifecycle()
-                    val currency by productViewModel.currencySymbol.collectAsStateWithLifecycle()
-
-                    Scaffold(
-                        topBar = {
-                            Column {
-                                TopAppBar(
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.categories_title),
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 18.sp
-                                        )
-                                    },
-                                    navigationIcon = {
-                                        if (!isExpandedOrMedium) {
-                                            IconButton(onClick = { navController.popBackStack() }) {
-                                                Icon(
-                                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                                    contentDescription = stringResource(R.string.action_back)
-                                                )
-                                            }
-                                        }
-                                    },
-                                    colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                        navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                            }
-                        }
-                    ) { padding ->
-                        CategoryScreen(
-                            products = products,
-                            categories = categories,
-                            currencySymbol = currency,
-                            onCategoryClick = { selectedCat ->
-                                productViewModel.onCategorySelected(selectedCat)
-                                navController.popBackStack()
-                            },
-                            onProductClick = { product ->
-                                productViewModel.onCategorySelected(product.category)
-                                productViewModel.onSearchQueryChanged(product.code)
-                                navController.popBackStack()
-                            },
-                            onAddCategory = { newCat ->
-                                productViewModel.addCategory(newCat)
-                            },
-                            onRenameCategory = { oldName, newName ->
-                                productViewModel.renameCategory(oldName, newName)
-                            },
-                            onDeleteCategory = { categoryToDelete, reassignTo ->
-                                productViewModel.deleteCategory(categoryToDelete, reassignTo)
-                            },
-                            modifier = Modifier.padding(padding)
+                    // Create a shop, or pick one of this account's shops
+                    composable<Destination.ShopSetup> {
+                        ShopSetupScreen(authViewModel = authViewModel)
+                    }
+                },
+                shopScreens = {
+                    // Product list and price checker
+                    composable<Destination.Products> {
+                        ProductListScreen(
+                            viewModel = productViewModel,
+                            onNavigateToCategories = { navController.navigate(Destination.Categories) },
+                            onNavigateToSettings = { navController.navigate(Destination.Settings) }
                         )
                     }
-                }
 
-                // 5. Settings Screen
-                composable(Screen.Settings.route) {
-                    val settingsSnackbarHostState = remember { SnackbarHostState() }
-                    Scaffold(
-                        snackbarHost = { ShopSnackbarHost(settingsSnackbarHostState) },
-                        topBar = {
-                            Column {
-                                TopAppBar(
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.settings_title),
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 18.sp
-                                        )
-                                    },
-                                    navigationIcon = {
-                                        if (!isExpandedOrMedium) {
-                                            IconButton(onClick = { navController.popBackStack() }) {
-                                                Icon(
-                                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                                    contentDescription = stringResource(R.string.action_back)
-                                                )
-                                            }
-                                        }
-                                    },
-                                    colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                        navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                            }
-                        }
-                    ) { padding ->
-                        SettingsScreen(
-                            viewModel = settingsViewModel(),
-                            snackbarHostState = settingsSnackbarHostState,
-                            onNavigateToStaff = { navController.navigate(Screen.Staff.route) },
-                            onLogout = {
-                                authViewModel.logout()
-                                navController.navigate(Screen.Auth.route) {
-                                    popUpTo(0) { inclusive = true }
-                                }
-                            },
-                            onAccountDeleted = {
-                                authViewModel.logout()
-                                navController.navigate(Screen.Auth.route) {
-                                    popUpTo(0) { inclusive = true }
-                                }
-                            },
-                            modifier = Modifier.padding(padding)
-                        )
-                    }
-                }
+                    // Categories
+                    composable<Destination.Categories> {
+                        val products by productViewModel.unfilteredProducts.collectAsStateWithLifecycle()
+                        val categories by productViewModel.categories.collectAsStateWithLifecycle()
+                        val currency by productViewModel.currencySymbol.collectAsStateWithLifecycle()
 
-                // 6. Multi-User Staff Management Screen
-                composable(Screen.Staff.route) {
-                    val staffSnackbarHostState = remember { SnackbarHostState() }
-                    Scaffold(
-                        snackbarHost = { ShopSnackbarHost(staffSnackbarHostState) },
-                        topBar = {
-                            Column {
-                                TopAppBar(
-                                    title = {
-                                        Text(
-                                            text = stringResource(R.string.staff_title),
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 18.sp
-                                        )
-                                    },
-                                    navigationIcon = {
-                                        IconButton(onClick = { navController.popBackStack() }) {
-                                            Icon(
-                                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                                contentDescription = stringResource(R.string.action_back)
+                        Scaffold(
+                            topBar = {
+                                Column {
+                                    TopAppBar(
+                                        title = {
+                                            Text(
+                                                text = stringResource(R.string.categories_title),
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 18.sp
                                             )
-                                        }
-                                    },
-                                    colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                        navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        navigationIcon = {
+                                            if (!isExpandedOrMedium) {
+                                                IconButton(onClick = { navController.popBackStack() }) {
+                                                    Icon(
+                                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                                        contentDescription = stringResource(R.string.action_back)
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        colors = TopAppBarDefaults.topAppBarColors(
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     )
-                                )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                                }
                             }
+                        ) { padding ->
+                            CategoryScreen(
+                                products = products,
+                                categories = categories,
+                                currencySymbol = currency,
+                                onCategoryClick = { selectedCat ->
+                                    productViewModel.onCategorySelected(selectedCat)
+                                    navController.popBackStack()
+                                },
+                                onProductClick = { product ->
+                                    productViewModel.onCategorySelected(product.category)
+                                    productViewModel.onSearchQueryChanged(product.code)
+                                    navController.popBackStack()
+                                },
+                                onAddCategory = { newCat ->
+                                    productViewModel.addCategory(newCat)
+                                },
+                                onRenameCategory = { oldName, newName ->
+                                    productViewModel.renameCategory(oldName, newName)
+                                },
+                                onDeleteCategory = { categoryToDelete, reassignTo ->
+                                    productViewModel.deleteCategory(categoryToDelete, reassignTo)
+                                },
+                                modifier = Modifier.padding(padding)
+                            )
                         }
-                    ) { padding ->
-                        StaffManagementScreen(
-                            viewModel = settingsViewModel(),
-                            snackbarHostState = staffSnackbarHostState,
-                            modifier = Modifier.padding(padding)
-                        )
+                    }
+
+                    // Settings
+                    composable<Destination.Settings> {
+                        val settingsSnackbarHostState = remember { SnackbarHostState() }
+                        Scaffold(
+                            snackbarHost = { ShopSnackbarHost(settingsSnackbarHostState) },
+                            topBar = {
+                                Column {
+                                    TopAppBar(
+                                        title = {
+                                            Text(
+                                                text = stringResource(R.string.settings_title),
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 18.sp
+                                            )
+                                        },
+                                        navigationIcon = {
+                                            if (!isExpandedOrMedium) {
+                                                IconButton(onClick = { navController.popBackStack() }) {
+                                                    Icon(
+                                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                                        contentDescription = stringResource(R.string.action_back)
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        colors = TopAppBarDefaults.topAppBarColors(
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                                }
+                            }
+                        ) { padding ->
+                            SettingsScreen(
+                                viewModel = settingsViewModel(),
+                                snackbarHostState = settingsSnackbarHostState,
+                                onNavigateToStaff = { navController.navigate(Destination.Staff) },
+                                // Logging out returns the session to sign-in; the NavHost follows it.
+                                onLogout = { authViewModel.logout() },
+                                onAccountDeleted = { authViewModel.logout() },
+                                modifier = Modifier.padding(padding)
+                            )
+                        }
+                    }
+
+                    // Staff
+                    composable<Destination.Staff> {
+                        val staffSnackbarHostState = remember { SnackbarHostState() }
+                        Scaffold(
+                            snackbarHost = { ShopSnackbarHost(staffSnackbarHostState) },
+                            topBar = {
+                                Column {
+                                    TopAppBar(
+                                        title = {
+                                            Text(
+                                                text = stringResource(R.string.staff_title),
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 18.sp
+                                            )
+                                        },
+                                        navigationIcon = {
+                                            IconButton(onClick = { navController.popBackStack() }) {
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                                    contentDescription = stringResource(R.string.action_back)
+                                                )
+                                            }
+                                        },
+                                        colors = TopAppBarDefaults.topAppBarColors(
+                                            containerColor = MaterialTheme.colorScheme.surface,
+                                            titleContentColor = MaterialTheme.colorScheme.onSurface,
+                                            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    )
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                                }
+                            }
+                        ) { padding ->
+                            StaffManagementScreen(
+                                viewModel = settingsViewModel(),
+                                snackbarHostState = staffSnackbarHostState,
+                                modifier = Modifier.padding(padding)
+                            )
+                        }
                     }
                 }
-            }
+            )
         }
     }
 }
