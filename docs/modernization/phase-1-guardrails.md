@@ -15,7 +15,7 @@
 - [x] P1-07 Wire every check into `qualityGate` and the hook (#85)
 - [x] P1-08 Add `.claude/settings.json` (permissions and format hook) (#86)
 - [x] P1-09 Add project agents in `.claude/agents/` (#87)
-- [ ] P1-10 Add project skills in `.claude/skills/`
+- [x] P1-10 Add project skills in `.claude/skills/`
 - [ ] P1-11 Add Gradle dependencies to Dependabot
 
 Order:
@@ -405,7 +405,31 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 `add-screen` comes in P2-16.
 
 **Done when**
-- [ ] Each skill links to its playbook and contains no steps of its own that differ from it.
+- [x] Each skill links to its playbook and contains no steps of its own that differ from it.
+
+**Result (2026-12-07)**
+- **Four skills** in `.claude/skills/<name>/SKILL.md`, 15–16 lines each: `add-product-field`, `room-migration`, `record-screenshots` and `release`.
+  - Each says when to use it, then sends Claude Code through its playbook step by step.
+  - The only additions are workflow and safety around the playbook, not different steps:
+    - copy the ticked checklist into the PR;
+    - run the `migration-reviewer` agent before the PR (both data skills);
+    - list changed goldens and restore any the recording rewrote by accident (screenshots);
+    - confirm the version with the user before merging and tagging (release).
+  - Each also says to fix the playbook, not work around it, when it disagrees with the code.
+- **New playbook** `docs/playbooks/make-a-release.md`. There was no release playbook from P0-15, so the `release` skill had nothing to follow.
+  - It orders the steps that `docs/architecture/release.md` describes: check the signing secrets, choose the version, the release PR, the tag, the run, and the signature check. It links back to that page for the details instead of copying them.
+  - **From the `android-reviewer`'s review:**
+    - the version is counted from the last `v*` tag, not `defaultConfig` (which says 1.1.0 while only v1.0.0 was released);
+    - the tag goes on the release PR's merge commit by SHA, here and in `release.md`;
+    - the signature check runs on the downloaded release APK, not a local build;
+    - a wrong signing secret is fixed and re-run, not released again as a new version.
+  - `release.md` links to it.
+- **`release` is not run automatically** (`disable-model-invocation: true`): it pushes a tag that publishes a GitHub Release, so it runs only when someone types `/release`. It also stops if a signing secret is missing (none are set as of 2026-12-07).
+- **Checked:**
+  - every skill's front matter parses, its name matches its folder, and every playbook it links exists;
+  - the screenshot skill names the playbook's real section headings.
+  - The session that wrote them picked up `add-product-field`, `room-migration` and `record-screenshots` straight away. `release` stays out of Claude Code's own list on purpose; whether `/release` starts it was not tried.
+- AGENTS.md lists the skills and the new playbook, and CLAUDE.md describes when to use each.
 
 ---
 
