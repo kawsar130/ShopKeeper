@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Each rule lists today's known violations and fails if one is fixed but still listed.
   - It replaces five text-search checks.
   - Since P1-05 there are no known violations left for `Context` in ViewModels, palette colours or raw dialogs. The detekt baseline is down to 267 entries.
+- **Claude Code project skills** (`.claude/skills/`): `add-product-field`, `room-migration`, `record-screenshots` and `release`, each an entry point to its playbook. A new [make-a-release playbook](docs/playbooks/make-a-release.md) puts the release steps in order.
 - **Claude Code project agents** (`.claude/agents/`): `android-reviewer` reviews a change against AGENTS.md, `migration-reviewer` checks that Room, `firestore.rules` and their tests change together, and `test-writer` writes tests the way `docs/architecture/testing.md` describes.
 - **Claude Code project settings** (`.claude/settings.json`). Gate commands run without a permission prompt; `git push`, tags, releases and Firestore deploys always ask; generated schema and baseline-profile files cannot be edited. A hook formats each Kotlin file right after Claude Code edits it.
 - **The Firestore rules tests must pass before merging.** `Firestore Rules (Emulator)` is now a required check on `main`, next to `Test, Lint & Release Compilation`.

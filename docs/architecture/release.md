@@ -44,11 +44,14 @@ Every action is pinned to a full commit SHA, with the version in a comment.
 
 ## Making a release
 
+The step-by-step checklist is the [make-a-release playbook](../playbooks/make-a-release.md). In short:
+
 1. **Prepare.** Merge a PR that bumps the version and updates `CHANGELOG.md`.
-2. **Tag the merge commit:**
+2. **Tag the release PR's merge commit** by its SHA, so a later PR cannot slip into the release:
    ```bash
    git switch main && git pull --ff-only
-   git tag -a v1.2.0 -m "Release v1.2.0"
+   sha=$(gh pr view <release-pr-number> --json mergeCommit --jq .mergeCommit.oid)
+   git tag -a v1.2.0 "$sha" -m "Release v1.2.0"
    git push origin v1.2.0
    ```
 3. **Check the run.** Watch the "Production Release Pipeline" run. It publishes the GitHub Release itself.

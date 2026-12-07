@@ -36,6 +36,7 @@ docs/
     add-a-screen.md        (Phase 2)
     add-a-room-migration.md
     record-screenshots.md
+    make-a-release.md
   adr/                     decisions; superseded ADRs stay, marked superseded
   specs/                   one file per feature before implementation (template in _template.md)
   modernization/           this plan (delete or archive when Phase 5 is done)
@@ -220,6 +221,7 @@ Each module gets a short `AGENTS.md`: its purpose, its public API, its local rul
     add-screen/              wraps docs/playbooks/add-a-screen.md
     room-migration/          wraps docs/playbooks/add-a-room-migration.md
     record-screenshots/      wraps docs/playbooks/record-screenshots.md
+    release/                 wraps docs/playbooks/make-a-release.md (run only when asked)
 ```
 
 Skills and agents stay thin. They point at the playbooks so the steps live in one place.

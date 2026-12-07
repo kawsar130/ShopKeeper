@@ -9,6 +9,15 @@ AGENTS.md (imported above) holds every project rule. This file adds only what is
 - For modernization work, follow `docs/modernization/README.md`: one task per PR, tick its boxes and update the progress table in the same PR.
 - Never edit `app/schemas/*.json` or `app/src/main/generated/**` by hand; they are generated. `.claude/settings.json` denies file edits there.
 
+## Project skills (`.claude/skills/`)
+
+Each skill says when to use it and then sends you through its playbook in `docs/playbooks/`; it has no steps of its own, so fix the playbook, not the skill, when a step changes.
+
+- **`add-product-field`:** a new optional product field (Room, Firestore, UI). Runs the `migration-reviewer` agent before the PR.
+- **`room-migration`:** any `@Entity` change. Runs the `migration-reviewer` agent before the PR.
+- **`record-screenshots`:** a UI change that should change a golden, a new screenshot test, or a screenshot failure.
+- **`release`:** publishing a version. Runs only when the user asks (`/release`), because it pushes a tag.
+
 ## Project agents (`.claude/agents/`)
 
 - **`android-reviewer`:** before opening a PR, ask it to review the branch. It reads AGENTS.md and reports findings as `path:line` with the rule broken. Read-only.
