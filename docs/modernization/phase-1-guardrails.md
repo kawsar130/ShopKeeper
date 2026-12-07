@@ -16,7 +16,7 @@
 - [x] P1-08 Add `.claude/settings.json` (permissions and format hook) (#86)
 - [x] P1-09 Add project agents in `.claude/agents/` (#87)
 - [x] P1-10 Add project skills in `.claude/skills/` (#91)
-- [x] P1-11 Add Gradle dependencies to Dependabot
+- [x] P1-11 Add Gradle dependencies to Dependabot (#92)
 
 Order:
 1. P1-02 goes first, as a formatting-only PR, so later diffs stay readable.
