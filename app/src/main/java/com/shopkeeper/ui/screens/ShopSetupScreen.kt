@@ -113,9 +113,10 @@ fun ShopSetupScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                             modifier = Modifier.fillMaxWidth().height(200.dp)
                         ) {
-                            items(current.availableShops) { shop ->
+                            items(current.availableShops, key = { it.shopId }) { shop ->
                                 Card(
                                     modifier = Modifier
+                                        .animateItem(fadeInSpec = null, fadeOutSpec = null)
                                         .fillMaxWidth()
                                         .clickable { authViewModel.selectExistingShop(shop) },
                                     shape = RoundedCornerShape(12.dp),
