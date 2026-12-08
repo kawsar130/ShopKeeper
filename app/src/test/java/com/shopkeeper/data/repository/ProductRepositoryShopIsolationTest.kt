@@ -79,7 +79,7 @@ class ProductRepositoryShopIsolationTest {
             networkMonitor = network,
             syncScheduler = null,
             firebaseAuth = auth
-        )
+        ).awaitStartupCheck()
     }
 
     private fun row(id: String, shopId: String, pending: Boolean, code: String = id) = ProductEntity(

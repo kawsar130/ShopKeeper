@@ -70,7 +70,7 @@ class ProductRepositorySyncRaceTest {
             networkMonitor = network,
             syncScheduler = null,
             firebaseAuth = auth
-        )
+        ).awaitStartupCheck()
     }
 
     @After

@@ -66,6 +66,7 @@ class StockMergeTest {
             val auth = mockk<FirebaseAuth>()
             every { auth.currentUser } returns mockk()
             repository = ProductRepository(dao, firestore, session, network, syncScheduler = null, firebaseAuth = auth)
+                .awaitStartupCheck()
             phones += this
         }
 

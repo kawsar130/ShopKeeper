@@ -1,5 +1,6 @@
 package com.shopkeeper.ui.viewmodel
 
+import androidx.lifecycle.viewModelScope
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.data.repository.ProductRepository
@@ -11,6 +12,7 @@ import io.mockk.every
 import io.mockk.mockk
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
@@ -61,6 +63,9 @@ class ProductViewModelFlowTest {
 
     @After
     fun tearDown() {
+        // Stop the list's work on Dispatchers.Default before Main goes; a later emission would
+        // otherwise reach Main after the reset and fail whichever test runs next.
+        viewModel.viewModelScope.cancel()
         Dispatchers.resetMain()
     }
 
