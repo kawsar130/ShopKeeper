@@ -21,8 +21,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
@@ -62,6 +60,9 @@ class SessionViewModel @Inject constructor(
 
     private val signingOut = MutableStateFlow(false)
 
+    /** The open shop's first screen shows its content; see [isStartupDone]. */
+    private val shopScreenShown = MutableStateFlow(false)
+
     val state: StateFlow<SessionState> = flow {
         reconcileWithFirebase()
         emitAll(
@@ -82,16 +83,16 @@ class SessionViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SessionState.Checking)
 
     /**
-     * False until the first real screen can show: sign-in or setup, or an open shop whose product
-     * list Room has answered for. The splash stays up until then. It only turns true once, so later
-     * sign-ins never hide the app again.
+     * False until the first real screen can show: sign-in or setup, or an open shop whose first
+     * screen has its content ([onShopScreenShown]). The splash stays up until then. It only turns
+     * true once, so later sign-ins never hide the app again.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     val isStartupDone: StateFlow<Boolean> = state
         .flatMapLatest { session ->
             when (session) {
                 SessionState.Checking -> flowOf(false)
-                is SessionState.InShop -> productRepository.allProducts.map { true }.onStart { emit(false) }
+                is SessionState.InShop -> shopScreenShown
                 else -> flowOf(true)
             }
         }
@@ -102,6 +103,15 @@ class SessionViewModel @Inject constructor(
         }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * The shop's first screen has its content: the product list has its products (its own read, not
+     * just Room's first answer, so the splash never gives way to a loading frame), or another shop
+     * screen was restored on top.
+     */
+    fun onShopScreenShown() {
+        shopScreenShown.value = true
+    }
 
     /** The sync status the app's navigation shell shows. */
     val syncStatus: StateFlow<SyncStatus> = productRepository.syncStatus

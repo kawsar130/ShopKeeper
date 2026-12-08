@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -87,6 +88,13 @@ fun MainAppNavHost(sessionViewModel: SessionViewModel) {
 
     // The screens compose as soon as the session is known, under the system splash (MainActivity.onCreate),
     // so the product list loads while the splash is still up, which waits for it (isStartupDone).
+    // A shop restored on another screen (after process death) has no product list to wait for.
+    val restoredOnAnotherShopScreen =
+        currentDestination in setOf(Destination.Categories, Destination.Settings, Destination.Staff)
+    LaunchedEffect(restoredOnAnotherShopScreen) {
+        if (restoredOnAnotherShopScreen) sessionViewModel.onShopScreenShown()
+    }
+
     if (session is SessionState.Checking) {
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
     } else {
@@ -124,6 +132,7 @@ fun MainAppNavHost(sessionViewModel: SessionViewModel) {
                     composable<Destination.Products> { entry ->
                         ProductListRoute(
                             resultsFrom = entry,
+                            onShowContent = sessionViewModel::onShopScreenShown,
                             onOpenCategories = { navController.navigate(Destination.Categories) },
                             onOpenSettings = { navController.navigate(Destination.Settings) }
                         )

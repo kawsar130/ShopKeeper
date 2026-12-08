@@ -36,9 +36,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,17 +85,24 @@ import kotlinx.coroutines.launch
 
 /**
  * The product list. Collects the ViewModel's state and effects, and the results other screens leave
- * for it ([resultsFrom], its own back stack entry).
+ * for it ([resultsFrom], its own back stack entry). [onShowContent] runs once the list has its
+ * products, which the app's splash waits for.
  */
 @Composable
 fun ProductListRoute(
     resultsFrom: NavBackStackEntry,
+    onShowContent: () -> Unit,
     onOpenCategories: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProductListViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isLoaded = !state.isLoading
+    val showContent by rememberUpdatedState(onShowContent)
+    LaunchedEffect(isLoaded) {
+        if (isLoaded) showContent()
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

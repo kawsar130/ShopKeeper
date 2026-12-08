@@ -104,15 +104,19 @@ class SessionStartupTest {
     }
 
     @Test
-    fun `an open shop finishes startup once Room has answered with its products`() {
+    fun `an open shop finishes startup once its first screen shows its content`() {
         saved.value = SavedSignIn(shopId = "SHOP_A", uid = "UID_1")
         val vm = viewModel()
         assertEquals(SessionState.InShop("SHOP_A"), vm.state.value)
         assertFalse(vm.isStartupDone.value)
 
+        // Room answering is not enough: the product list still has to read and show it.
         room.tryEmit(emptyList())
+        assertFalse(vm.isStartupDone.value)
 
-        assertTrue("An empty shop has answered too", vm.isStartupDone.value)
+        vm.onShopScreenShown()
+
+        assertTrue(vm.isStartupDone.value)
     }
 
     @Test
