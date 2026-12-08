@@ -41,6 +41,7 @@
     <string name="products_filter_all">All</string>
     <string name="products_empty_title">No products found</string>
     <string name="products_empty_subtitle">Add products to start tracking your inventory</string>
+    <string name="products_downloading">Downloading your products…</string>
     <string name="products_add_product">Add Product</string>
     <plurals name="products_total_count">
         <item quantity="one">%1$d Product</item>

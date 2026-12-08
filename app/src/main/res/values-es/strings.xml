@@ -34,6 +34,7 @@
     <string name="products_filter_all">Todos</string>
     <string name="products_empty_title">No se encontraron productos</string>
     <string name="products_empty_subtitle">Agrega productos para comenzar a rastrear tu inventario</string>
+    <string name="products_downloading">Descargando tus productos…</string>
     <string name="products_add_product">Agregar Producto</string>
     <plurals name="products_total_count">
         <item quantity="one">%1$d Producto</item>

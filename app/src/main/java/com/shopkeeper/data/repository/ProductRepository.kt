@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -67,6 +68,19 @@ class ProductRepository(
 
     private val _syncStatus = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     val syncStatus: StateFlow<SyncStatus> = _syncStatus.asStateFlow()
+
+    /**
+     * True while the open cloud shop has never reached this device: no full download and no
+     * realtime snapshot yet (the last sync time is cleared with the session), and the device is
+     * not offline and no sync failed. Unlike [syncStatus] it does not depend on which sync ran
+     * last: a background push can report success before the shop's first download arrives.
+     * Demo shops are local-only and never download.
+     */
+    val isFirstDownloadPending: Flow<Boolean> by lazy {
+        combine(userSession.shopIdFlow, userSession.lastSyncTimeFlow, syncStatus) { shopId, lastSyncTime, status ->
+            !isDemoShop(shopId) && lastSyncTime == 0L && status !is SyncStatus.Offline && status !is SyncStatus.Error
+        }.distinctUntilChanged()
+    }
 
     init {
         repositoryScope.launch {

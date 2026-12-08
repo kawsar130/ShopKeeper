@@ -39,14 +39,14 @@ The example below adds `supplierName: String`, empty by default.
 
 ## 4. ViewModel and UI
 
-- [ ] `ui/viewmodel/ProductViewModel.kt` → `saveProduct(...)`: accept the value, validate and trim it, and pass it into `Product(...)`.
+- [ ] `ui/viewmodel/ProductListViewModel.kt` → `ProductInput`: add the field. `ui/viewmodel/ProductInputRules.kt`: check it in `problem(...)` if it has limits, and trim it and pass it into `Product(...)` in `toProduct(...)`; add the cases to `ProductInputRulesTest`.
 - [ ] `ui/screens/AddEditProductDialog.kt`:
   - add the input, using `ShopTextField` or another shared component, never a raw text field;
   - extend the `onSave` lambda and its preview stubs;
   - pre-fill the input from `productToEdit`.
 
-  The 10-argument lambda becomes a `ProductDraft` in task P2-06.
-- [ ] `ui/screens/ProductListScreen.kt`: pass the new value from `onSave` to `viewModel.saveProduct`.
+  The 9-argument lambda becomes a `ProductDraft` in task P2-06.
+- [ ] `ui/screens/ProductListScreen.kt` → `ProductForm`: pass the new value from `onSave` into the `ProductInput`.
 - [ ] `ui/screens/components/ProductCard.kt`, only if the card shows the field.
 - [ ] `data/export/CsvExporter.kt`, only if the field belongs in the CSV: add the header and value. Keep headers ASCII. Update `CsvExporterTest`.
 

@@ -34,6 +34,7 @@
     <string name="products_filter_all">সব</string>
     <string name="products_empty_title">কোনো পণ্য পাওয়া যায়নি</string>
     <string name="products_empty_subtitle">ইনভেন্টরি ট্র্যাক করা শুরু করতে পণ্য যোগ করুন</string>
+    <string name="products_downloading">আপনার পণ্য ডাউনলোড হচ্ছে…</string>
     <string name="products_add_product">পণ্য যোগ করুন</string>
     <plurals name="products_total_count">
         <item quantity="one">%1$dটি পণ্য</item>

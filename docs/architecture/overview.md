@@ -69,19 +69,16 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 
 ## Presentation layer
 
-- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and hosts the `NavHost`. Staff, Categories and Settings draw their own scaffolds.
-- **ViewModels:** being split to one per screen (Phase 2, one screen per PR):
+- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and hosts the `NavHost`. Every screen draws its own scaffold.
+- **ViewModels:** one per screen (Phase 2):
   - On the [screen contract](#screen-contract), each obtained with `hiltViewModel()` in its route, with one UiState, Actions and Effects:
     - `StaffViewModel`: the Staff screen.
-    - `CategoriesViewModel`: the Categories screen (adding, renaming, merging and deleting categories). Choosing a category, and renaming or deleting the filtered one, reach the product list through `MainActivity` until that screen migrates.
+    - `CategoriesViewModel`: the Categories screen (adding, renaming, merging and deleting categories). Choosing a category, and renaming or deleting the filtered one, reach the product list as navigation results.
     - `SettingsViewModel`: currency, manual sync, export (through `InventoryExporter`), language, logout and account deletion. Logout and a deleted account reach the session through effects.
     - `AuthViewModel`: Google sign-in (the route runs the account picker on a `LaunchGoogleSignIn` effect) and Demo Mode. It only saves the user (Demo Mode: the user and its shop).
+    - `ProductListViewModel`: product list, search and filter, stock totals, deleting, and the product form over the list (until P2-06 gives the form its own destination). Categories hands it a filter, or a rename or delete of the filtered category, as navigation results (`ui/navigation/ProductListResult.kt`).
     - `ShopSetupViewModel`: looks up the account's shops, then opens the only one, offers a list, or creates one. A failed lookup offers Retry and Log out, never Create. It only saves the shop.
-  - `SessionViewModel`, the one ViewModel the activity creates (`by viewModels()`, ADR-0007 part 6): the session state, read from DataStore (`SessionState`: `Checking`, `SignedOut`, `SigningOut`, `NeedsShop`, `InShop`), the splash, logout, and the work a newly opened shop needs (its first download, or the demo products).
-  - Not yet migrated, scoped to the activity with `by viewModels()`:
-    - `ProductViewModel`: product list, search and filter, the product form, adding a category from the form.
-
-    Each exposes several `StateFlow`s plus a one-time message flow of `UserMessage`.
+  - `SessionViewModel`, the one ViewModel the activity creates (`by viewModels()`, ADR-0007 part 6): the session state, read from DataStore (`SessionState`: `Checking`, `SignedOut`, `SigningOut`, `NeedsShop`, `InShop`), the splash (until the session is known and an open shop's products are read), logout, the shell's sync status, and the work a newly opened shop needs (its first download, or the demo products).
 - **Navigation:** typed destinations in `ui/navigation/Destinations.kt` (`Destination.SignIn`, `ShopSetup`, `Products`, `Categories`, `Settings`, `Staff`), in two nested graphs: `AuthGraph` (sign-in, shop setup) and `MainGraph` (the shop).
   - Only the session state moves the user between them. `sessionTargetFor(SessionState)` picks the target, and `FollowSession` in `ui/navigation/SessionNavigation.kt` shows it with a fresh back stack and drops the sections' saved state. Screens never navigate between graphs; signing in, picking a shop and logging out only change what is saved, and the session follows. Logging out goes to sign-in at once (`SessionState.SigningOut`), which shows it as busy.
   - `SessionNavHost` (`ui/navigation/SessionNavHost.kt`) holds the graphs, `FollowSession` and the screen transitions; `MainActivity` passes the screens in.
