@@ -266,8 +266,8 @@ Settings (2026-12-08): the same, with `onBack = null` where the tablet rail is s
 - **`ShopFilterChip`:** one style for the category chips, the category picker, currency chips and unit chips.
 - **`ShopTopBar(title, navigationIcon, actions)`:** includes the divider. *Added with the Staff screen (2026-12-07) as `ShopTopBar(title, onBack)`, with a Roborazzi test; `actions` comes when a screen needs one. Categories and Settings move to it as they migrate.*
 - **`ShopDialog`:** gets `title`, `confirmButton` and `dismissButton` slots, so the three category dialogs stop building their own button rows.
-- **Text fields:** replace the raw `OutlinedTextField` in `CategoryScreen`, `CurrencySelector` and `QuantityUnitRow` with `ShopTextField`, extending it with a `trailingIcon` and keyboard options if needed.
-- **Empty states:** replace the hand-built ones in `CurrencySelector` and `CategoryPickerBottomSheet` with `ShopEmptyState`.
+- **Text fields:** replace the raw `OutlinedTextField` in `CategoryScreen`, `CurrencySelector` and `QuantityUnitRow` with `ShopTextField`, extending it with a `trailingIcon` and keyboard options if needed. *`CurrencySelector` and `QuantityUnitRow` done (2026-12-08): `ShopTextField` gained `textAlign` for the centred quantity; the quantity now uses its SemiBold 15sp instead of Bold 16sp, and the currency picker got its first goldens. Categories moves with its screen migration.*
+- **Empty states:** replace the hand-built ones in `CurrencySelector` and `CategoryPickerBottomSheet` with `ShopEmptyState`. *`CurrencySelector`'s was the unreachable branch P2-17 removed.*
 
 Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` (light, dark, bn), an entry in `docs/architecture/design-system.md`, and an AGENTS.md row.
 
@@ -344,7 +344,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 
 **Change**
 - The currency picker close button uses the default `IconButton` size (48dp).
-- Replace `.height(48.dp)` on text fields with `.heightIn(min = 48.dp)`.
+- Replace `.height(48.dp)` on text fields with `.heightIn(min = 48.dp)`. *The currency picker's custom-symbol field dropped its fixed height with P2-08 (its placeholder clipped in `ShopTextField`'s type); the quantity field keeps 48dp to line up with its steppers.*
 - Add a Roborazzi test at font scale 2.0 for the product form and the settings screen.
 
 **Done when**

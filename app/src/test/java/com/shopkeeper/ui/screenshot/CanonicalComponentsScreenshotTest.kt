@@ -31,6 +31,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
+import com.shopkeeper.ui.screens.components.CurrencyPickerDialog
 import com.shopkeeper.ui.screens.components.ProductCard
 import com.shopkeeper.ui.screens.components.QuantityUnitRow
 import com.shopkeeper.ui.screens.components.SearchBarComponent
@@ -770,6 +771,27 @@ class CanonicalComponentsScreenshotTest {
     @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
     fun shopTopBar_bengali() {
         composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { TopBarSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    // The currency list with its search and the custom-symbol field; US Dollar, the first row, is selected.
+    @Test
+    fun currencyPickerDialog_light() {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = false) {
+                CurrencyPickerDialog(currentCurrency = "$", onDismiss = {}, onSelectCurrency = {})
+            }
+        }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun currencyPickerDialog_dark() {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = true) {
+                CurrencyPickerDialog(currentCurrency = "$", onDismiss = {}, onSelectCurrency = {})
+            }
+        }
         composeTestRule.onRoot().captureScreenshot()
     }
 }
