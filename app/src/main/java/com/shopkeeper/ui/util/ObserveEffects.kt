@@ -19,8 +19,10 @@ import kotlinx.coroutines.withContext
  * `Dispatchers.Main.immediate`, so an effect is handled in the same frame it is received and is not
  * lost when the screen stops between receiving and handling it.
  *
- * Effects are handled one at a time: a snackbar waits for the one before it to go, instead of
- * replacing it. A snackbar still on screen when the screen stops is dismissed, not shown again.
+ * Effects are handled one at a time, so [onEffect] must not suspend for long: show a snackbar in a
+ * coroutine of its own (`rememberCoroutineScope().launch { … }`), or every effect after it waits until
+ * it goes. `SnackbarHostState` still shows them one after another. A snackbar on screen when the
+ * screen stops is dismissed, not shown again.
  */
 @Composable
 fun <T> ObserveEffects(effects: Flow<T>, onEffect: suspend (T) -> Unit) {

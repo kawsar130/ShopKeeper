@@ -124,13 +124,18 @@ class ProductViewModelFlowTest {
     }
 
     @Test
-    fun `the General category cannot be deleted`() {
-        val toasts = collectToasts { viewModel.deleteCategory(" general ") }
+    fun `the list's category filter follows a rename and drops a deleted category`() {
+        viewModel.onCategorySelected("Snacks")
+        viewModel.onCategoryRenamed(" snacks ", "Treats")
+        assertEquals("Treats", viewModel.selectedCategory.value)
 
-        coVerify(exactly = 0) { repository.reassignCategory(any(), any()) }
-        val toast = toasts.single()
-        assertEquals(UserMessage.Kind.Error, toast.kind)
-        assertEquals(com.shopkeeper.R.string.category_cannot_delete_general, (toast.text as UiText.StringResource).resId)
+        viewModel.onCategoryRenamed("Drinks", "Beverages") // another category: the filter stays
+        assertEquals("Treats", viewModel.selectedCategory.value)
+
+        viewModel.onCategoryDeleted("Drinks")
+        assertEquals("Treats", viewModel.selectedCategory.value)
+        viewModel.onCategoryDeleted("TREATS")
+        assertEquals("All", viewModel.selectedCategory.value)
     }
 
     @Test

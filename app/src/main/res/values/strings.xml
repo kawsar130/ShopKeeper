@@ -99,7 +99,7 @@
     <string name="category_dialog_reassign_label">Reassign products to</string>
     <string name="category_dialog_reassign_and_delete_confirm">Reassign &amp; Delete</string>
     <string name="category_cannot_delete_general">The default \"General\" category cannot be deleted.</string>
-    <string name="category_name_invalid">Invalid category name.</string>
+    <string name="category_name_reserved">\"All\" is reserved: it shows every category.</string>
     <string name="category_name_empty_error">Category name cannot be empty.</string>
     <string name="category_name_exists_error">A category with this name already exists.</string>
     <string name="category_name_same_error">New name is identical to current name.</string>

@@ -90,7 +90,7 @@
     <string name="category_dialog_reassign_label">Reasignar productos a</string>
     <string name="category_dialog_reassign_and_delete_confirm">Reasignar y Eliminar</string>
     <string name="category_cannot_delete_general">La categoría predeterminada \"General\" no se puede eliminar.</string>
-    <string name="category_name_invalid">Nombre de categoría inválido.</string>
+    <string name="category_name_reserved">\"All\" está reservado: muestra todas las categorías.</string>
     <string name="category_name_empty_error">El nombre de categoría no puede estar vacío.</string>
     <string name="category_name_exists_error">Ya existe una categoría con este nombre.</string>
     <string name="category_name_same_error">El nuevo nombre es idéntico al actual.</string>
