@@ -12,9 +12,7 @@ import androidx.navigation.NavGraph
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.composable
 import androidx.navigation.testing.TestNavHostController
-import com.shopkeeper.data.model.ShopInfo
-import com.shopkeeper.ui.util.UiText
-import com.shopkeeper.ui.viewmodel.AuthState
+import com.shopkeeper.ui.viewmodel.SessionState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -38,28 +36,18 @@ class SessionNavigationTest {
     val composeTestRule = createComposeRule()
 
     private lateinit var navController: TestNavHostController
-    private var authState by mutableStateOf<AuthState>(AuthState.Idle)
+    private var session by mutableStateOf<SessionState>(SessionState.SignedOut)
 
-    private val signedIn = AuthState.Authenticated(
-        email = "owner@shop.test",
-        shopName = "Corner Shop",
-        shopId = "shop-1"
-    )
-    private val demo = AuthState.Authenticated(
-        email = "demo@shopkeeper.local",
-        shopName = "Demo Local Shop",
-        shopId = "DEMO_SHOP_LOCAL"
-    )
-    private val failure = AuthState.Error(UiText.StringResource(android.R.string.unknownName))
-    private val newAccount = AuthState.NeedsShopSetup(email = "new@shop.test", displayName = "New Owner")
-    private val staffOfTwoShops = AuthState.SelectExistingShop(
-        email = "staff@shop.test",
-        availableShops = listOf(ShopInfo(shopId = "a", shopName = "A"), ShopInfo(shopId = "b", shopName = "B"))
-    )
+    private val signedIn = SessionState.InShop(shopId = "shop-1")
+    private val demo = SessionState.InShop(shopId = "DEMO_SHOP_LOCAL")
+
+    // Shop setup shows creating a shop and picking one of several alike: the account has no shop yet.
+    private val newAccount = SessionState.NeedsShop
+    private val staffOfTwoShops = SessionState.NeedsShop
 
     /** The app's NavHost, with empty screens, after the splash: [startState] is the state at that moment. */
-    private fun startApp(startState: AuthState) {
-        authState = startState
+    private fun startApp(startState: SessionState) {
+        session = startState
         composeTestRule.setContent {
             val context = LocalContext.current
             navController = remember {
@@ -67,7 +55,7 @@ class SessionNavigationTest {
             }
             SessionNavHost(
                 navController = navController,
-                authState = authState,
+                session = session,
                 sideRailShown = false,
                 signedOutScreens = {
                     composable<Destination.SignIn> {}
@@ -90,8 +78,8 @@ class SessionNavigationTest {
         composeTestRule.waitForIdle()
     }
 
-    private fun changeState(state: AuthState) {
-        authState = state
+    private fun changeState(state: SessionState) {
+        session = state
         composeTestRule.waitForIdle()
     }
 
@@ -105,11 +93,8 @@ class SessionNavigationTest {
 
     @Test
     fun `signing in to an existing shop opens the product list, and Back cannot return to sign-in`() {
-        startApp(AuthState.Idle)
+        startApp(SessionState.SignedOut)
         assertEquals(Destination.SignIn, showing())
-
-        changeState(AuthState.Loading)
-        assertEquals("Signing in in progress stays on sign-in", Destination.SignIn, showing())
 
         changeState(signedIn)
         assertEquals(Destination.Products, showing())
@@ -118,14 +103,11 @@ class SessionNavigationTest {
 
     @Test
     fun `a new account goes to shop setup, and creating the shop opens the product list`() {
-        startApp(AuthState.Idle)
+        startApp(SessionState.SignedOut)
 
         changeState(newAccount)
         assertEquals(Destination.ShopSetup, showing())
         assertEquals(listOf(Destination.ShopSetup), backStack())
-
-        changeState(AuthState.Loading)
-        assertEquals("Creating the shop stays on setup", Destination.ShopSetup, showing())
 
         changeState(signedIn)
         assertEquals(Destination.Products, showing())
@@ -134,7 +116,7 @@ class SessionNavigationTest {
 
     @Test
     fun `staff of several shops pick one in the shop picker`() {
-        startApp(AuthState.Idle)
+        startApp(SessionState.SignedOut)
 
         changeState(staffOfTwoShops)
         assertEquals(Destination.ShopSetup, showing())
@@ -145,7 +127,7 @@ class SessionNavigationTest {
 
     @Test
     fun `Demo Mode opens the product list straight from sign-in`() {
-        startApp(AuthState.Idle)
+        startApp(SessionState.SignedOut)
 
         changeState(demo)
         assertEquals(Destination.Products, showing())
@@ -159,11 +141,11 @@ class SessionNavigationTest {
         assertEquals(listOf(Destination.Products, Destination.Settings), backStack())
 
         // Pending changes may still be uploading; the user waits on sign-in, not on Settings.
-        changeState(AuthState.SigningOut)
+        changeState(SessionState.SigningOut)
         assertEquals(Destination.SignIn, showing())
         assertEquals(listOf(Destination.SignIn), backStack())
 
-        changeState(AuthState.Idle)
+        changeState(SessionState.SignedOut)
         assertEquals(listOf(Destination.SignIn), backStack())
     }
 
@@ -187,9 +169,9 @@ class SessionNavigationTest {
         // Saved, as the test above shows, until the session ends.
         tap { openShopSection(Destination.Settings) }
 
-        changeState(AuthState.SigningOut)
-        changeState(AuthState.Idle)
-        changeState(signedIn.copy(email = "other@shop.test", shopId = "shop-2"))
+        changeState(SessionState.SigningOut)
+        changeState(SessionState.SignedOut)
+        changeState(SessionState.InShop(shopId = "shop-2"))
         tap { openShopSection(Destination.Categories) }
 
         assertEquals(Destination.Categories, showing())
@@ -211,17 +193,30 @@ class SessionNavigationTest {
         startApp(newAccount)
         assertEquals(Destination.ShopSetup, showing())
 
-        changeState(AuthState.SigningOut)
+        changeState(SessionState.SigningOut)
         assertEquals(Destination.SignIn, showing())
         assertEquals(listOf(Destination.SignIn), backStack())
     }
 
     @Test
     fun `a failed sign-in stays on sign-in`() {
-        startApp(AuthState.Idle)
+        startApp(SessionState.SignedOut)
 
-        changeState(failure)
+        // A failed attempt saves nobody, so the session stays signed out (AuthViewModel shows why).
+        changeState(SessionState.SignedOut)
         assertEquals(Destination.SignIn, showing())
+    }
+
+    @Test
+    fun `a session being read again leaves every screen where it is`() {
+        startApp(newAccount)
+        changeState(SessionState.Checking)
+        assertEquals(listOf(Destination.ShopSetup), backStack())
+
+        changeState(signedIn)
+        tap { openShopSection(Destination.Categories) }
+        changeState(SessionState.Checking)
+        assertEquals(listOf(Destination.Products, Destination.Categories), backStack())
     }
 
     @Test
@@ -245,8 +240,8 @@ class SessionNavigationTest {
         startApp(signedIn)
         tap { openShopSection(Destination.Categories) }
 
-        // A changed signed-in state (the shop renamed) keeps the same target.
-        changeState(signedIn.copy(shopName = "Corner Shop (renamed)"))
+        // A new signed-in state with the same target (an equal one is not even a change) keeps the screen.
+        changeState(SessionState.InShop(shopId = "shop-1"))
         assertEquals(Destination.Categories, showing())
 
         // FollowSession runs showSession again when the activity is recreated (rotation); the
@@ -257,19 +252,24 @@ class SessionNavigationTest {
 
     @Test
     fun `showing sign-in again on sign-in keeps the screen`() {
-        startApp(AuthState.Idle)
+        startApp(SessionState.SignedOut)
         val entry = navController.currentBackStackEntry!!.id
         tap { showSession(SessionTarget.SignIn) }
         assertEquals(entry, navController.currentBackStackEntry!!.id)
     }
 
     @Test
-    fun `progress and error states never move the user`() {
-        assertNull(sessionTargetFor(AuthState.CheckingLogin))
-        assertNull(sessionTargetFor(AuthState.Loading))
-        assertNull(sessionTargetFor(failure))
-        assertEquals(SessionTarget.SignIn, sessionTargetFor(AuthState.SigningOut))
-        assertEquals(SessionTarget.SignIn, firstSessionTarget(failure))
+    fun `only a session still being read leaves the user where they are`() {
+        assertNull(sessionTargetFor(SessionState.Checking))
+        assertEquals(SessionTarget.SignIn, firstSessionTarget(SessionState.Checking))
+    }
+
+    @Test
+    fun `each session state has its target`() {
+        assertEquals(SessionTarget.SignIn, sessionTargetFor(SessionState.SignedOut))
+        assertEquals(SessionTarget.SignIn, sessionTargetFor(SessionState.SigningOut))
+        assertEquals(SessionTarget.ShopSetup, sessionTargetFor(SessionState.NeedsShop))
+        assertEquals(SessionTarget.Main, sessionTargetFor(SessionState.InShop("shop-1")))
     }
 
     @Test

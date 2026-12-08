@@ -24,7 +24,7 @@ Unit tests run with `isIncludeAndroidResources = true`, so `R.string` and real r
 - Collect one-time messages with `launch(start = CoroutineStart.UNDISPATCHED) { flow.collect { … } }`, or with Turbine.
 - Assert on typed values (`UserMessage.Kind`, `UiText.StringResource.resId`), never on English text.
 
-Examples: `ProductViewModelFlowTest`, `AccountDeletionTest`, `ShopLookupTest`. Once Phase 3 adds repository fakes, ViewModel tests use those instead of mocks.
+Examples: `ProductViewModelFlowTest`, `AccountDeletionTest`, `ShopSetupViewModelTest`, `SessionViewModelTest`. Once Phase 3 adds repository fakes, ViewModel tests use those instead of mocks.
 
 For a screen on the [screen contract](../adr/0007-screen-contract.md), `StaffViewModelTest` is the example: one test per `Action`; effects read with Turbine (`vm.effects.test { … }`); the state collected in `backgroundScope` so its `WhileSubscribed` flow runs; an effect sent before anyone collects still arrives; and the form survives a new ViewModel built on the same `SavedStateHandle` (process death). Its screenshots render the stateless `XScreen` with fixed states (`StaffScreenScreenshotTest`), and its validator has its own test (`StaffEmailValidatorTest`). `ObserveEffectsTest` covers the shared effect collector with a `TestLifecycleOwner`.
 
@@ -76,7 +76,7 @@ Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScree
 
 ## Naming
 
-- **Test classes** are named after the class under test plus `Test` (`FormatUtilsTest`), or after the behaviour for cross-cutting tests (`StockMergeTest`, `ShopLookupTest`).
+- **Test classes** are named after the class under test plus `Test` (`FormatUtilsTest`), or after the behaviour for cross-cutting tests (`StockMergeTest`, `AccountDeletionTest`).
 - **Test functions** are backtick sentences that state the behaviour: `` `clearing the typed code keeps the field open` ``.
 - **Screenshot test functions** use `componentOrScreen_state_variant`, for example `productCard_lowStock_dark` or `shopSnackbar_error_bengali`. The function name becomes the golden's file name.
 
@@ -98,10 +98,10 @@ Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScree
 
 Kover measures line coverage of the `prodDebug` unit tests, Robolectric and screenshot tests included. Generated code (Hilt, Dagger, Room `_Impl`, `ComposableSingletons`, `BuildConfig`, `R`), `ui.theme` and `@Preview` functions are not counted.
 
-| Package | Floor | Measured (2026-12-06) |
+| Package | Floor | Measured (2026-12-08) |
 | :--- | ---: | :--- |
-| `com.shopkeeper.data` | 41% | 41.86% (414 of 989 lines) |
-| `com.shopkeeper.ui.viewmodel` | 58% | 58.24% (304 of 522 lines) |
+| `com.shopkeeper.data` | 46% | 46.21% |
+| `com.shopkeeper.ui.viewmodel` | 95% | 95.76% |
 
 The whole app is at 32.6%; the screens are covered by screenshots rather than by line coverage, so there is no floor for them. The floors live in `app/build.gradle.kts` (`kover { reports { variant(...) { verify { … } } } }`).
 
@@ -111,7 +111,6 @@ The whole app is at 32.6%; the screens are covered by screenshots rather than by
 ## Coverage gaps (known)
 
 These have no tests yet:
-- `AuthViewModel`;
 - `SyncWorker`;
 - interactions on most screens.
 

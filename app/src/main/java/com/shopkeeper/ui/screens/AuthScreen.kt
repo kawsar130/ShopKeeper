@@ -37,34 +37,65 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.util.ObserveEffects
+import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.ui.util.rememberGoogleSignInLauncher
 import com.shopkeeper.ui.util.signInAndReport
-import com.shopkeeper.ui.viewmodel.AuthState
+import com.shopkeeper.ui.viewmodel.AuthAction
+import com.shopkeeper.ui.viewmodel.AuthEffect
+import com.shopkeeper.ui.viewmodel.AuthUiState
 import com.shopkeeper.ui.viewmodel.AuthViewModel
 import kotlinx.coroutines.launch
 
+/**
+ * Sign-in. Runs the Google account picker for the ViewModel (ADR-0007 part 7). Where the user goes
+ * after signing in is decided by the session (ADR-0007 part 9), not here.
+ *
+ * @param isSigningOut the session is still logging the last user out; the buttons wait for it.
+ */
+@Composable
+fun AuthRoute(
+    isSigningOut: Boolean,
+    modifier: Modifier = Modifier,
+    viewModel: AuthViewModel = hiltViewModel()
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val googleSignIn = rememberGoogleSignInLauncher()
+    val scope = rememberCoroutineScope()
+    ObserveEffects(viewModel.effects) { effect ->
+        when (effect) {
+            // In its own coroutine, so the picker never holds up a later effect (ObserveEffects).
+            AuthEffect.LaunchGoogleSignIn -> scope.launch {
+                googleSignIn.signInAndReport(authorizedAccountsOnly = false) { result ->
+                    viewModel.onAction(AuthAction.GoogleSignInFinished(result))
+                }
+            }
+        }
+    }
+    AuthScreen(
+        state = if (isSigningOut) state.copy(isWorking = true) else state,
+        onAction = viewModel::onAction,
+        modifier = modifier
+    )
+}
+
+/** Google sign-in and Demo Mode. Stateless: everything comes from [state], and every tap goes to [onAction]. */
 @Composable
 fun AuthScreen(
-    authViewModel: AuthViewModel,
+    state: AuthUiState,
+    onAction: (AuthAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val state by authViewModel.authState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val googleSignIn = rememberGoogleSignInLauncher()
-
-    // Where the user goes after signing in is decided by the session state in the NavHost
-    // (ADR-0007 part 9), not here.
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -87,160 +118,174 @@ fun AuthScreen(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Shop Icon
-                Box(
-                    modifier = Modifier
-                        .size(76.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Store,
-                        contentDescription = stringResource(R.string.auth_title),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(42.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = stringResource(R.string.auth_title),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Text(
-                    text = stringResource(R.string.auth_tagline),
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
-                )
+                AuthHeader()
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // One-Tap Google Sign-In Button
-                Button(
-                    onClick = {
-                        authViewModel.onGoogleSignInStarted()
-                        scope.launch {
-                            googleSignIn.signInAndReport(
-                                authorizedAccountsOnly = false,
-                                onResult = authViewModel::onGoogleSignInResult
-                            )
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    enabled = !state.isBusy
-                ) {
-                    if (state.isBusy) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = stringResource(R.string.action_loading),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.AccountCircle,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(R.string.auth_google_sign_in),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
-                            )
-                        }
-                    }
-                }
+                GoogleSignInButton(isWorking = state.isWorking, onClick = { onAction(AuthAction.GoogleSignInClicked) })
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Explore Demo / Offline Mode Button
-                OutlinedButton(
-                    onClick = { authViewModel.continueInDemoMode() },
-                    enabled = !state.isBusy,
-                    modifier = Modifier
-                        .testTag("demo_mode_button")
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    )
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.auth_continue_demo),
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 14.sp
-                        )
-                    }
-                }
+                DemoModeButton(enabled = !state.isWorking, onClick = { onAction(AuthAction.DemoModeClicked) })
 
-                // Error Banner
-                AnimatedVisibility(
-                    visible = state is AuthState.Error,
-                    enter = ShopMotion.expandIn(),
-                    exit = ShopMotion.collapseOut()
-                ) {
-                    val errorMsg = (state as? AuthState.Error)?.message?.asString(context).orEmpty()
-                    Column {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(MaterialTheme.colorScheme.errorContainer)
-                                .padding(12.dp)
-                        ) {
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.auth_error_prefix, errorMsg),
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    lineHeight = 16.sp
-                                )
-                                if (errorMsg.contains("DEVELOPER_ERROR") || errorMsg.contains("Code 10")) {
-                                    Spacer(modifier = Modifier.height(6.dp))
-                                    Text(
-                                        text = stringResource(R.string.auth_demo_disclaimer),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 11.sp
-                                    )
-                                }
-                            }
-                        }
+                AuthErrorBanner(error = state.error)
+            }
+        }
+    }
+}
+
+/** The shop icon, the app's name and its tagline. */
+@Composable
+private fun AuthHeader() {
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .size(76.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Store,
+                contentDescription = stringResource(R.string.auth_title),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(42.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = stringResource(R.string.auth_title),
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+
+        Text(
+            text = stringResource(R.string.auth_tagline),
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
+        )
+    }
+}
+
+/** Signs in with Google; shows progress while sign-in (or a logout) is running. */
+@Composable
+private fun GoogleSignInButton(isWorking: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        enabled = !isWorking
+    ) {
+        if (isWorking) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                color = MaterialTheme.colorScheme.onPrimary,
+                strokeWidth = 2.dp
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = stringResource(R.string.action_loading),
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontWeight = FontWeight.SemiBold
+            )
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.AccountCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = stringResource(R.string.auth_google_sign_in),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp
+                )
+            }
+        }
+    }
+}
+
+/** Opens a local-only demo shop that never syncs. */
+@Composable
+private fun DemoModeButton(enabled: Boolean, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .testTag("demo_mode_button")
+            .fillMaxWidth()
+            .height(48.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurface
+        )
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Default.PlayArrow,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.auth_continue_demo),
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 14.sp
+            )
+        }
+    }
+}
+
+/** Why the last sign-in failed, until the next attempt. */
+@Composable
+private fun AuthErrorBanner(error: UiText?) {
+    AnimatedVisibility(
+        visible = error != null,
+        enter = ShopMotion.expandIn(),
+        exit = ShopMotion.collapseOut()
+    ) {
+        val errorMsg = error?.asString().orEmpty()
+        Column {
+            Spacer(modifier = Modifier.height(16.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.errorContainer)
+                    .padding(12.dp)
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.auth_error_prefix, errorMsg),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 16.sp
+                    )
+                    if (errorMsg.contains("DEVELOPER_ERROR") || errorMsg.contains("Code 10")) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.auth_demo_disclaimer),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp
+                        )
                     }
                 }
             }

@@ -9,26 +9,25 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.navigation
-import com.shopkeeper.ui.viewmodel.AuthState
+import com.shopkeeper.ui.viewmodel.SessionState
 
 /**
- * The target for [authState], or null to stay where the user is. States that only report progress
- * or an error (checking, loading, a failed attempt) never move the user: a failed sign-in stays on
- * sign-in, and a shop that is being created stays on shop setup.
+ * The target for [session], or null while it is still being read (the splash covers that). Failed
+ * attempts and work in progress belong to the screens, so they never move the user.
  */
-fun sessionTargetFor(authState: AuthState): SessionTarget? = when (authState) {
-    is AuthState.Authenticated -> SessionTarget.Main
+fun sessionTargetFor(session: SessionState): SessionTarget? = when (session) {
+    is SessionState.InShop -> SessionTarget.Main
 
-    is AuthState.NeedsShopSetup, is AuthState.SelectExistingShop -> SessionTarget.ShopSetup
+    SessionState.NeedsShop -> SessionTarget.ShopSetup
 
-    // Logging out shows sign-in at once; it shows the work still running as loading.
-    AuthState.Idle, AuthState.SigningOut -> SessionTarget.SignIn
+    // Logging out shows sign-in at once; it shows the work still running as busy.
+    SessionState.SignedOut, SessionState.SigningOut -> SessionTarget.SignIn
 
-    AuthState.CheckingLogin, AuthState.Loading, is AuthState.Error -> null
+    SessionState.Checking -> null
 }
 
 /** Where the first screen after the splash is: the session's target, or sign-in when it has none. */
-fun firstSessionTarget(authState: AuthState): SessionTarget = sessionTargetFor(authState) ?: SessionTarget.SignIn
+fun firstSessionTarget(session: SessionState): SessionTarget = sessionTargetFor(session) ?: SessionTarget.SignIn
 
 /** The root graph's start: where the first screen after the splash lives. */
 fun startGraphFor(target: SessionTarget): Any = if (target == SessionTarget.Main) MainGraph else AuthGraph
@@ -109,8 +108,8 @@ fun NavController.openShopSection(section: Destination) {
  * between sign-in, shop setup and the shop. Call it next to the NavHost that [navController] drives.
  */
 @Composable
-fun FollowSession(navController: NavController, authState: AuthState) {
-    val target = sessionTargetFor(authState)
+fun FollowSession(navController: NavController, session: SessionState) {
+    val target = sessionTargetFor(session)
     LaunchedEffect(navController, target) {
         target?.let { navController.showSession(it) }
     }

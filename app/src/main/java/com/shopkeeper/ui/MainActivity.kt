@@ -27,22 +27,22 @@ import com.shopkeeper.ui.navigation.Destination
 import com.shopkeeper.ui.navigation.SessionNavHost
 import com.shopkeeper.ui.navigation.openShopSection
 import com.shopkeeper.ui.navigation.toDestination
-import com.shopkeeper.ui.screens.AuthScreen
+import com.shopkeeper.ui.screens.AuthRoute
 import com.shopkeeper.ui.screens.CategoriesRoute
 import com.shopkeeper.ui.screens.ProductListScreen
 import com.shopkeeper.ui.screens.SettingsRoute
-import com.shopkeeper.ui.screens.ShopSetupScreen
+import com.shopkeeper.ui.screens.ShopSetupRoute
 import com.shopkeeper.ui.screens.StaffRoute
 import com.shopkeeper.ui.theme.ShopKeeperTheme
-import com.shopkeeper.ui.viewmodel.AuthState
-import com.shopkeeper.ui.viewmodel.AuthViewModel
 import com.shopkeeper.ui.viewmodel.ProductViewModel
+import com.shopkeeper.ui.viewmodel.SessionState
+import com.shopkeeper.ui.viewmodel.SessionViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
-    private val authViewModel: AuthViewModel by viewModels()
+    private val sessionViewModel: SessionViewModel by viewModels()
     private val productViewModel: ProductViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         splashScreen.setKeepOnScreenCondition {
-            isInitializing(authViewModel.authState.value, productViewModel.isLoading.value)
+            isInitializing(sessionViewModel.state.value, productViewModel.isLoading.value)
         }
 
         setContent {
@@ -66,7 +66,7 @@ class MainActivity : AppCompatActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     MainAppNavHost(
-                        authViewModel = authViewModel,
+                        sessionViewModel = sessionViewModel,
                         productViewModel = productViewModel
                     )
                 }
@@ -77,20 +77,20 @@ class MainActivity : AppCompatActivity() {
 
 @Composable
 fun MainAppNavHost(
-    authViewModel: AuthViewModel,
+    sessionViewModel: SessionViewModel,
     productViewModel: ProductViewModel
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination.toDestination()
-    val authState by authViewModel.authState.collectAsStateWithLifecycle()
+    val session by sessionViewModel.state.collectAsStateWithLifecycle()
     // Only whether the first list is ready: reading the full list state here would recompose the
     // whole app shell (and rebuild the nav graph) on every keystroke and database change.
     val isProductListLoading by productViewModel.isLoading.collectAsStateWithLifecycle()
     val syncStatus by productViewModel.syncStatus.collectAsStateWithLifecycle()
     val isExpandedOrMedium = LocalConfiguration.current.screenWidthDp >= 600
 
-    val isInitializing = isInitializing(authState, isProductListLoading)
+    val isInitializing = isInitializing(session, isProductListLoading)
 
     // Tells Android (startup metrics, Play vitals, Macrobenchmark) when real content is on screen.
     ReportDrawnWhen { !isInitializing }
@@ -112,7 +112,7 @@ fun MainAppNavHost(
             // (ADR-0007 part 9); screens only change that state.
             SessionNavHost(
                 navController = navController,
-                authState = authState,
+                session = session,
                 sideRailShown = isExpandedOrMedium,
                 modifier = Modifier
                     .fillMaxSize()
@@ -120,12 +120,12 @@ fun MainAppNavHost(
                 signedOutScreens = {
                     // Google sign-in and Demo Mode
                     composable<Destination.SignIn> {
-                        AuthScreen(authViewModel = authViewModel)
+                        AuthRoute(isSigningOut = session is SessionState.SigningOut)
                     }
 
                     // Create a shop, or pick one of this account's shops
                     composable<Destination.ShopSetup> {
-                        ShopSetupScreen(authViewModel = authViewModel)
+                        ShopSetupRoute(onLogOut = sessionViewModel::logout)
                     }
                 },
                 shopScreens = {
@@ -168,8 +168,8 @@ fun MainAppNavHost(
                             },
                             onOpenStaff = { navController.navigate(Destination.Staff) },
                             // Logging out and a deleted account return the session to sign-in; the NavHost follows it.
-                            onLogOut = { authViewModel.logout() },
-                            onDeletionFinish = { authViewModel.logout() }
+                            onLogOut = sessionViewModel::logout,
+                            onDeletionFinish = sessionViewModel::logout
                         )
                     }
 
@@ -184,5 +184,5 @@ fun MainAppNavHost(
 }
 
 /** True until the first real screen (sign-in, setup or the loaded product list) can be shown. */
-private fun isInitializing(authState: AuthState, isProductListLoading: Boolean): Boolean = authState is AuthState.CheckingLogin ||
-    (authState is AuthState.Authenticated && isProductListLoading)
+private fun isInitializing(session: SessionState, isProductListLoading: Boolean): Boolean = session is SessionState.Checking ||
+    (session is SessionState.InShop && isProductListLoading)

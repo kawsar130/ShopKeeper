@@ -120,7 +120,7 @@ class ArchitectureRulesTest {
             violations = screens.filter { fn -> fn.parameters.any { forbidden.containsMatchIn(it.type.text) } }
                 .map { it.name },
             // P2-04 migrates these one screen per PR.
-            known = setOf("AuthScreen", "ProductListScreen", "ShopSetupScreen")
+            known = setOf("ProductListScreen")
         )
     }
 
@@ -159,7 +159,6 @@ class ArchitectureRulesTest {
             },
             // P2-03 removes these one screen per PR.
             known = setOf(
-                "MainActivity.kt: private val authViewModel: AuthViewModel by viewModels()",
                 "MainActivity.kt: private val productViewModel: ProductViewModel by viewModels()"
             )
         )
