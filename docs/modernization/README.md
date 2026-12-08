@@ -31,7 +31,7 @@ Update this table in the same PR that ticks the boxes.
 | 2 UI contract | 18 | 2 | In progress | Screens migrated (P2-03 to P2-05): Staff, Categories. One item of P2-17 (unused imports) was done early, in #90 |
 | 3 Data layer | 12 | 0 | Not started | needs Phase 2; P3-10 and P3-11 are optional |
 | 4 Modularization | 11 | 0 | Not started | needs Phase 3 |
-| 5 Feature readiness | 5 | 1 | In progress | Started early: P5-01 done; P5-02 can start any time, the rest needs Phase 4 |
+| 5 Feature readiness | 5 | 2 | In progress | Started early: P5-01 and P5-02 done; the rest needs Phase 4 |
 
 ## How to work this plan (humans and agents)
 

@@ -12,7 +12,7 @@ A spec describes one feature before it is built: the problem, who it is for, wha
 
 1. Copy [`_template.md`](_template.md) to `short-feature-name.md` and fill in every section.
 2. Open a PR with the spec alone, status `Draft`. Agree on it, resolve or assign the open questions, set the status to `Agreed` and merge.
-3. Build the feature in a later PR that links the spec. Tick the acceptance criteria in that PR, and set the status to `Built in #NN`.
+3. Build the feature in a later PR that links the spec and follows the feature part of the definition of done ([AGENTS.md section 5](../../AGENTS.md#5-definition-of-done)). Tick the acceptance criteria in that PR, and set the status to `Built in #NN`.
 4. If the spec turns out wrong while building, change the spec in the same PR and say what changed.
 
 ## Specs
