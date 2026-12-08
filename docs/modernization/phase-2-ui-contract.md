@@ -22,7 +22,7 @@
 - [ ] P2-14 Accessibility fixes
 - [ ] P2-15 Adaptive navigation and layout
 - [ ] P2-16 Write the `add-a-screen` playbook and skill
-- [x] P2-17 Remove dead code and noise
+- [x] P2-17 Remove dead code and noise (#106)
 - [ ] P2-18 Compose interaction tests per screen
 
 **Order:**
