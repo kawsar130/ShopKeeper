@@ -38,7 +38,7 @@
 |---|---|---|---|---|
 | Staff | `StaffViewModel` | `StaffRoute`/`StaffScreen` | yes | #102 |
 | Categories | | | | |
-| Settings | `SettingsViewModel` (own, `hiltViewModel()`) | `SettingsRoute`/`SettingsScreen` | yes | P2-03 Settings (this branch) |
+| Settings | `SettingsViewModel` (own, `hiltViewModel()`) | `SettingsRoute`/`SettingsScreen` | yes | P2-03 Settings (#107) |
 | Auth/Setup | | | | |
 | Product list | | | | |
 | Product form | | | | |
