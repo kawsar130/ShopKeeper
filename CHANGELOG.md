@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Signing in offline could offer to create a second shop.** Shop setup's lookup of the user's shops used Firestore's default source, which answers from the local cache when offline; on a new install that cache is empty, so the lookup reported "no shops" as a success. `FirestoreService.findUserShops` now reads from the server only (`Source.SERVER`), so an offline lookup fails and setup shows Retry / Log out instead of the create form. `FindUserShopsTest` covers it.
+- **Dev builds could not sign in with Google.** `com.shopkeeper.dev` was never registered in Firebase: its entry in `app/google-services.json` was written by hand, so Google refused its sign-in. It is now registered with the debug key's SHA-1, and the file is the one Firebase generates.
 - **Renaming or deleting a category missed products** whose category differed only in letter case or surrounding spaces (" snacks " under "Snacks"); they also did not show in that category's card.
 - **Shop setup no longer flashes the sign-in screen.** Creating or picking a shop briefly showed sign-in while it worked, and a failed shop creation showed its error there instead of on setup. Setup now stays on screen through both.
 - **Logging out can't be tapped twice.** Log out now goes to the sign-in screen at once and shows it as loading while unsynced changes upload, instead of leaving Settings usable during the upload.
