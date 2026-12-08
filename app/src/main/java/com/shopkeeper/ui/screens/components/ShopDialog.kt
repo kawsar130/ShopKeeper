@@ -81,17 +81,49 @@ fun ShopFormDialog(
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = ShopFormDialogProperties
     ) {
-        ShopDialogCard(
-            modifier = modifier.imePadding(),
-            widthFraction = 0.95f,
-            contentPadding = 20.dp,
-            scrollState = if (scrollable) rememberScrollState() else null
-        ) {
-            ShopDialogHeader(title = title, subtitle = subtitle, icon = icon, onClose = onDismissRequest)
-            content()
-        }
+        ShopFormDialogContent(
+            onClose = onDismissRequest,
+            title = title,
+            modifier = modifier,
+            subtitle = subtitle,
+            icon = icon,
+            scrollable = scrollable,
+            content = content
+        )
+    }
+}
+
+/**
+ * The window settings of [ShopFormDialog], for a navigation `dialog<…>` destination that draws
+ * [ShopFormDialogContent].
+ */
+val ShopFormDialogProperties = DialogProperties(usePlatformDefaultWidth = false)
+
+/**
+ * What [ShopFormDialog] draws inside its window: the card, the header and [content]. Use it in a
+ * navigation `dialog<…>` destination (with [ShopFormDialogProperties]), which makes the window
+ * itself; [onClose] is the header's close button.
+ */
+@Composable
+fun ShopFormDialogContent(
+    onClose: () -> Unit,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    scrollable: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    ShopDialogCard(
+        modifier = modifier.imePadding(),
+        widthFraction = 0.95f,
+        contentPadding = 20.dp,
+        scrollState = if (scrollable) rememberScrollState() else null
+    ) {
+        ShopDialogHeader(title = title, subtitle = subtitle, icon = icon, onClose = onClose)
+        content()
     }
 }
 

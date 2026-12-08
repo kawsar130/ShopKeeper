@@ -39,14 +39,10 @@ The example below adds `supplierName: String`, empty by default.
 
 ## 4. ViewModel and UI
 
-- [ ] `ui/viewmodel/ProductListViewModel.kt` → `ProductInput`: add the field. `ui/viewmodel/ProductInputRules.kt`: check it in `problem(...)` if it has limits, and trim it and pass it into `Product(...)` in `toProduct(...)`; add the cases to `ProductInputRulesTest`.
-- [ ] `ui/screens/AddEditProductDialog.kt`:
-  - add the input, using `ShopTextField` or another shared component, never a raw text field;
-  - extend the `onSave` lambda and its preview stubs;
-  - pre-fill the input from `productToEdit`.
-
-  The 9-argument lambda becomes a `ProductDraft` in task P2-06.
-- [ ] `ui/screens/ProductListScreen.kt` → `ProductForm`: pass the new value from `onSave` into the `ProductInput`.
+- [ ] `ui/viewmodel/ProductDraft.kt`: add the field as the user types it (text for numbers), its default, a `KEY_…` in `saveTo`/`restoreFrom`, and the pre-filled value in `of(product)`.
+- [ ] `ui/viewmodel/ProductFormValidator.kt`: check it if it has rules (an error per `ProductField`; add a `ProductField` entry if the field can be wrong), and pass it into the `Product(...)` it builds; add the cases to the table in `ProductFormValidatorTest`.
+- [ ] `ui/viewmodel/ProductFormViewModel.kt`: a `ProductFormAction` for changing it, handled in `onAction` with `edit(...)`.
+- [ ] `ui/screens/ProductFormScreen.kt` → `ProductFields`: add the input, using `ShopTextField` or another shared component, never a raw text field; show its `fieldErrors` entry. Update `ProductFormScreenPreviews.kt`.
 - [ ] `ui/screens/components/ProductCard.kt`, only if the card shows the field.
 - [ ] `data/export/CsvExporter.kt`, only if the field belongs in the CSV: add the header and value. Keep headers ASCII. Update `CsvExporterTest`.
 
@@ -58,8 +54,8 @@ The example below adds `supplierName: String`, empty by default.
 
 - [ ] Room migration case in `AppDatabaseMigrationTest` (part of step 2).
 - [ ] Mapping: a test that the field survives `fromDomain` → `toDomain`, and `toFirestoreMap()` → parse. For example, extend `StockMergeTest` or add a small test next to it.
-- [ ] ViewModel: saving with the field set and with it empty.
-- [ ] Screenshots: re-record the product form and card goldens that changed: [record-screenshots.md](record-screenshots.md).
+- [ ] ViewModel (`ProductFormViewModelTest`): editing the field, saving with it set and with it empty, and a recreated ViewModel keeping it.
+- [ ] Screenshots: re-record the product form (`ProductFormScreenScreenshotTest`) and card goldens that changed: [record-screenshots.md](record-screenshots.md).
 
 ## 7. Docs
 

@@ -22,6 +22,13 @@ sealed interface Destination {
     @Serializable
     data object Products : Destination
 
+    /**
+     * The product form, a dialog over the product list (ADR-0007 part 6): edits the product with
+     * [productId], or adds one when it is null.
+     */
+    @Serializable
+    data class ProductForm(val productId: String? = null) : Destination
+
     @Serializable
     data object Categories : Destination
 
@@ -33,7 +40,7 @@ sealed interface Destination {
 
     companion object {
         /** Every destination, so a back stack entry can be mapped back to its type. */
-        val all: List<Destination> = listOf(SignIn, ShopSetup, Products, Categories, Settings, Staff)
+        val all: List<Destination> = listOf(SignIn, ShopSetup, Products, ProductForm(), Categories, Settings, Staff)
     }
 }
 

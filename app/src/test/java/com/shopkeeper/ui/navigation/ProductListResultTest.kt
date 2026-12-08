@@ -7,7 +7,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.DialogNavigator
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.testing.TestNavHostController
 import com.shopkeeper.ui.viewmodel.SessionState
 import org.junit.Assert.assertEquals
@@ -38,7 +40,10 @@ class ProductListResultTest {
         composeTestRule.setContent {
             val context = LocalContext.current
             navController = remember {
-                TestNavHostController(context).apply { navigatorProvider.addNavigator(ComposeNavigator()) }
+                TestNavHostController(context).apply {
+                    navigatorProvider.addNavigator(ComposeNavigator())
+                    navigatorProvider.addNavigator(DialogNavigator())
+                }
             }
             SessionNavHost(
                 navController = navController,
@@ -52,6 +57,7 @@ class ProductListResultTest {
                     composable<Destination.Products> { entry ->
                         ReceiveProductListResults(entry) { received += it }
                     }
+                    dialog<Destination.ProductForm> {}
                     composable<Destination.Categories> {}
                     composable<Destination.Settings> {}
                     composable<Destination.Staff> {}
@@ -70,6 +76,8 @@ class ProductListResultTest {
     private val showCategory = ProductListResult.ShowOnList(category = "Drinks", code = null)
     private val renamed = ProductListResult.CategoryRenamed(oldName = "Snacks", newName = "Treats")
     private val deleted = ProductListResult.CategoryDeleted(name = "Drinks")
+    private val added = ProductListResult.ProductSaved(isNew = true)
+    private val updated = ProductListResult.ProductSaved(isNew = false)
 
     @Test
     fun `results sent from Categories arrive in order when the product list shows again`() {
@@ -114,6 +122,36 @@ class ProductListResultTest {
         tap { openShopSection(Destination.Products) }
 
         assertEquals(listOf(renamed), received)
+    }
+
+    @Test
+    fun `the product form, a dialog over the list, hands back each save once`() {
+        startApp(SessionState.InShop("shop-1"))
+
+        tap { navigate(Destination.ProductForm()) }
+        assertEquals(Destination.ProductForm(), navController.currentBackStackEntry?.destination.toDestination())
+        tap {
+            sendToProductList(added)
+            popBackStack<Destination.ProductForm>(inclusive = true)
+        }
+        tap { navigate(Destination.ProductForm(productId = "p-1")) }
+        tap {
+            sendToProductList(updated)
+            popBackStack<Destination.ProductForm>(inclusive = true)
+        }
+
+        assertEquals(listOf(added, updated), received)
+    }
+
+    @Test
+    fun `closing the form twice leaves the product list in place`() {
+        startApp(SessionState.InShop("shop-1"))
+        tap { navigate(Destination.ProductForm()) }
+
+        tap { popBackStack<Destination.ProductForm>(inclusive = true) }
+        tap { popBackStack<Destination.ProductForm>(inclusive = true) }
+
+        assertEquals(Destination.Products, navController.currentBackStackEntry?.destination.toDestination())
     }
 
     @Test

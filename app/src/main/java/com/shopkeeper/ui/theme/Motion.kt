@@ -50,13 +50,14 @@ object ShopMotion {
 
     /**
      * Steps below the product list: Products 0, Categories and Settings 1, Staff 2. Sign-in and shop
-     * setup are a flow of their own, not a level. A new screen gets its level here.
+     * setup are a flow of their own, not a level. The product form is a dialog over the list, which
+     * the NavHost does not animate. A new screen gets its level here.
      */
     private fun depth(destination: Destination?): Int? = when (destination) {
         Destination.Products -> 0
         Destination.Categories, Destination.Settings -> 1
         Destination.Staff -> 2
-        Destination.SignIn, Destination.ShopSetup, null -> null
+        Destination.SignIn, Destination.ShopSetup, is Destination.ProductForm, null -> null
     }
 
     /**

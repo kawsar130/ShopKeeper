@@ -272,11 +272,6 @@
     <string name="setup_shop_name_required_error">Shop name is required</string>
 
     <!-- Product Validation & Feedback -->
-    <string name="error_product_name_empty">Product Name cannot be empty.</string>
-    <string name="error_prices_negative">Prices cannot be negative.</string>
-    <string name="error_quantity_negative">Quantity cannot be negative.</string>
-    <string name="error_price_exceed_limit">Price cannot exceed 1,000,000,000.</string>
-    <string name="error_quantity_exceed_limit">Quantity cannot exceed 1,000,000.</string>
     <string name="product_toast_added">Product added successfully!</string>
     <string name="product_toast_updated">Product updated!</string>
     <string name="product_toast_deleted">Deleted \'%1$s\'</string>

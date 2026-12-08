@@ -57,13 +57,10 @@ class ProductListViewModelTest : ProductListViewModelFixture() {
         assertEquals(listOf(rice, oil, bulb), state.products)
         assertEquals(InventoryStats(3, 1, 72_000L, 84_000L), state.stats)
         assertEquals(listOf("All", "Electronics", "Groceries", "Snacks"), state.categories)
-        assertEquals(mapOf("Groceries" to 2, "Electronics" to 1), state.categoryCounts)
-        assertEquals(1008, state.nextProductNumber)
         assertEquals("৳", state.currencySymbol)
         assertEquals(SyncStatus.Syncing, state.syncStatus)
         assertTrue("A running sync is a download", state.isDownloading)
         assertFalse(state.isFiltered)
-        assertNull(state.form)
         assertNull(state.pendingDelete)
     }
 
@@ -229,24 +226,6 @@ class ProductListViewModelTest : ProductListViewModelFixture() {
     }
 
     @Test
-    fun `an open edit form survives the process being recreated`() = runTest(dispatcher) {
-        viewModel().onAction(ProductListAction.EditClicked(bulb))
-
-        val recreated = viewModel(savedState.afterProcessDeath())
-
-        assertEquals(ProductFormState(product = bulb), recreated.state.value.form)
-    }
-
-    @Test
-    fun `an open add form survives the process being recreated`() = runTest(dispatcher) {
-        viewModel().onAction(ProductListAction.AddClicked)
-
-        val recreated = viewModel(savedState.afterProcessDeath())
-
-        assertEquals(ProductFormState(product = null), recreated.state.value.form)
-    }
-
-    @Test
     fun `a pending delete survives the process being recreated and can be confirmed`() = runTest(dispatcher) {
         viewModel().onAction(ProductListAction.DeleteClicked(rice))
 
@@ -258,14 +237,12 @@ class ProductListViewModelTest : ProductListViewModelFixture() {
     }
 
     @Test
-    fun `a product deleted elsewhere while its dialogs are open closes them`() = runTest(dispatcher) {
+    fun `a product deleted elsewhere while its delete dialog is open closes it`() = runTest(dispatcher) {
         val vm = viewModel()
-        vm.onAction(ProductListAction.EditClicked(oil))
         vm.onAction(ProductListAction.DeleteClicked(oil))
 
         rows.value = listOf(rice, bulb)
 
-        assertNull(vm.state.value.form)
         assertNull(vm.state.value.pendingDelete)
         vm.onAction(ProductListAction.DeleteConfirmed)
         coVerify(exactly = 0) { repository.deleteProduct(any()) }
