@@ -7,7 +7,7 @@
 ## Checklist
 
 - [x] P5-01 Feature spec template (#104)
-- [ ] P5-02 Definition of done for any feature
+- [x] P5-02 Definition of done for any feature (#105)
 - [ ] P5-03 Turn the V2 ideas into specs, in priority order
 - [ ] P5-04 Run one feature end to end with the new process
 - [ ] P5-05 Close the plan
@@ -49,6 +49,11 @@ Add this list to AGENTS.md and to the PR template:
 - [ ] `./gradlew qualityGate` passes, and the rules job passes.
 - [ ] CHANGELOG.md is updated, and ROADMAP.md is updated if the feature was listed there.
 - [ ] The relevant `docs/architecture/*` page is updated in the same PR.
+
+**Result (2026-12-08)**
+- AGENTS.md section 5 keeps its general list (which already covers `qualityGate` with the rules job, the three locales, migrations, docs and `CHANGELOG.md`) and adds a list for features: the spec merged first and an ADR when section 6 applies; the code where the repository map puts it, and the screen contract; tests for every new action and repository method, screenshots, and rules tests for new paths; the spec's acceptance criteria ticked and its status set; `ROADMAP.md`.
+- The PR template gets the same: its general checklist gains the Room migration item it never had, and a **Feature** section, kept only for feature PRs, adds the rest.
+- "The right feature or core module" reads "where the repository map puts it" until Phase 4 creates modules; packages are split by layer today.
 
 ---
 
