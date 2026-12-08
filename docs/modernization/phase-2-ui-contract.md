@@ -343,13 +343,14 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 
 **Change**
 - Add `key = { it.id }` and `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)` in `CurrencySelector`, `CategoryPickerBottomSheet` and `ShopSetupScreen`. *Done (#109): the shop list on setup got its missing key (`shopId`); the currency and category lists already had keys. The Konsist rule's known list is empty.*
-- Header and spacer items in `CategoriesScreen` get `contentType`.
+- Header and spacer items in `CategoriesScreen` get `contentType`. *Done (#112): the header, category and spacer items have one, and three goldens capture an open category (phone light and dark, tablet).*
 - Draw the products inside an expanded category as lazy items, not with `forEach`.
-- *Open: these two Categories items are the next part of P2-11; the screen is now `CategoriesScreen.kt` (#103).*
+- *Open: the products inside an open category. The grid is adaptive (three columns on a landscape tablet), so the products can only become lazy items if an open category spans the whole row, which leaves empty cells beside the cards before it and replaces the expand animation with item placement. This waits for the owner to choose the layout.*
 
 **Done when**
 - [x] The Konsist "lazy list items animate" test has no exceptions.
-- [ ] `CategoriesScreen`: header and spacer items have `contentType`, and the products in an expanded category are lazy items.
+- [x] `CategoriesScreen`: header and spacer items have `contentType`.
+- [ ] `CategoriesScreen`: the products in an expanded category are lazy items (layout decision open, see above).
 
 ---
 

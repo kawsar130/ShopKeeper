@@ -1,7 +1,9 @@
 package com.shopkeeper.ui.screenshot
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
@@ -293,4 +295,63 @@ class ScreensScreenshotTest {
             target = "General"
         )
     )
+
+    // Two more Beverages, so an open category shows several rows, a divider between each and the footer.
+    private val openCategoryProducts = sampleProducts + listOf(
+        Product(
+            id = "4",
+            code = "104",
+            name = "Sparkling Water (1L)",
+            category = "Beverages",
+            purchasePriceMinor = 6000L,
+            salesPriceMinor = 9000L,
+            quantity = 24,
+            unit = "pcs"
+        ),
+        Product(
+            id = "5",
+            code = "105",
+            name = "Instant Coffee (200g)",
+            category = "Beverages",
+            purchasePriceMinor = 30000L,
+            salesPriceMinor = 38000L,
+            quantity = 7,
+            unit = "pcs"
+        )
+    )
+
+    @Test
+    fun categoryScreen_categoryOpen_light() = captureOpenCategory(darkTheme = false, onBack = {})
+
+    @Test
+    fun categoryScreen_categoryOpen_dark() = captureOpenCategory(darkTheme = true, onBack = {})
+
+    // The tablet rail is the way back, so the app shows no back arrow (MainActivity).
+    @Test
+    @Config(qualifiers = DeviceQualifiers.TABLET)
+    fun categoryScreen_categoryOpen_tablet_light() = captureOpenCategory(darkTheme = false, onBack = null)
+
+    /** Opens the Beverages card, as a tap on its header does, and captures the screen once it settles. */
+    private fun captureOpenCategory(darkTheme: Boolean, onBack: (() -> Unit)?) {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = darkTheme) {
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(openCategoryProducts, sampleCategories),
+                        productCount = openCategoryProducts.size,
+                        currencySymbol = "$"
+                    ),
+                    onAction = {},
+                    onBack = onBack
+                )
+            }
+        }
+        // Tap the name itself: the merged header row's centre could land on its edit or delete button.
+        composeTestRule.onNodeWithText("Beverages", useUnmergedTree = true).performClick()
+        composeTestRule.waitForIdle()
+        // A golden of a closed card must never be recorded by mistake.
+        composeTestRule.onNodeWithText("Sparkling Water (1L)").assertExists()
+        composeTestRule.onRoot().captureScreenshot()
+    }
 }

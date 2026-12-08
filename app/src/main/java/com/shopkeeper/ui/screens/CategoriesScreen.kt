@@ -182,14 +182,14 @@ private fun CategoriesContent(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
+                item(span = { GridItemSpan(maxLineSpan) }, contentType = CategoriesContentType.HEADER) {
                     CategoriesHeader(
                         categoryCount = state.groups.size,
                         productCount = state.productCount,
                         onAdd = { onAction(CategoriesAction.AddClicked) }
                     )
                 }
-                items(state.groups, key = { it.name }) { group ->
+                items(state.groups, key = { it.name }, contentType = { CategoriesContentType.CATEGORY }) { group ->
                     CategoryCard(
                         group = group,
                         currencySymbol = state.currencySymbol,
@@ -199,13 +199,16 @@ private fun CategoriesContent(
                         modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
                     )
                 }
-                item {
+                item(contentType = CategoriesContentType.SPACER) {
                     Spacer(modifier = Modifier.height(24.dp))
                 }
             }
         }
     }
 }
+
+/** The kinds of grid item, so the grid reuses a card's composition only for another card. */
+private enum class CategoriesContentType { HEADER, CATEGORY, SPACER }
 
 /** How many categories and products there are, and the add button. */
 @Composable
