@@ -64,9 +64,7 @@ class ArchitectureRulesTest {
             },
             // P2-04 replaces these with actions and effects.
             known = setOf(
-                "ProductViewModel.saveProduct",
-                "SettingsViewModel.deleteAccountAndData",
-                "SettingsViewModel.exportInventory"
+                "ProductViewModel.saveProduct"
             )
         )
     }
@@ -92,7 +90,7 @@ class ArchitectureRulesTest {
             // The file, not the property type: `val effects: Flow<X> = mutableSharedFlow` is the same loss.
             violations = viewModelFiles.filter { it.text.contains("MutableSharedFlow") }.map { it.nameWithExtension },
             // P2-04 moves each screen to effects.
-            known = setOf("ProductViewModel.kt", "SettingsViewModel.kt")
+            known = setOf("ProductViewModel.kt")
         )
     }
 
@@ -107,8 +105,7 @@ class ArchitectureRulesTest {
                     .filter { fn -> fn.parameters.any { file.containsMatchIn(it.type.text) } }
                     .map { "${vm.name}.${it.name}" }
             },
-            // P2-04: export returns a ShareFile effect instead.
-            known = setOf("SettingsViewModel.exportInventory")
+            known = emptySet()
         )
     }
 
@@ -123,7 +120,7 @@ class ArchitectureRulesTest {
             violations = screens.filter { fn -> fn.parameters.any { forbidden.containsMatchIn(it.type.text) } }
                 .map { it.name },
             // P2-04 migrates these one screen per PR.
-            known = setOf("AuthScreen", "ProductListScreen", "SettingsScreen", "ShopSetupScreen")
+            known = setOf("AuthScreen", "ProductListScreen", "ShopSetupScreen")
         )
     }
 
@@ -163,8 +160,7 @@ class ArchitectureRulesTest {
             // P2-03 removes these one screen per PR.
             known = setOf(
                 "MainActivity.kt: private val authViewModel: AuthViewModel by viewModels()",
-                "MainActivity.kt: private val productViewModel: ProductViewModel by viewModels()",
-                "MainActivity.kt: private val settingsViewModel: SettingsViewModel by viewModels()"
+                "MainActivity.kt: private val productViewModel: ProductViewModel by viewModels()"
             )
         )
     }

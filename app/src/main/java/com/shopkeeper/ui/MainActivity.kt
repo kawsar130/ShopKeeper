@@ -8,38 +8,20 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.shopkeeper.R
 import com.shopkeeper.ui.navigation.AdaptiveNavigationShell
 import com.shopkeeper.ui.navigation.Destination
 import com.shopkeeper.ui.navigation.SessionNavHost
@@ -48,15 +30,13 @@ import com.shopkeeper.ui.navigation.toDestination
 import com.shopkeeper.ui.screens.AuthScreen
 import com.shopkeeper.ui.screens.CategoriesRoute
 import com.shopkeeper.ui.screens.ProductListScreen
-import com.shopkeeper.ui.screens.SettingsScreen
+import com.shopkeeper.ui.screens.SettingsRoute
 import com.shopkeeper.ui.screens.ShopSetupScreen
 import com.shopkeeper.ui.screens.StaffRoute
-import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.viewmodel.AuthState
 import com.shopkeeper.ui.viewmodel.AuthViewModel
 import com.shopkeeper.ui.viewmodel.ProductViewModel
-import com.shopkeeper.ui.viewmodel.SettingsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -64,7 +44,6 @@ class MainActivity : AppCompatActivity() {
 
     private val authViewModel: AuthViewModel by viewModels()
     private val productViewModel: ProductViewModel by viewModels()
-    private val settingsViewModel: SettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // One splash: the system splash stays up until the first real screen is ready, instead
@@ -88,9 +67,7 @@ class MainActivity : AppCompatActivity() {
                 ) {
                     MainAppNavHost(
                         authViewModel = authViewModel,
-                        productViewModel = productViewModel,
-                        // Created on first use (Settings), not at launch; P2-03 gives Settings its own hiltViewModel().
-                        settingsViewModel = { settingsViewModel }
+                        productViewModel = productViewModel
                     )
                 }
             }
@@ -98,12 +75,10 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainAppNavHost(
     authViewModel: AuthViewModel,
-    productViewModel: ProductViewModel,
-    settingsViewModel: () -> SettingsViewModel
+    productViewModel: ProductViewModel
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -185,49 +160,17 @@ fun MainAppNavHost(
 
                     // Settings
                     composable<Destination.Settings> {
-                        val settingsSnackbarHostState = remember { SnackbarHostState() }
-                        Scaffold(
-                            snackbarHost = { ShopSnackbarHost(settingsSnackbarHostState) },
-                            topBar = {
-                                Column {
-                                    TopAppBar(
-                                        title = {
-                                            Text(
-                                                text = stringResource(R.string.settings_title),
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 18.sp
-                                            )
-                                        },
-                                        navigationIcon = {
-                                            if (!isExpandedOrMedium) {
-                                                IconButton(onClick = { navController.popBackStack() }) {
-                                                    Icon(
-                                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                                        contentDescription = stringResource(R.string.action_back)
-                                                    )
-                                                }
-                                            }
-                                        },
-                                        colors = TopAppBarDefaults.topAppBarColors(
-                                            containerColor = MaterialTheme.colorScheme.surface,
-                                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                                }
-                            }
-                        ) { padding ->
-                            SettingsScreen(
-                                viewModel = settingsViewModel(),
-                                snackbarHostState = settingsSnackbarHostState,
-                                onNavigateToStaff = { navController.navigate(Destination.Staff) },
-                                // Logging out returns the session to sign-in; the NavHost follows it.
-                                onLogout = { authViewModel.logout() },
-                                onAccountDeleted = { authViewModel.logout() },
-                                modifier = Modifier.padding(padding)
-                            )
-                        }
+                        SettingsRoute(
+                            onBack = if (isExpandedOrMedium) {
+                                null
+                            } else {
+                                { navController.popBackStack() }
+                            },
+                            onOpenStaff = { navController.navigate(Destination.Staff) },
+                            // Logging out and a deleted account return the session to sign-in; the NavHost follows it.
+                            onLogOut = { authViewModel.logout() },
+                            onDeletionFinish = { authViewModel.logout() }
+                        )
                     }
 
                     // Staff

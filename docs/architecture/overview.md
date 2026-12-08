@@ -32,7 +32,7 @@ ShopKeeper is an offline-first Android app for small retail shops. The owner and
 | `data/repository/` | `ProductRepository` (products, sync, shop, staff, export), `UserSessionRepository` (DataStore session), and `ShopErrors.kt` (typed failures). |
 | `data/sync/` | `SyncScheduler` interface, `WorkManagerSyncScheduler`, and `SyncWorker`. |
 | `data/auth/` | `AccountReauthenticator`: re-authenticates the Firebase user with a Google ID token before account deletion. The token comes from `ui/util/GoogleSignInLauncher`, which shows the account picker (it needs the Activity). |
-| `data/export/` | `CsvExporter`: CSV file and share intent. |
+| `data/export/` | `CsvExporter`: CSV file and share intent. `InventoryExporter`: writes the shop's CSV and returns a `content://` `Uri` to share, so ViewModels never handle a `File`. |
 | `di/` | Hilt modules (see below). |
 | `ui/` | `MainActivity` (splash, theme, NavHost), `navigation/`, `screens/`, `screens/components/` (shared `Shop*` components), `theme/` (colors, shapes, type, `ShopMotion`), `util/` (`UiText`, `UserMessage`, formatting, language), `viewmodel/`. |
 | `util/` | `NetworkMonitor` (validated internet connectivity), and `CrashLogger`, which nothing calls yet (finding A-17). |
@@ -69,15 +69,15 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 
 ## Presentation layer
 
-- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and hosts the `NavHost`. It also builds the Settings scaffold inline (moving out in P2-05); Staff and Categories draw their own.
+- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and hosts the `NavHost`. Staff, Categories and Settings draw their own scaffolds.
 - **ViewModels:** being split to one per screen (Phase 2, one screen per PR):
   - On the [screen contract](#screen-contract), each obtained with `hiltViewModel()` in its route, with one UiState, Actions and Effects:
     - `StaffViewModel`: the Staff screen.
     - `CategoriesViewModel`: the Categories screen (adding, renaming, merging and deleting categories). Choosing a category, and renaming or deleting the filtered one, reach the product list through `MainActivity` until that screen migrates.
+    - `SettingsViewModel`: currency, manual sync, export (through `InventoryExporter`), language, logout and account deletion. Logout and a deleted account reach the session through effects.
   - Not yet migrated, scoped to the activity with `by viewModels()` and shared across screens:
     - `AuthViewModel`: sign-in, shop setup and selection, Demo Mode, logout.
     - `ProductViewModel`: product list, search and filter, the product form, adding a category from the form.
-    - `SettingsViewModel`: currency, manual sync, export, account deletion.
 
     Each exposes several `StateFlow`s plus a one-time message flow of `UserMessage`.
 - **Navigation:** typed destinations in `ui/navigation/Destinations.kt` (`Destination.SignIn`, `ShopSetup`, `Products`, `Categories`, `Settings`, `Staff`), in two nested graphs: `AuthGraph` (sign-in, shop setup) and `MainGraph` (the shop).
@@ -104,7 +104,7 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 - One ViewModel per destination. The product form becomes its own dialog destination, and the only shared ViewModel is an app-level `SessionViewModel` (session state, splash, graph choice, logout, the shell's sync status).
 - ViewModels take no `Context`, callbacks or `File`. Routes are `@Serializable`, and only the session state picks the graph.
 
-Migrated so far: Staff (`ui/screens/StaffScreen.kt`, `ui/viewmodel/StaffViewModel.kt`), the simplest example to copy, and Categories (`CategoriesScreen.kt`, `CategoryDialogs.kt`, `CategoriesViewModel.kt`), the example for dialogs held in state and for passing results to a screen not yet migrated. Until a screen is migrated it keeps the shape described above. The ADR lists the rule tests that check each part; their known lists name the screens still to migrate.
+Migrated so far: Staff (`ui/screens/StaffScreen.kt`, `ui/viewmodel/StaffViewModel.kt`), the simplest example to copy; Categories (`CategoriesScreen.kt`, `CategoryDialogs.kt`, `CategoriesViewModel.kt`), the example for dialogs held in state and for passing results to a screen not yet migrated; and Settings (`SettingsScreen.kt`, `SettingsSections.kt`, `SettingsDialogs.kt`, `SettingsViewModel.kt`), the example for effects that leave the screen (share sheet, language, logout) and for asking the screen for the Google account picker. Until a screen is migrated it keeps the shape described above. The ADR lists the rule tests that check each part; their known lists name the screens still to migrate.
 
 ## Build variants
 

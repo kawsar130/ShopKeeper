@@ -117,7 +117,7 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 | `StaffRepository` | `getStaffList`, `addStaffMember`, `removeStaffMember`, `leaveShop` | |
 | `AuthRepository` | Firebase sign-in with a Google ID token, current user, sign-out, re-authentication, account deletion | removes `FirebaseAuth` from every ViewModel |
 | `SessionRepository` | renamed `UserSessionRepository`; session only (custom categories move out in P3-08) | |
-| `InventoryExporter` | `exportInventoryToCsv` + `CsvExporter` | returns a `Uri` through a `FileProvider`, not a `File` |
+| `InventoryExporter` | `exportInventoryToCsv` + `CsvExporter` | returns a `Uri` through a `FileProvider`, not a `File`. *A concrete class exists since the Settings migration (`data/export/InventoryExporter.kt`); P3-01 puts it behind an interface with a fake.* |
 | `DemoDataSeeder` | `seedDemoProductsIfEmpty` | |
 
 - Each interface gets an `Offline…`/`Default…` implementation, bound with `@Binds`.

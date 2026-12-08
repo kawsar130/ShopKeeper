@@ -109,7 +109,6 @@ The whole app is at 32.6%; the screens are covered by screenshots rather than by
 
 These have no tests yet:
 - `AuthViewModel`;
-- most of `SettingsViewModel`;
 - `SyncWorker`;
 - interactions on most screens.
 
