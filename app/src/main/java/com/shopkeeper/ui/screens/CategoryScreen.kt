@@ -2,7 +2,6 @@ package com.shopkeeper.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -216,7 +215,6 @@ fun CategoryScreen(
                         val isExpanded = expandedStates[categoryName] ?: false
                         val isGeneral = categoryName.equals("General", ignoreCase = true)
 
-                        @OptIn(ExperimentalFoundationApi::class)
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()

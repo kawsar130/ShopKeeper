@@ -61,7 +61,7 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 
 ## P3-03 Typed errors and a text-free sync state
 
-**Fixes:** A-06
+**Fixes:** A-06, A-17 (moved here from P2-17)
 **Files:** `data/model/SyncStatus.kt` → `SyncState`, `data/repository/ShopErrors.kt` → `AppError`, `UserSessionRepository` defaults, ViewModels, `SyncStatusIndicator`
 
 **Change**
@@ -71,6 +71,8 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 - A single `AppError.toUiText()` and `SyncState.toUiText()` in `ui/util`.
 - Session defaults: empty values in data; the UI shows `R.string.default_shop_name` when the name is blank.
 - The ViewModels stop putting `error.message` into user-facing text.
+
+- `util/CrashLogger` (A-17): call it where `AppError.Remote`/`Unknown` are caught (repositories, `SyncWorker`), or delete it.
 
 **Done when**
 - [ ] `grep -rn 'Exception("' app/src/main/java/com/shopkeeper/data` returns nothing.

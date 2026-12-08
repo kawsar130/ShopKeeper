@@ -213,7 +213,7 @@ class ArchitectureRulesTest {
                 // P3-05 adds an AuthRepository.
                 "AuthViewModel.kt",
                 "SettingsViewModel.kt",
-                // A-17: CrashLogger is unused; P2-17 wires it into the data layer or deletes it.
+                // A-17: CrashLogger is unused; P3-03 wires it into the data layer or deletes it.
                 "CrashLogger.kt"
             )
         )
