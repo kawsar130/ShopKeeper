@@ -13,11 +13,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Sign-in, the network watcher and manual sync all ask for realtime sync. Each attach downloads
  * and rewrites the whole product list, so it must happen once per shop, not once per caller.
  */
+// Robolectric, because the repository logs from its own background scope (android.util.Log), which
+// throws on the plain JVM after the test has ended and fails a later test.
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class RealtimeSyncStartTest {
 
     private lateinit var firestore: FirestoreService
