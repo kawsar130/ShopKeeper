@@ -19,7 +19,7 @@ Unit tests run with `isIncludeAndroidResources = true`, so `R.string` and real r
 **Plain logic.** These are pure Kotlin: no Android, no Robolectric. Examples: `ProductCalculationTest`, `ProductFilterLogicTest`, `CategoryCrudLogicTest`, `FormatUtilsTest`. When logic lives in a composable, move it into a plain function or object first (for example `CatalogRules`), then test that. Tests must exercise the real code, never a copy of it.
 
 **ViewModels.**
-- Set the main dispatcher in `@Before` (`Dispatchers.setMain(UnconfinedTestDispatcher())`) and reset it in `@After`. If the ViewModel does work off the main thread (`flowOn(Dispatchers.Default)`, as `ProductViewModel` does), cancel its `viewModelScope` first, as `ProductViewModelFlowTest` does: work still running would reach Main after the reset.
+- Set the main dispatcher in `@Before` (`Dispatchers.setMain(UnconfinedTestDispatcher())`) and reset it in `@After`. If the ViewModel does work off the main thread, inject the dispatcher (`@Dispatcher(ShopDispatchers.Default)`) and pass the test's dispatcher, as `CategoriesViewModelTest` does. `ProductViewModel` still hardcodes `Dispatchers.Default` until P3-02, so `ProductViewModelFlowTest` cancels its `viewModelScope` before the reset; that narrows the race, it does not close it.
 - Mock repositories with MockK (`mockk(relaxed = true)`) and stub only the flows the test needs.
 - Collect one-time messages with `launch(start = CoroutineStart.UNDISPATCHED) { flow.collect { … } }`, or with Turbine.
 - Assert on typed values (`UserMessage.Kind`, `UiText.StringResource.resId`), never on English text.
@@ -33,7 +33,8 @@ For a screen on the [screen contract](../adr/0007-screen-contract.md), `StaffVie
 - Use a real in-memory Room database (`Room.inMemoryDatabaseBuilder`) with the real `ProductDao`.
 - Replace `FirestoreService` with a mock backed by `FakeCloud`, an in-memory copy of one shop's products in the cloud. It merges stock with the same `FirestoreService.resolvePushedQuantity` the app uses.
 - `FakeCloud.duringCommit` runs code in the middle of an upload, which is how race tests simulate an edit made while a push is in flight.
-- Call `awaitStartupCheck()` on a new `ProductRepository`. It reads Room from its own background scope as soon as it is created, and if that read comes after the test closes the database, the failure lands in a later test.
+- Call `awaitStartupCheck()` on a new `ProductRepository`, with `networkMonitor.isOnline` starting `false`. The repository's startup connectivity check reads Room from its own background scope, and if that read comes after the test closes the database, the failure lands in a later test. The helper does not cover the startup claim of pre-v5 rows or the tail of a push an edit started; P3-02 injects the scope so tests can cancel and join it instead.
+- A test that builds a `ProductRepository` runs under Robolectric even with a mocked DAO: the repository logs from its background scope, and `android.util.Log` throws on the plain JVM.
 
 Examples: `StockMergeTest` (several phones sharing one `FakeCloud`), `ProductRepositorySyncRaceTest`, `ProductRepositoryShopIsolationTest`.
 

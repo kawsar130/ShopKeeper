@@ -51,6 +51,7 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 **Change**
 - Provide an app-wide `CoroutineScope(SupervisorJob() + Dispatchers.Default)` qualified `@ApplicationScope`.
 - Replace `CoroutineScope(...)` in `ProductRepository` with the injected scope, and every `Dispatchers.IO`/`Default` reference in data and ViewModel code with injected dispatchers.
+- Then the Room repository tests cancel and join the repository's scope before closing the database, which replaces `awaitStartupCheck()` (#110) and also covers the startup claim of pre-v5 rows and the offline tail of a push an edit started; `ProductViewModelFlowTest` passes its test dispatcher instead of cancelling `viewModelScope`. Until then those two windows stay open (found while fixing #109's CI).
 - Remove the default `FirebaseAuth.getInstance()` from the `ProductRepository` constructor.
 - Replace `System.currentTimeMillis()` in data code with `clock.now()`.
 - Move the three `init` collectors in `ProductRepository` into an explicit `start()` method, called once from `ShopApplication` (or an `AppInitializer`).
