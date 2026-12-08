@@ -342,12 +342,14 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 **Fixes:** U-11
 
 **Change**
-- Add `key = { it.id }` and `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)` in `CurrencySelector`, `CategoryPickerBottomSheet` and `ShopSetupScreen`.
+- Add `key = { it.id }` and `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)` in `CurrencySelector`, `CategoryPickerBottomSheet` and `ShopSetupScreen`. *Done (#109): the shop list on setup got its missing key (`shopId`); the currency and category lists already had keys. The Konsist rule's known list is empty.*
 - Header and spacer items in `CategoriesScreen` get `contentType`.
 - Draw the products inside an expanded category as lazy items, not with `forEach`.
+- *Open: these two Categories items are the next part of P2-11; the screen is now `CategoriesScreen.kt` (#103).*
 
 **Done when**
-- [ ] The Konsist "lazy list items animate" test has no exceptions.
+- [x] The Konsist "lazy list items animate" test has no exceptions.
+- [ ] `CategoriesScreen`: header and spacer items have `contentType`, and the products in an expanded category are lazy items.
 
 ---
 
