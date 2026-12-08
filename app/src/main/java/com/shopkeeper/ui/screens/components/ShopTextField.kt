@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,6 +23,9 @@ import androidx.compose.ui.unit.sp
  * Guaranteed readable in both Dark and Light system themes.
  * Renders a crisp top label above a continuous, unbroken rounded border input.
  * Supports validation error states with clear message rendering.
+ *
+ * @param textAlign where the typed text sits; the quantity field centres it between its steppers.
+ *   The placeholder always starts at the start.
  */
 @Composable
 fun ShopTextField(
@@ -37,7 +41,8 @@ fun ShopTextField(
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
-    readOnly: Boolean = false
+    readOnly: Boolean = false,
+    textAlign: TextAlign = TextAlign.Start
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         if (!label.isNullOrBlank()) {
@@ -86,7 +91,8 @@ fun ShopTextField(
             textStyle = TextStyle(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                textAlign = textAlign
             ),
             shape = MaterialTheme.shapes.medium,
             colors = OutlinedTextFieldDefaults.colors(
