@@ -61,9 +61,24 @@ class ProductListViewModelTest : ProductListViewModelFixture() {
         assertEquals(1008, state.nextProductNumber)
         assertEquals("৳", state.currencySymbol)
         assertEquals(SyncStatus.Syncing, state.syncStatus)
+        assertTrue("A running sync is a download", state.isDownloading)
         assertFalse(state.isFiltered)
         assertNull(state.form)
         assertNull(state.pendingDelete)
+    }
+
+    @Test
+    fun `a shop never downloaded here shows as downloading whatever the sync status says`() = runTest(dispatcher) {
+        // A background push reports success before the first download of a newly opened shop arrives.
+        syncStatus.value = SyncStatus.Success(timestamp = 0L)
+        firstDownloadPending.value = true
+        val vm = viewModel()
+
+        assertTrue(vm.state.value.isDownloading)
+
+        firstDownloadPending.value = false
+
+        assertFalse(vm.state.value.isDownloading)
     }
 
     @Test

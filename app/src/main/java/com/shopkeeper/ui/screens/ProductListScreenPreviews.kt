@@ -72,7 +72,7 @@ private fun ProductListScreenEmptyPreview() {
 private fun ProductListScreenDownloadingPreview() {
     ShopKeeperTheme {
         ProductListScreen(
-            state = ProductListUiState(isLoading = false, syncStatus = SyncStatus.Syncing),
+            state = ProductListUiState(isLoading = false, syncStatus = SyncStatus.Syncing, isDownloading = true),
             onAction = {},
             onOpenCategories = {},
             onOpenSettings = {}

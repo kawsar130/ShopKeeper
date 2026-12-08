@@ -215,7 +215,7 @@ private fun ProductListBody(
 
             // A shop just opened has nothing on this phone until its first download lands; saying
             // "add a product" then would invite codes that clash with the cloud's.
-            state.products.isEmpty() && state.stats.totalCount == 0 && state.syncStatus is SyncStatus.Syncing ->
+            state.products.isEmpty() && state.stats.totalCount == 0 && state.isDownloading ->
                 DownloadingProducts()
 
             state.products.isEmpty() && state.stats.totalCount == 0 -> ShopEmptyState(

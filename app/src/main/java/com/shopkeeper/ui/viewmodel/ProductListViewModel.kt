@@ -73,6 +73,8 @@ data class ProductListUiState(
     val categories: ImmutableList<String> = persistentListOf(),
     val currencySymbol: String = "$",
     val syncStatus: SyncStatus = SyncStatus.Idle,
+    /** Products are on their way from the cloud: a sync is running, or the shop was never downloaded here. */
+    val isDownloading: Boolean = false,
     /** How many products each category holds, for the form's category picker. */
     val categoryCounts: ImmutableMap<String, Int> = persistentMapOf(),
     /** The number the form suggests for a new product's code. */
@@ -212,10 +214,13 @@ class ProductListViewModel @Inject constructor(
         )
     }
 
-    private val shop: Flow<Pair<String, SyncStatus>> = combine(
+    private val shop: Flow<ShopStatus> = combine(
         userSession.currencySymbolFlow,
-        repository.syncStatus
-    ) { currency, sync -> currency to sync }
+        repository.syncStatus,
+        repository.isFirstDownloadPending
+    ) { currency, sync, isFirstDownload ->
+        ShopStatus(currency, sync, isDownloading = isFirstDownload || sync is SyncStatus.Syncing)
+    }
 
     val state: StateFlow<ProductListUiState> = combine(
         filtered,
@@ -223,7 +228,7 @@ class ProductListViewModel @Inject constructor(
         categories,
         shop,
         dialogs
-    ) { filtered, query, chips, (currency, sync), dialogs ->
+    ) { filtered, query, chips, (currency, sync, isDownloading), dialogs ->
         val catalog = filtered.catalog
         ProductListUiState(
             isLoading = false,
@@ -234,6 +239,7 @@ class ProductListViewModel @Inject constructor(
             categories = chips.toImmutableList(),
             currencySymbol = currency,
             syncStatus = sync,
+            isDownloading = isDownloading,
             categoryCounts = catalog.categoryCounts,
             nextProductNumber = catalog.nextProductNumber,
             form = dialogs.form,
@@ -406,6 +412,8 @@ class ProductListViewModel @Inject constructor(
     private class Filtered(val catalog: Catalog, val category: String, val visible: ImmutableList<Product>)
 
     private class Dialogs(val form: ProductFormState?, val pendingDelete: Product?)
+
+    private data class ShopStatus(val currency: String, val sync: SyncStatus, val isDownloading: Boolean)
 
     private data class FormProgress(
         val isSaving: Boolean = false,

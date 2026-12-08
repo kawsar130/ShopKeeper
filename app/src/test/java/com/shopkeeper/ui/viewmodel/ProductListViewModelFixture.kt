@@ -57,6 +57,7 @@ abstract class ProductListViewModelFixture {
     protected val rows = MutableStateFlow(listOf(rice, oil, bulb))
     protected val subscriptions = AtomicInteger(0)
     protected val syncStatus = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
+    protected val firstDownloadPending = MutableStateFlow(false)
     protected val custom = MutableStateFlow(setOf("Snacks"))
     protected lateinit var repository: ProductRepository
     protected lateinit var session: UserSessionRepository
@@ -72,6 +73,7 @@ abstract class ProductListViewModelFixture {
             emitAll(rows)
         }
         every { repository.syncStatus } returns syncStatus
+        every { repository.isFirstDownloadPending } returns firstDownloadPending
         coEvery { repository.addProduct(any()) } answers { Result.success(firstArg()) }
         coEvery { repository.updateProduct(any()) } answers { Result.success(firstArg()) }
         coEvery { repository.deleteProduct(any()) } returns Result.success(Unit)

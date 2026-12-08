@@ -120,11 +120,11 @@ class ProductListScreenScreenshotTest {
 
     /** A new shop's first download: progress, not the "add a product" invitation. */
     @Test
-    fun productList_downloading_light() = capture(emptyShop.copy(syncStatus = SyncStatus.Syncing))
+    fun productList_downloading_light() = capture(emptyShop.copy(syncStatus = SyncStatus.Syncing, isDownloading = true))
 
     @Test
     @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
-    fun productList_downloading_bengali() = capture(emptyShop.copy(syncStatus = SyncStatus.Syncing))
+    fun productList_downloading_bengali() = capture(emptyShop.copy(syncStatus = SyncStatus.Syncing, isDownloading = true))
 
     @Test
     fun productList_deleteDialog_light() = capture(populated.copy(pendingDelete = oil))
