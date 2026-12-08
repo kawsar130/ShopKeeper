@@ -259,8 +259,6 @@
     <string name="categories_empty_subtitle">দোকানের ইনভেন্টরি সাজাতে ও গ্রুপ করতে ক্যাটাগরি তৈরি করুন।</string>
     <string name="staff_empty_title">এখনও কোনো কর্মী সদস্য নেই</string>
     <string name="staff_empty_subtitle">দোকানের ইনভেন্টরি পরিচালনা করতে ইমেল দিয়ে কর্মীদের আমন্ত্রণ জানান।</string>
-    <string name="currency_empty_search">কোনো মুদ্রা পাওয়া যায়নি</string>
-    <string name="currency_empty_search_subtitle">অন্য দেশ, নাম বা কোড দিয়ে চেষ্টা করুন, অথবা নিচে নিজস্ব প্রতীক লিখুন।</string>
     <string name="status_error">ত্রুটি</string>
     <string name="status_success">সফল</string>
     <string name="status_info">তথ্য</string>

@@ -262,8 +262,6 @@
     <string name="categories_empty_subtitle">Crea categorías para organizar y agrupar el inventario de tu tienda.</string>
     <string name="staff_empty_title">Aún no hay miembros de personal</string>
     <string name="staff_empty_subtitle">Invita a miembros del equipo por correo para ayudar a gestionar el inventario de tu tienda.</string>
-    <string name="currency_empty_search">No se encontraron monedas</string>
-    <string name="currency_empty_search_subtitle">Prueba con otro país, nombre o código, o ingresa un símbolo personalizado abajo.</string>
     <string name="status_error">Error</string>
     <string name="status_success">Éxito</string>
     <string name="status_info">Información</string>

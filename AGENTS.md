@@ -59,7 +59,7 @@ All live in `ui/screens/components/`.
 *Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField` (ArchitectureRulesTest); empty states and the rest: review only. Known violations: raw text fields in `CategoryScreen`, `CurrencySelector`, `QuantityUnitRow` [P2-08]; the inline Categories and Settings top bars in `MainActivity` [P2-05].
 
 **6. Room is the only source the UI observes. Only the data layer talks to Firebase.** Writes go to Room first, marked pending, then sync. See [data and sync](docs/architecture/data-and-sync.md).
-*Enforced by:* `ui never talks to FirestoreService`, `only the data layer and DI use Firebase` (ArchitectureRulesTest); `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly` (ArchitectureInvariantsTest). Known violations: `AuthViewModel` and `SettingsViewModel` use `FirebaseAuth` [P3-05]; `util/CrashLogger` [P2-17].
+*Enforced by:* `ui never talks to FirestoreService`, `only the data layer and DI use Firebase` (ArchitectureRulesTest); `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly` (ArchitectureInvariantsTest). Known violations: `AuthViewModel` and `SettingsViewModel` use `FirebaseAuth` [P3-05]; `util/CrashLogger` [P3-03].
 
 **7. The Firestore contract stays in step.** Every key `FirestoreService.toFirestoreMap()` writes must be allowed by `firestore.rules`. Rules changes need passing emulator tests. See [Firestore schema](docs/architecture/firestore-schema.md).
 *Enforced by:* `FirestoreRulesSchemaTest`, and `firestore-tests/` in CI.
