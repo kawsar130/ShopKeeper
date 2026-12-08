@@ -29,6 +29,9 @@
       "api_key": [
         {
           "current_key": "AIzaSyDnleIdg8R6N5kmJmxkp4ogx3mUS40TZx8"
+        },
+        {
+          "current_key": "AIzaSyAsFHYd-txWFv0mlbZJ-EvjWZaIp5tBauk"
         }
       ],
       "services": {
@@ -44,14 +47,14 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:512665649242:android:991d0893fbf0b29d111864",
+        "mobilesdk_app_id": "1:512665649242:android:75092ef1d01d163d111863",
         "android_client_info": {
           "package_name": "com.shopkeeper.dev"
         }
       },
       "oauth_client": [
         {
-          "client_id": "512665649242-fecgeh9iu3cm4il7t87a00hplq0bjreu.apps.googleusercontent.com",
+          "client_id": "512665649242-uto53h58g51i0f90bd6db4l4maun0b62.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.shopkeeper.dev",
@@ -66,6 +69,9 @@
       "api_key": [
         {
           "current_key": "AIzaSyDnleIdg8R6N5kmJmxkp4ogx3mUS40TZx8"
+        },
+        {
+          "current_key": "AIzaSyAsFHYd-txWFv0mlbZJ-EvjWZaIp5tBauk"
         }
       ],
       "services": {

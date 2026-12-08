@@ -21,7 +21,7 @@ This guide covers setting up a machine and getting a change merged. The rules th
 
 The app uses Firebase Authentication (Google sign-in) and Cloud Firestore.
 
-- **Config file:** put your project's `google-services.json` in `app/`.
+- **Config file:** put your project's `google-services.json` in `app/`. Register both `com.shopkeeper` and `com.shopkeeper.dev` (the dev flavor) as Android apps, and download the file Firebase generates; don't edit it by hand.
 - **Console setup:** in the Firebase console, enable Google sign-in and Cloud Firestore. Add the SHA-1 fingerprints of the keys you sign with:
   - `keystore/debug.keystore` for debug builds;
   - your release key for release builds.
