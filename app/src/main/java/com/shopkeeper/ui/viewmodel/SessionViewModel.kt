@@ -4,19 +4,25 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shopkeeper.data.auth.FirebaseSignIn
+import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -54,6 +60,9 @@ class SessionViewModel @Inject constructor(
 
     private val signingOut = MutableStateFlow(false)
 
+    /** The open shop's first screen shows its content; see [isStartupDone]. */
+    private val shopScreenShown = MutableStateFlow(false)
+
     val state: StateFlow<SessionState> = flow {
         reconcileWithFirebase()
         emitAll(
@@ -72,6 +81,40 @@ class SessionViewModel @Inject constructor(
             }
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SessionState.Checking)
+
+    /**
+     * False until the first real screen can show: sign-in or setup, or an open shop whose first
+     * screen has its content ([onShopScreenShown]). The splash stays up until then. It only turns
+     * true once, so later sign-ins never hide the app again.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val isStartupDone: StateFlow<Boolean> = state
+        .flatMapLatest { session ->
+            when (session) {
+                SessionState.Checking -> flowOf(false)
+                is SessionState.InShop -> shopScreenShown
+                else -> flowOf(true)
+            }
+        }
+        // Ends at the first true, so it stops reading the product list once startup is done.
+        .transformWhile { ready ->
+            emit(ready)
+            !ready
+        }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /**
+     * The shop's first screen has its content: the product list has its products (its own read, not
+     * just Room's first answer, so the splash never gives way to a loading frame), or another shop
+     * screen was restored on top.
+     */
+    fun onShopScreenShown() {
+        shopScreenShown.value = true
+    }
+
+    /** The sync status the app's navigation shell shows. */
+    val syncStatus: StateFlow<SyncStatus> = productRepository.syncStatus
 
     init {
         openShopsAsTheyAreChosen()
@@ -125,6 +168,11 @@ class SessionViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** The shell's sync button: upload what is pending and download the shop's products. */
+    fun refreshSync() {
+        viewModelScope.launch { productRepository.syncFromRemote() }
     }
 
     /**

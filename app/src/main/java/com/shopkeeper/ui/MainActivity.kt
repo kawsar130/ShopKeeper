@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -24,17 +25,18 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.shopkeeper.ui.navigation.AdaptiveNavigationShell
 import com.shopkeeper.ui.navigation.Destination
+import com.shopkeeper.ui.navigation.ProductListResult
 import com.shopkeeper.ui.navigation.SessionNavHost
 import com.shopkeeper.ui.navigation.openShopSection
+import com.shopkeeper.ui.navigation.sendToProductList
 import com.shopkeeper.ui.navigation.toDestination
 import com.shopkeeper.ui.screens.AuthRoute
 import com.shopkeeper.ui.screens.CategoriesRoute
-import com.shopkeeper.ui.screens.ProductListScreen
+import com.shopkeeper.ui.screens.ProductListRoute
 import com.shopkeeper.ui.screens.SettingsRoute
 import com.shopkeeper.ui.screens.ShopSetupRoute
 import com.shopkeeper.ui.screens.StaffRoute
 import com.shopkeeper.ui.theme.ShopKeeperTheme
-import com.shopkeeper.ui.viewmodel.ProductViewModel
 import com.shopkeeper.ui.viewmodel.SessionState
 import com.shopkeeper.ui.viewmodel.SessionViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -43,7 +45,6 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     private val sessionViewModel: SessionViewModel by viewModels()
-    private val productViewModel: ProductViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // One splash: the system splash stays up until the first real screen is ready, instead
@@ -52,7 +53,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         splashScreen.setKeepOnScreenCondition {
-            isInitializing(sessionViewModel.state.value, productViewModel.isLoading.value)
+            !sessionViewModel.isStartupDone.value
         }
 
         setContent {
@@ -65,10 +66,7 @@ class MainActivity : AppCompatActivity() {
                         .semantics { testTagsAsResourceId = true },
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    MainAppNavHost(
-                        sessionViewModel = sessionViewModel,
-                        productViewModel = productViewModel
-                    )
+                    MainAppNavHost(sessionViewModel = sessionViewModel)
                 }
             }
         }
@@ -76,27 +74,28 @@ class MainActivity : AppCompatActivity() {
 }
 
 @Composable
-fun MainAppNavHost(
-    sessionViewModel: SessionViewModel,
-    productViewModel: ProductViewModel
-) {
+fun MainAppNavHost(sessionViewModel: SessionViewModel) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination.toDestination()
     val session by sessionViewModel.state.collectAsStateWithLifecycle()
-    // Only whether the first list is ready: reading the full list state here would recompose the
-    // whole app shell (and rebuild the nav graph) on every keystroke and database change.
-    val isProductListLoading by productViewModel.isLoading.collectAsStateWithLifecycle()
-    val syncStatus by productViewModel.syncStatus.collectAsStateWithLifecycle()
+    val isStartupDone by sessionViewModel.isStartupDone.collectAsStateWithLifecycle()
+    val syncStatus by sessionViewModel.syncStatus.collectAsStateWithLifecycle()
     val isExpandedOrMedium = LocalConfiguration.current.screenWidthDp >= 600
 
-    val isInitializing = isInitializing(session, isProductListLoading)
-
     // Tells Android (startup metrics, Play vitals, Macrobenchmark) when real content is on screen.
-    ReportDrawnWhen { !isInitializing }
+    ReportDrawnWhen { isStartupDone }
 
-    if (isInitializing) {
-        // The system splash (see MainActivity.onCreate) covers the screen until this changes.
+    // The screens compose as soon as the session is known, under the system splash (MainActivity.onCreate),
+    // so the product list loads while the splash is still up, which waits for it (isStartupDone).
+    // A shop restored on another screen (after process death) has no product list to wait for.
+    val restoredOnAnotherShopScreen =
+        currentDestination in setOf(Destination.Categories, Destination.Settings, Destination.Staff)
+    LaunchedEffect(restoredOnAnotherShopScreen) {
+        if (restoredOnAnotherShopScreen) sessionViewModel.onShopScreenShown()
+    }
+
+    if (session is SessionState.Checking) {
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
     } else {
         AdaptiveNavigationShell(
@@ -105,7 +104,7 @@ fun MainAppNavHost(
             onNavigateToProducts = { navController.openShopSection(Destination.Products) },
             onNavigateToCategories = { navController.openShopSection(Destination.Categories) },
             onNavigateToSettings = { navController.openShopSection(Destination.Settings) },
-            onRefreshSync = { productViewModel.refresh() },
+            onRefreshSync = sessionViewModel::refreshSync,
             isExpandedOrMedium = isExpandedOrMedium
         ) {
             // The session state alone moves the user between sign-in, shop setup and the shop
@@ -130,11 +129,12 @@ fun MainAppNavHost(
                 },
                 shopScreens = {
                     // Product list and price checker
-                    composable<Destination.Products> {
-                        ProductListScreen(
-                            viewModel = productViewModel,
-                            onNavigateToCategories = { navController.navigate(Destination.Categories) },
-                            onNavigateToSettings = { navController.navigate(Destination.Settings) }
+                    composable<Destination.Products> { entry ->
+                        ProductListRoute(
+                            resultsFrom = entry,
+                            onShowContent = sessionViewModel::onShopScreenShown,
+                            onOpenCategories = { navController.navigate(Destination.Categories) },
+                            onOpenSettings = { navController.navigate(Destination.Settings) }
                         )
                     }
 
@@ -146,15 +146,17 @@ fun MainAppNavHost(
                             } else {
                                 { navController.popBackStack() }
                             },
-                            // The product list still uses the shared ProductViewModel; it moves to a navigation
-                            // result when the product list migrates (P2-03).
+                            // Navigation results: the product list reads them when it shows again.
                             onShowOnProductList = { category, code ->
-                                productViewModel.onCategorySelected(category)
-                                code?.let(productViewModel::onSearchQueryChanged)
+                                navController.sendToProductList(ProductListResult.ShowOnList(category, code))
                                 navController.popBackStack()
                             },
-                            onCategoryRename = productViewModel::onCategoryRenamed,
-                            onCategoryDelete = productViewModel::onCategoryDeleted
+                            onCategoryRename = { old, new ->
+                                navController.sendToProductList(ProductListResult.CategoryRenamed(old, new))
+                            },
+                            onCategoryDelete = { name ->
+                                navController.sendToProductList(ProductListResult.CategoryDeleted(name))
+                            }
                         )
                     }
 
@@ -182,7 +184,3 @@ fun MainAppNavHost(
         }
     }
 }
-
-/** True until the first real screen (sign-in, setup or the loaded product list) can be shown. */
-private fun isInitializing(session: SessionState, isProductListLoading: Boolean): Boolean = session is SessionState.Checking ||
-    (session is SessionState.InShop && isProductListLoading)

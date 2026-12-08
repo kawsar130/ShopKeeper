@@ -8,9 +8,14 @@ import com.shopkeeper.data.model.Product
  */
 object CatalogRules {
 
-    private const val ALL = "All"
+    /** The filter value for every category. A UI-only value from P3-08 on. */
+    const val ALL_CATEGORIES = "All"
+
+    /** The first automatic product code. */
+    const val FIRST_AUTO_CODE = 1001
+
+    private const val ALL = ALL_CATEGORIES
     private const val GENERAL = "General"
-    private const val FIRST_AUTO_CODE = 1001
 
     private fun String.isAll() = equals(ALL, ignoreCase = true)
     private fun String.isGeneral() = equals(GENERAL, ignoreCase = true)

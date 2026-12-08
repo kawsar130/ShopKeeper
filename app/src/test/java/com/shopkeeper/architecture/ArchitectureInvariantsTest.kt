@@ -5,7 +5,7 @@ import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.ui.viewmodel.AuthUiState
 import com.shopkeeper.ui.viewmodel.AuthViewModel
 import com.shopkeeper.ui.viewmodel.CategoriesViewModel
-import com.shopkeeper.ui.viewmodel.ProductViewModel
+import com.shopkeeper.ui.viewmodel.ProductListViewModel
 import com.shopkeeper.ui.viewmodel.SessionViewModel
 import com.shopkeeper.ui.viewmodel.SettingsViewModel
 import com.shopkeeper.ui.viewmodel.ShopSetupUiState
@@ -57,7 +57,7 @@ class ArchitectureInvariantsTest {
             "com.shopkeeper.data.remote.FirestoreService"
         )
 
-        val vmClass = ProductViewModel::class.java
+        val vmClass = ProductListViewModel::class.java
 
         // Check constructor parameters
         for (constructor in vmClass.constructors) {
@@ -101,7 +101,7 @@ class ArchitectureInvariantsTest {
     @Test
     fun `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`() {
         val viewModelClasses = listOf(
-            ProductViewModel::class.java,
+            ProductListViewModel::class.java,
             SettingsViewModel::class.java,
             AuthViewModel::class.java,
             ShopSetupViewModel::class.java,
