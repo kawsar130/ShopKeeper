@@ -82,6 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Room migrations run in every CI build**: the migration test moved to `src/sharedTest`, so it runs under Robolectric in the unit tests (and still on a device). The mock `execSQL` tests that only checked SQL strings are gone. Debug builds carry the exported schemas for this; release builds do not.
 - **GitHub Actions pinned to commit hashes** with the version in a comment; Dependabot keeps them current.
 - `deleteCategory` and `renameCategory` lost their unused English `onError` callbacks.
+- **Screenshots of an open category.** Three goldens (phone light and dark, landscape tablet) capture the Categories screen with a category open, so its product rows and footer are covered.
 
 ### Fixed
 - **Google sign-in said "no Google account" when Google refused the app**: Credential Manager reports both with `NoCredentialException`. "No Google account is available on this device" now shows only when Google says so; when Google rejects the app (package name or SHA-1 not registered) the message says Google didn't accept this app's sign-in request; and on Android 14+, which does not say which it is, the message names both possibilities. Sign-in and the re-authentication before account deletion share the mapping (`GoogleSignInErrors`). Translated into English, Bengali and Spanish.
