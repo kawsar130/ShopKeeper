@@ -22,15 +22,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -110,35 +107,19 @@ fun QuantityUnitRow(
 
                     Spacer(modifier = Modifier.width(6.dp))
 
-                    OutlinedTextField(
+                    // The error message is shown under the whole row, so the field only turns red.
+                    ShopTextField(
                         value = quantityStr,
-                        onValueChange = { input ->
-                            val sanitized = input.filter { it.isDigit() }
-                            onQuantityChange(sanitized)
-                        },
-                        textStyle = TextStyle(
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        singleLine = true,
+                        onValueChange = { input -> onQuantityChange(input.filter { it.isDigit() }) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        isError = errorMessage != null,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Number,
                             imeAction = ImeAction.Next
                         ),
-                        isError = errorMessage != null,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                            errorBorderColor = MaterialTheme.colorScheme.error
-                        ),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
+                        textAlign = TextAlign.Center
                     )
 
                     Spacer(modifier = Modifier.width(6.dp))
