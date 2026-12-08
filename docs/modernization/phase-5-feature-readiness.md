@@ -7,7 +7,7 @@
 ## Checklist
 
 - [x] P5-01 Feature spec template (#104)
-- [x] P5-02 Definition of done for any feature
+- [x] P5-02 Definition of done for any feature (#105)
 - [ ] P5-03 Turn the V2 ideas into specs, in priority order
 - [ ] P5-04 Run one feature end to end with the new process
 - [ ] P5-05 Close the plan
