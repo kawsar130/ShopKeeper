@@ -266,8 +266,8 @@ class ArchitectureRulesTest {
                 .filterNot { it.nameWithExtension in setOf("ShopTextField.kt", "SearchBarComponent.kt") }
                 .filter { textField.containsMatchIn(it.text) }
                 .map { it.nameWithExtension },
-            // P2-08 extends ShopTextField so these can use it.
-            known = setOf("CategoryScreen.kt", "CurrencySelector.kt", "QuantityUnitRow.kt")
+            // Categories moves to ShopTextField as it migrates (P2-08).
+            known = setOf("CategoryScreen.kt")
         )
     }
 
