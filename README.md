@@ -48,6 +48,8 @@ Library and tool versions live in [`gradle/libs.versions.toml`](gradle/libs.vers
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, workflow and pull requests |
 | [docs/architecture/](docs/architecture/overview.md) | How the app is built: overview, data and sync, Firestore schema, CI and releases |
 | [docs/adr/](docs/adr/README.md) | Architecture decisions |
+| [docs/specs/](docs/specs/README.md) | Feature specs, written before a feature is built |
+| [docs/playbooks/](docs/playbooks/) | Step-by-step checklists for common changes |
 | [docs/modernization/](docs/modernization/README.md) | The current plan for cleaning up the codebase, as checklists |
 | [ROADMAP.md](ROADMAP.md) | What has shipped and what is planned |
 | [CHANGELOG.md](CHANGELOG.md) | Release notes |

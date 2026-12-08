@@ -6,7 +6,7 @@
 
 ## Checklist
 
-- [ ] P5-01 Feature spec template
+- [x] P5-01 Feature spec template
 - [ ] P5-02 Definition of done for any feature
 - [ ] P5-03 Turn the V2 ideas into specs, in priority order
 - [ ] P5-04 Run one feature end to end with the new process
@@ -29,6 +29,12 @@
 - Test plan: unit, ViewModel, screenshots, rules, migration
 - Rollout: versionCode, compatibility with older app versions writing to the same shop
 - Open questions
+
+**Result (2026-12-08)**
+- `docs/specs/_template.md` has every section above. Each one points to the rule, playbook or architecture page it depends on: the screen contract (ADR-0007) for UX and tests, the Room and product-field playbooks and AGENTS.md section 6 for data, `MinorUnits` and the i18n page for money and languages.
+- It asks about the cases this app gets wrong most easily: staff versus owner, Demo Mode, offline, two phones changing the same thing, and older app versions writing to the same shop.
+- `docs/specs/README.md` says when a spec is needed (and when an ADR is needed as well), the Draft → Agreed → Built flow, and keeps the index of specs, empty until P5-03.
+- AGENTS.md's repository map lists `docs/specs/`.
 
 ---
 
