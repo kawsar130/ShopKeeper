@@ -62,10 +62,7 @@ class ArchitectureRulesTest {
                     .filter { fn -> fn.parameters.any { it.type.text.contains("->") } }
                     .map { "${vm.name}.${it.name}" }
             },
-            // P2-04 replaces these with actions and effects.
-            known = setOf(
-                "ProductViewModel.saveProduct"
-            )
+            known = emptySet()
         )
     }
 
@@ -89,8 +86,7 @@ class ArchitectureRulesTest {
                 "the screen collects it; a SharedFlow drops it when nothing collects (ADR-0007 part 4)",
             // The file, not the property type: `val effects: Flow<X> = mutableSharedFlow` is the same loss.
             violations = viewModelFiles.filter { it.text.contains("MutableSharedFlow") }.map { it.nameWithExtension },
-            // P2-04 moves each screen to effects.
-            known = setOf("ProductViewModel.kt")
+            known = emptySet()
         )
     }
 
@@ -119,8 +115,7 @@ class ArchitectureRulesTest {
                 "through a provider lambda), a Context or a Flow; XRoute owns the ViewModel (ADR-0007 part 1)",
             violations = screens.filter { fn -> fn.parameters.any { forbidden.containsMatchIn(it.type.text) } }
                 .map { it.name },
-            // P2-04 migrates these one screen per PR.
-            known = setOf("ProductListScreen")
+            known = emptySet()
         )
     }
 
@@ -131,8 +126,7 @@ class ArchitectureRulesTest {
             violations = production.classes().filter { it.name.endsWith("UiState") }
                 .filterNot { cls -> cls.annotations.any { it.name == "Immutable" } }
                 .map { it.name },
-            // P2-04, with the product list.
-            known = setOf("ProductListUiState")
+            known = emptySet()
         )
     }
 
@@ -157,10 +151,7 @@ class ArchitectureRulesTest {
                 file.text.lines().filter { otherWays.containsMatchIn(it) && !sessionViewModel.containsMatchIn(it) }
                     .map { "${file.nameWithExtension}: ${it.trim()}" }
             },
-            // P2-03 removes these one screen per PR.
-            known = setOf(
-                "MainActivity.kt: private val productViewModel: ProductViewModel by viewModels()"
-            )
+            known = emptySet()
         )
     }
 

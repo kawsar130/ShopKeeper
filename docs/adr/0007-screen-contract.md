@@ -30,7 +30,7 @@ Every navigation destination `X` has these parts:
 5. **Messages.** A snackbar effect carries a `UserMessage(text: UiText, kind: Success | Error | Info)` and nothing else. The text is a `UiText.StringResource`, and the kind is set by the ViewModel, never guessed from the text.
 6. **One ViewModel per destination**, scoped to it with `hiltViewModel()`.
    - **The product form is its own destination:** a `dialog<ProductFormDestination>` entry in the graph, with its own `ProductFormViewModel`, opened from the product list with the product's id (or none for a new product).
-   - **The one shared ViewModel is `SessionViewModel`,** created by the activity. It owns exactly: the signed-in and shop-chosen state, keeping the splash up until that state is known, the choice of graph, logout, and the sync status shown by the app's navigation shell.
+   - **The one shared ViewModel is `SessionViewModel`,** created by the activity. It owns exactly: the signed-in and shop-chosen state, keeping the splash up until that state is known (and, for an open shop, its products are read), the choice of graph, logout, and the sync status shown by the app's navigation shell.
    - **The session state is read from what is saved on the device** (decided with the Auth/Setup migration, 2026-12-08): a saved shop opens the shop, a saved user without a shop gets shop setup, and anyone else sign-in. Sign-in saves the user (Demo Mode saves the user and its shop in one write), and shop setup saves the shop; neither sets the session. Work a newly opened shop needs (its first download, the demo products) runs in `SessionViewModel`, because the setup screen's ViewModel ends as soon as the shop opens. A shared in-memory session holder was rejected: it would be a shared ViewModel in all but name.
    - Sharing any other ViewModel between destinations needs a new ADR.
 7. **ViewModels hold no Android pieces.** No `Context`, no callbacks and no `File` in constructors or public functions, and only read-only flows are public. Results come back as state or effects. When the work needs the Activity (the Google account picker), the screen does that part and passes the result in, as `GoogleSignInLauncher` and `PendingRequest` already do.
@@ -55,11 +55,11 @@ Every navigation destination `X` has these parts:
 
 ## Enforced by
 In place now:
-- **Konsist (`ArchitectureRulesTest`):** `view models do not use Android Context`; `view model functions take no callbacks` (one known entry after Categories and Settings, emptied by P2-04); `view models expose no mutable flows`; `view models emit only string resources`; `ui never talks to FirestoreService`.
+- **Konsist (`ArchitectureRulesTest`):** `view models do not use Android Context`; `view model functions take no callbacks` (no known entries since the product list migrated); `view models expose no mutable flows`; `view models emit only string resources`; `ui never talks to FirestoreService`.
 - **Reflection tests (`ArchitectureInvariantsTest`):** `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`; `auth and shop setup errors are typed UiText`.
 - **Added by P2-02 (AGENTS.md rule 12):** Konsist `navigation uses typed destinations, not route strings` (no `route: String` property, no `.route` read, and no string literal passed to `navigate(…)`, `composable(…)`, `popUpTo(…)` or `navigation(…)` in `ui/`) and `every destination is listed and has a screen`; `SessionNavigationTest` for the graph choice, which runs the app's own `SessionNavHost`.
 - **detekt Compose rules (`config/detekt/detekt.yml`):**
-  - `ViewModelForwarding` (1 baselined after Auth/Setup, `ProductListScreen`, removed by P2-03). An empty baseline does not prove every screen is done, because it misses ViewModels passed through provider lambdas; the P2-04 Konsist rule below covers those.
+  - `ViewModelForwarding` (none baselined since the product list migrated). An empty baseline does not prove every screen is done, because it misses ViewModels passed through provider lambdas; the P2-04 Konsist rule below covers those.
   - `UnstableCollections` (6 baselined after Categories migrated, removed by P2-13).
   - `ModifierMissing` (2 baselined, `MainAppNavHost` and `ShopSnackbarHost`, removed by P2-05).
   - `ViewModelInjection`, `MutableParams` and `ComposableParamOrder`, with nothing baselined.

@@ -19,12 +19,12 @@ Unit tests run with `isIncludeAndroidResources = true`, so `R.string` and real r
 **Plain logic.** These are pure Kotlin: no Android, no Robolectric. Examples: `ProductCalculationTest`, `ProductFilterLogicTest`, `CategoryCrudLogicTest`, `FormatUtilsTest`. When logic lives in a composable, move it into a plain function or object first (for example `CatalogRules`), then test that. Tests must exercise the real code, never a copy of it.
 
 **ViewModels.**
-- Set the main dispatcher in `@Before` (`Dispatchers.setMain(UnconfinedTestDispatcher())`) and reset it in `@After`. If the ViewModel does work off the main thread, inject the dispatcher (`@Dispatcher(ShopDispatchers.Default)`) and pass the test's dispatcher, as `CategoriesViewModelTest` does. `ProductViewModel` still hardcodes `Dispatchers.Default` until P3-02, so `ProductViewModelFlowTest` cancels its `viewModelScope` before the reset; that narrows the race, it does not close it.
+- Set the main dispatcher in `@Before` (`Dispatchers.setMain(UnconfinedTestDispatcher())`) and reset it in `@After`. If the ViewModel does work off the main thread, inject the dispatcher (`@Dispatcher(ShopDispatchers.Default)`) and pass the test's dispatcher, as `CategoriesViewModelTest` does. `ProductListViewModelTest` does the same.
 - Mock repositories with MockK (`mockk(relaxed = true)`) and stub only the flows the test needs.
 - Collect one-time messages with `launch(start = CoroutineStart.UNDISPATCHED) { flow.collect { … } }`, or with Turbine.
 - Assert on typed values (`UserMessage.Kind`, `UiText.StringResource.resId`), never on English text.
 
-Examples: `ProductViewModelFlowTest`, `AccountDeletionTest`, `ShopSetupViewModelTest`, `SessionViewModelTest`. Once Phase 3 adds repository fakes, ViewModel tests use those instead of mocks.
+Examples: `ProductListViewModelTest`, `AccountDeletionTest`, `ShopSetupViewModelTest`, `SessionViewModelTest`. Once Phase 3 adds repository fakes, ViewModel tests use those instead of mocks.
 
 For a screen on the [screen contract](../adr/0007-screen-contract.md), `StaffViewModelTest` is the example: one test per `Action`; effects read with Turbine (`vm.effects.test { … }`); the state collected in `backgroundScope` so its `WhileSubscribed` flow runs; an effect sent before anyone collects still arrives; and the form survives a new ViewModel built on the same `SavedStateHandle` (process death). Its screenshots render the stateless `XScreen` with fixed states (`StaffScreenScreenshotTest`), and its validator has its own test (`StaffEmailValidatorTest`). `ObserveEffectsTest` covers the shared effect collector with a `TestLifecycleOwner`.
 
@@ -101,7 +101,7 @@ Kover measures line coverage of the `prodDebug` unit tests, Robolectric and scre
 | Package | Floor | Measured (2026-12-08) |
 | :--- | ---: | :--- |
 | `com.shopkeeper.data` | 46% | 46.21% |
-| `com.shopkeeper.ui.viewmodel` | 95% | 95.76% |
+| `com.shopkeeper.ui.viewmodel` | 98% | 98.47% |
 
 The whole app is at 32.6%; the screens are covered by screenshots rather than by line coverage, so there is no floor for them. The floors live in `app/build.gradle.kts` (`kover { reports { variant(...) { verify { … } } } }`).
 

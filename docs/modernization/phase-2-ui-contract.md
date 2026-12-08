@@ -8,8 +8,8 @@
 
 - [x] P2-01 Write ADR-0007: the screen contract (#100)
 - [x] P2-02 Type-safe navigation with one source of truth (#101)
-- [ ] P2-03 One ViewModel per destination
-- [ ] P2-04 Route/Screen split for every screen
+- [x] P2-03 One ViewModel per destination
+- [x] P2-04 Route/Screen split for every screen
 - [ ] P2-05 Slim `MainActivity` to theme, splash and NavHost
 - [ ] P2-06 Product form: `ProductDraft`, validator, saved state
 - [ ] P2-07 Complete the design tokens
@@ -40,7 +40,7 @@
 | Categories | `CategoriesViewModel` | `CategoriesRoute`/`CategoriesScreen` | yes | #103 |
 | Settings | `SettingsViewModel` (own, `hiltViewModel()`) | `SettingsRoute`/`SettingsScreen` | yes | #107 |
 | Auth/Setup | `AuthViewModel` (sign-in), `ShopSetupViewModel`, `SessionViewModel` (activity) | `AuthRoute`/`AuthScreen`, `ShopSetupRoute`/`ShopSetupScreen` | yes | #113 |
-| Product list | | | | |
+| Product list | `ProductListViewModel` | `ProductListRoute`/`ProductListScreen` | yes | #115 |
 | Product form | | | | |
 
 ---
@@ -143,9 +143,9 @@ Name the Konsist and detekt rules that enforce each part.
 Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewModels()` fields from `MainActivity`, except `SessionViewModel`. Add the Konsist rule ADR-0007 assigns here: no `by viewModels()` except `SessionViewModel`.
 
 **Done when**
-- [ ] No ViewModel is passed through more than one composable layer.
-- [ ] The Konsist test "view models come from hiltViewModel, not by viewModels" has no known entries. (Added with Staff; known today: `ProductViewModel` in `MainActivity`.)
-- [ ] detekt `ViewModelForwarding` passes without baseline entries. (Settings, which detekt missed because its ViewModel came through a provider lambda, is migrated; the P2-04 Konsist rule covers that case.)
+- [x] No ViewModel is passed through more than one composable layer.
+- [x] The Konsist test "view models come from hiltViewModel, not by viewModels" has no known entries. (Added with Staff; empty since the product list.)
+- [x] detekt `ViewModelForwarding` passes without baseline entries. (Settings, which detekt missed because its ViewModel came through a provider lambda, is migrated; the P2-04 Konsist rule covers that case.)
 
 ---
 
@@ -165,7 +165,21 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 - [ ] There is a ViewModel unit test covering every Action.
 - [ ] The Roborazzi tests render `XScreen` with fixed states.
 
-Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done), `AuthScreen` (done), `ShopSetupScreen` (done), `ProductListScreen`.
+Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done), `AuthScreen` (done), `ShopSetupScreen` (done), `ProductListScreen` (done).
+
+**Product list (2026-12-08):**
+- `ProductViewModel` is gone. `ProductListViewModel` comes from `hiltViewModel()` in `ProductListRoute`, with one `ProductListUiState`, `ProductListAction`s and a `ShowMessage` effect. No ViewModel is created by the activity except `SessionViewModel`, and every known list of the screen-contract rules is empty.
+- The search, the category filter and which dialog is open (the form, with the edited product's id; the delete dialog) live in `SavedStateHandle`, so they survive rotation and process death. The form's fields are still the dialog's own `remember` state, so what was typed is lost on rotation, as before; P2-06 makes the form its own destination with a saved draft.
+- **Departs from ADR-0007 part 8 until P2-06:** the edited and the to-be-deleted product are saved by id and found again in the loaded list, not saved whole (`Product` is not parcelable yet). A product deleted on another phone meanwhile closes the dialog. P2-06 saves the draft whole.
+- Saving: the form sends `SaveClicked(ProductInput)`; the checks are a pure `ProductInputRules`, and a failure comes back as `state.form.error` instead of through a callback (the callback rule's known list is empty). `AddEditProductDialog` takes `isSaving` and `saveError` instead of an `onError` callback.
+- Categories → product list: choosing a category or product, and renaming or deleting the filtered category, are navigation results (`ui/navigation/ProductListResult.kt`). They wait in the product list's back stack entry and are applied, in order, when it shows again.
+- `SessionViewModel` took over the shell's sync status and refresh, and keeps the splash up until the first product list is read (`isStartupDone`, which only turns true once).
+- New: while a shop's first download runs and nothing is on the phone yet, the list says "Downloading your products…" (`products_downloading`, three locales) instead of inviting the user to add products.
+- Tests: `ProductViewModelFlowTest` became `ProductListViewModelTest` (19) and `ProductListFormTest` (16), sharing `ProductListViewModelFixture`; new `ProductInputRulesTest` (9, every rule and boundary), `ProductListResultTest` (4, on the real `SessionNavHost`), `SessionStartupTest` (7); 12 goldens in `ProductListScreenScreenshotTest` (light, dark, bn, es, tablet, empty, no results, loading, downloading, delete dialog, form error). ViewModel coverage floor 95 → 98.
+- A failed save's message stays in the form until the user edits the name or code (`FormEdited`), as before. The screens compose under the system splash as soon as the session is known, so the list loads while the splash is up.
+- Fixed on the way: the search bar's 840dp cap never applied (`widthIn` came after `fillMaxWidth`); "show this category" from Categories now clears an old search, which could hide the category's products.
+- Not changed, seen in the new goldens (P2-10): the "All" chip is not translated (`CategoryChips` shows the filter value); Bengali cards mix Bengali stock digits with Latin prices; the delete dialog's title and code line are concatenated; the header says "0 Products" while loading or downloading.
+- detekt baseline: removals only (the old screen and ViewModel), plus `MainAppNavHost` and `AddEditProductDialog` renamed (their parameters changed). `ViewModelForwarding` has no entries left.
 
 **Auth/Setup (2026-12-08):**
 - `AuthViewModel` was one `AuthState` for sign-in, shop setup and the session. It is now three ViewModels (ADR-0007 part 6):
@@ -183,7 +197,7 @@ Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done
   - The shop name and currency are in `SavedStateHandle`.
 - **Sign-in:** the route runs the Google account picker on a `LaunchGoogleSignIn` effect and hands the result back as an action (ADR-0007 part 7).
 - **Logout** moved to `SessionViewModel`. A failure to clear the session, or a write racing it, no longer leaves sign-in busy for good. Leaving a shop cancels its first download, so logging out during it never writes or listens for the old shop. Cancel on the create form is disabled while the shop is being created.
-- **Left for the product-list migration:** the shell's sync status still comes from `ProductViewModel` (ADR-0007 gives it to `SessionViewModel`). A shop just picked shows the product list's empty state ("Add product") until its first download lands; the list should show that it is downloading while the sync status is `Syncing`, so nobody adds products whose codes clash with the cloud's.
+- **Done in the product-list migration:** the shell's sync status moved to `SessionViewModel`, and a shop just picked shows "Downloading your products…" instead of the empty state while its first download runs.
 - **Found, not changed (data layer):** `FirestoreService.findUserShops` reads with the default source, so offline on a new device it can get an empty cached result as a success. Setup then shows the create form instead of the lookup error, so "never offers Create after a failed lookup" holds for errors only. Reading with `Source.SERVER` (or treating a cache-only result as a failure) is a separate data-layer fix.
 - **Tests:**
   - `GoogleSignInResultTest` and `ShopLookupTest` became `AuthViewModelTest` (20) and `ShopSetupViewModelTest` (19), with every old case kept.
@@ -236,8 +250,8 @@ Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done
 - **Device check (owner):** fast typing and Bengali input in the e-mail field. The field reads its value back through the ViewModel's state flow, the pattern Now in Android uses for its search field.
 
 **Done when**
-- [ ] The Konsist test "view model functions take no callbacks" has an empty `knownViolations` list.
-- [ ] The Konsist rules ADR-0007 assigns here exist, with known lists that shrink as each screen migrates and are empty at the end: `XScreen` takes no ViewModel, `Context` or `Flow`; `*UiState` classes are `@Immutable`; ViewModels expose no `SharedFlow`; ViewModel public functions take no `File`.
+- [x] The Konsist test "view model functions take no callbacks" has an empty `knownViolations` list.
+- [x] The Konsist rules ADR-0007 assigns here exist, with known lists that shrink as each screen migrates and are empty at the end: `XScreen` takes no ViewModel, `Context` or `Flow`; `*UiState` classes are `@Immutable`; ViewModels expose no `SharedFlow`; ViewModel public functions take no `File`.
 
 ---
 
@@ -269,7 +283,7 @@ Settings (2026-12-08): the same, with `onBack = null` where the tablet rail is s
 
 **Change**
 - `data class ProductDraft(code, name, categoryId, buyingPriceText, sellingPriceText, quantityText, unit, lowStockThresholdText)` lives in the ViewModel's `SavedStateHandle`.
-- `ProductFormValidator.validate(draft, existingCodes, currentQuantity): ValidationResult` is pure Kotlin. It holds every rule now split between the dialog's `onClick` and `ProductViewModel.saveProduct`: required name, non-negative prices, limits, the quantity rule for oversold stock, code uniqueness and auto-numbering.
+- `ProductFormValidator.validate(draft, existingCodes, currentQuantity): ValidationResult` is pure Kotlin. It holds every rule now split between the dialog's `onClick` and `ProductInputRules`: required name, non-negative prices, limits, the quantity rule for oversold stock, code uniqueness and auto-numbering.
 - Field errors are `Map<Field, UiText>` in the UiState.
 - The dialog becomes a stateless `ProductFormScreen(state, onAction)`.
 

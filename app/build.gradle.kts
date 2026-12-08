@@ -370,8 +370,8 @@ kover {
                 excludeGeneratedCode()
                 includes { packages("com.shopkeeper.ui.viewmodel") }
             }
-            // Measured 95.73% on 2026-12-08.
-            verify { rule("ViewModel line coverage") { minBound(95) } }
+            // Measured 98.47% on 2026-12-08.
+            verify { rule("ViewModel line coverage") { minBound(98) } }
         }
     }
 }
