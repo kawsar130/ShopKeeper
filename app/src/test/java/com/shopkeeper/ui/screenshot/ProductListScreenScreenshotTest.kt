@@ -78,6 +78,7 @@ class ProductListScreenScreenshotTest {
     )
 
     private val emptyShop = ProductListUiState(isLoading = false, currencySymbol = "৳")
+    private val downloadingShop = emptyShop.copy(syncStatus = SyncStatus.Syncing, isDownloading = true)
 
     private fun capture(state: ProductListUiState, darkTheme: Boolean = false) {
         composeTestRule.setContent {
@@ -120,11 +121,11 @@ class ProductListScreenScreenshotTest {
 
     /** A new shop's first download: progress, not the "add a product" invitation. */
     @Test
-    fun productList_downloading_light() = capture(emptyShop.copy(syncStatus = SyncStatus.Syncing, isDownloading = true))
+    fun productList_downloading_light() = capture(downloadingShop)
 
     @Test
     @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
-    fun productList_downloading_bengali() = capture(emptyShop.copy(syncStatus = SyncStatus.Syncing, isDownloading = true))
+    fun productList_downloading_bengali() = capture(downloadingShop)
 
     @Test
     fun productList_deleteDialog_light() = capture(populated.copy(pendingDelete = oil))

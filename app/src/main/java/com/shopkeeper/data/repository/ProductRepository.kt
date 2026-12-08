@@ -76,13 +76,11 @@ class ProductRepository(
      * last: a background push can report success before the shop's first download arrives.
      * Demo shops are local-only and never download.
      */
-    val isFirstDownloadPending: Flow<Boolean> = combine(
-        userSession.shopIdFlow,
-        userSession.lastSyncTimeFlow,
-        syncStatus
-    ) { shopId, lastSyncTime, status ->
-        !isDemoShop(shopId) && lastSyncTime == 0L && status !is SyncStatus.Offline && status !is SyncStatus.Error
-    }.distinctUntilChanged()
+    val isFirstDownloadPending: Flow<Boolean> by lazy {
+        combine(userSession.shopIdFlow, userSession.lastSyncTimeFlow, syncStatus) { shopId, lastSyncTime, status ->
+            !isDemoShop(shopId) && lastSyncTime == 0L && status !is SyncStatus.Offline && status !is SyncStatus.Error
+        }.distinctUntilChanged()
+    }
 
     init {
         repositoryScope.launch {
