@@ -7,8 +7,12 @@ import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.ui.navigation.AdaptiveNavigationShell
 import com.shopkeeper.ui.navigation.Destination
-import com.shopkeeper.ui.screens.CategoryScreen
+import com.shopkeeper.ui.screens.CategoriesScreen
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.viewmodel.CategoriesUiState
+import com.shopkeeper.ui.viewmodel.CategoryDialog
+import com.shopkeeper.ui.viewmodel.CategoryGroups
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,15 +67,15 @@ class ScreensScreenshotTest {
     fun categoryScreen_populated_light() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                CategoryScreen(
-                    products = sampleProducts,
-                    categories = sampleCategories,
-                    currencySymbol = "$",
-                    onCategoryClick = {},
-                    onProductClick = {},
-                    onAddCategory = {},
-                    onRenameCategory = { _, _ -> },
-                    onDeleteCategory = { _, _ -> }
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(sampleProducts, sampleCategories),
+                        productCount = sampleProducts.size,
+                        currencySymbol = "$"
+                    ),
+                    onAction = {},
+                    onBack = {}
                 )
             }
         }
@@ -82,15 +86,15 @@ class ScreensScreenshotTest {
     fun categoryScreen_populated_dark() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = true) {
-                CategoryScreen(
-                    products = sampleProducts,
-                    categories = sampleCategories,
-                    currencySymbol = "$",
-                    onCategoryClick = {},
-                    onProductClick = {},
-                    onAddCategory = {},
-                    onRenameCategory = { _, _ -> },
-                    onDeleteCategory = { _, _ -> }
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(sampleProducts, sampleCategories),
+                        productCount = sampleProducts.size,
+                        currencySymbol = "$"
+                    ),
+                    onAction = {},
+                    onBack = {}
                 )
             }
         }
@@ -102,15 +106,15 @@ class ScreensScreenshotTest {
     fun categoryScreen_populated_bengali() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                CategoryScreen(
-                    products = sampleProducts,
-                    categories = sampleCategories,
-                    currencySymbol = "৳",
-                    onCategoryClick = {},
-                    onProductClick = {},
-                    onAddCategory = {},
-                    onRenameCategory = { _, _ -> },
-                    onDeleteCategory = { _, _ -> }
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(sampleProducts, sampleCategories),
+                        productCount = sampleProducts.size,
+                        currencySymbol = "৳"
+                    ),
+                    onAction = {},
+                    onBack = {}
                 )
             }
         }
@@ -122,15 +126,15 @@ class ScreensScreenshotTest {
     fun categoryScreen_populated_spanish() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                CategoryScreen(
-                    products = sampleProducts,
-                    categories = sampleCategories,
-                    currencySymbol = "€",
-                    onCategoryClick = {},
-                    onProductClick = {},
-                    onAddCategory = {},
-                    onRenameCategory = { _, _ -> },
-                    onDeleteCategory = { _, _ -> }
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(sampleProducts, sampleCategories),
+                        productCount = sampleProducts.size,
+                        currencySymbol = "€"
+                    ),
+                    onAction = {},
+                    onBack = {}
                 )
             }
         }
@@ -141,15 +145,14 @@ class ScreensScreenshotTest {
     fun categoryScreen_empty_light() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                CategoryScreen(
-                    products = emptyList(),
-                    categories = listOf("All", "General"),
-                    currencySymbol = "$",
-                    onCategoryClick = {},
-                    onProductClick = {},
-                    onAddCategory = {},
-                    onRenameCategory = { _, _ -> },
-                    onDeleteCategory = { _, _ -> }
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(emptyList(), listOf("All", "General")),
+                        currencySymbol = "$"
+                    ),
+                    onAction = {},
+                    onBack = {}
                 )
             }
         }
@@ -160,15 +163,14 @@ class ScreensScreenshotTest {
     fun categoryScreen_empty_dark() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = true) {
-                CategoryScreen(
-                    products = emptyList(),
-                    categories = listOf("All", "General"),
-                    currencySymbol = "$",
-                    onCategoryClick = {},
-                    onProductClick = {},
-                    onAddCategory = {},
-                    onRenameCategory = { _, _ -> },
-                    onDeleteCategory = { _, _ -> }
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(emptyList(), listOf("All", "General")),
+                        currencySymbol = "$"
+                    ),
+                    onAction = {},
+                    onBack = {}
                 )
             }
         }
@@ -180,15 +182,16 @@ class ScreensScreenshotTest {
     fun categoryScreen_expanded_tablet_light() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                CategoryScreen(
-                    products = sampleProducts,
-                    categories = sampleCategories,
-                    currencySymbol = "$",
-                    onCategoryClick = {},
-                    onProductClick = {},
-                    onAddCategory = {},
-                    onRenameCategory = { _, _ -> },
-                    onDeleteCategory = { _, _ -> }
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(sampleProducts, sampleCategories),
+                        productCount = sampleProducts.size,
+                        currencySymbol = "$"
+                    ),
+                    onAction = {},
+                    // The tablet rail is the way back, so the app shows no back arrow (MainActivity).
+                    onBack = null
                 )
             }
         }
@@ -200,15 +203,16 @@ class ScreensScreenshotTest {
     fun categoryScreen_medium_foldable_light() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                CategoryScreen(
-                    products = sampleProducts,
-                    categories = sampleCategories,
-                    currencySymbol = "$",
-                    onCategoryClick = {},
-                    onProductClick = {},
-                    onAddCategory = {},
-                    onRenameCategory = { _, _ -> },
-                    onDeleteCategory = { _, _ -> }
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(sampleProducts, sampleCategories),
+                        productCount = sampleProducts.size,
+                        currencySymbol = "$"
+                    ),
+                    onAction = {},
+                    // The tablet rail is the way back, so the app shows no back arrow (MainActivity).
+                    onBack = null
                 )
             }
         }
@@ -228,19 +232,65 @@ class ScreensScreenshotTest {
                     onNavigateToSettings = {},
                     onRefreshSync = {}
                 ) {
-                    CategoryScreen(
-                        products = sampleProducts,
-                        categories = sampleCategories,
-                        currencySymbol = "$",
-                        onCategoryClick = {},
-                        onProductClick = {},
-                        onAddCategory = {},
-                        onRenameCategory = { _, _ -> },
-                        onDeleteCategory = { _, _ -> }
+                    CategoriesScreen(
+                        state = CategoriesUiState(
+                            isLoaded = true,
+                            groups = CategoryGroups.build(sampleProducts, sampleCategories),
+                            productCount = sampleProducts.size,
+                            currencySymbol = "$"
+                        ),
+                        onAction = {},
+                        // The tablet rail is the way back, so the app shows no back arrow (MainActivity).
+                        onBack = null
                     )
                 }
             }
         }
         composeTestRule.onRoot().captureScreenshot()
     }
+
+    private fun captureCategoriesDialog(dialog: CategoryDialog) {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = false) {
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(sampleProducts, sampleCategories),
+                        productCount = sampleProducts.size,
+                        currencySymbol = "$",
+                        dialog = dialog
+                    ),
+                    onAction = {},
+                    onBack = {}
+                )
+            }
+        }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun categoryScreen_renameMergeDialog_light() = captureCategoriesDialog(
+        CategoryDialog.Rename(oldName = "Kitchen", input = "Beverages", error = null, mergesInto = true)
+    )
+
+    @Test
+    fun categoryScreen_deleteDialog_light() = captureCategoriesDialog(
+        CategoryDialog.Delete(
+            name = "Kitchen",
+            productCount = 1,
+            targets = persistentListOf("General", "Beverages", "Electronics"),
+            target = "General"
+        )
+    )
+
+    @Test
+    @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
+    fun categoryScreen_deleteDialog_bengali() = captureCategoriesDialog(
+        CategoryDialog.Delete(
+            name = "Kitchen",
+            productCount = 1,
+            targets = persistentListOf("General", "Beverages", "Electronics"),
+            target = "General"
+        )
+    )
 }

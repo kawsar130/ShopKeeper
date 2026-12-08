@@ -46,7 +46,7 @@ import com.shopkeeper.ui.navigation.SessionNavHost
 import com.shopkeeper.ui.navigation.openShopSection
 import com.shopkeeper.ui.navigation.toDestination
 import com.shopkeeper.ui.screens.AuthScreen
-import com.shopkeeper.ui.screens.CategoryScreen
+import com.shopkeeper.ui.screens.CategoriesRoute
 import com.shopkeeper.ui.screens.ProductListScreen
 import com.shopkeeper.ui.screens.SettingsScreen
 import com.shopkeeper.ui.screens.ShopSetupScreen
@@ -165,66 +165,22 @@ fun MainAppNavHost(
 
                     // Categories
                     composable<Destination.Categories> {
-                        val products by productViewModel.unfilteredProducts.collectAsStateWithLifecycle()
-                        val categories by productViewModel.categories.collectAsStateWithLifecycle()
-                        val currency by productViewModel.currencySymbol.collectAsStateWithLifecycle()
-
-                        Scaffold(
-                            topBar = {
-                                Column {
-                                    TopAppBar(
-                                        title = {
-                                            Text(
-                                                text = stringResource(R.string.categories_title),
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 18.sp
-                                            )
-                                        },
-                                        navigationIcon = {
-                                            if (!isExpandedOrMedium) {
-                                                IconButton(onClick = { navController.popBackStack() }) {
-                                                    Icon(
-                                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                                        contentDescription = stringResource(R.string.action_back)
-                                                    )
-                                                }
-                                            }
-                                        },
-                                        colors = TopAppBarDefaults.topAppBarColors(
-                                            containerColor = MaterialTheme.colorScheme.surface,
-                                            titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    )
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                                }
-                            }
-                        ) { padding ->
-                            CategoryScreen(
-                                products = products,
-                                categories = categories,
-                                currencySymbol = currency,
-                                onCategoryClick = { selectedCat ->
-                                    productViewModel.onCategorySelected(selectedCat)
-                                    navController.popBackStack()
-                                },
-                                onProductClick = { product ->
-                                    productViewModel.onCategorySelected(product.category)
-                                    productViewModel.onSearchQueryChanged(product.code)
-                                    navController.popBackStack()
-                                },
-                                onAddCategory = { newCat ->
-                                    productViewModel.addCategory(newCat)
-                                },
-                                onRenameCategory = { oldName, newName ->
-                                    productViewModel.renameCategory(oldName, newName)
-                                },
-                                onDeleteCategory = { categoryToDelete, reassignTo ->
-                                    productViewModel.deleteCategory(categoryToDelete, reassignTo)
-                                },
-                                modifier = Modifier.padding(padding)
-                            )
-                        }
+                        CategoriesRoute(
+                            onBack = if (isExpandedOrMedium) {
+                                null
+                            } else {
+                                { navController.popBackStack() }
+                            },
+                            // The product list still uses the shared ProductViewModel; it moves to a navigation
+                            // result when the product list migrates (P2-03).
+                            onShowOnProductList = { category, code ->
+                                productViewModel.onCategorySelected(category)
+                                code?.let(productViewModel::onSearchQueryChanged)
+                                navController.popBackStack()
+                            },
+                            onCategoryRename = productViewModel::onCategoryRenamed,
+                            onCategoryDelete = productViewModel::onCategoryDeleted
+                        )
                     }
 
                     // Settings

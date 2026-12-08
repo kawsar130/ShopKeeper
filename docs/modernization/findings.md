@@ -96,6 +96,7 @@ Severity:
 | A-16 | Low | `deleteShop` deletes the products and then the shop in several separate client-side steps that are not atomic. A failure halfway leaves a partly deleted shop. | `FirestoreService.deleteShop` | P3-11 |
 | A-17 | Low | `util/CrashLogger` (Crashlytics non-fatal logging) is never called, so caught errors are only written to logcat and never reach Crashlytics. Found 2026-12-05. | `grep -rn "CrashLogger\." app/src/main` returns nothing | P3-03 (moved from P2-17) |
 | A-18 | Low | `FirestoreService` parses product documents in two copies of the same code: `getProducts` (full refresh) and `observeProducts` (realtime). A new field added to only one of them disappears after the other runs. Found 2026-12-05. | `FirestoreService.getProducts`, `FirestoreService.observeProducts` | P3-07 |
+| A-19 | Low | Category names are matched three ways: the Categories screen groups with Kotlin `trim()`/`lowercase()` (all Unicode spaces and letters), `ProductDao.reassignCategory`/`getProductCountForCategory` with SQL `TRIM`/`NOCASE` (ASCII spaces and letters only), and the product list's filter (`ProductFilter`) without trimming. So a card can show "Útiles" and "útiles" together while a rename moves only one, and a product stored as " snacks " is missing under the "snacks" chip. Rare: needs non-ASCII capitals or rows from before names were trimmed. Found 2026-12-08 in the Categories migration review. | `ProductDao`, `CategoriesViewModel` (`CategoryGroups`), `ProductFilter` | P3-08 |
 
 ## U: UI layer
 

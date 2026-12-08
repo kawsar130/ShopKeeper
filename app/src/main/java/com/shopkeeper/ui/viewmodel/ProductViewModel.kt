@@ -155,66 +155,17 @@ class ProductViewModel @Inject constructor(
         }
     }
 
-    fun renameCategory(
-        oldName: String,
-        newName: String,
-        onSuccess: () -> Unit = {}
-    ) {
-        val trimmedOld = oldName.trim()
-        val trimmedNew = newName.trim()
-        if (trimmedNew.isBlank() || trimmedNew.equals("All", ignoreCase = true)) {
-            emitToast(UserMessage.error(UiText.StringResource(R.string.category_name_invalid)))
-            return
-        }
-        if (trimmedOld.equals(trimmedNew, ignoreCase = false)) {
-            onSuccess()
-            return
-        }
-
-        viewModelScope.launch {
-            val result = repository.reassignCategory(trimmedOld, trimmedNew)
-            userSession.renameCustomCategory(trimmedOld, trimmedNew)
-
-            // If current filter was oldName, update filter to newName
-            if (_selectedCategory.value.equals(trimmedOld, ignoreCase = true)) {
-                _selectedCategory.value = trimmedNew
-            }
-
-            val count = result.getOrDefault(0)
-            emitToast(UserMessage.success(UiText.StringResource(R.string.category_renamed_success, count)))
-            onSuccess()
+    /** The Categories screen renamed [oldName]: a filter on it follows the new name. */
+    fun onCategoryRenamed(oldName: String, newName: String) {
+        if (_selectedCategory.value.equals(oldName.trim(), ignoreCase = true)) {
+            _selectedCategory.value = newName.trim()
         }
     }
 
-    fun deleteCategory(
-        categoryToDelete: String,
-        reassignTo: String = "General",
-        onSuccess: () -> Unit = {}
-    ) {
-        val trimmedDelete = categoryToDelete.trim()
-        val trimmedTarget = reassignTo.trim().ifBlank { "General" }
-
-        if (trimmedDelete.equals("General", ignoreCase = true)) {
-            emitToast(UserMessage.error(UiText.StringResource(R.string.category_cannot_delete_general)))
-            return
-        }
-
-        viewModelScope.launch {
-            val result = repository.reassignCategory(trimmedDelete, trimmedTarget)
-            userSession.deleteCustomCategory(trimmedDelete)
-
-            // Reset filter if deleting active category
-            if (_selectedCategory.value.equals(trimmedDelete, ignoreCase = true)) {
-                _selectedCategory.value = "All"
-            }
-
-            val count = result.getOrDefault(0)
-            if (count > 0) {
-                emitToast(UserMessage.success(UiText.StringResource(R.string.category_deleted_reassigned, count, trimmedTarget)))
-            } else {
-                emitToast(UserMessage.success(UiText.StringResource(R.string.category_deleted_success)))
-            }
-            onSuccess()
+    /** The Categories screen deleted [name]: a filter on it falls back to every category. */
+    fun onCategoryDeleted(name: String) {
+        if (_selectedCategory.value.equals(name.trim(), ignoreCase = true)) {
+            _selectedCategory.value = "All"
         }
     }
 

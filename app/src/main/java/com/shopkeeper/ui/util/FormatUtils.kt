@@ -132,7 +132,7 @@ private fun isGrouped(number: String, separator: Char): Boolean {
 /**
  * Canonical product code display formatter.
  * Ensures that product codes are consistently prefixed with '#' across all UI surfaces
- * (ProductCard, ProductListScreen, CategoryScreen, DeleteDialog, etc.) without duplication.
+ * (ProductCard, ProductListScreen, CategoriesScreen, DeleteDialog, etc.) without duplication.
  * Blank or empty strings are returned as empty.
  */
 fun formatProductCode(code: String): String {

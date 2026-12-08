@@ -91,6 +91,16 @@ class CategoryCrudLogicTest {
     }
 
     @Test
+    fun `renaming moves products whose category differs only in case or surrounding spaces`() = runBlocking {
+        // The Categories screen counts " snacks " and "SNACKS" in the Snacks card, so they must move with it.
+        dao.insertAll(listOf(row("1", "Snacks"), row("2", " snacks "), row("3", "SNACKS"), row("4", "Snack bars")))
+
+        assertEquals(3, dao.reassignCategory(shopId, "Snacks", "Treats", updatedAt = "2000"))
+        assertEquals(3, dao.getProductCountForCategory(shopId, " treats "))
+        assertEquals("Snack bars", dao.getProductById("4")!!.category)
+    }
+
+    @Test
     fun `deleting an empty category changes nothing`() = runBlocking {
         dao.insertProduct(row("1", "Groceries"))
 
