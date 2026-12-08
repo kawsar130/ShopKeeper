@@ -87,6 +87,91 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `view models send effects through a channel, not a SharedFlow`() {
+        assertOnlyKnown(
+            rule = "One-time effects go through Channel(BUFFERED).receiveAsFlow(), which keeps an effect until " +
+                "the screen collects it; a SharedFlow drops it when nothing collects (ADR-0007 part 4)",
+            // The file, not the property type: `val effects: Flow<X> = mutableSharedFlow` is the same loss.
+            violations = viewModelFiles.filter { it.text.contains("MutableSharedFlow") }.map { it.nameWithExtension },
+            // P2-04 moves each screen to effects.
+            known = setOf("ProductViewModel.kt", "SettingsViewModel.kt")
+        )
+    }
+
+    @Test
+    fun `view model functions take no File`() {
+        val file = Regex("""\bFile\b""")
+        assertOnlyKnown(
+            rule = "ViewModels take no File, in any form (java.io.File, List<File>); the route turns files into " +
+                "share intents (rule 3)",
+            violations = viewModels.flatMap { vm ->
+                vm.functions().filterNot { it.hasPrivateModifier }
+                    .filter { fn -> fn.parameters.any { file.containsMatchIn(it.type.text) } }
+                    .map { "${vm.name}.${it.name}" }
+            },
+            // P2-04: export returns a ShareFile effect instead.
+            known = setOf("SettingsViewModel.exportInventory")
+        )
+    }
+
+    @Test
+    fun `screens take state, not ViewModels, Context or flows`() {
+        val forbidden = Regex("""ViewModel|\bContext\b|\bFlow<|StateFlow<|SharedFlow<""")
+        val screens = uiFiles.flatMap { it.functions(includeNested = false) }
+            .filter { fn -> fn.name.endsWith("Screen") && fn.annotations.any { it.name == "Composable" } }
+        assertOnlyKnown(
+            rule = "XScreen is stateless: it takes the UiState and onAction, never a ViewModel (directly or " +
+                "through a provider lambda), a Context or a Flow; XRoute owns the ViewModel (ADR-0007 part 1)",
+            violations = screens.filter { fn -> fn.parameters.any { forbidden.containsMatchIn(it.type.text) } }
+                .map { it.name },
+            // P2-04 migrates these one screen per PR.
+            known = setOf("AuthScreen", "ProductListScreen", "SettingsScreen", "ShopSetupScreen")
+        )
+    }
+
+    @Test
+    fun `ui states are immutable`() {
+        assertOnlyKnown(
+            rule = "Classes named *UiState are annotated @Immutable (ADR-0007 part 2)",
+            violations = production.classes().filter { it.name.endsWith("UiState") }
+                .filterNot { cls -> cls.annotations.any { it.name == "Immutable" } }
+                .map { it.name },
+            // P2-04, with the product list.
+            known = setOf("ProductListUiState")
+        )
+    }
+
+    @Test
+    fun `view models come from hiltViewModel, not by viewModels`() {
+        // Every other way to get a ViewModel: by viewModels() (with or without a type), activityViewModels,
+        // ViewModelProvider, or hiltViewModel(...) with an argument such as another screen's store owner.
+        val otherWays = Regex(
+            listOf(
+                """by viewModels\b""",
+                """\bviewModels<""",
+                "activityViewModels",
+                """ViewModelProvider\(""",
+                """hiltViewModel(<\w+>)?\(\s*\w"""
+            ).joinToString("|")
+        )
+        val sessionViewModel = Regex("""SessionViewModel by viewModels|viewModels<SessionViewModel>""")
+        assertOnlyKnown(
+            rule = "Each destination gets its own ViewModel with hiltViewModel() in its route; only SessionViewModel " +
+                "is created by the activity (ADR-0007 part 6)",
+            violations = uiFiles.flatMap { file ->
+                file.text.lines().filter { otherWays.containsMatchIn(it) && !sessionViewModel.containsMatchIn(it) }
+                    .map { "${file.nameWithExtension}: ${it.trim()}" }
+            },
+            // P2-03 removes these one screen per PR.
+            known = setOf(
+                "MainActivity.kt: private val authViewModel: AuthViewModel by viewModels()",
+                "MainActivity.kt: private val productViewModel: ProductViewModel by viewModels()",
+                "MainActivity.kt: private val settingsViewModel: SettingsViewModel by viewModels()"
+            )
+        )
+    }
+
+    @Test
     fun `view models emit only string resources`() {
         assertOnlyKnown(
             rule = "ViewModels emit UiText.StringResource, never UiText.DynamicString (rule 2)",

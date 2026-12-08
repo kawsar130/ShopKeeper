@@ -26,6 +26,8 @@ Unit tests run with `isIncludeAndroidResources = true`, so `R.string` and real r
 
 Examples: `ProductViewModelFlowTest`, `AccountDeletionTest`, `ShopLookupTest`. Once Phase 3 adds repository fakes, ViewModel tests use those instead of mocks.
 
+For a screen on the [screen contract](../adr/0007-screen-contract.md), `StaffViewModelTest` is the example: one test per `Action`; effects read with Turbine (`vm.effects.test { … }`); the state collected in `backgroundScope` so its `WhileSubscribed` flow runs; an effect sent before anyone collects still arrives; and the form survives a new ViewModel built on the same `SavedStateHandle` (process death). Its screenshots render the stateless `XScreen` with fixed states (`StaffScreenScreenshotTest`), and its validator has its own test (`StaffEmailValidatorTest`). `ObserveEffectsTest` covers the shared effect collector with a `TestLifecycleOwner`.
+
 **Repository and sync.**
 - Run with `@RunWith(RobolectricTestRunner::class)` and `@Config(sdk = [33])`.
 - Use a real in-memory Room database (`Room.inMemoryDatabaseBuilder`) with the real `ProductDao`.

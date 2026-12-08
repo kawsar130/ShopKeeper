@@ -32,6 +32,17 @@
 4. P2-09 to P2-15 follow, touching each screen as it migrates.
 5. P2-16 comes last, written from the finished screens.
 
+**Screens through P2-03 to P2-05** (one PR each; those three tasks are ticked when every row is done):
+
+| Screen | P2-03 own ViewModel | P2-04 Route/Screen | P2-05 out of `MainActivity` | PR |
+|---|---|---|---|---|
+| Staff | `StaffViewModel` | `StaffRoute`/`StaffScreen` | yes | #102 |
+| Categories | | | | |
+| Settings | | | | |
+| Auth/Setup | | | | |
+| Product list | | | | |
+| Product form | | | | |
+
 ---
 
 ## P2-01 Write ADR-0007: the screen contract
@@ -133,7 +144,8 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 
 **Done when**
 - [ ] No ViewModel is passed through more than one composable layer.
-- [ ] detekt `ViewModelForwarding` passes without baseline entries. This does not cover Settings and Staff, whose ViewModel is passed through a provider lambda; the P2-04 Konsist rule does.
+- [ ] The Konsist test "view models come from hiltViewModel, not by viewModels" has no known entries. (Added with Staff; known today: `AuthViewModel`, `ProductViewModel`, `SettingsViewModel` in `MainActivity`.)
+- [ ] detekt `ViewModelForwarding` passes without baseline entries. This does not cover Settings, whose ViewModel is passed through a provider lambda; the P2-04 Konsist rule does.
 
 ---
 
@@ -153,7 +165,19 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 - [ ] There is a ViewModel unit test covering every Action.
 - [ ] The Roborazzi tests render `XScreen` with fixed states.
 
-Screens: `StaffManagementScreen`, `CategoryScreen`, `SettingsScreen`, `AuthScreen`, `ShopSetupScreen`, `ProductListScreen`.
+Screens: `StaffScreen` (done), `CategoryScreen`, `SettingsScreen`, `AuthScreen`, `ShopSetupScreen`, `ProductListScreen`.
+
+**Staff (2026-12-07):**
+- `StaffViewModel` replaces the staff part of `SettingsViewModel`, which no longer loads staff at all.
+- The checks on the typed address (empty, not an address, your own, already staff) were split between the composable and the ViewModel; they are one pure `StaffEmailValidator` now.
+- The input and the open add/remove dialog live in `SavedStateHandle`, so they survive rotation and process death. The person to remove is saved whole, so that dialog comes back offline too.
+- `ObserveEffects` (`ui/util/`, with `ObserveEffectsTest`) and kotlinx-collections-immutable are added.
+- Five Konsist rules, each with a known list of the screens still to migrate: no ViewModel, `Context` or `Flow` in an `XScreen`; `@Immutable` UiStates; no `MutableSharedFlow` in ViewModels; no `File` in ViewModel functions; no `by viewModels()`, `ViewModelProvider` or `hiltViewModel(owner)` outside `SessionViewModel`. `StaffViewModel` joins the String-flow invariant.
+- Tests: `StaffViewModelTest` (17: every action, the owner, offline and failure paths for add and remove, an effect sent before anyone collects, process death online and offline), `StaffEmailValidatorTest`, and `StaffScreenScreenshotTest` (10 goldens: owner, staff member, error, both dialogs, tablet; light, dark, bn, es). `StaffScreen` has `@Preview`s.
+- The screen was one 480-line function; it is split into small composables, with the dialogs in `StaffDialogs.kt`. The goldens recorded before the split verify unchanged after it.
+- Fixed on the way: the list header was concatenated (rule 2) and is now one string with its count (`staff_list_header`, all three locales); the 760dp width cap never applied, because `fillMaxWidth()` came before `widthIn(max)`.
+- detekt: the baseline only lost entries (261 → 255, the old staff code). `UnusedPrivateMember` now ignores `@Preview` functions, which the Compose rules require to be private; the Compose rules docs recommend this setting.
+- **Device check (owner):** fast typing and Bengali input in the e-mail field. The field reads its value back through the ViewModel's state flow, the pattern Now in Android uses for its search field.
 
 **Done when**
 - [ ] The Konsist test "view model functions take no callbacks" has an empty `knownViolations` list.
@@ -174,6 +198,8 @@ Screens: `StaffManagementScreen`, `CategoryScreen`, `SettingsScreen`, `AuthScree
 **Done when**
 - [ ] `MainActivity.kt` is under 120 lines and contains no business calls (`viewModel.someAction(`).
 - [ ] detekt `ModifierMissing` passes without baseline entries (`MainAppNavHost` and `ShopSnackbarHost` today).
+
+Staff (2026-12-07): its Scaffold, top bar and snackbar host moved into `StaffScreen`, using `ShopTopBar` (P2-08). `MainActivity` registers it with one line, `StaffRoute(onBack = …)`.
 
 ---
 
@@ -226,7 +252,7 @@ Screens: `StaffManagementScreen`, `CategoryScreen`, `SettingsScreen`, `AuthScree
 - **`IconBadge(icon, tint)`:** the icon-in-tinted-box header.
 - **`ShopErrorBanner(message: UiText)`:** with a live region (see P2-14).
 - **`ShopFilterChip`:** one style for the category chips, the category picker, currency chips and unit chips.
-- **`ShopTopBar(title, navigationIcon, actions)`:** includes the divider.
+- **`ShopTopBar(title, navigationIcon, actions)`:** includes the divider. *Added with the Staff screen (2026-12-07) as `ShopTopBar(title, onBack)`, with a Roborazzi test; `actions` comes when a screen needs one. Categories and Settings move to it as they migrate.*
 - **`ShopDialog`:** gets `title`, `confirmButton` and `dismissButton` slots, so the three category dialogs stop building their own button rows.
 - **Text fields:** replace the raw `OutlinedTextField` in `CategoryScreen`, `CurrencySelector` and `QuantityUnitRow` with `ShopTextField`, extending it with a `trailingIcon` and keyboard options if needed.
 - **Empty states:** replace the hand-built ones in `CurrencySelector` and `CategoryPickerBottomSheet` with `ShopEmptyState`.
@@ -320,7 +346,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 **Fixes:** U-13
 
 **Change**
-- kotlinx-collections-immutable arrives with the first migrated screen (P2-04). Here, the collection parameters left in shared components (`CategoryChips`, `CategoryPickerBottomSheet`, the product form) become `ImmutableList`/`ImmutableMap`.
+- kotlinx-collections-immutable arrives with the first migrated screen (P2-04; added with Staff). Here, the collection parameters left in shared components (`CategoryChips`, `CategoryPickerBottomSheet`, the product form) become `ImmutableList`/`ImmutableMap`.
 - Add `compose_compiler_config.conf` (stability configuration) marking `com.shopkeeper.data.model.*` as stable.
 - The ViewModel computes `categoryCounts`, the suggested code and the category grouping. Screens do not collect `unfilteredProducts`.
 - Make the language selection observable (state from the ViewModel, or `AppCompatDelegate` locales held in state).
@@ -359,6 +385,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - Constrain the Auth and Setup cards with `widthIn(max = 480.dp)`.
 - Make the Staff screen a single `LazyColumn`, and give the Setup shop list a flexible height.
 - Remove the three `screenWidthDp >= 600` checks.
+- Put `widthIn(max = …)` before `fillMaxWidth()`. The other way round the cap never applies; `SettingsScreen` and `ProductListScreen` still have it (Staff was fixed in its migration).
 
 **Done when**
 - [ ] The goldens cover compact, medium (foldable) and expanded (tablet) for the product list, categories and settings.

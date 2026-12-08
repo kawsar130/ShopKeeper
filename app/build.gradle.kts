@@ -247,6 +247,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     // @Serializable destinations (ui/navigation/Destinations.kt)
     implementation(libs.kotlinx.serialization.core)
+    // ImmutableList/ImmutableMap in UiState classes (ADR-0007 part 2)
+    implementation(libs.kotlinx.collections.immutable)
 
     // Room Database (Offline Cache)
     implementation(libs.androidx.room.runtime)
@@ -307,6 +309,8 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     // TestNavHostController for the navigation test
     testImplementation(libs.androidx.navigation.testing)
+    // TestLifecycleOwner for ObserveEffectsTest
+    testImplementation(libs.androidx.lifecycle.runtime.testing)
 }
 
 tasks.matching { it.name.startsWith("uploadCrashlyticsMappingFile") }.configureEach {
