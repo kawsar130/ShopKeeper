@@ -37,7 +37,7 @@
 | Screen | P2-03 own ViewModel | P2-04 Route/Screen | P2-05 out of `MainActivity` | PR |
 |---|---|---|---|---|
 | Staff | `StaffViewModel` | `StaffRoute`/`StaffScreen` | yes | #102 |
-| Categories | `CategoriesViewModel` | `CategoriesRoute`/`CategoriesScreen` | yes | P2-03 Categories (this branch) |
+| Categories | `CategoriesViewModel` | `CategoriesRoute`/`CategoriesScreen` | yes | #103 |
 | Settings | | | | |
 | Auth/Setup | | | | |
 | Product list | | | | |
