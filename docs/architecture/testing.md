@@ -100,7 +100,7 @@ Kover measures line coverage of the `prodDebug` unit tests, Robolectric and scre
 
 | Package | Floor | Measured (2026-12-08) |
 | :--- | ---: | :--- |
-| `com.shopkeeper.data` | 46% | 46.21% |
+| `com.shopkeeper.data` | 50% | 50.44% |
 | `com.shopkeeper.ui.viewmodel` | 95% | 95.76% |
 
 The whole app is at 32.6%; the screens are covered by screenshots rather than by line coverage, so there is no floor for them. The floors live in `app/build.gradle.kts` (`kover { reports { variant(...) { verify { … } } } }`).
