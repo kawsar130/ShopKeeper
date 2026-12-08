@@ -64,8 +64,6 @@ class ArchitectureRulesTest {
             },
             // P2-04 replaces these with actions and effects.
             known = setOf(
-                "ProductViewModel.deleteCategory",
-                "ProductViewModel.renameCategory",
                 "ProductViewModel.saveProduct",
                 "SettingsViewModel.deleteAccountAndData",
                 "SettingsViewModel.exportInventory"
@@ -267,7 +265,9 @@ class ArchitectureRulesTest {
                 .filter { textField.containsMatchIn(it.text) }
                 .map { it.nameWithExtension },
             // P2-08 extends ShopTextField so these can use it.
-            known = setOf("CategoryScreen.kt", "CurrencySelector.kt", "QuantityUnitRow.kt")
+            // CategoryDialogs.kt: the delete dialog's read-only target picker, moved out of the old
+            // CategoryScreen.kt unchanged when Categories migrated.
+            known = setOf("CategoryDialogs.kt", "CurrencySelector.kt", "QuantityUnitRow.kt")
         )
     }
 

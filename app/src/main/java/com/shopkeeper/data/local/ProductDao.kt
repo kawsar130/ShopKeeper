@@ -187,7 +187,7 @@ interface ProductDao {
         """
         UPDATE products
         SET category = :newCategory, isPendingSync = 1, updatedAt = :updatedAt
-        WHERE shopId = :shopId AND category = :oldCategory COLLATE NOCASE AND isDeleted = 0 AND isDeletedLocally = 0
+        WHERE shopId = :shopId AND TRIM(category) = TRIM(:oldCategory) COLLATE NOCASE AND isDeleted = 0 AND isDeletedLocally = 0
     """
     )
     suspend fun reassignCategory(shopId: String, oldCategory: String, newCategory: String, updatedAt: String): Int
@@ -195,7 +195,7 @@ interface ProductDao {
     @Query(
         """
         SELECT COUNT(*) FROM products
-        WHERE shopId = :shopId AND category = :category COLLATE NOCASE AND isDeleted = 0 AND isDeletedLocally = 0
+        WHERE shopId = :shopId AND TRIM(category) = TRIM(:category) COLLATE NOCASE AND isDeleted = 0 AND isDeletedLocally = 0
     """
     )
     suspend fun getProductCountForCategory(shopId: String, category: String): Int

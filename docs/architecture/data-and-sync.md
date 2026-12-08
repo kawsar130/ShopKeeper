@@ -33,7 +33,7 @@ Session data lives in DataStore (`UserSessionRepository`): user email, name and 
 | Add | `addProduct` | Insert, pending. Fails with `ProductCodeTakenException` if an active product in the shop has the same code. |
 | Edit | `updateProduct` → `ProductDao.saveLocalEdit` | Update, pending. A stock change becomes `quantityDelta`, added to the existing delta, when `serverQuantity` is known. |
 | Delete | `deleteProduct` → `markDeletedLocally` | Tombstone, pending. In a local-only shop the row is deleted outright. |
-| Rename or delete a category | `reassignCategory` | Every active product of that category is moved, marked pending. |
+| Rename or delete a category | `reassignCategory` | Every active product of that category (matched ignoring ASCII case and surrounding spaces) is moved, marked pending. |
 
 After each write the repository starts an upload right away on its own coroutine scope, and also calls `SyncScheduler.scheduleSync()`. That enqueues a unique `SyncWorker` (network required, `ExistingWorkPolicy.REPLACE`) as the fallback that survives the app being closed. Two upload paths for one write is finding A-04; P3-04 merges them into one `SyncEngine`.
 

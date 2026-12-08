@@ -69,12 +69,14 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 
 ## Presentation layer
 
-- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and hosts the `NavHost`. It also builds the Categories and Settings scaffolds inline (moving out in P2-05); Staff draws its own.
+- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and hosts the `NavHost`. It also builds the Settings scaffold inline (moving out in P2-05); Staff and Categories draw their own.
 - **ViewModels:** being split to one per screen (Phase 2, one screen per PR):
-  - `StaffViewModel`: the Staff screen, already on the [screen contract](#screen-contract): obtained with `hiltViewModel()` in `StaffRoute`, one `StaffUiState`, `StaffAction`s and `StaffEffect`s.
+  - On the [screen contract](#screen-contract), each obtained with `hiltViewModel()` in its route, with one UiState, Actions and Effects:
+    - `StaffViewModel`: the Staff screen.
+    - `CategoriesViewModel`: the Categories screen (adding, renaming, merging and deleting categories). Choosing a category, and renaming or deleting the filtered one, reach the product list through `MainActivity` until that screen migrates.
   - Not yet migrated, scoped to the activity with `by viewModels()` and shared across screens:
     - `AuthViewModel`: sign-in, shop setup and selection, Demo Mode, logout.
-    - `ProductViewModel`: product list, search and filter, the product form, categories.
+    - `ProductViewModel`: product list, search and filter, the product form, adding a category from the form.
     - `SettingsViewModel`: currency, manual sync, export, account deletion.
 
     Each exposes several `StateFlow`s plus a one-time message flow of `UserMessage`.
@@ -102,7 +104,7 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 - One ViewModel per destination. The product form becomes its own dialog destination, and the only shared ViewModel is an app-level `SessionViewModel` (session state, splash, graph choice, logout, the shell's sync status).
 - ViewModels take no `Context`, callbacks or `File`. Routes are `@Serializable`, and only the session state picks the graph.
 
-Migrated so far: Staff (`ui/screens/StaffScreen.kt`, `ui/viewmodel/StaffViewModel.kt`), the example to copy. Until a screen is migrated it keeps the shape described above. The ADR lists the rule tests that check each part; their known lists name the screens still to migrate.
+Migrated so far: Staff (`ui/screens/StaffScreen.kt`, `ui/viewmodel/StaffViewModel.kt`), the simplest example to copy, and Categories (`CategoriesScreen.kt`, `CategoryDialogs.kt`, `CategoriesViewModel.kt`), the example for dialogs held in state and for passing results to a screen not yet migrated. Until a screen is migrated it keeps the shape described above. The ADR lists the rule tests that check each part; their known lists name the screens still to migrate.
 
 ## Build variants
 

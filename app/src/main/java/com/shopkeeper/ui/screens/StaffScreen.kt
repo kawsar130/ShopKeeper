@@ -37,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +63,7 @@ import com.shopkeeper.ui.viewmodel.StaffEffect
 import com.shopkeeper.ui.viewmodel.StaffUiState
 import com.shopkeeper.ui.viewmodel.StaffViewModel
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.coroutines.launch
 
 /**
  * The Staff destination: owns the [StaffViewModel], shows its messages as snackbars and draws
@@ -76,9 +78,11 @@ fun StaffRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     ObserveEffects(viewModel.effects) { effect ->
         when (effect) {
-            is StaffEffect.ShowMessage -> snackbarHostState.showUserMessage(effect.message, context)
+            // In its own coroutine, so a later effect never waits for a snackbar to go (ObserveEffects).
+            is StaffEffect.ShowMessage -> scope.launch { snackbarHostState.showUserMessage(effect.message, context) }
         }
     }
     StaffScreen(

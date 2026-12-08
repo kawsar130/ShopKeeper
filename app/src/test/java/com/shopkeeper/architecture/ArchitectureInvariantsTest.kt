@@ -3,6 +3,7 @@ package com.shopkeeper.architecture
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.ui.viewmodel.AuthViewModel
+import com.shopkeeper.ui.viewmodel.CategoriesViewModel
 import com.shopkeeper.ui.viewmodel.ProductViewModel
 import com.shopkeeper.ui.viewmodel.SettingsViewModel
 import com.shopkeeper.ui.viewmodel.StaffViewModel
@@ -99,7 +100,8 @@ class ArchitectureInvariantsTest {
             ProductViewModel::class.java,
             SettingsViewModel::class.java,
             AuthViewModel::class.java,
-            StaffViewModel::class.java
+            StaffViewModel::class.java,
+            CategoriesViewModel::class.java
         )
 
         for (vm in viewModelClasses) {
