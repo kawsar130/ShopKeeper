@@ -19,7 +19,7 @@ Unit tests run with `isIncludeAndroidResources = true`, so `R.string` and real r
 **Plain logic.** These are pure Kotlin: no Android, no Robolectric. Examples: `ProductCalculationTest`, `ProductFilterLogicTest`, `CategoryCrudLogicTest`, `FormatUtilsTest`. When logic lives in a composable, move it into a plain function or object first (for example `CatalogRules`), then test that. Tests must exercise the real code, never a copy of it.
 
 **ViewModels.**
-- Set the main dispatcher in `@Before` (`Dispatchers.setMain(UnconfinedTestDispatcher())`) and reset it in `@After`.
+- Set the main dispatcher in `@Before` (`Dispatchers.setMain(UnconfinedTestDispatcher())`) and reset it in `@After`. If the ViewModel does work off the main thread (`flowOn(Dispatchers.Default)`, as `ProductViewModel` does), cancel its `viewModelScope` first, as `ProductViewModelFlowTest` does: work still running would reach Main after the reset.
 - Mock repositories with MockK (`mockk(relaxed = true)`) and stub only the flows the test needs.
 - Collect one-time messages with `launch(start = CoroutineStart.UNDISPATCHED) { flow.collect { … } }`, or with Turbine.
 - Assert on typed values (`UserMessage.Kind`, `UiText.StringResource.resId`), never on English text.
@@ -33,6 +33,7 @@ For a screen on the [screen contract](../adr/0007-screen-contract.md), `StaffVie
 - Use a real in-memory Room database (`Room.inMemoryDatabaseBuilder`) with the real `ProductDao`.
 - Replace `FirestoreService` with a mock backed by `FakeCloud`, an in-memory copy of one shop's products in the cloud. It merges stock with the same `FirestoreService.resolvePushedQuantity` the app uses.
 - `FakeCloud.duringCommit` runs code in the middle of an upload, which is how race tests simulate an edit made while a push is in flight.
+- Call `awaitStartupCheck()` on a new `ProductRepository`. It reads Room from its own background scope as soon as it is created, and if that read comes after the test closes the database, the failure lands in a later test.
 
 Examples: `StockMergeTest` (several phones sharing one `FakeCloud`), `ProductRepositorySyncRaceTest`, `ProductRepositoryShopIsolationTest`.
 
@@ -90,6 +91,7 @@ Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScree
   - When you fix a baselined issue, regenerate the file with `./gradlew updateLintBaselineProdDebug` and commit it, so the list only shrinks.
 - **Coverage floor:** `koverVerifyDataLayer` or `koverVerifyViewModels` names the rule, today's percentage and the floor. Add tests for the code you changed; never lower a floor. The full report is `./gradlew :app:koverHtmlReportProdDebug`.
 - **Flaky test:** fix it or delete it. Never retry it until it passes.
+- **`UncaughtExceptionsBeforeTest`:** an earlier test left a coroutine running, and it failed after that test ended. The test that fails is not the cause; the `Suppressed:` stack trace in its report names the code that threw. The usual causes are above: a `viewModelScope` not cancelled, or a repository whose startup check outlived its database.
 
 ## Coverage (Kover)
 
