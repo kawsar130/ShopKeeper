@@ -320,6 +320,7 @@ fun CategoryPickerBottomSheet(
                             val count = categoryItemCounts[category]
                             Row(
                                 modifier = Modifier
+                                    .animateItem(fadeInSpec = null, fadeOutSpec = null)
                                     .fillMaxWidth()
                                     .clickable {
                                         onCategorySelected(category)

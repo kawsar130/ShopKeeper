@@ -279,8 +279,7 @@ class ArchitectureRulesTest {
             violations = uiFiles.filter { file ->
                 itemsCall.findAll(file.text).count() > Regex("""animateItem\(""").findAll(file.text).count()
             }.map { it.nameWithExtension },
-            // P2-11 adds keys and animateItem.
-            known = setOf("CategoryPickerBottomSheet.kt", "CurrencySelector.kt", "ShopSetupScreen.kt")
+            known = emptySet()
         )
     }
 
