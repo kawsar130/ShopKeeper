@@ -88,7 +88,7 @@
     <string name="category_dialog_reassign_label">পণ্য স্থানান্তর করুন</string>
     <string name="category_dialog_reassign_and_delete_confirm">স্থানান্তর ও মুছুন</string>
     <string name="category_cannot_delete_general">ডিফল্ট "General" ক্যাটাগরি মুছে ফেলা যাবে না।</string>
-    <string name="category_name_invalid">অবৈধ ক্যাটাগরির নাম।</string>
+    <string name="category_name_reserved">\"All\" নামটি সংরক্ষিত: এটি সব ক্যাটাগরি দেখায়।</string>
     <string name="category_name_empty_error">ক্যাটাগরির নাম খালি রাখা যাবে না।</string>
     <string name="category_name_exists_error">এই নামের একটি ক্যাটাগরি ইতিমধ্যে বিদ্যমান।</string>
     <string name="category_name_same_error">নতুন নামটি বর্তমান নামের অনুরূপ।</string>

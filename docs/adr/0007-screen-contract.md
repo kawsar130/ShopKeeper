@@ -54,12 +54,12 @@ Every navigation destination `X` has these parts:
 
 ## Enforced by
 In place now:
-- **Konsist (`ArchitectureRulesTest`):** `view models do not use Android Context`; `view model functions take no callbacks` (three known entries after Settings, emptied by P2-04); `view models expose no mutable flows`; `view models emit only string resources`; `ui never talks to FirestoreService`.
+- **Konsist (`ArchitectureRulesTest`):** `view models do not use Android Context`; `view model functions take no callbacks` (one known entry after Categories and Settings, emptied by P2-04); `view models expose no mutable flows`; `view models emit only string resources`; `ui never talks to FirestoreService`.
 - **Reflection tests (`ArchitectureInvariantsTest`):** `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`; `auth state error payload must be typed UiText`.
 - **Added by P2-02 (AGENTS.md rule 12):** Konsist `navigation uses typed destinations, not route strings` (no `route: String` property, no `.route` read, and no string literal passed to `navigate(…)`, `composable(…)`, `popUpTo(…)` or `navigation(…)` in `ui/`) and `every destination is listed and has a screen`; `SessionNavigationTest` for the graph choice, which runs the app's own `SessionNavHost`.
 - **detekt Compose rules (`config/detekt/detekt.yml`):**
   - `ViewModelForwarding` (3 baselined, removed by P2-03). An empty baseline does not prove every screen is done, because it misses ViewModels passed through provider lambdas; the P2-04 Konsist rule below covers those.
-  - `UnstableCollections` (8 baselined, removed by P2-13).
+  - `UnstableCollections` (6 baselined after Categories migrated, removed by P2-13).
   - `ModifierMissing` (2 baselined, `MainAppNavHost` and `ShopSnackbarHost`, removed by P2-05).
   - `ViewModelInjection`, `MutableParams` and `ComposableParamOrder`, with nothing baselined.
 

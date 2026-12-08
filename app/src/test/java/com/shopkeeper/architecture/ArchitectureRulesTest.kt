@@ -64,8 +64,6 @@ class ArchitectureRulesTest {
             },
             // P2-04 replaces these with actions and effects.
             known = setOf(
-                "ProductViewModel.deleteCategory",
-                "ProductViewModel.renameCategory",
                 "ProductViewModel.saveProduct"
             )
         )
@@ -262,8 +260,9 @@ class ArchitectureRulesTest {
                 .filterNot { it.nameWithExtension in setOf("ShopTextField.kt", "SearchBarComponent.kt") }
                 .filter { textField.containsMatchIn(it.text) }
                 .map { it.nameWithExtension },
-            // Categories moves to ShopTextField as it migrates (P2-08).
-            known = setOf("CategoryScreen.kt")
+            // The delete dialog's read-only target picker, moved out of the old CategoryScreen.kt
+            // unchanged when Categories migrated; P2-08 moves it to ShopTextField.
+            known = setOf("CategoryDialogs.kt")
         )
     }
 

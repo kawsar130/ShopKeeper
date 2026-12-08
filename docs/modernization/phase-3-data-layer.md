@@ -46,6 +46,8 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 **Fixes:** A-03
 **Files:** new `di/CoroutinesModule.kt` (`@ApplicationScope`, `@Dispatcher(ShopDispatchers.IO/Default)`), `util/Clock.kt`; `ProductRepository`, `FirestoreService`, ViewModels
 
+**Already in place:** `di/CoroutinesModule.kt` with `@Dispatcher(ShopDispatchers.Default/IO)` (added with the Categories screen in Phase 2, which needed a test dispatcher). `CategoriesViewModel` uses it.
+
 **Change**
 - Provide an app-wide `CoroutineScope(SupervisorJob() + Dispatchers.Default)` qualified `@ApplicationScope`.
 - Replace `CoroutineScope(...)` in `ProductRepository` with the injected scope, and every `Dispatchers.IO`/`Default` reference in data and ViewModel code with injected dispatchers.
@@ -165,7 +167,7 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 
 ## P3-08 Model categories (Room v7, Firestore, rules)
 
-**Fixes:** A-12
+**Fixes:** A-12, A-19
 **Needs:** ADR-0009 "Categories as an entity", `docs/specs/categories.md`
 **Files:** new `CategoryEntity`, `CategoryDao`, `MIGRATION_6_7`, schema `7.json`, migration test; `FirestoreService` categories data source; `firestore.rules` + `rules.test.mjs` + `FirestoreRulesSchemaTest`; `CategoryRepository`; `CatalogRules`; Categories UI
 
@@ -180,6 +182,7 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 - **Firestore:** `shops/{shopId}/categories/{categoryId}`. Owner and collaborators can read and write it, with name length and type checks. Product docs gain `categoryId`, and keep writing `category` (the name) for older app versions.
 - **Repository:** rename and delete happen in one Room transaction (reassign products, tombstone the category), then sync.
 - **`CatalogRules`:** `All` becomes a UI filter value (`CategoryFilter.All`), never stored. `General` is identified by its id, not its name.
+- **One matching rule (A-19):** products, the Categories screen, the product list's filter and reassigning all match categories by `categoryId`. The migration normalizes names (Unicode trim and case folding in Kotlin, not SQL `TRIM`/`NOCASE`) when it fills `nameKey` and `categoryId`.
 
 **Done when**
 - [ ] The migration test passes, covering 6→7 with mixed-case duplicate names and DataStore categories.

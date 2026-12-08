@@ -50,7 +50,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | `ShopSnackbarHost`, `ShopSnackbar` | Snackbars. Show messages with `snackbarHostState.showUserMessage(message, context)`, so the icon and colour follow `UserMessage.Kind`. |
 
 **Gaps:**
-- Raw `OutlinedTextField` remains in `CategoryScreen`, and a hand-built empty state in `CategoryPickerBottomSheet` (finding U-07, task P2-08).
+- Raw `OutlinedTextField` remains in `CategoryDialogs` (the delete dialog's target picker), and a hand-built empty state in `CategoryPickerBottomSheet` (finding U-07, task P2-08).
 - About 15 hand-built section cards should become one `ShopCard`. The same goes for the icon badge, error banner, filter chip and top bar (finding U-08, task P2-08).
 
 ## Motion (`ui/theme/Motion.kt`, `ShopMotion`)

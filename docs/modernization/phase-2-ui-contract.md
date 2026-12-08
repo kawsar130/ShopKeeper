@@ -37,8 +37,8 @@
 | Screen | P2-03 own ViewModel | P2-04 Route/Screen | P2-05 out of `MainActivity` | PR |
 |---|---|---|---|---|
 | Staff | `StaffViewModel` | `StaffRoute`/`StaffScreen` | yes | #102 |
-| Categories | | | | |
-| Settings | `SettingsViewModel` (own, `hiltViewModel()`) | `SettingsRoute`/`SettingsScreen` | yes | P2-03 Settings (#107) |
+| Categories | `CategoriesViewModel` | `CategoriesRoute`/`CategoriesScreen` | yes | #103 |
+| Settings | `SettingsViewModel` (own, `hiltViewModel()`) | `SettingsRoute`/`SettingsScreen` | yes | #107 |
 | Auth/Setup | | | | |
 | Product list | | | | |
 | Product form | | | | |
@@ -165,7 +165,19 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 - [ ] There is a ViewModel unit test covering every Action.
 - [ ] The Roborazzi tests render `XScreen` with fixed states.
 
-Screens: `StaffScreen` (done), `CategoryScreen`, `SettingsScreen`, `AuthScreen`, `ShopSetupScreen`, `ProductListScreen`.
+Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen`, `AuthScreen`, `ShopSetupScreen`, `ProductListScreen`.
+
+**Categories (2026-12-08):**
+- `CategoriesViewModel` takes the category work out of `ProductViewModel` (which keeps `addCategory` for the product form, until that migrates). The grouping and totals the composable computed on every data change are a plain `CategoryGroups.build`, run on the injected Default dispatcher (`di/CoroutinesModule.kt`, ahead of P3-02, so tests run it on a test dispatcher).
+- The add, rename and delete dialogs are one `CategoryDialog` in the state, saved in `SavedStateHandle` with their text and the chosen target, so they survive rotation and process death. Until Room answers, `isLoaded` is false: the screen draws nothing (no empty state flashing), a restored dialog waits, and confirming does nothing.
+- The name checks are one `CategoryNameValidator`. "All" gets its own message, `category_name_reserved`, in all three locales; before, adding "All" silently did nothing and renaming to it closed the dialog without a visible error. `category_name_invalid` is gone.
+- The product list still uses the activity's `ProductViewModel`. Choosing a category or a product, and renaming or deleting the filtered category, come out of `CategoriesRoute` as lambdas that `MainActivity` passes on (`onCategorySelected`, `onCategoryRenamed`, `onCategoryDeleted`). They become a navigation result when the product list migrates. The route shows snackbars in their own coroutine, so those effects never wait behind one (the same now in Staff; `ObserveEffects` says so).
+- Messages after a rename or delete are now shown, on Categories' own snackbar host. Before, they went to the product list's message flow, which nothing collected while Categories was open, so they were lost.
+- Fixed on the way: a product whose category differed from the card's only in letter case or surrounding spaces was missing from the card, and a rename or delete did not move it (`ProductDao.reassignCategory` and `getProductCountForCategory` now compare `TRIM(category)`; `CategoryCrudLogicTest` covers it). This is a query change, not a schema change.
+- Renaming and deleting write Room, then the custom-category list, inside `NonCancellable`, so leaving the screen between the two cannot leave them out of step.
+- `ProductViewModel.renameCategory/deleteCategory` and their callbacks are gone (the callback rule's known list lost two entries). The raw text field in the delete dialog moved, unchanged, from `CategoryScreen.kt` to `CategoryDialogs.kt`, so that known entry was renamed.
+- Tests: `CategoriesViewModelTest` (13, including process death through a rebuilt `SavedStateHandle`, the not-loaded state and a merge), `CategoryNameValidatorTest`, a filter test in `ProductViewModelFlowTest`, a DAO test. Goldens: the nine Categories screenshots now include the screen's own top bar (no back arrow on tablet and foldable, as in the app) and are otherwise unchanged; new ones for the rename-merge and delete dialogs, the delete dialog also in Bengali.
+- detekt baseline: 255 → 227, removals only (the old screen's entries, two `UnstableCollections`).
 
 **Settings (2026-12-08):**
 - `SettingsViewModel` is now Settings' own (`hiltViewModel()` in `SettingsRoute`), no longer created by the activity and handed down through a provider lambda. It has one `SettingsUiState`, `SettingsAction`s and `SettingsEffect`s; its logout, language and delete-account dialogs are a `SettingsDialog` in `SavedStateHandle`.
@@ -211,6 +223,7 @@ Screens: `StaffScreen` (done), `CategoryScreen`, `SettingsScreen`, `AuthScreen`,
 
 Staff (2026-12-07): its Scaffold, top bar and snackbar host moved into `StaffScreen`, using `ShopTopBar` (P2-08). `MainActivity` registers it with one line, `StaffRoute(onBack = …)`.
 
+Categories (2026-12-08): the same, with `onBack = null` where the tablet rail is shown.
 Settings (2026-12-08): the same, with `onBack = null` where the tablet rail is shown; the activity no longer creates its ViewModel.
 
 ---
@@ -266,7 +279,7 @@ Settings (2026-12-08): the same, with `onBack = null` where the tablet rail is s
 - **`ShopFilterChip`:** one style for the category chips, the category picker, currency chips and unit chips.
 - **`ShopTopBar(title, navigationIcon, actions)`:** includes the divider. *Added with the Staff screen (2026-12-07) as `ShopTopBar(title, onBack)`, with a Roborazzi test; `actions` comes when a screen needs one. Categories and Settings move to it as they migrate.*
 - **`ShopDialog`:** gets `title`, `confirmButton` and `dismissButton` slots, so the three category dialogs stop building their own button rows.
-- **Text fields:** replace the raw `OutlinedTextField` in `CategoryScreen`, `CurrencySelector` and `QuantityUnitRow` with `ShopTextField`, extending it with a `trailingIcon` and keyboard options if needed. *`CurrencySelector` and `QuantityUnitRow` done (2026-12-08): `ShopTextField` gained `textAlign` for the centred quantity; the quantity now uses its SemiBold 15sp instead of Bold 16sp, and the currency picker got its first goldens. Categories moves with its screen migration.*
+- **Text fields:** replace the raw `OutlinedTextField` in `CategoryDialogs` (the delete dialog's target picker), `CurrencySelector` and `QuantityUnitRow` with `ShopTextField`, extending it with a `trailingIcon` and keyboard options if needed. *`CurrencySelector` and `QuantityUnitRow` done (2026-12-08): `ShopTextField` gained `textAlign` for the centred quantity; the quantity now uses its SemiBold 15sp instead of Bold 16sp, and the currency picker got its first goldens.*
 - **Empty states:** replace the hand-built ones in `CurrencySelector` and `CategoryPickerBottomSheet` with `ShopEmptyState`. *`CurrencySelector`'s was the unreachable branch P2-17 removed.*
 
 Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` (light, dark, bn), an entry in `docs/architecture/design-system.md`, and an AGENTS.md row.
@@ -285,7 +298,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 | File | Becomes |
 |---|---|
 | `SettingsScreen.kt` | `SettingsScreen.kt` (layout), `settings/ShopSection.kt`, `SyncSection.kt`, `DataSection.kt`, `LanguageSection.kt`, `AccountSection.kt`, `LanguagePickerDialog.kt`, `DeleteAccountDialog.kt` |
-| `CategoryScreen.kt` | `CategoryScreen.kt`, `CategoryCard.kt`, `AddCategoryDialog.kt`, `RenameCategoryDialog.kt`, `DeleteCategoryDialog.kt`; grouping and totals move to `CategoriesViewModel` or `CatalogRules` |
+| ~~`CategoryScreen.kt`~~ (done with the Categories migration: `CategoriesScreen.kt` and `CategoryDialogs.kt`, both under 400 lines; grouping and totals moved to `CategoryGroups` in `CategoriesViewModel.kt`) | `CategoryScreen.kt`, `CategoryCard.kt`, `AddCategoryDialog.kt`, `RenameCategoryDialog.kt`, `DeleteCategoryDialog.kt`; grouping and totals move to `CategoriesViewModel` or `CatalogRules` |
 | `AddEditProductDialog.kt` | `ProductFormScreen.kt`, `ProfitPreview.kt` (validation already moved in P2-06) |
 | `CurrencySelector.kt` | `CurrencyChips.kt`, `CurrencyPickerDialog.kt`; the currency table goes to `data/model/Currencies.kt`, or is replaced by `java.util.Currency` plus a curated list of codes |
 
@@ -330,7 +343,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 
 **Change**
 - Add `key = { it.id }` and `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)` in `CurrencySelector`, `CategoryPickerBottomSheet` and `ShopSetupScreen`.
-- Header and spacer items in `CategoryScreen` get `contentType`.
+- Header and spacer items in `CategoriesScreen` get `contentType`.
 - Draw the products inside an expanded category as lazy items, not with `forEach`.
 
 **Done when**
