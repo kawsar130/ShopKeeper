@@ -20,11 +20,10 @@
     <ID>LargeClass:ProductRepository.kt$ProductRepository</ID>
     <ID>LongMethod:AdaptiveNavigationShell.kt$@Composable fun AdaptiveNavigationShell( currentDestination: Destination?, syncStatus: SyncStatus, onNavigateToProducts: () -&gt; Unit, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, onRefreshSync: () -&gt; Unit, modifier: Modifier = Modifier, isExpandedOrMedium: Boolean = LocalConfiguration.current.screenWidthDp &gt;= 600, content: @Composable () -&gt; Unit )</ID>
     <ID>LongMethod:AddEditProductDialog.kt$@Composable fun AddEditProductDialog( productToEdit: Product?, currencySymbol: String, availableCategories: List&lt;String&gt;, onDismiss: () -&gt; Unit, onSave: ( id: String?, code: String, name: String, category: String, purchasePriceMinor: Long, salesPriceMinor: Long, quantity: Int, unit: String, lowStockThreshold: Int, onError: (String) -&gt; Unit ) -&gt; Unit, modifier: Modifier = Modifier, totalProductsCount: Int = 0, categoryItemCounts: Map&lt;String, Int&gt; = emptyMap(), onScanBarcodeClick: (() -&gt; Unit)? = null, onCategoryCreated: ((String) -&gt; Unit)? = null )</ID>
-    <ID>LongMethod:AuthScreen.kt$@Composable fun AuthScreen( authViewModel: AuthViewModel, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:CategoryPickerBottomSheet.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun CategoryPickerBottomSheet( selectedCategory: String, availableCategories: List&lt;String&gt;, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, categoryItemCounts: Map&lt;String, Int&gt; = emptyMap(), onCategoryCreated: ((String) -&gt; Unit)? = null )</ID>
     <ID>LongMethod:CurrencySelector.kt$@Composable fun CurrencyPickerDialog( currentCurrency: String, onDismiss: () -&gt; Unit, onSelectCurrency: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:LowStockAlertRow.kt$@Composable fun LowStockAlertRow( enabled: Boolean, onEnabledChange: (Boolean) -&gt; Unit, threshold: Int, onThresholdChange: (Int) -&gt; Unit, modifier: Modifier = Modifier, unit: String = "pcs" )</ID>
-    <ID>LongMethod:MainActivity.kt$@Composable fun MainAppNavHost( authViewModel: AuthViewModel, productViewModel: ProductViewModel )</ID>
+    <ID>LongMethod:MainActivity.kt$@Composable fun MainAppNavHost( sessionViewModel: SessionViewModel, productViewModel: ProductViewModel )</ID>
     <ID>LongMethod:ProductCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProductCard( product: Product, currencySymbol: String, onEditClick: (Product) -&gt; Unit, onDeleteClick: (Product) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:ProductListScreen.kt$@Composable fun ProductListScreen( viewModel: ProductViewModel, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:ProductListScreen.kt$@Composable fun ProductTopBarContent( totalCount: Int, filteredCount: Int, isFiltered: Boolean, syncStatus: SyncStatus, searchQuery: String, onSearchQueryChange: (String) -&gt; Unit, categories: List&lt;String&gt;, selectedCategory: String, onCategorySelected: (String) -&gt; Unit, onRefreshSync: () -&gt; Unit, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
@@ -33,7 +32,6 @@
     <ID>LongMethod:SettingsScreen.kt$@Composable fun DeleteAccountDialogContent( isOwner: Boolean, isDeletingAccount: Boolean, onCancel: () -&gt; Unit, onConfirmDelete: () -&gt; Unit, modifier: Modifier = Modifier, initialAcknowledged: Boolean = false )</ID>
     <ID>LongMethod:ShopDialog.kt$@Composable fun ShopConfirmationDialog( onDismissRequest: () -&gt; Unit, title: String, onConfirm: () -&gt; Unit, modifier: Modifier = Modifier, subtitle: String? = null, icon: ImageVector? = null, iconTint: Color = MaterialTheme.colorScheme.primary, iconContainerColor: Color = MaterialTheme.colorScheme.primaryContainer, confirmButtonText: String = stringResource(R.string.action_delete), confirmButtonColor: Color = MaterialTheme.colorScheme.error, confirmButtonContentColor: Color = MaterialTheme.colorScheme.onError, cancelButtonText: String = stringResource(R.string.action_cancel), isConfirmEnabled: Boolean = true, properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false), content: (@Composable ColumnScope.() -&gt; Unit)? = null )</ID>
     <ID>LongMethod:ShopEmptyState.kt$@Composable fun ShopEmptyState( icon: ImageVector, title: String, modifier: Modifier = Modifier, subtitle: String? = null, actionText: String? = null, actionIcon: ImageVector? = null, onActionClick: (() -&gt; Unit)? = null, secondaryActionText: String? = null, onSecondaryActionClick: (() -&gt; Unit)? = null )</ID>
-    <ID>LongMethod:ShopSetupScreen.kt$@Composable fun ShopSetupScreen( authViewModel: AuthViewModel, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:SpecCodeInputRow.kt$@Composable fun SpecCodeInputRow( code: String, onCodeChange: (String) -&gt; Unit, modifier: Modifier = Modifier, autoGeneratedPlaceholder: String = "1001", errorMessage: String? = null, onScanBarcodeClick: () -&gt; Unit = {} )</ID>
     <ID>LongParameterList:AdaptiveNavigationShell.kt$( currentDestination: Destination?, syncStatus: SyncStatus, onNavigateToProducts: () -&gt; Unit, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, onRefreshSync: () -&gt; Unit, modifier: Modifier = Modifier, isExpandedOrMedium: Boolean = LocalConfiguration.current.screenWidthDp &gt;= 600, content: @Composable () -&gt; Unit )</ID>
     <ID>LongParameterList:AddEditProductDialog.kt$( productToEdit: Product?, currencySymbol: String, availableCategories: List&lt;String&gt;, onDismiss: () -&gt; Unit, onSave: ( id: String?, code: String, name: String, category: String, purchasePriceMinor: Long, salesPriceMinor: Long, quantity: Int, unit: String, lowStockThreshold: Int, onError: (String) -&gt; Unit ) -&gt; Unit, modifier: Modifier = Modifier, totalProductsCount: Int = 0, categoryItemCounts: Map&lt;String, Int&gt; = emptyMap(), onScanBarcodeClick: (() -&gt; Unit)? = null, onCategoryCreated: ((String) -&gt; Unit)? = null )</ID>
@@ -74,7 +72,6 @@
     <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$"Architecture Violation: ViewModel '${vm.simpleName}' exposes raw String flow '${field.name}'. "</ID>
     <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$"Monetary Precision Violation: '${modelClass.simpleName}.${method.name}' returns a floating-point "</ID>
     <ID>MaxLineLength:ArchitectureInvariantsTest.kt$ArchitectureInvariantsTest$val returnsFloatingPoint = method.returnType == java.lang.Double.TYPE || method.returnType == java.lang.Float.TYPE</ID>
-    <ID>MaxLineLength:AuthViewModel.kt$AuthViewModel$UiText.StringResource(R.string.auth_error_shop_lookup_failed, err?.localizedMessage ?: err?.message ?: "")</ID>
     <ID>MaxLineLength:CanonicalComponentsScreenshotTest.kt$CanonicalComponentsScreenshotTest$ShopSnackbar(message = stringResource(R.string.barcode_scanner_coming_soon), kind = UserMessage.Kind.Info)</ID>
     <ID>MaxLineLength:CategoryChips.kt$borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline</ID>
     <ID>MaxLineLength:CategoryCrudLogicTest.kt$CategoryCrudLogicTest$assertFalse("Only changing the letter case is not a merge", CatalogRules.renameClashes("HARDWARE", "Hardware", existing))</ID>
@@ -151,9 +148,6 @@
     <ID>MaxLineLength:ShopEmptyState.kt$subtitle = "No products match your search query or category filter. Try searching with different keywords or clearing filters."</ID>
     <ID>MaxLineLength:ShopLookupTest.kt$ShopLookupTest$ShopInfo(shopId = "A", shopName = "A", currencySymbol = "$", ownerEmail = "owner@example.com", isOwner = true)</ID>
     <ID>MaxLineLength:ShopLookupTest.kt$ShopLookupTest$ShopInfo(shopId = "B", shopName = "B", currencySymbol = "$", ownerEmail = "boss@example.com", isOwner = false)</ID>
-    <ID>MaxLineLength:ShopSetupScreen.kt$Icon(imageVector = Icons.Default.CloudDone, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)</ID>
-    <ID>MaxLineLength:ShopSetupScreen.kt$colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)</ID>
-    <ID>MaxLineLength:ShopSetupScreen.kt$tint = if (shopNameError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary</ID>
     <ID>MaxLineLength:ShopSnackbar.kt$UserMessage.Kind.Error -&gt; Triple(Icons.Default.ErrorOutline, MaterialTheme.colorScheme.error, R.string.status_error)</ID>
     <ID>MaxLineLength:ShopSnackbar.kt$UserMessage.Kind.Info -&gt; Triple(Icons.Default.Info, MaterialTheme.colorScheme.inverseOnSurface, R.string.status_info)</ID>
     <ID>MaxLineLength:SpecCodeInputRowTest.kt$SpecCodeInputRowTest$private fun string(id: Int): String</ID>
@@ -197,14 +191,12 @@
     <ID>SwallowedException:AppLocalesStorageTest.kt$AppLocalesStorageTest$e: PackageManager.NameNotFoundException</ID>
     <ID>SwallowedException:FormatUtils.kt$e: ArithmeticException</ID>
     <ID>SwallowedException:NetworkMonitor.kt$NetworkMonitor$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:AuthViewModel.kt$AuthViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:CsvExporter.kt$CsvExporter$e: Exception</ID>
     <ID>TooGenericExceptionCaught:FirestoreService.kt$FirestoreService$e: Exception</ID>
     <ID>TooGenericExceptionCaught:NetworkMonitor.kt$NetworkMonitor$e: Exception</ID>
     <ID>TooGenericExceptionCaught:ProductRepository.kt$ProductRepository$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SettingsViewModel.kt$SettingsViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SyncWorker.kt$SyncWorker$e: Exception</ID>
-    <ID>TooManyFunctions:AuthViewModel.kt$AuthViewModel : ViewModel</ID>
     <ID>TooManyFunctions:FirestoreService.kt$FirestoreService</ID>
     <ID>TooManyFunctions:ProductDao.kt$ProductDao</ID>
     <ID>TooManyFunctions:ProductRepository.kt$ProductRepository</ID>
@@ -216,8 +208,6 @@
     <ID>UnstableCollections:CategoryPickerBottomSheet.kt$List&lt;String&gt;</ID>
     <ID>UnstableCollections:CategoryPickerBottomSheet.kt$Map&lt;String, Int&gt;</ID>
     <ID>UnstableCollections:ProductListScreen.kt$List&lt;String&gt;</ID>
-    <ID>ViewModelForwarding:MainActivity.kt$AuthScreen(authViewModel = authViewModel)</ID>
     <ID>ViewModelForwarding:MainActivity.kt$ProductListScreen( viewModel = productViewModel, onNavigateToCategories = { navController.navigate(Destination.Categories) }, onNavigateToSettings = { navController.navigate(Destination.Settings) } )</ID>
-    <ID>ViewModelForwarding:MainActivity.kt$ShopSetupScreen(authViewModel = authViewModel)</ID>
   </CurrentIssues>
 </SmellBaseline>

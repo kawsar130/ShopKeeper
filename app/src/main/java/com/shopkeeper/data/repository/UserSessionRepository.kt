@@ -46,6 +46,14 @@ class UserSessionRepository(private val context: Context) {
         preferences[KEY_USER_UID] ?: ""
     }
 
+    /**
+     * The saved shop id and user uid, read from one snapshot, so one write that sets both (or clears
+     * both) is never seen half done, as two separate flows combined could be.
+     */
+    val savedSignInFlow: Flow<SavedSignIn> = context.dataStore.data.map { preferences ->
+        SavedSignIn(shopId = preferences[KEY_SHOP_ID] ?: "", uid = preferences[KEY_USER_UID] ?: "")
+    }
+
     val shopIdFlow: Flow<String> = context.dataStore.data.map { preferences ->
         preferences[KEY_SHOP_ID] ?: ""
     }
@@ -78,6 +86,22 @@ class UserSessionRepository(private val context: Context) {
 
     suspend fun saveShopInfo(shopInfo: ShopInfo) {
         context.dataStore.edit { preferences ->
+            preferences[KEY_SHOP_ID] = shopInfo.shopId
+            preferences[KEY_SHOP_NAME] = shopInfo.shopName
+            preferences[KEY_CURRENCY_SYMBOL] = shopInfo.currencySymbol
+            preferences[KEY_IS_OWNER] = shopInfo.isOwner
+        }
+    }
+
+    /**
+     * Saves the user and their shop in one write, so the session never sees the user without the
+     * shop (which would show shop setup for a moment). Demo Mode signs in this way.
+     */
+    suspend fun saveUserAndShop(email: String, name: String, uid: String, shopInfo: ShopInfo) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_USER_EMAIL] = email.trim().lowercase()
+            preferences[KEY_USER_NAME] = name
+            preferences[KEY_USER_UID] = uid
             preferences[KEY_SHOP_ID] = shopInfo.shopId
             preferences[KEY_SHOP_NAME] = shopInfo.shopName
             preferences[KEY_CURRENCY_SYMBOL] = shopInfo.currencySymbol
@@ -150,3 +174,6 @@ class UserSessionRepository(private val context: Context) {
     suspend fun getEmail(): String = userEmailFlow.first()
     suspend fun getUid(): String = userUidFlow.first()
 }
+
+/** Who is signed in on this device and which shop is open: empty strings when none. */
+data class SavedSignIn(val shopId: String, val uid: String)

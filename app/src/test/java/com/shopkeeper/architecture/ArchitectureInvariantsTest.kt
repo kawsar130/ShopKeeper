@@ -2,10 +2,14 @@ package com.shopkeeper.architecture
 
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.ShopInfo
+import com.shopkeeper.ui.viewmodel.AuthUiState
 import com.shopkeeper.ui.viewmodel.AuthViewModel
 import com.shopkeeper.ui.viewmodel.CategoriesViewModel
 import com.shopkeeper.ui.viewmodel.ProductViewModel
+import com.shopkeeper.ui.viewmodel.SessionViewModel
 import com.shopkeeper.ui.viewmodel.SettingsViewModel
+import com.shopkeeper.ui.viewmodel.ShopSetupUiState
+import com.shopkeeper.ui.viewmodel.ShopSetupViewModel
 import com.shopkeeper.ui.viewmodel.StaffViewModel
 import java.io.File
 import java.lang.reflect.Modifier
@@ -100,6 +104,8 @@ class ArchitectureInvariantsTest {
             ProductViewModel::class.java,
             SettingsViewModel::class.java,
             AuthViewModel::class.java,
+            ShopSetupViewModel::class.java,
+            SessionViewModel::class.java,
             StaffViewModel::class.java,
             CategoriesViewModel::class.java
         )
@@ -125,14 +131,14 @@ class ArchitectureInvariantsTest {
     }
 
     @Test
-    fun `auth state error payload must be typed UiText`() {
-        val authErrorClass = Class.forName("com.shopkeeper.ui.viewmodel.AuthState\$Error")
-        val constructor = authErrorClass.constructors.first()
-        val paramType = constructor.parameterTypes.first()
-        assertTrue(
-            "Architecture Violation: AuthState.Error must accept UiText, found: ${paramType.simpleName}",
-            paramType.name == "com.shopkeeper.ui.util.UiText"
-        )
+    fun `auth and shop setup errors are typed UiText`() {
+        for (stateClass in listOf(AuthUiState::class.java, ShopSetupUiState::class.java)) {
+            val errorType = stateClass.getDeclaredField("error").type
+            assertTrue(
+                "Architecture Violation: ${stateClass.simpleName}.error must be UiText, found: ${errorType.simpleName}",
+                errorType.name == "com.shopkeeper.ui.util.UiText"
+            )
+        }
     }
 
     @Test

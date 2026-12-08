@@ -128,7 +128,7 @@ class ProductViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     init {
-        // Cloud sync is started once by the repository and AuthViewModel; no extra full sync here.
+        // Cloud sync is started once by the repository and SessionViewModel; no extra full sync here.
 
         // Reset filter states when inventory is cleared
         viewModelScope.launch {

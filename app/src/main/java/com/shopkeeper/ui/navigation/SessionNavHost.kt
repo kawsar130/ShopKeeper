@@ -12,7 +12,7 @@ import androidx.navigation.compose.NavHost
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopMotion.screenEnter
 import com.shopkeeper.ui.theme.ShopMotion.screenExit
-import com.shopkeeper.ui.viewmodel.AuthState
+import com.shopkeeper.ui.viewmodel.SessionState
 
 /**
  * The app's NavHost: the signed-out graph ([AuthGraph]) and the shop ([MainGraph]), with the
@@ -30,7 +30,7 @@ import com.shopkeeper.ui.viewmodel.AuthState
 @Composable
 fun SessionNavHost(
     navController: NavHostController,
-    authState: AuthState,
+    session: SessionState,
     sideRailShown: Boolean,
     signedOutScreens: NavGraphBuilder.() -> Unit,
     shopScreens: NavGraphBuilder.() -> Unit,
@@ -38,8 +38,8 @@ fun SessionNavHost(
 ) {
     // Fixes the graphs' start once. Later session changes go through FollowSession, and after a
     // rotation or process death the restored back stack wins, so this needs no saving.
-    val firstTarget = remember { firstSessionTarget(authState) }
-    FollowSession(navController = navController, authState = authState)
+    val firstTarget = remember { firstSessionTarget(session) }
+    FollowSession(navController = navController, session = session)
 
     // One set of screen transitions for taps, the back arrow and the back gesture (which plays
     // the same slide under the finger), so every way back looks the same.

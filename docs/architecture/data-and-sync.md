@@ -69,7 +69,8 @@ After each write the repository starts an upload right away on its own coroutine
 
 ## When sync happens
 
-- **Sign-in and app start:** `AuthViewModel` calls `startRealtimeSync`.
+- **App start:** `SessionViewModel` calls `startRealtimeSync` for the saved shop.
+- **A shop just chosen, created or opened in Demo Mode:** `SessionViewModel` seeds the demo products (demo shops only) and runs `syncFromRemote`, which pushes anything left from an earlier session, downloads the products and starts realtime sync.
 - **Connectivity change:** `ProductRepository` watches `NetworkMonitor.isOnline`. When the device comes online with a shop selected, it waits 1.5 s, pushes pending changes and starts realtime sync. When it goes offline, it shows the Offline status.
 - **After every local write:** the immediate push plus the `SyncWorker` fallback.
 - **Manual sync** from Settings (`SettingsAction.SyncClicked`): pushes, then `syncFromRemote`.

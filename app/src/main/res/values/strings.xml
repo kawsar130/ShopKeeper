@@ -317,7 +317,7 @@
     <string name="auth_error_user_not_found">Failed to obtain authenticated Firebase user.</string>
     <string name="auth_error_generic">Authentication error: %1$s</string>
     <string name="auth_error_shop_creation_failed">Error creating shop: %1$s</string>
-    <string name="auth_error_shop_lookup_failed">Couldn\'t load your shops. Check your connection and sign in again. (%1$s)</string>
+    <string name="auth_error_shop_lookup_failed">Couldn\'t load your shops. Check your connection and try again. (%1$s)</string>
 
     <!-- Adaptive Navigation Rail -->
     <string name="nav_products">Products</string>

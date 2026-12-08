@@ -39,7 +39,7 @@
 | Staff | `StaffViewModel` | `StaffRoute`/`StaffScreen` | yes | #102 |
 | Categories | `CategoriesViewModel` | `CategoriesRoute`/`CategoriesScreen` | yes | #103 |
 | Settings | `SettingsViewModel` (own, `hiltViewModel()`) | `SettingsRoute`/`SettingsScreen` | yes | #107 |
-| Auth/Setup | | | | |
+| Auth/Setup | `AuthViewModel` (sign-in), `ShopSetupViewModel`, `SessionViewModel` (activity) | `AuthRoute`/`AuthScreen`, `ShopSetupRoute`/`ShopSetupScreen` | yes | #113 |
 | Product list | | | | |
 | Product form | | | | |
 
@@ -144,7 +144,7 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 
 **Done when**
 - [ ] No ViewModel is passed through more than one composable layer.
-- [ ] The Konsist test "view models come from hiltViewModel, not by viewModels" has no known entries. (Added with Staff; known today: `AuthViewModel` and `ProductViewModel` in `MainActivity`.)
+- [ ] The Konsist test "view models come from hiltViewModel, not by viewModels" has no known entries. (Added with Staff; known today: `ProductViewModel` in `MainActivity`.)
 - [ ] detekt `ViewModelForwarding` passes without baseline entries. (Settings, which detekt missed because its ViewModel came through a provider lambda, is migrated; the P2-04 Konsist rule covers that case.)
 
 ---
@@ -165,7 +165,41 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 - [ ] There is a ViewModel unit test covering every Action.
 - [ ] The Roborazzi tests render `XScreen` with fixed states.
 
-Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen`, `AuthScreen`, `ShopSetupScreen`, `ProductListScreen`.
+Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done), `AuthScreen` (done), `ShopSetupScreen` (done), `ProductListScreen`.
+
+**Auth/Setup (2026-12-08):**
+- `AuthViewModel` was one `AuthState` for sign-in, shop setup and the session. It is now three ViewModels (ADR-0007 part 6):
+  - `SessionViewModel` is the one the activity creates.
+  - `AuthViewModel` (sign-in) and `ShopSetupViewModel` each come from `hiltViewModel()` in their route.
+- **The session is read from what is saved** (the owner's choice; ADR-0007 part 6 records it). `SessionState` comes from `UserSessionRepository.savedSignInFlow`: one snapshot of the shop id and the uid, so Demo Mode's single write (`saveUserAndShop`) is never seen half done.
+  - Sign-in only saves the user, and setup only saves the shop. Neither sets the session.
+  - At startup, `reconcileWithFirebase` does what the old startup check did. It saves a Firebase user that was never saved here, and clears a saved user with no shop whom Firebase no longer knows.
+- **Opening a shop:** the work runs in `SessionViewModel`, because setup's ViewModel ends as soon as the shop opens.
+  - At startup it only listens (`startRealtimeSync`).
+  - A shop just chosen, created or opened in Demo Mode is seeded (demo shops only), downloaded (`syncFromRemote`) and listened to.
+- **Setup looks up the account's shops itself.** One opens at once, several are offered, none leads to the create form.
+  - A failed lookup shows on setup, with Retry and Log out, and never Create. Before, the error showed on sign-in.
+  - `auth_error_shop_lookup_failed` now says "try again" instead of "sign in again", in all three locales.
+  - The shop name and currency are in `SavedStateHandle`.
+- **Sign-in:** the route runs the Google account picker on a `LaunchGoogleSignIn` effect and hands the result back as an action (ADR-0007 part 7).
+- **Logout** moved to `SessionViewModel`. A failure to clear the session, or a write racing it, no longer leaves sign-in busy for good. Leaving a shop cancels its first download, so logging out during it never writes or listens for the old shop. Cancel on the create form is disabled while the shop is being created.
+- **Left for the product-list migration:** the shell's sync status still comes from `ProductViewModel` (ADR-0007 gives it to `SessionViewModel`). A shop just picked shows the product list's empty state ("Add product") until its first download lands; the list should show that it is downloading while the sync status is `Syncing`, so nobody adds products whose codes clash with the cloud's.
+- **Found, not changed (data layer):** `FirestoreService.findUserShops` reads with the default source, so offline on a new device it can get an empty cached result as a success. Setup then shows the create form instead of the lookup error, so "never offers Create after a failed lookup" holds for errors only. Reading with `Source.SERVER` (or treating a cache-only result as a failure) is a separate data-layer fix.
+- **Tests:**
+  - `GoogleSignInResultTest` and `ShopLookupTest` became `AuthViewModelTest` (20) and `ShopSetupViewModelTest` (19), with every old case kept.
+  - New `SessionViewModelTest` covers the state table, the Firebase check, opening shops, and the logout order and states.
+  - `SessionNavigationTest` uses `SessionState`.
+  - New goldens: 6 for sign-in, 10 for setup (light, dark, bn, es; error, loading, picker, lookup failed).
+  - Coverage floors raised: ViewModels 58 → 95, data layer 41 → 46 (`UserSessionRepositoryTest` runs the real DataStore). `ShopSetupScreenTest` checks Cancel is disabled while creating and that a failed lookup offers no Create.
+- **Rules:**
+  - `AuthScreen`, `ShopSetupScreen` and the activity's `AuthViewModel` left their known lists.
+  - `SessionViewModel` reaches Firebase only through a new `data/auth/FirebaseSignIn` (who is signed in, and signing out), so the Firebase rule's list did not grow; P3-05 grows it into an `AuthRepository`.
+  - detekt baseline: 217 → 207, removals only, plus `MainAppNavHost` renamed.
+- **Not changed, seen in the new goldens:**
+  - The disabled sign-in buttons and the create button's spinner keep hard-coded colours, so "Loading…" and the spinner are faint and Demo Mode looks enabled (P2-07, P2-14).
+  - The picker's subtitle starts with "Or" (P2-10).
+  - The `DEVELOPER_ERROR` check in the error banner never matches (P2-10).
+- **Device check (owner):** sign-in, Demo Mode, picking and creating a shop, logout from setup and from Settings, a failed lookup (see the note on cached results above: airplane mode may show the create form). Regenerate the baseline profile: it names the old `AuthState` classes.
 
 **Categories (2026-12-08):**
 - `CategoriesViewModel` takes the category work out of `ProductViewModel` (which keeps `addCategory` for the product form, until that migrates). The grouping and totals the composable computed on every data change are a plain `CategoryGroups.build`, run on the injected Default dispatcher (`di/CoroutinesModule.kt`, ahead of P3-02, so tests run it on a test dispatcher).

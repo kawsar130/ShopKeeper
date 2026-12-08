@@ -272,7 +272,7 @@
     <string name="auth_error_user_not_found">No se pudo obtener el usuario autenticado de Firebase.</string>
     <string name="auth_error_generic">Error de autenticación: %1$s</string>
     <string name="auth_error_shop_creation_failed">Error al crear la tienda: %1$s</string>
-    <string name="auth_error_shop_lookup_failed">No se pudieron cargar tus tiendas. Revisa tu conexión y vuelve a iniciar sesión. (%1$s)</string>
+    <string name="auth_error_shop_lookup_failed">No se pudieron cargar tus tiendas. Revisa tu conexión y vuelve a intentarlo. (%1$s)</string>
 
     <!-- Adaptive Navigation Rail -->
     <string name="nav_products">Productos</string>
