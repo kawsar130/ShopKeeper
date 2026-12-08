@@ -63,6 +63,6 @@ Counts are from [findings.md](findings.md).
 | T Agent tooling | 0 | 4 | 1 |
 | G Quality gates | 1 | 5 | 2 |
 | R Release | 1 | 0 | 0 |
-| A Architecture | 6 | 8 | 4 |
+| A Architecture | 6 | 9 | 5 |
 | U UI layer | 4 | 12 | 2 |
 | X Tests | 0 | 1 | 1 |

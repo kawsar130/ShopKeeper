@@ -106,7 +106,7 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 
 ## P3-05 Split `ProductRepository` behind interfaces, with fakes
 
-**Fixes:** A-02, A-10, X-02
+**Fixes:** A-02, A-10, A-20, X-02
 **Files:** `data/repository/*`, `di/RepositoryModule.kt`, new `app/src/test/.../fakes/` (moves to `:core:testing` in Phase 4)
 
 **Split**
@@ -125,11 +125,13 @@ Order: P3-01 → P3-02 → P3-03 → P3-05 (pure moves) → P3-04 → P3-06 → 
 - Each interface gets a `Fake…` in the test sources, with in-memory state and controllable failures.
 - ViewModel tests use only fakes.
 - Use `@Binds` for every interface. Remove the hand-written `@Provides` constructors in `RepositoryModule`.
+- One product-code key (A-20): `ProductRepository` compares codes by a normalized key (trimmed and without a leading `#`; decide whether letter case matters and write it in `docs/architecture/data-and-sync.md`), for local saves and for codes from the cloud. Existing duplicates are reported, not merged.
 
 **Done when**
 - [ ] No class in `data/repository` is over 250 lines.
 - [ ] No ViewModel imports `FirebaseAuth`, `FirestoreService` or a `*Dao`.
 - [ ] Every ViewModel test builds with fakes only.
+- [ ] Saving `#103` when `103` exists (and the reverse) fails with the code-taken error; a test covers both.
 
 ---
 
