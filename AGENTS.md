@@ -106,6 +106,14 @@ Avoid the generic `./gradlew test` and `./gradlew build`; they run every variant
 - [ ] Docs that describe what you changed are updated in the same PR (`docs/architecture/`, this file, `CHANGELOG.md` under `[Unreleased]`).
 - [ ] One task per PR, on a short-lived branch. Conventional Commit messages.
 
+**For a feature** (anything with a spec in [`docs/specs/`](docs/specs/README.md)), also:
+
+- [ ] The spec is merged first, and an ADR exists if the feature makes a structural decision (section 6, or a new architectural pattern).
+- [ ] The code is where the repository map (section 2) puts it (in its feature module once Phase 4 creates them), and new screens follow the screen contract ([ADR-0007](docs/adr/0007-screen-contract.md)).
+- [ ] Every new ViewModel action and repository method has a test, the screenshots are recorded, and the Firestore rules tests cover every new path.
+- [ ] The spec's acceptance criteria are ticked in the PR, and its status is set to `Built in #NN`.
+- [ ] `ROADMAP.md` is updated if the feature was listed there.
+
 ## 6. Change only with an ADR
 
 - the sync and stock-merge model (`ProductRepository` push/apply, `ProductDao` confirm/rebase queries)
