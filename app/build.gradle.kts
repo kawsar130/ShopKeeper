@@ -362,8 +362,8 @@ kover {
                 excludeGeneratedCode()
                 includes { packages("com.shopkeeper.data") }
             }
-            // Measured 46.21% on 2026-12-08.
-            verify { rule("Data layer line coverage") { minBound(46) } }
+            // Measured 50.44% (513 of 1017 lines) on 2026-12-08.
+            verify { rule("Data layer line coverage") { minBound(52) } }
         }
         variant("viewModels") {
             filters {

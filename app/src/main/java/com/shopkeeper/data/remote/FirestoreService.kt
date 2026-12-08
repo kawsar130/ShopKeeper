@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Source
 import com.shopkeeper.data.model.MinorUnits
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.ShopInfo
@@ -78,6 +79,11 @@ class FirestoreService(
 
     /**
      * Finds all shops where the user is either the owner or an invited staff collaborator.
+     *
+     * Both queries read from the server only ([Source.SERVER]). The default source answers from
+     * the local cache when the phone is offline, and on a new install that cache is empty, so
+     * "no shops" would come back as a success and shop setup would offer to create a duplicate
+     * shop. Offline, the lookup fails, and setup shows Retry instead.
      */
     suspend fun findUserShops(userEmail: String, userUid: String): Result<List<ShopInfo>> = withContext(Dispatchers.IO) {
         try {
@@ -89,7 +95,7 @@ class FirestoreService(
                 val ownerSnapshot = withTimeout(GET_TIMEOUT_MS) {
                     firestore.collection(COLLECTION_SHOPS)
                         .whereEqualTo("ownerUid", userUid)
-                        .get()
+                        .get(Source.SERVER)
                         .await()
                 }
 
@@ -114,7 +120,7 @@ class FirestoreService(
                 val collaboratorSnapshot = withTimeout(GET_TIMEOUT_MS) {
                     firestore.collection(COLLECTION_SHOPS)
                         .whereArrayContains("collaborators", normalizedEmail)
-                        .get()
+                        .get(Source.SERVER)
                         .await()
                 }
 

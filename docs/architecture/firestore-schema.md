@@ -81,7 +81,9 @@ Written only by `FirestoreService.commitProductChanges`, through `Product.toFire
 - `shops where ownerUid == uid`: shops the user owns.
 - `shops where collaborators array-contains <lowercased email>`: shops where the user is staff.
 
-The `isCollaborator` rule must stay the single expression `request.auth.token.email in shopData.collaborators`. Firestore can only prove the `array-contains` query safe against exactly that form, and extra guards make every staff lookup fail with `PERMISSION_DENIED`. If the lookup fails, the app shows an error rather than treating it as "no shops", which would send an existing user to create a duplicate shop.
+Both queries read from the server only (`Source.SERVER`). Firestore's default source answers from the local cache when the phone is offline, and that cache is empty on a new install, so an offline lookup would report "no shops" as a success.
+
+The `isCollaborator` rule must stay the single expression `request.auth.token.email in shopData.collaborators`. Firestore can only prove the `array-contains` query safe against exactly that form, and extra guards make every staff lookup fail with `PERMISSION_DENIED`. If the lookup fails (offline included), the app shows an error rather than treating it as "no shops", which would send an existing user to create a duplicate shop.
 
 ## Shop deletion
 
