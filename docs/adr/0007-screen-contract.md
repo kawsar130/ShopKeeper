@@ -54,7 +54,7 @@ Every navigation destination `X` has these parts:
 
 ## Enforced by
 In place now:
-- **Konsist (`ArchitectureRulesTest`):** `view models do not use Android Context`; `view model functions take no callbacks` (five known entries, emptied by P2-04); `view models expose no mutable flows`; `view models emit only string resources`; `ui never talks to FirestoreService`.
+- **Konsist (`ArchitectureRulesTest`):** `view models do not use Android Context`; `view model functions take no callbacks` (three known entries after Settings, emptied by P2-04); `view models expose no mutable flows`; `view models emit only string resources`; `ui never talks to FirestoreService`.
 - **Reflection tests (`ArchitectureInvariantsTest`):** `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`; `auth state error payload must be typed UiText`.
 - **Added by P2-02 (AGENTS.md rule 12):** Konsist `navigation uses typed destinations, not route strings` (no `route: String` property, no `.route` read, and no string literal passed to `navigate(…)`, `composable(…)`, `popUpTo(…)` or `navigation(…)` in `ui/`) and `every destination is listed and has a screen`; `SessionNavigationTest` for the graph choice, which runs the app's own `SessionNavHost`.
 - **detekt Compose rules (`config/detekt/detekt.yml`):**

@@ -72,7 +72,7 @@ After each write the repository starts an upload right away on its own coroutine
 - **Sign-in and app start:** `AuthViewModel` calls `startRealtimeSync`.
 - **Connectivity change:** `ProductRepository` watches `NetworkMonitor.isOnline`. When the device comes online with a shop selected, it waits 1.5 s, pushes pending changes and starts realtime sync. When it goes offline, it shows the Offline status.
 - **After every local write:** the immediate push plus the `SyncWorker` fallback.
-- **Manual sync** from Settings (`SettingsViewModel.triggerManualSync`): pushes, then `syncFromRemote`.
+- **Manual sync** from Settings (`SettingsAction.SyncClicked`): pushes, then `syncFromRemote`.
 
 ## Sync status (`SyncStatus`, app-wide)
 
@@ -94,8 +94,8 @@ The `message` strings are English and come from the data layer (finding A-06; P3
   - If changes are pending and the device is online, it tries one upload, with a 10-second timeout.
   - It then deletes the shop's synced rows. Unsynced rows stay on the phone, scoped to their shop, and upload the next time anyone signs in to that shop on this phone.
   - A local-only shop is cleared completely.
-- **Account deletion** (`SettingsViewModel.deleteAccountAndData`) runs in this order:
-  1. Re-authentication with Google. The account picker needs the Activity, so the ViewModel asks for it through `reauthentication` (a `PendingRequest`); `SettingsScreen` shows the picker with `GoogleSignInLauncher` and answers with the result, and `AccountReauthenticator` checks the token with Firebase. Demo shops skip this step.
+- **Account deletion** (`SettingsAction.DeleteAccountConfirmed`) runs in this order:
+  1. Re-authentication with Google. The account picker needs the Activity, so the ViewModel asks for it through `reauthentication` (a `PendingRequest`); `SettingsRoute` shows the picker with `GoogleSignInLauncher` and answers with `SettingsAction.AccountPicked`, and `AccountReauthenticator` checks the token with Firebase. Demo shops skip this step.
   2. Cloud data: the owner deletes the shop and its products; a staff member removes themselves from `collaborators`.
   3. Deletion of the Firebase Auth user.
   4. `clearLocalData()` and clearing the session.

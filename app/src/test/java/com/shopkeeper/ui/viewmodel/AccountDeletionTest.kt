@@ -1,5 +1,6 @@
 package com.shopkeeper.ui.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
@@ -31,6 +32,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -93,37 +95,66 @@ class AccountDeletionTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = SettingsViewModel(session, repository, auth, reauthenticator)
+    private fun viewModel() = SettingsViewModel(
+        session,
+        repository,
+        auth,
+        reauthenticator,
+        exporter = mockk(relaxed = true),
+        savedState = SavedStateHandle()
+    )
 
-    /** Runs a deletion and returns (onSuccess called, emitted message resource ids). */
-    private fun TestScope.delete(vm: SettingsViewModel): Pair<Boolean, List<Int>> {
+    /** What the screen sees: (account deleted, message resource ids). */
+    private class Outcome {
+        var deleted = 0
         val messages = mutableListOf<Int>()
-        val job = launch(dispatcher) {
-            vm.message.collect { messages += (it.text as UiText.StringResource).resId }
-        }
-        // Plays the screen's part: show the picker when asked and pass its result back.
-        val picker = launch(dispatcher) {
-            vm.reauthentication.isRequested.collect { requested ->
-                if (requested) vm.reauthentication.answer(reauthResult)
+    }
+
+    /** Collects the effects as the screen does, counting deletions and messages. */
+    private fun TestScope.watch(vm: SettingsViewModel, outcome: Outcome) = launch(dispatcher) {
+        vm.effects.collect { effect ->
+            when (effect) {
+                is SettingsEffect.ShowMessage -> {
+                    val text = effect.message.text as UiText.StringResource
+                    outcome.messages += text.resId
+                }
+
+                SettingsEffect.AccountDeleted -> outcome.deleted++
+
+                else -> Unit
             }
         }
-        var succeeded = false
-        vm.deleteAccountAndData { succeeded = true }
+    }
+
+    /** Runs a deletion and returns (the account was deleted, message resource ids). */
+    private fun TestScope.delete(vm: SettingsViewModel): Pair<Boolean, List<Int>> {
+        val outcome = Outcome()
+        val effects = watch(vm, outcome)
+        // Plays the screen's part: show the picker when asked and pass its result back.
+        val picker = launch(dispatcher) {
+            vm.state.collect { state ->
+                if (state.isReauthenticationRequested) vm.onAction(SettingsAction.AccountPicked(reauthResult))
+            }
+        }
+        vm.onAction(SettingsAction.DeleteAccountClicked)
+        vm.onAction(SettingsAction.DeleteAccountConfirmed)
         advanceUntilIdle()
-        job.cancel()
+        effects.cancel()
         picker.cancel()
-        return succeeded to messages
+        return (outcome.deleted == 1) to outcome.messages
     }
 
     @Test
     fun `everything deleted reports success and clears the device`() = runTest(dispatcher) {
         coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.success(Unit)
         every { user.delete() } returns Tasks.forResult(null)
+        val vm = viewModel()
 
-        val (succeeded, messages) = delete(viewModel())
+        val (succeeded, messages) = delete(vm)
 
         assertTrue(succeeded)
         assertEquals(emptyList<Int>(), messages)
+        assertNull("The dialog closes once everything is deleted", vm.state.value.dialog)
         coVerify { reauthenticator.reauthenticate(user, "token") }
         coVerify { repository.clearLocalData() }
         coVerify { session.clearSession() }
@@ -133,11 +164,14 @@ class AccountDeletionTest {
     fun `account that cannot be deleted is reported, not treated as success`() = runTest(dispatcher) {
         coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.success(Unit)
         every { user.delete() } returns Tasks.forException(IllegalStateException("recent login required"))
+        val vm = viewModel()
 
-        val (succeeded, messages) = delete(viewModel())
+        val (succeeded, messages) = delete(vm)
 
         assertFalse(succeeded)
         assertEquals(listOf(R.string.account_delete_auth_failed), messages)
+        assertEquals("The dialog stays open for a retry", SettingsDialog.DeleteAccount, vm.state.value.dialog)
+        assertFalse(vm.state.value.isDeletingAccount)
         coVerify(exactly = 0) { repository.clearLocalData() }
         coVerify(exactly = 0) { session.clearSession() }
     }
@@ -223,13 +257,13 @@ class AccountDeletionTest {
         coEvery { session.getShopId() } returns "DEMO_123"
         val vm = viewModel()
         val requested = mutableListOf<Boolean>()
-        val watcher = launch(dispatcher) { vm.reauthentication.isRequested.collect { requested += it } }
+        val watcher = launch(dispatcher) { vm.state.collect { requested += it.isReauthenticationRequested } }
 
         val (succeeded, _) = delete(vm)
         watcher.cancel()
 
         assertTrue(succeeded)
-        assertEquals(listOf(false), requested)
+        assertEquals("The picker is never asked for", setOf(false), requested.toSet())
         coVerify(exactly = 0) { reauthenticator.reauthenticate(any(), any()) }
     }
 
@@ -238,24 +272,26 @@ class AccountDeletionTest {
         coEvery { repository.deleteShopInCloud("SHOP_A") } returns Result.success(Unit)
         every { user.delete() } returns Tasks.forResult(null)
         val vm = viewModel()
-        val messages = mutableListOf<Int>()
-        val collector = launch(dispatcher) {
-            vm.message.collect { messages += (it.text as UiText.StringResource).resId }
-        }
-        var successes = 0
+        val outcome = Outcome()
+        val effects = watch(vm, outcome)
+        val state = launch(dispatcher) { vm.state.collect {} }
 
-        vm.deleteAccountAndData { successes++ }
-        vm.deleteAccountAndData { successes++ }
+        vm.onAction(SettingsAction.DeleteAccountClicked)
+        vm.onAction(SettingsAction.DeleteAccountConfirmed)
+        vm.onAction(SettingsAction.DeleteAccountConfirmed)
         advanceUntilIdle()
-        assertTrue("Still waiting for the picker", vm.isDeletingAccount.value)
+        assertTrue("Still waiting for the picker", vm.state.value.isDeletingAccount)
+        vm.onAction(SettingsAction.DialogDismissed)
+        assertEquals("The dialog cannot be dismissed half-way", SettingsDialog.DeleteAccount, vm.state.value.dialog)
 
-        vm.reauthentication.answer(reauthResult)
+        vm.onAction(SettingsAction.AccountPicked(reauthResult))
         advanceUntilIdle()
-        collector.cancel()
+        effects.cancel()
+        state.cancel()
 
-        assertEquals(1, successes)
-        assertEquals(emptyList<Int>(), messages)
-        assertFalse(vm.isDeletingAccount.value)
+        assertEquals(1, outcome.deleted)
+        assertEquals(emptyList<Int>(), outcome.messages)
+        assertFalse(vm.state.value.isDeletingAccount)
         coVerify(exactly = 1) { repository.deleteShopInCloud("SHOP_A") }
     }
 }

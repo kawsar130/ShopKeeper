@@ -2,6 +2,7 @@ package com.shopkeeper.data.export
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.FileProvider
 import com.shopkeeper.data.model.MinorUnits
 import com.shopkeeper.data.model.Product
@@ -107,7 +108,12 @@ object CsvExporter {
     fun createShareIntent(context: Context, file: File, shopName: String): Intent {
         val authority = "${context.packageName}.fileprovider"
         val contentUri = FileProvider.getUriForFile(context, authority, file)
-        val timestamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date(file.lastModified()))
+        return createShareIntent(contentUri, shopName, exportedAt = file.lastModified())
+    }
+
+    /** The share sheet for an export already behind a `content://` link (see [InventoryExporter]). */
+    fun createShareIntent(contentUri: Uri, shopName: String, exportedAt: Long): Intent {
+        val timestamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date(exportedAt))
 
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/csv; charset=UTF-8"

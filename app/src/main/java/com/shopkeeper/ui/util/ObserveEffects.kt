@@ -21,6 +21,8 @@ import kotlinx.coroutines.withContext
  *
  * Effects are handled one at a time: a snackbar waits for the one before it to go, instead of
  * replacing it. A snackbar still on screen when the screen stops is dismissed, not shown again.
+ * When a later effect must not wait behind a snackbar (a share sheet, a logout), show snackbars in
+ * a `rememberCoroutineScope().launch` instead, as Settings does.
  */
 @Composable
 fun <T> ObserveEffects(effects: Flow<T>, onEffect: suspend (T) -> Unit) {

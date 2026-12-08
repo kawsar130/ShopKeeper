@@ -38,7 +38,7 @@
 |---|---|---|---|---|
 | Staff | `StaffViewModel` | `StaffRoute`/`StaffScreen` | yes | #102 |
 | Categories | | | | |
-| Settings | | | | |
+| Settings | `SettingsViewModel` (own, `hiltViewModel()`) | `SettingsRoute`/`SettingsScreen` | yes | P2-03 Settings (this branch) |
 | Auth/Setup | | | | |
 | Product list | | | | |
 | Product form | | | | |
@@ -144,8 +144,8 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 
 **Done when**
 - [ ] No ViewModel is passed through more than one composable layer.
-- [ ] The Konsist test "view models come from hiltViewModel, not by viewModels" has no known entries. (Added with Staff; known today: `AuthViewModel`, `ProductViewModel`, `SettingsViewModel` in `MainActivity`.)
-- [ ] detekt `ViewModelForwarding` passes without baseline entries. This does not cover Settings, whose ViewModel is passed through a provider lambda; the P2-04 Konsist rule does.
+- [ ] The Konsist test "view models come from hiltViewModel, not by viewModels" has no known entries. (Added with Staff; known today: `AuthViewModel` and `ProductViewModel` in `MainActivity`.)
+- [ ] detekt `ViewModelForwarding` passes without baseline entries. (Settings, which detekt missed because its ViewModel came through a provider lambda, is migrated; the P2-04 Konsist rule covers that case.)
 
 ---
 
@@ -166,6 +166,16 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 - [ ] The Roborazzi tests render `XScreen` with fixed states.
 
 Screens: `StaffScreen` (done), `CategoryScreen`, `SettingsScreen`, `AuthScreen`, `ShopSetupScreen`, `ProductListScreen`.
+
+**Settings (2026-12-08):**
+- `SettingsViewModel` is now Settings' own (`hiltViewModel()` in `SettingsRoute`), no longer created by the activity and handed down through a provider lambda. It has one `SettingsUiState`, `SettingsAction`s and `SettingsEffect`s; its logout, language and delete-account dialogs are a `SettingsDialog` in `SavedStateHandle`.
+- No callbacks and no `File` left: account deletion ends with an `AccountDeleted` effect (it used to take `onSuccess`), and the export goes through a new `data/export/InventoryExporter` (the first step of the P3-01 class of that name), which returns a `content://` `Uri`; the route opens the share sheet. Logout, choosing a language and opening Staff are effects the route carries out. The current language is part of `SettingsUiState`; the route fills it in from `LanguageManager`, because changing it restarts the activity.
+- Account deletion keeps its exact order and checks (re-authentication, cloud data, then the account, then the device), its retry flag and its double-tap guard; the screen answers the Google account picker with `SettingsAction.AccountPicked`. The ViewModel now belongs to the destination, so leaving Settings would cancel a deletion; the deletion dialog blocks Back and outside taps while it runs, as before, and the ViewModel ignores a dismiss until it ends. The dialog and its "I understand" tick survive rotation and process death.
+- The 600-line screen is split: `SettingsScreen.kt` (route, screen, content, dialog switch, and the delete-dialog content, unchanged), `SettingsSections.kt` (one function per card) and `SettingsDialogs.kt`. The 760dp width cap now applies (same fix as Staff).
+- Tests: `AccountDeletionTest` (10) drives the new actions and effects unchanged in substance; `AccountDeletionTest` also checks the dialog closing on success, staying open on failure and ignoring a dismiss mid-deletion; `SettingsViewModelTest` (13) covers sync and its double-tap guard, export, currency, Staff, logout, language, dismissing and process death; `InventoryExporterTest` checks that export failures come back as results; `SettingsScreenScreenshotTest` adds the screen's first goldens (owner light, dark, bn, es; staff member syncing; the three dialogs; tablet), pinned to UTC for the "last synced" time.
+- Rules: the callback list lost `SettingsViewModel.exportInventory/deleteAccountAndData`; the `File` rule's list is empty; `SettingsScreen`, `SettingsViewModel.kt` and the activity's `by viewModels()` left their lists. detekt baseline 255 → 245, removals only plus `MainAppNavHost` renamed (its parameters changed; it got shorter). One removal is not Settings': a stale `CyclomaticComplexMethod` entry for `CurrencyPickerDialog`, simplified in #106.
+- Snackbars are shown in their own coroutine (`scope.launch`), so the share sheet or a logout never waits for one to go; `ObserveEffects` documents this.
+- Fixed on the way: a FileProvider failure during export crashed the app; it is now the export error message. The share subject's time is the file's, not when the share sheet opens.
 
 **Staff (2026-12-07):**
 - `StaffViewModel` replaces the staff part of `SettingsViewModel`, which no longer loads staff at all.
@@ -200,6 +210,8 @@ Screens: `StaffScreen` (done), `CategoryScreen`, `SettingsScreen`, `AuthScreen`,
 - [ ] detekt `ModifierMissing` passes without baseline entries (`MainAppNavHost` and `ShopSnackbarHost` today).
 
 Staff (2026-12-07): its Scaffold, top bar and snackbar host moved into `StaffScreen`, using `ShopTopBar` (P2-08). `MainActivity` registers it with one line, `StaffRoute(onBack = …)`.
+
+Settings (2026-12-08): the same, with `onBack = null` where the tablet rail is shown; the activity no longer creates its ViewModel.
 
 ---
 
