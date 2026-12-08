@@ -1,7 +1,6 @@
 package com.shopkeeper.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -196,7 +195,6 @@ fun ProductListScreen(
                         .testTag("product_list")
                 ) {
                     items(products, key = { it.id }, contentType = { "product" }) { product ->
-                        @OptIn(ExperimentalFoundationApi::class)
                         ProductCard(
                             product = product,
                             currencySymbol = currencySymbol,

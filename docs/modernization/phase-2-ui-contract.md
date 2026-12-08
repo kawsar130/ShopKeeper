@@ -22,7 +22,7 @@
 - [ ] P2-14 Accessibility fixes
 - [ ] P2-15 Adaptive navigation and layout
 - [ ] P2-16 Write the `add-a-screen` playbook and skill
-- [ ] P2-17 Remove dead code and noise
+- [x] P2-17 Remove dead code and noise (#106)
 - [ ] P2-18 Compose interaction tests per screen
 
 **Order:**
@@ -421,13 +421,13 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 
 ## P2-17 Remove dead code and noise
 
-**Fixes:** U-16, A-17
+**Fixes:** U-16 (A-17 moved to P3-03)
 
-- [ ] Remove the unreachable empty-state branch in `CurrencySelector`.
+- [x] Remove the unreachable empty-state branch in `CurrencySelector`. Its two strings (`currency_empty_search`, `currency_empty_search_subtitle`) went with it, in all three locales.
 - [x] Remove unused imports. Done early, in the P1-05 follow-up (#90): detekt's `UnusedImports` now fails on them; ktlint in this setup does not (finding G-08).
-- [ ] Remove the `@OptIn(ExperimentalFoundationApi::class)` annotations on expressions where the API is now stable.
-- [ ] Remove `appcompat` if nothing needs it after the locale work. Check per-app language support first.
-- [ ] `util/CrashLogger` (A-17): either call it where errors are caught (repositories, `SyncWorker`) or delete it. Decide in P3-03, where typed errors are introduced.
+- [x] Remove the `@OptIn(ExperimentalFoundationApi::class)` annotations on expressions where the API is now stable, in `ProductListScreen`, `CategoryChips` and `CategoryScreen`. The app compiles without them; the opt-in is error-level, so a still-experimental API would fail the build.
+- [ ] ~~Remove `appcompat` if nothing needs it after the locale work.~~ Dropped, appcompat stays: `AppCompatDelegate.setApplicationLocales` stores the chosen language on Android 7–12 (the manifest's `autoStoreLocales`), and `MainActivity` must be an `AppCompatActivity` for that.
+- [ ] ~~`util/CrashLogger` (A-17): either call it where errors are caught (repositories, `SyncWorker`) or delete it.~~ Moved to P3-03, where typed errors are introduced and the decision belongs.
 
 ---
 
