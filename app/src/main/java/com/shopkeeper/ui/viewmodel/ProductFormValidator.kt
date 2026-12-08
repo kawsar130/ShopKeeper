@@ -59,7 +59,8 @@ object ProductFormValidator {
         } else {
             typedCode
         }
-        if (products.any { it.id != editing?.id && it.code == code }) {
+        // Letter case doesn't count, as in the repository's own check (ProductDao, COLLATE NOCASE).
+        if (products.any { it.id != editing?.id && it.code.equals(code, ignoreCase = true) }) {
             errors[ProductField.Code] = UiText.StringResource(R.string.error_product_code_taken, code)
         }
 

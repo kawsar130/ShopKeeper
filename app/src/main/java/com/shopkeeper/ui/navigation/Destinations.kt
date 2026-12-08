@@ -58,7 +58,11 @@ data object MainGraph
  */
 enum class SessionTarget { SignIn, ShopSetup, Main }
 
-/** The [Destination] this navigation destination shows, or null for a graph or an unknown one. */
+/**
+ * The [Destination] this navigation destination shows, or null for a graph or an unknown one. It
+ * names the screen only: for a screen with arguments it is the entry in [Destination.all]
+ * (`ProductForm()`), never the arguments the entry was opened with.
+ */
 fun NavDestination?.toDestination(): Destination? = this?.let { navDestination ->
     Destination.all.firstOrNull { navDestination.hasRoute(it::class) }
 }

@@ -69,11 +69,13 @@ import kotlinx.coroutines.launch
 /**
  * The product form, drawn in its navigation dialog window. Collects the
  * ViewModel's state and effects: [onSaveComplete] runs after a save (with whether the product is new),
- * [onClose] when the form closes without one.
+ * [onProductDelete] when the edited product was deleted, and [onClose]
+ * when the form closes without a save.
  */
 @Composable
 fun ProductFormRoute(
     onSaveComplete: (isNew: Boolean) -> Unit,
+    onProductDelete: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProductFormViewModel = hiltViewModel()
@@ -91,7 +93,7 @@ fun ProductFormRoute(
         when (effect) {
             is ProductFormEffect.Saved -> onSaveComplete(effect.isNew)
 
-            ProductFormEffect.ProductGone -> onClose()
+            ProductFormEffect.ProductGone -> onProductDelete()
 
             // In its own coroutine, so a later effect never waits for a snackbar to go (ObserveEffects).
             is ProductFormEffect.ShowMessage ->
@@ -296,6 +298,8 @@ private fun FormButtons(
     ) {
         OutlinedButton(
             onClick = onClose,
+            // Closing would cancel the save halfway (the ViewModel goes with the form).
+            enabled = !isSaving,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),

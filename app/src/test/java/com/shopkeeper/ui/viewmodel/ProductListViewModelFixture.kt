@@ -30,7 +30,7 @@ import org.junit.Before
 
 /**
  * The shop the product list tests share: three products in Room, a custom category, and mocked
- * repositories. [ProductListViewModelTest] and [ProductListFormTest] extend it.
+ * repositories. [ProductListViewModelTest] and [ProductListActionsTest] extend it.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class ProductListViewModelFixture {

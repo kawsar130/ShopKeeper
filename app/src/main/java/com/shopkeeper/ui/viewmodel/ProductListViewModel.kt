@@ -87,6 +87,9 @@ sealed interface ProductListAction {
 
     /** From the product form: a product was saved; [isNew] if it was added. */
     data class ProductSaved(val isNew: Boolean) : ProductListAction
+
+    /** From the product form: it closed because the product it edited was deleted. */
+    data object EditedProductGone : ProductListAction
 }
 
 /** One-time things the product list does (ADR-0007 part 4). */
@@ -207,6 +210,9 @@ class ProductListViewModel @Inject constructor(
                 val saved = if (action.isNew) R.string.product_toast_added else R.string.product_toast_updated
                 send(UserMessage.success(UiText.StringResource(saved)))
             }
+
+            ProductListAction.EditedProductGone ->
+                send(UserMessage.info(UiText.StringResource(R.string.product_form_closed_product_deleted)))
 
             is ProductListAction.DeleteClicked -> savedState[KEY_DELETE_ID] = action.product.id
 

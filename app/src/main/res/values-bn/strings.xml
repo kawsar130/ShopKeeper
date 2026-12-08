@@ -234,6 +234,7 @@
     <string name="setup_shop_name_required_error">দোকানের নাম আবশ্যক</string>
     <string name="product_toast_added">পণ্য সফলভাবে যোগ করা হয়েছে!</string>
     <string name="product_toast_updated">পণ্য আপডেট করা হয়েছে!</string>
+    <string name="product_form_closed_product_deleted">আপনি যে পণ্যটি সম্পাদনা করছিলেন সেটি মুছে ফেলা হয়েছে, তাই ফর্মটি বন্ধ করা হয়েছে।</string>
     <string name="product_toast_deleted">Deleted \'%1$s\'</string>
     <string name="product_toast_delete_failed">মুছতে ব্যর্থ: %1$s</string>
     <string name="product_toast_save_failed">পণ্য সংরক্ষণে ত্রুটি: %1$s</string>

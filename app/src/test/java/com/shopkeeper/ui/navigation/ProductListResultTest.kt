@@ -78,6 +78,7 @@ class ProductListResultTest {
     private val deleted = ProductListResult.CategoryDeleted(name = "Drinks")
     private val added = ProductListResult.ProductSaved(isNew = true)
     private val updated = ProductListResult.ProductSaved(isNew = false)
+    private val gone = ProductListResult.EditedProductGone
 
     @Test
     fun `results sent from Categories arrive in order when the product list shows again`() {
@@ -139,8 +140,34 @@ class ProductListResultTest {
             sendToProductList(updated)
             popBackStack<Destination.ProductForm>(inclusive = true)
         }
+        tap { navigate(Destination.ProductForm(productId = "p-2")) }
+        tap {
+            sendToProductList(gone)
+            popBackStack<Destination.ProductForm>(inclusive = true)
+        }
 
-        assertEquals(listOf(added, updated), received)
+        assertEquals(listOf(added, updated, gone), received)
+    }
+
+    @Test
+    fun `a second tap before the form shows does not stack a second form`() {
+        startApp(SessionState.InShop("shop-1"))
+        val list = composeTestRule.runOnIdle { navController.currentBackStackEntry!! }
+
+        tap {
+            openProductForm(from = list, productId = null)
+            openProductForm(from = list, productId = "p-1")
+        }
+
+        val forms = navController.currentBackStack.value
+            .count { it.destination.toDestination() is Destination.ProductForm }
+        assertEquals(1, forms)
+        tap { popBackStack<Destination.ProductForm>(inclusive = true) }
+        assertEquals(Destination.Products, navController.currentBackStackEntry?.destination.toDestination())
+
+        tap { openProductForm(from = list, productId = "p-1") }
+        val shown = navController.currentBackStackEntry?.destination.toDestination()
+        assertEquals("Once the list shows again, the form opens", Destination.ProductForm(), shown)
     }
 
     @Test

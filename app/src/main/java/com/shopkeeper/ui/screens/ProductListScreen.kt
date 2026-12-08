@@ -123,6 +123,8 @@ fun ProductListRoute(
                 is ProductListResult.CategoryDeleted -> ProductListAction.CategoryDeleted(result.name)
 
                 is ProductListResult.ProductSaved -> ProductListAction.ProductSaved(result.isNew)
+
+                ProductListResult.EditedProductGone -> ProductListAction.EditedProductGone
             }
         )
     }

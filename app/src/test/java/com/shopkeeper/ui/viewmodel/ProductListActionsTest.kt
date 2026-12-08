@@ -32,6 +32,16 @@ class ProductListActionsTest : ProductListViewModelFixture() {
         }
     }
 
+    @Test
+    fun `a form closed because its product was deleted says so`() = runTest(dispatcher) {
+        val vm = viewModel()
+
+        vm.effects.test {
+            vm.onAction(ProductListAction.EditedProductGone)
+            assertEquals(message(UserMessage.Kind.Info, R.string.product_form_closed_product_deleted), awaitItem())
+        }
+    }
+
     // Deleting
 
     @Test

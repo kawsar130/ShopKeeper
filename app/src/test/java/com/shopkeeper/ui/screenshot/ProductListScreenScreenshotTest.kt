@@ -69,7 +69,6 @@ class ProductListScreenScreenshotTest {
         categories = persistentListOf("All", "Electronics", "Groceries"),
         currencySymbol = "৳",
         syncStatus = SyncStatus.Success(timestamp = 0L)
-
     )
 
     private val emptyShop = ProductListUiState(isLoading = false, currencySymbol = "৳")

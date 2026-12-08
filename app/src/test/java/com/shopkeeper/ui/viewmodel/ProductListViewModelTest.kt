@@ -20,7 +20,7 @@ import org.junit.Test
  * The product list's reading, search, filter and process death (ADR-0007 part 10), with the
  * repository mocked. The list reads Room once, filters on the injected dispatcher, keeps its totals
  * independent of the search, and starts no cloud sync of its own. The form and deleting are in
- * [ProductListFormTest].
+ * [ProductListActionsTest].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProductListViewModelTest : ProductListViewModelFixture() {

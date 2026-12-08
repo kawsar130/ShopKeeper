@@ -191,7 +191,13 @@ class ProductFormValidatorTest {
                 editing = milk,
                 errors = only(ProductField.Code, R.string.error_product_code_taken, "BARCODE-1")
             ),
-            Case("the edited product keeping its own code", valid.copy(code = "BARCODE-1"), editing = tea)
+            Case(
+                "another product's code in other letter case, as the repository's NOCASE check",
+                valid.copy(code = "barcode-1"),
+                errors = only(ProductField.Code, R.string.error_product_code_taken, "barcode-1")
+            ),
+            Case("the edited product keeping its own code", valid.copy(code = "BARCODE-1"), editing = tea),
+            Case("the edited product changing its own code's case", valid.copy(code = "Barcode-1"), editing = tea)
         )
     )
 

@@ -237,6 +237,7 @@
     <string name="setup_shop_name_required_error">El nombre de la tienda es obligatorio</string>
     <string name="product_toast_added">¡Producto agregado exitosamente!</string>
     <string name="product_toast_updated">¡Producto actualizado!</string>
+    <string name="product_form_closed_product_deleted">El producto que estabas editando se eliminó, así que se cerró su formulario.</string>
     <string name="product_toast_deleted">Eliminado \'%1$s\'</string>
     <string name="product_toast_delete_failed">Error al eliminar: %1$s</string>
     <string name="product_toast_save_failed">Error al guardar producto: %1$s</string>

@@ -10,6 +10,8 @@ import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.repository.ProductCodeTakenException
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
+import com.shopkeeper.di.Dispatcher
+import com.shopkeeper.di.ShopDispatchers
 import com.shopkeeper.ui.navigation.Destination
 import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.ui.util.UserMessage
@@ -22,6 +24,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -96,7 +100,10 @@ sealed interface ProductFormEffect {
     /** Saved; the form closes and the list says so. */
     data class Saved(val isNew: Boolean) : ProductFormEffect
 
-    /** The product being edited is gone (deleted, here or on another phone); the form closes. */
+    /**
+     * The product being edited is gone (deleted, here or on another phone, possibly while the app
+     * was in the background); the form closes and the list says why.
+     */
     data object ProductGone : ProductFormEffect
     data class ShowMessage(val message: UserMessage) : ProductFormEffect
 }
@@ -109,7 +116,8 @@ sealed interface ProductFormEffect {
 class ProductFormViewModel @Inject constructor(
     private val repository: ProductRepository,
     private val userSession: UserSessionRepository,
-    private val savedState: SavedStateHandle
+    private val savedState: SavedStateHandle,
+    @param:Dispatcher(ShopDispatchers.Default) private val defaultDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
     private val productId: String? = savedState.toRoute<Destination.ProductForm>().productId
@@ -125,6 +133,7 @@ class ProductFormViewModel @Inject constructor(
 
     /** The shop's products; null until Room first answers. */
     private val products: StateFlow<List<Product>?> = repository.allProducts
+        .flowOn(defaultDispatcher)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val catalog: Flow<Catalog> = combine(
@@ -139,7 +148,7 @@ class ProductFormViewModel @Inject constructor(
             nextCode = CatalogRules.nextProductNumber(list).toString(),
             currency = currency
         )
-    }
+    }.flowOn(defaultDispatcher)
 
     val state: StateFlow<ProductFormUiState> = combine(
         draft,
@@ -168,6 +177,7 @@ class ProductFormViewModel @Inject constructor(
     )
 
     init {
+        if (productId != null) closeIfProductGoes(productId)
         if (isLoading.value) loadProduct()
     }
 
@@ -216,13 +226,21 @@ class ProductFormViewModel @Inject constructor(
     /** Fills the form with the product being edited, once; a restored draft wins over it. */
     private fun loadProduct() {
         viewModelScope.launch {
-            val product = repository.allProducts.first().firstOrNull { it.id == productId }
-            if (product == null) {
-                send(ProductFormEffect.ProductGone)
-            } else {
-                setDraft(ProductDraft.of(product))
-                isLoading.value = false
-            }
+            // A missing product closes the form through closeIfProductGoes.
+            val product = products.filterNotNull().first().firstOrNull { it.id == productId } ?: return@launch
+            setDraft(ProductDraft.of(product))
+            isLoading.value = false
+        }
+    }
+
+    /**
+     * Closes the form as soon as the edited product is not in the shop's list: deleted here, on
+     * another phone, or while the app was in the background with the form open.
+     */
+    private fun closeIfProductGoes(id: String) {
+        viewModelScope.launch {
+            products.filterNotNull().first { list -> list.none { it.id == id } }
+            send(ProductFormEffect.ProductGone)
         }
     }
 
@@ -251,7 +269,8 @@ class ProductFormViewModel @Inject constructor(
             val list = products.filterNotNull().first()
             val original = productId?.let { id -> list.firstOrNull { it.id == id } }
             if (productId != null && original == null) {
-                send(ProductFormEffect.ProductGone)
+                // closeIfProductGoes closes the form, from this same list.
+                progress.value = progress.value.copy(isSaving = false)
                 return@launch
             }
             val validation = ProductFormValidator.validate(draft.value, decimalSeparator.value, list, original)

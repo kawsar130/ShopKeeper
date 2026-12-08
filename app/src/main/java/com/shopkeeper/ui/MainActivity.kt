@@ -28,6 +28,7 @@ import com.shopkeeper.ui.navigation.AdaptiveNavigationShell
 import com.shopkeeper.ui.navigation.Destination
 import com.shopkeeper.ui.navigation.ProductListResult
 import com.shopkeeper.ui.navigation.SessionNavHost
+import com.shopkeeper.ui.navigation.openProductForm
 import com.shopkeeper.ui.navigation.openShopSection
 import com.shopkeeper.ui.navigation.sendToProductList
 import com.shopkeeper.ui.navigation.toDestination
@@ -136,7 +137,9 @@ fun MainAppNavHost(sessionViewModel: SessionViewModel) {
                         ProductListRoute(
                             resultsFrom = entry,
                             onShowContent = sessionViewModel::onShopScreenShown,
-                            onOpenForm = { productId -> navController.navigate(Destination.ProductForm(productId)) },
+                            onOpenForm = { productId ->
+                                navController.openProductForm(from = entry, productId = productId)
+                            },
                             onOpenCategories = { navController.navigate(Destination.Categories) },
                             onOpenSettings = { navController.navigate(Destination.Settings) }
                         )
@@ -148,6 +151,10 @@ fun MainAppNavHost(sessionViewModel: SessionViewModel) {
                         ProductFormRoute(
                             onSaveComplete = { isNew ->
                                 navController.sendToProductList(ProductListResult.ProductSaved(isNew))
+                                navController.popBackStack<Destination.ProductForm>(inclusive = true)
+                            },
+                            onProductDelete = {
+                                navController.sendToProductList(ProductListResult.EditedProductGone)
                                 navController.popBackStack<Destination.ProductForm>(inclusive = true)
                             },
                             onClose = { navController.popBackStack<Destination.ProductForm>(inclusive = true) }
