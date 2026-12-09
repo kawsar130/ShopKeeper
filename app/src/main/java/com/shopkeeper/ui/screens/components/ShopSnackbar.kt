@@ -35,8 +35,8 @@ import com.shopkeeper.ui.util.UserMessage
  * `showSnackbar(String)` is shown as [UserMessage.Kind.Info].
  */
 @Composable
-fun ShopSnackbarHost(hostState: SnackbarHostState) {
-    SnackbarHost(hostState) { data ->
+fun ShopSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
+    SnackbarHost(hostState = hostState, modifier = modifier) { data ->
         val kind = (data.visuals as? ShopSnackbarVisuals)?.kind ?: UserMessage.Kind.Info
         ShopSnackbar(message = data.visuals.message, kind = kind)
     }

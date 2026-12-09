@@ -310,6 +310,29 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `main activity only hosts the app`() {
+        val activity = files.single { it.nameWithExtension == "MainActivity.kt" }
+        val maxLines = 120
+        val lines = activity.text.lines().size
+        // A call on a ViewModel (`sessionViewModel.logout(`) or a reference to one (`sessionViewModel::logout`)
+        // is business wiring; reading a value is not.
+        val viewModelCall = Regex("""\w*[vV]iewModel(?:\.\w+\(|::\w+)""")
+        assertOnlyKnown(
+            rule = "MainActivity holds only the splash, edge-to-edge, the theme and ShopNavHost: no composables " +
+                "of its own, no ViewModel calls, under $maxLines lines. Screens are registered in " +
+                "ui/navigation/ShopNavHost.kt (ADR-0007 part 9)",
+            violations = buildList {
+                activity.functions(includeNested = true)
+                    .filter { fn -> fn.annotations.any { it.name == "Composable" } }
+                    .forEach { add("composable ${it.name}") }
+                viewModelCall.findAll(activity.text).forEach { add("call ${it.value}") }
+                if (lines >= maxLines) add("$lines lines")
+            },
+            known = emptySet()
+        )
+    }
+
+    @Test
     fun `money is never floating point`() {
         val moneyName = Regex("(price|minor|amount|cost|profit)", RegexOption.IGNORE_CASE)
         val floating = setOf("Double", "Float", "Double?", "Float?")

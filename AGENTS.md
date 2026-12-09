@@ -15,7 +15,7 @@ ShopKeeper is an offline-first Android inventory app for small shops. The owner 
 | Where | What |
 | :--- | :--- |
 | `app/src/main/java/com/shopkeeper/data/` | `model/`, `local/` (Room), `remote/` (Firestore), `repository/`, `sync/` (WorkManager), `auth/`, `export/` (CSV) |
-| `app/src/main/java/com/shopkeeper/ui/` | `MainActivity`, `navigation/`, `screens/`, `screens/components/` (shared `Shop*` components), `theme/`, `util/`, `viewmodel/` |
+| `app/src/main/java/com/shopkeeper/ui/` | `MainActivity` (splash, theme), `navigation/` (`ShopNavHost` registers the screens), `screens/`, `screens/components/` (shared `Shop*` components), `theme/`, `util/`, `viewmodel/` |
 | `app/src/main/java/com/shopkeeper/di/` | Hilt modules |
 | `app/src/test/` | JVM, Robolectric and Roborazzi tests; screenshot goldens in `app/src/test/snapshots/images/` |
 | `app/src/sharedTest/` | Room migration test (runs on the JVM and on a device) |
@@ -76,8 +76,8 @@ All live in `ui/screens/components/`.
 **11. One motion system.** Durations, easing and transitions come from `ShopMotion` (`ui/theme/Motion.kt`); no ad-hoc `tween(...)` and no default `fadeIn()`/`expandVertically()`. Collapsible content uses `AnimatedVisibility(enter = ShopMotion.expandIn(), exit = ShopMotion.collapseOut())`. Lazy list items use `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)`. A new screen gets its level in `ShopMotion.depth`.
 *Enforced by:* `lazy list items animate` (ArchitectureRulesTest), `ShopMotionTest` (screen transitions); ad-hoc `tween`/`fadeIn`: review only.
 
-**12. Navigation uses typed destinations, and only the session moves the user between graphs.** Screens are `@Serializable` objects in `Destination` (`ui/navigation/Destinations.kt`), listed in `Destination.all` and registered once in `SessionNavHost`. No code reads, builds or compares a route string; use `NavDestination.toDestination()`. Sign-in and shop setup (`AuthGraph`) and the shop (`MainGraph`) are switched only by the session state (`sessionTargetFor`, `FollowSession`); screens change that state and never navigate between the graphs. See [ADR-0007](docs/adr/0007-screen-contract.md) part 9.
-*Enforced by:* `navigation uses typed destinations, not route strings`, `every destination is listed and has a screen` (ArchitectureRulesTest); `SessionNavigationTest`.
+**12. Navigation uses typed destinations, and only the session moves the user between graphs.** Screens are `@Serializable` objects in `Destination` (`ui/navigation/Destinations.kt`), listed in `Destination.all` and registered once in `ShopNavHost` (`ui/navigation/ShopNavHost.kt`), which passes them to `SessionNavHost`. `MainActivity` holds only the splash, the theme and `ShopNavHost`. No code reads, builds or compares a route string; use `NavDestination.toDestination()`. Sign-in and shop setup (`AuthGraph`) and the shop (`MainGraph`) are switched only by the session state (`sessionTargetFor`, `FollowSession`); screens change that state and never navigate between the graphs. See [ADR-0007](docs/adr/0007-screen-contract.md) part 9.
+*Enforced by:* `navigation uses typed destinations, not route strings`, `every destination is listed and has a screen`, `main activity only hosts the app` (ArchitectureRulesTest); `SessionNavigationTest`.
 
 ## 4. Commands
 

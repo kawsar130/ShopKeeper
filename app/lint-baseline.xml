@@ -7,8 +7,8 @@
         errorLine1="    val isExpandedOrMedium = LocalConfiguration.current.screenWidthDp >= 600"
         errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/shopkeeper/ui/MainActivity.kt"
-            line="120"
+            file="src/main/java/com/shopkeeper/ui/navigation/ShopNavHost.kt"
+            line="45"
             column="30"/>
     </issue>
 

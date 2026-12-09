@@ -10,7 +10,7 @@
 - [x] P2-02 Type-safe navigation with one source of truth (#101)
 - [x] P2-03 One ViewModel per destination
 - [x] P2-04 Route/Screen split for every screen
-- [ ] P2-05 Slim `MainActivity` to theme, splash and NavHost
+- [x] P2-05 Slim `MainActivity` to theme, splash and NavHost
 - [x] P2-06 Product form: `ProductDraft`, validator, saved state
 - [ ] P2-07 Complete the design tokens
 - [ ] P2-08 Add the missing shared components
@@ -266,13 +266,22 @@ Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done
 - Move the NavHost to `ui/navigation/ShopNavHost.kt`.
 
 **Done when**
-- [ ] `MainActivity.kt` is under 120 lines and contains no business calls (`viewModel.someAction(`).
-- [ ] detekt `ModifierMissing` passes without baseline entries (`MainAppNavHost` and `ShopSnackbarHost` today).
+- [x] `MainActivity.kt` is under 120 lines and contains no business calls (`viewModel.someAction(`).
+- [x] detekt `ModifierMissing` passes without baseline entries (`MainAppNavHost` and `ShopSnackbarHost` today).
 
 Staff (2026-12-07): its Scaffold, top bar and snackbar host moved into `StaffScreen`, using `ShopTopBar` (P2-08). `MainActivity` registers it with one line, `StaffRoute(onBack = …)`.
 
 Categories (2026-12-08): the same, with `onBack = null` where the tablet rail is shown.
 Settings (2026-12-08): the same, with `onBack = null` where the tablet rail is shown; the activity no longer creates its ViewModel.
+
+Done (2026-12-09):
+- `MainActivity.kt` is 54 lines: the splash, `enableEdgeToEdge()`, the theme, the `Surface` that turns test tags into resource ids, and `ShopNavHost`. It makes no ViewModel calls; the splash condition only reads `isStartupDone`.
+- `MainAppNavHost` moved to `ui/navigation/ShopNavHost.kt` as `ShopNavHost(sessionViewModel, modifier)`. Its screens are registered by three `NavGraphBuilder` functions: `authScreens` (sign-in, setup), `productScreens` (the list and the form) and `shopSectionScreens` (Categories, Settings, Staff). Each is short enough that the `LongMethod` entry went too.
+- `ShopSnackbarHost` was already in `ui/screens/components/` (P0-12); it now takes a `modifier`.
+- detekt baseline: 3 removals (`ModifierMissing` for `MainAppNavHost` and `ShopSnackbarHost`, `LongMethod` for `MainAppNavHost`), nothing added. Lint baseline: its `ConfigurationScreenWidthHeight` entry (`screenWidthDp >= 600`) moved from `MainActivity.kt` to `ShopNavHost.kt` with the line; nothing added. Window size classes replace it in P2-15.
+- New Konsist rule `main activity only hosts the app` (AGENTS.md rule 12): no composables in `MainActivity.kt`, no ViewModel calls or `viewModel::action` references, under 120 lines. It fails on the old file.
+- The baseline profile was regenerated, because its `MainActivityKt` entries named the moved code.
+- Everything else in the task was done by the screen migrations: the Categories, Settings and Staff scaffolds and top bars live in their screens with `ShopTopBar`.
 
 ---
 

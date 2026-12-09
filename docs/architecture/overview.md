@@ -34,7 +34,7 @@ ShopKeeper is an offline-first Android app for small retail shops. The owner and
 | `data/auth/` | `AccountReauthenticator`: re-authenticates the Firebase user with a Google ID token before account deletion. The token comes from `ui/util/GoogleSignInLauncher`, which shows the account picker (it needs the Activity). |
 | `data/export/` | `CsvExporter`: CSV file and share intent. `InventoryExporter`: writes the shop's CSV and returns a `content://` `Uri` to share, so ViewModels never handle a `File`. |
 | `di/` | Hilt modules (see below). |
-| `ui/` | `MainActivity` (splash, theme, NavHost), `navigation/`, `screens/`, `screens/components/` (shared `Shop*` components), `theme/` (colors, shapes, type, `ShopMotion`), `util/` (`UiText`, `UserMessage`, formatting, language), `viewmodel/`. |
+| `ui/` | `MainActivity` (splash, theme, `ShopNavHost`), `navigation/`, `screens/`, `screens/components/` (shared `Shop*` components), `theme/` (colors, shapes, type, `ShopMotion`), `util/` (`UiText`, `UserMessage`, formatting, language), `viewmodel/`. |
 | `util/` | `NetworkMonitor` (validated internet connectivity), and `CrashLogger`, which nothing calls yet (finding A-17). |
 
 ## How data flows
@@ -69,7 +69,7 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 
 ## Presentation layer
 
-- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and hosts the `NavHost`. Every screen draws its own scaffold.
+- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and shows `ShopNavHost` (`ui/navigation/ShopNavHost.kt`), which holds the navigation rail and registers every screen. Every screen draws its own scaffold.
 - **ViewModels:** one per screen (Phase 2):
   - On the [screen contract](#screen-contract), each obtained with `hiltViewModel()` in its route, with one UiState, Actions and Effects:
     - `StaffViewModel`: the Staff screen.
@@ -82,7 +82,7 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
   - `SessionViewModel`, the one ViewModel the activity creates (`by viewModels()`, ADR-0007 part 6): the session state, read from DataStore (`SessionState`: `Checking`, `SignedOut`, `SigningOut`, `NeedsShop`, `InShop`), the splash (until the session is known and an open shop's products are read), logout, the shell's sync status, and the work a newly opened shop needs (its first download, or the demo products).
 - **Navigation:** typed destinations in `ui/navigation/Destinations.kt` (`Destination.SignIn`, `ShopSetup`, `Products`, `ProductForm`, `Categories`, `Settings`, `Staff`), in two nested graphs: `AuthGraph` (sign-in, shop setup) and `MainGraph` (the shop).
   - Only the session state moves the user between them. `sessionTargetFor(SessionState)` picks the target, and `FollowSession` in `ui/navigation/SessionNavigation.kt` shows it with a fresh back stack and drops the sections' saved state. Screens never navigate between graphs; signing in, picking a shop and logging out only change what is saved, and the session follows. Logging out goes to sign-in at once (`SessionState.SigningOut`), which shows it as busy.
-  - `SessionNavHost` (`ui/navigation/SessionNavHost.kt`) holds the graphs, `FollowSession` and the screen transitions; `MainActivity` passes the screens in.
+  - `SessionNavHost` (`ui/navigation/SessionNavHost.kt`) holds the graphs, `FollowSession` and the screen transitions; `ShopNavHost` passes the screens in.
   - Inside the shop, routes navigate with `navController.navigate(Destination.X)`, and the rail uses `openShopSection`. Code that needs the current screen uses `NavDestination.toDestination()`, never a route string (AGENTS.md rule 12).
   - On medium and wide screens (`screenWidthDp >= 600`), `AdaptiveNavigationShell` shows a navigation rail for the shop's screens.
 - **Motion:** all screen transitions and expand/collapse animations come from `ShopMotion` (`ui/theme/Motion.kt`):
