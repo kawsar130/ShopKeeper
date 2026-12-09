@@ -24,14 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
+import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.viewmodel.StaffAction
 import com.shopkeeper.ui.viewmodel.StaffUiState
 
@@ -56,7 +56,7 @@ internal fun StaffDialogs(state: StaffUiState, onAction: (StaffAction) -> Unit) 
                 iconSize = 22.dp,
                 title = email,
                 subtitle = stringResource(R.string.staff_role_inventory_permission),
-                subtitleSize = 11.sp
+                subtitleStyle = MaterialTheme.typography.caption
             )
         }
     }
@@ -79,7 +79,7 @@ internal fun StaffDialogs(state: StaffUiState, onAction: (StaffAction) -> Unit) 
                 iconSize = 24.dp,
                 title = member.displayName.ifEmpty { member.email },
                 subtitle = member.email,
-                subtitleSize = 12.sp
+                subtitleStyle = MaterialTheme.typography.bodySmall
             )
         }
     }
@@ -92,7 +92,7 @@ private fun PersonSummary(
     iconSize: Dp,
     title: String,
     subtitle: String,
-    subtitleSize: TextUnit
+    subtitleStyle: TextStyle
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -124,14 +124,14 @@ private fun PersonSummary(
                 Text(
                     text = title,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = subtitle,
-                    fontSize = subtitleSize,
+                    style = subtitleStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

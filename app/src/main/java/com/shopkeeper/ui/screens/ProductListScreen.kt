@@ -53,7 +53,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -307,7 +306,7 @@ private fun DeleteProductDialog(product: Product, onAction: (ProductListAction) 
                 Text(
                     text = product.name,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -316,7 +315,7 @@ private fun DeleteProductDialog(product: Product, onAction: (ProductListAction) 
                 val displayCode = formatProductCode(product.code)
                 Text(
                     text = "${stringResource(R.string.code_prefix, displayCode)} • ${product.category}",
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -358,7 +357,7 @@ fun ProductTopBarContent(
                 Text(
                     text = stringResource(R.string.app_name),
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 20.sp,
+                    style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 val stockSubtitle = if (isFiltered) {
@@ -368,7 +367,7 @@ fun ProductTopBarContent(
                 }
                 Text(
                     text = stockSubtitle,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

@@ -42,11 +42,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.bodyCompact
+import com.shopkeeper.ui.theme.caption
+import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.ui.util.rememberGoogleSignInLauncher
@@ -158,14 +160,13 @@ private fun AuthHeader() {
 
         Text(
             text = stringResource(R.string.auth_title),
-            fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
+            style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
             text = stringResource(R.string.auth_tagline),
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyCompact,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
@@ -213,7 +214,7 @@ private fun GoogleSignInButton(isWorking: Boolean, onClick: () -> Unit) {
                     text = stringResource(R.string.auth_google_sign_in),
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
+                    style = MaterialTheme.typography.fieldText
                 )
             }
         }
@@ -247,7 +248,7 @@ private fun DemoModeButton(enabled: Boolean, onClick: () -> Unit) {
                 text = stringResource(R.string.auth_continue_demo),
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 14.sp
+                style = MaterialTheme.typography.labelLarge
             )
         }
     }
@@ -275,16 +276,15 @@ private fun AuthErrorBanner(error: UiText?) {
                     Text(
                         text = stringResource(R.string.auth_error_prefix, errorMsg),
                         color = MaterialTheme.colorScheme.onErrorContainer,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        lineHeight = 16.sp
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
                     if (errorMsg.contains("DEVELOPER_ERROR") || errorMsg.contains("Code 10")) {
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = stringResource(R.string.auth_demo_disclaimer),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp
+                            style = MaterialTheme.typography.caption
                         )
                     }
                 }

@@ -55,7 +55,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
@@ -64,6 +63,9 @@ import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.bodyCompact
+import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.formatMoney
 import com.shopkeeper.ui.util.formatProductCode
@@ -228,12 +230,12 @@ private fun CategoriesHeader(categoryCount: Int, productCount: Int, onAdd: () ->
                     stringResource(R.string.category_count_plural, categoryCount)
                 },
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.fieldText,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = pluralStringResource(R.plurals.products_total_count, productCount, productCount),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyCompact,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -252,7 +254,7 @@ private fun CategoriesHeader(categoryCount: Int, productCount: Int, onAdd: () ->
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = stringResource(R.string.category_action_add),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.fieldLabel,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -318,7 +320,7 @@ private fun CategoryCard(
                             Text(
                                 text = stringResource(R.string.category_view_in_products),
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp,
+                                style = MaterialTheme.typography.fieldLabel,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -369,7 +371,7 @@ private fun CategoryCardHeader(
                 Text(
                     text = group.name,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -378,7 +380,7 @@ private fun CategoryCardHeader(
                     // Joined with " • " as before; P2-10 makes these one translated string.
                     text = "${pluralStringResource(R.plurals.category_item_count, count, count)} • " +
                         stringResource(R.string.buying_price_prefix, money(currencySymbol, group.buyingTotalMinor)),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -419,7 +421,7 @@ private fun CategoryCardActions(
                 text = money(currencySymbol, group.sellingTotalMinor),
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.fieldLabel,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -476,7 +478,7 @@ private fun CategoryProductRow(product: Product, currencySymbol: String, onClick
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = product.name,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -485,7 +487,7 @@ private fun CategoryProductRow(product: Product, currencySymbol: String, onClick
             Text(
                 text = "${formatProductCode(product.code)} • " +
                     stringResource(R.string.quantity_prefix, product.quantity),
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -497,7 +499,7 @@ private fun CategoryProductRow(product: Product, currencySymbol: String, onClick
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = stringResource(R.string.selling_price_prefix, money(currencySymbol, product.salesPriceMinor)),
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.secondary,
                 maxLines = 1,
@@ -505,7 +507,7 @@ private fun CategoryProductRow(product: Product, currencySymbol: String, onClick
             )
             Text(
                 text = stringResource(R.string.buying_price_prefix, money(currencySymbol, product.purchasePriceMinor)),
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
