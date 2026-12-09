@@ -31,10 +31,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.fieldLabel
 
 /**
  * Low-stock notification configuration row.
@@ -85,7 +85,7 @@ fun LowStockAlertRow(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = stringResource(R.string.low_stock_alert_title),
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -118,7 +118,7 @@ fun LowStockAlertRow(
                 ) {
                     Text(
                         text = stringResource(R.string.low_stock_threshold_label),
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.fieldLabel,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -147,7 +147,7 @@ fun LowStockAlertRow(
 
                         Text(
                             text = "$threshold $unit",
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 12.dp)

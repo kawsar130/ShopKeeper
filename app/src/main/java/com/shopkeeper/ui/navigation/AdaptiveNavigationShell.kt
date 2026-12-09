@@ -34,7 +34,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
@@ -89,7 +88,7 @@ fun AdaptiveNavigationShell(
                         Text(
                             text = stringResource(R.string.app_name),
                             fontWeight = FontWeight.Bold,
-                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -113,7 +112,7 @@ fun AdaptiveNavigationShell(
                     label = {
                         Text(
                             text = stringResource(R.string.nav_products),
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (isProducts) FontWeight.Bold else FontWeight.Medium
                         )
                     },
@@ -142,7 +141,7 @@ fun AdaptiveNavigationShell(
                     label = {
                         Text(
                             text = stringResource(R.string.nav_categories),
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (isCategories) FontWeight.Bold else FontWeight.Medium
                         )
                     },
@@ -171,7 +170,7 @@ fun AdaptiveNavigationShell(
                     label = {
                         Text(
                             text = stringResource(R.string.nav_settings),
-                            fontSize = 12.sp,
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (isSettings) FontWeight.Bold else FontWeight.Medium
                         )
                     },

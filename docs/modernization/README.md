@@ -28,7 +28,7 @@ Update this table in the same PR that ticks the boxes.
 |---|---|---|---|---|
 | 0 Truth and hygiene | 15 | 15 | Done | |
 | 1 Guardrails | 11 | 11 | Done | Owner checks still open: P1-05 sign-in and deletion on a device, P1-08 no prompt in a new session |
-| 2 UI contract | 18 | 7 | In progress | Every screen migrated (P2-03, P2-04, P2-05: `MainActivity` is the splash, theme and `ShopNavHost`): Staff, Categories, Settings, Auth/Setup, Product list, Product form (P2-06). P2-17 done (its `CrashLogger` item moved to P3-03). P2-07 started: the theme sets every token; the screens move to them next |
+| 2 UI contract | 18 | 7 | In progress | Every screen migrated (P2-03, P2-04, P2-05: `MainActivity` is the splash, theme and `ShopNavHost`): Staff, Categories, Settings, Auth/Setup, Product list, Product form (P2-06). P2-17 done (its `CrashLogger` item moved to P3-03). P2-07 in progress: the theme sets every token, and the shared components and navigation rail use the type scale; the screens are next |
 | 3 Data layer | 12 | 0 | Not started | needs Phase 2; P3-10 and P3-11 are optional |
 | 4 Modularization | 11 | 0 | Not started | needs Phase 3 |
 | 5 Feature readiness | 5 | 2 | In progress | Started early: P5-01 and P5-02 done; the rest needs Phase 4 |
@@ -64,5 +64,5 @@ Counts are from [findings.md](findings.md).
 | G Quality gates | 1 | 5 | 2 |
 | R Release | 1 | 0 | 0 |
 | A Architecture | 6 | 9 | 5 |
-| U UI layer | 4 | 12 | 2 |
+| U UI layer | 4 | 12 | 3 |
 | X Tests | 0 | 1 | 1 |

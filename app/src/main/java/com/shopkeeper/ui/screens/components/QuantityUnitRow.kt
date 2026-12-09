@@ -34,9 +34,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.fieldLabel
 
 /**
  * Integrated Quantity Stepper and Unit Chip Selector.
@@ -76,7 +76,7 @@ fun QuantityUnitRow(
                     text = stringResource(R.string.quantity_label) + " *",
                     color = if (errorMessage != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.fieldLabel,
                     modifier = Modifier.padding(bottom = 6.dp)
                 )
 
@@ -147,7 +147,7 @@ fun QuantityUnitRow(
                     Text(
                         text = errorMessage,
                         color = MaterialTheme.colorScheme.error,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -163,7 +163,7 @@ fun QuantityUnitRow(
                 text = stringResource(R.string.unit_selector_label),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(bottom = 4.dp)
             )
 
@@ -180,7 +180,7 @@ fun QuantityUnitRow(
                         label = {
                             Text(
                                 text = unit,
-                                fontSize = 12.sp,
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                             )
                         },

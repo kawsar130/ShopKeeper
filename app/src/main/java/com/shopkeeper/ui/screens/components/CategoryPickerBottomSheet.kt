@@ -51,9 +51,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.viewmodel.CatalogRules
 import kotlinx.coroutines.delay
 
@@ -95,7 +96,7 @@ fun CategoryPickerBottomSheet(
             text = stringResource(R.string.category_picker_label),
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.fieldLabel,
             modifier = Modifier.padding(bottom = 6.dp)
         )
 
@@ -113,7 +114,7 @@ fun CategoryPickerBottomSheet(
                     label = {
                         Text(
                             text = category,
-                            fontSize = 13.sp,
+                            style = MaterialTheme.typography.fieldLabel,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         )
                     },
@@ -155,7 +156,7 @@ fun CategoryPickerBottomSheet(
                         } else {
                             stringResource(R.string.category_add_new_chip)
                         },
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.fieldLabel,
                         fontWeight = FontWeight.SemiBold
                     )
                 },
@@ -216,7 +217,7 @@ fun CategoryPickerBottomSheet(
                 ) {
                     Text(
                         text = stringResource(R.string.category_sheet_title),
-                        fontSize = 18.sp,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -277,7 +278,7 @@ fun CategoryPickerBottomSheet(
                                 text = stringResource(R.string.category_create_new, searchQuery.trim()),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
+                                style = MaterialTheme.typography.labelLarge
                             )
                         }
                     }
@@ -305,7 +306,7 @@ fun CategoryPickerBottomSheet(
                             Text(
                                 text = stringResource(R.string.category_no_results),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 14.sp
+                                style = MaterialTheme.typography.bodyMedium
                             )
                         }
                     }
@@ -343,7 +344,7 @@ fun CategoryPickerBottomSheet(
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Text(
                                         text = category,
-                                        fontSize = 15.sp,
+                                        style = MaterialTheme.typography.fieldText,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                         color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                     )
@@ -353,7 +354,7 @@ fun CategoryPickerBottomSheet(
                                     if (count != null && count > 0) {
                                         Text(
                                             text = pluralStringResource(R.plurals.category_item_count, count, count),
-                                            fontSize = 12.sp,
+                                            style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(end = 8.dp)
                                         )

@@ -31,8 +31,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.bodyCompact
+import com.shopkeeper.ui.theme.fieldLabel
 
 /**
  * Canonical Empty State component for ShopKeeper.
@@ -83,7 +84,7 @@ fun ShopEmptyState(
         Text(
             text = title,
             fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
@@ -92,10 +93,9 @@ fun ShopEmptyState(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = subtitle,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyCompact,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                lineHeight = 18.sp
+                textAlign = TextAlign.Center
             )
         }
 
@@ -137,7 +137,7 @@ fun ShopEmptyState(
                 Text(
                     text = secondaryActionText,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.fieldLabel,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

@@ -21,15 +21,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.fieldText
 
 /**
  * Canonical search bar input for ShopKeeper.
@@ -44,8 +42,7 @@ fun SearchBarComponent(
     placeholderText: String = stringResource(R.string.products_search_placeholder),
     focusRequester: FocusRequester? = null,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    borderColor: Color = MaterialTheme.colorScheme.outline,
-    fontSize: TextUnit = 15.sp
+    borderColor: Color = MaterialTheme.colorScheme.outline
 ) {
     val focusManager = LocalFocusManager.current
     val effectiveModifier = if (focusRequester != null) {
@@ -62,8 +59,7 @@ fun SearchBarComponent(
             Text(
                 text = placeholderText,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = fontSize,
-                fontWeight = FontWeight.Normal,
+                style = MaterialTheme.typography.fieldText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -95,9 +91,8 @@ fun SearchBarComponent(
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-        textStyle = TextStyle(
+        textStyle = MaterialTheme.typography.fieldText.copy(
             color = MaterialTheme.colorScheme.onSurface,
-            fontSize = fontSize,
             fontWeight = FontWeight.SemiBold
         ),
         shape = MaterialTheme.shapes.medium,

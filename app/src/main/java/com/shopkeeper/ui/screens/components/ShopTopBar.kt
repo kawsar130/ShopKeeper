@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 
 /**
@@ -35,8 +34,7 @@ fun ShopTopBar(
                 Text(
                     text = title,
                     fontWeight = FontWeight.Bold,
-                    // The size the inline top bars used; P2-07 moves it to the type scale.
-                    fontSize = 18.sp
+                    style = MaterialTheme.typography.titleLarge
                 )
             },
             navigationIcon = {

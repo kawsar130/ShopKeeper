@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.shopColors
 import com.shopkeeper.ui.util.ShopSnackbarVisuals
@@ -81,7 +80,7 @@ fun ShopSnackbar(message: String, kind: UserMessage.Kind, modifier: Modifier = M
             Text(
                 text = message,
                 color = MaterialTheme.colorScheme.inverseOnSurface,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold
             )
         }
