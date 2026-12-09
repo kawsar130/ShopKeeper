@@ -21,7 +21,7 @@ What the UI is built from: theme tokens, shared components and motion. Rules 4, 
   | `large` | 16dp | list cards |
   | `extraLarge` | 24dp | dialogs, bottom sheets |
 
-  Read them through `MaterialTheme.shapes.*`. Nine screen files still build their own `RoundedCornerShape(...)` (task P2-07); the rule `shapes come from the theme` lists them with a count each, and the counts only go down. The shared components in `ui/screens/components/` are exempt from that rule and still hold about 20 inline shapes.
+  Read them through `MaterialTheme.shapes.*`; no code outside `ui/theme` builds a `RoundedCornerShape(...)`, and the rule `shapes come from the theme` keeps it that way. A bottom sheet keeps `ModalBottomSheet`'s default shape, `extraLarge` with top corners only.
 - **Typography (`Type.kt`):** all fifteen Material roles, `displayLarge` to `labelSmall`. `titleSmall`, `bodySmall` and `labelMedium` keep Material's values because built-in components use them. Four named styles cover sizes or weights Material has no role for; read them like the roles (`MaterialTheme.typography.fieldLabel`):
 
   | Style | Size | Used for |

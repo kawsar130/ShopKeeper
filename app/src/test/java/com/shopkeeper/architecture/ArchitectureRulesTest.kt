@@ -295,14 +295,9 @@ class ArchitectureRulesTest {
     fun `shapes come from the theme`() {
         assertOnlyKnown(
             rule = "Corner shapes come from MaterialTheme.shapes (ui/theme/Shape.kt); no RoundedCornerShape( " +
-                "outside ui/theme and the shared components in ui/screens/components (rule 4)",
-            violations = uses(outsideTheme.filterNot { it.isIn("ui/screens/components") }, "RoundedCornerShape("),
-            // P2-07: moved to MaterialTheme.shapes file by file; counts only go down, as above.
-            known = setOf(
-                "AuthScreen.kt=3", "CategoriesScreen.kt=4", "CategoryDialogs.kt=3", "ProductFormScreen.kt=3",
-                "ProfitPreviewBox.kt=2", "SettingsScreen.kt=1", "SettingsSections.kt=11", "ShopSetupCards.kt=6",
-                "StaffScreen.kt=4"
-            )
+                "outside ui/theme (rule 4)",
+            violations = uses(outsideTheme, "RoundedCornerShape("),
+            known = emptySet()
         )
     }
 
