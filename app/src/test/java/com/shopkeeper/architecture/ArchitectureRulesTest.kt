@@ -1,5 +1,8 @@
 package com.shopkeeper.architecture
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import java.io.File
@@ -226,6 +229,90 @@ class ArchitectureRulesTest {
                 file.imports.any { it.name in palette } || file.text.contains("Color(0x")
             }.map { it.nameWithExtension },
             known = emptySet()
+        )
+    }
+
+    @Test
+    fun `color schemes set every role`() {
+        // Every role ColorScheme has (its getters, `getPrimary-0d7_KjU`), read from the library, so a
+        // role a Material update adds shows up here.
+        val roles = ColorScheme::class.java.methods
+            .filter { it.name.startsWith("get") && it.returnType == java.lang.Long.TYPE }
+            .map { it.name.removePrefix("get").substringBefore('-').replaceFirstChar(Char::lowercase) }
+            .toSet()
+        val theme = files.single { it.isIn("ui/theme") && it.nameWithExtension == "Theme.kt" }.text
+        val violations = listOf("lightColorScheme", "darkColorScheme").flatMap { scheme ->
+            val body = Regex("""$scheme\((.*?)\n\)""", RegexOption.DOT_MATCHES_ALL).find(theme)?.groupValues?.get(1)
+            val set = Regex("""^\s*(\w+) =""", RegexOption.MULTILINE).findAll(body.orEmpty())
+                .map { it.groupValues[1] }.toSet()
+            (roles - set).map { "$scheme.$it" }
+        }
+        assertOnlyKnown(
+            rule = "Theme.kt sets every ColorScheme role in both schemes, so no component falls back to " +
+                "Material's purple baseline (rule 4)",
+            violations = violations,
+            known = emptySet()
+        )
+    }
+
+    @Test
+    fun `typography sets every role`() {
+        // The standard roles (getDisplayLarge…getLabelSmall). The *Emphasized styles belong to Material's
+        // Expressive components, which the app does not use.
+        val roles = Typography::class.java.methods
+            .filter { it.name.startsWith("get") && it.returnType == TextStyle::class.java }
+            .map { it.name.removePrefix("get").replaceFirstChar(Char::lowercase) }
+            .filterNot { it.endsWith("Emphasized") }
+            .toSet()
+        val type = files.single { it.isIn("ui/theme") && it.nameWithExtension == "Type.kt" }.text
+        val body = Regex("""= Typography\((.*?)\n\)""", RegexOption.DOT_MATCHES_ALL).find(type)?.groupValues?.get(1)
+        val set = Regex("""^ {4}(\w+) = TextStyle""", RegexOption.MULTILINE).findAll(body.orEmpty())
+            .map { it.groupValues[1] }.toSet()
+        assertOnlyKnown(
+            rule = "Type.kt sets every Typography role, so no text falls back to Material's defaults (rule 4)",
+            violations = roles - set,
+            known = emptySet()
+        )
+    }
+
+    /** "File.kt=3" for every file in [scope] that contains [text], with how many times. */
+    private fun uses(scope: List<KoFileDeclaration>, text: String) = scope
+        .map { it.nameWithExtension to it.text.split(text).size - 1 }
+        .filter { (_, count) -> count > 0 }
+        .map { (name, count) -> "$name=$count" }
+
+    @Test
+    fun `text sizes come from the typography`() {
+        assertOnlyKnown(
+            rule = "Text sizes come from MaterialTheme.typography (ui/theme/Type.kt); no fontSize = outside " +
+                "ui/theme. A size with no fitting role gets a named style there (rule 4)",
+            violations = uses(outsideTheme, "fontSize ="),
+            // P2-07: moved to the type scale file by file. Each entry is a file and its count, so a count can
+            // only go down: lower it (or remove the entry) in the PR that removes uses.
+            known = setOf(
+                "AdaptiveNavigationShell.kt=4", "AuthScreen.kt=6", "CategoriesScreen.kt=11", "CategoryDialogs.kt=7",
+                "CategoryPickerBottomSheet.kt=8", "CurrencySelector.kt=7", "LowStockAlertRow.kt=3", "ProductCard.kt=9",
+                "ProductFormScreen.kt=3", "ProductListScreen.kt=4", "ProfitPreviewBox.kt=4", "QuantityUnitRow.kt=4",
+                "SearchBarComponent.kt=2", "SettingsDialogs.kt=2", "SettingsScreen.kt=4", "SettingsSections.kt=12",
+                "ShopDialog.kt=6", "ShopEmptyState.kt=3", "ShopSetupCards.kt=13", "ShopSnackbar.kt=1",
+                "ShopTextField.kt=4", "ShopTopBar.kt=1", "SpecCodeInputRow.kt=3", "StaffDialogs.kt=2",
+                "StaffScreen.kt=8"
+            )
+        )
+    }
+
+    @Test
+    fun `shapes come from the theme`() {
+        assertOnlyKnown(
+            rule = "Corner shapes come from MaterialTheme.shapes (ui/theme/Shape.kt); no RoundedCornerShape( " +
+                "outside ui/theme and the shared components in ui/screens/components (rule 4)",
+            violations = uses(outsideTheme.filterNot { it.isIn("ui/screens/components") }, "RoundedCornerShape("),
+            // P2-07: moved to MaterialTheme.shapes file by file; counts only go down, as above.
+            known = setOf(
+                "AuthScreen.kt=3", "CategoriesScreen.kt=4", "CategoryDialogs.kt=3", "ProductFormScreen.kt=3",
+                "ProfitPreviewBox.kt=2", "SettingsScreen.kt=1", "SettingsSections.kt=11", "ShopSetupCards.kt=6",
+                "StaffScreen.kt=4"
+            )
         )
     }
 

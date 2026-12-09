@@ -317,7 +317,7 @@ Product form (2026-12-08):
 
 ## P2-07 Complete the design tokens
 
-**Fixes:** U-06, U-15 (deprecated window colors)
+**Fixes:** U-06 (including the deprecated window colors)
 **Files:** `ui/theme/*`, every screen and component
 
 **Change**
@@ -333,6 +333,14 @@ Product form (2026-12-08):
 - [ ] `grep -rn "fontSize =" app/src/main/java | grep -v ui/theme` returns nothing.
 - [ ] `grep -rn "RoundedCornerShape(" app/src/main/java | grep -v "ui/theme\|components/"` returns nothing.
 - [ ] The goldens are re-recorded once, reviewed side by side, and any intended visual change is noted in the PR.
+
+Theme (2026-12-09), the first of several PRs; the screens move to the tokens file by file after it:
+- `Type.kt` sets all fifteen roles. `titleSmall`, `bodySmall` and `labelMedium` keep Material's values, because built-in components use them (field supporting text, rail labels), so no text changed. The 13sp size, the most common hand-set one (34 uses), has no Material role; it gets a named style when the first screen moves.
+- `Theme.kt` sets every `ColorScheme` role in both schemes (48, including the `*Fixed` ones). The text roles on the new amber and green roles reach 4.5:1 (`AmberDeep`, `AmberDarkest`, `GreenDeepest`); dark `surfaceContainer` is Slate700, a step above the dialog's `surface`, for the one default-coloured menu (the category dialog's dropdown). `Shape.kt` already mapped all five sizes.
+- The theme no longer writes `window.statusBarColor`/`navigationBarColor`. `enableEdgeToEdge()` already makes the status bar transparent; on Android 7–9 the navigation bar now keeps the translucent scrim it sets, which the old writes cleared (on Android 7 that left white buttons on the light background). Not checked on an Android 7–9 device.
+- `ShopSpacing.kt`: 4/8/12/16/24/32dp.
+- Rules (ArchitectureRulesTest, AGENTS.md rule 4): `color schemes set every role` and `typography sets every role` (the roles are read from the library), `text sizes come from the typography` (25 files known) and `shapes come from the theme` (9 screen files known; the shared components are exempt, as the done-when grep says). Each known entry is a file with its count, so a file can't gain uses while it waits.
+- Goldens: 30 changed, every change a colour that used to be Material's baseline. Unselected chip borders (`outlineVariant`) went from purple-grey `#CAC4D0`/`#49454F` to slate `#CBD5E1`/`#475569`, the same brightness. The snackbar (`inverseSurface`) went from `#322F35`/`#E6E0E9` to slate `#1E293B`/`#F1F5F9`. 18 more images were re-encoded with no pixel change and were left as they were.
 
 ---
 

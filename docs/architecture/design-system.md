@@ -10,8 +10,7 @@ What the UI is built from: theme tokens, shared components and motion. Rules 4, 
   - The light and dark `ColorScheme`s map them onto Material roles (`primary`, `error`, `surface`, …).
   - **Success and warning (`ShopExtendedColors.kt`):** Material 3 has no slot for them, so the theme adds `success`, `onSuccess`, `successContainer`, `onSuccessContainer` and the same four for `warning`. Read them through `MaterialTheme.shopColors.*`. Use the `on…Container` roles for text and icons on the matching container (stock and profit badges).
   - **Use the roles.** Read `MaterialTheme.colorScheme.*` and `MaterialTheme.shopColors.*`, never the palette constants, outside `ui/theme/`. Never pick a colour with `isSystemInDarkTheme()`: the theme's `darkTheme` decides, and screenshot tests set it.
-  - **Gaps:**
-    - `outlineVariant`, `inverseSurface`, `inversePrimary` and the `surfaceContainer*` roles are not set, so they fall back to Material's default purple tints (task P2-07).
+  - **Every role is set** in both schemes, including `outlineVariant`, `inverseSurface`, `inversePrimary`, the `surfaceContainer*` levels, `surfaceDim`/`surfaceBright`, `tertiary` (amber), `scrim` and the twelve `*Fixed` roles, so no component falls back to Material's purple baseline. The text roles (`on…`) on the new amber and green roles reach 4.5:1. `outlineVariant` is a step darker than `outline` in light, against Material's usual order (`Theme.kt` says why), so choose between them by look. `color schemes set every role` (ArchitectureRulesTest) reads the roles from the library, so a role a Material update adds fails it until it is set.
 - **Shapes (`Shape.kt`, `ShopShapes`):**
 
   | Token | Radius | Used for |
@@ -22,9 +21,10 @@ What the UI is built from: theme tokens, shared components and motion. Rules 4, 
   | `large` | 16dp | list cards |
   | `extraLarge` | 24dp | dialogs, bottom sheets |
 
-  Read them through `MaterialTheme.shapes.*`. About 70 inline `RoundedCornerShape(...)` calls remain (task P2-07).
-- **Typography (`Type.kt`):** `headlineMedium`, `headlineSmall`, `titleLarge`, `titleMedium`, `bodyLarge`, `bodyMedium`, `labelLarge`, `labelSmall`. Screens mostly set `fontSize` by hand instead (about 150 places; task P2-07). New code should use `MaterialTheme.typography.*`.
-- **System bars:** `MainActivity` calls `enableEdgeToEdge()`. Full-screen composables with their own top bar need `Modifier.statusBarsPadding()`.
+  Read them through `MaterialTheme.shapes.*`. Nine screen files still build their own `RoundedCornerShape(...)` (task P2-07); the rule `shapes come from the theme` lists them with a count each, and the counts only go down. The shared components in `ui/screens/components/` are exempt from that rule and still hold about 20 inline shapes.
+- **Typography (`Type.kt`):** all fifteen Material roles, `displayLarge` to `labelSmall`. `titleSmall`, `bodySmall` and `labelMedium` keep Material's values because built-in components use them. Screens and components still set `fontSize` by hand in 25 files (task P2-07; the rule `text sizes come from the typography` lists them with a count each). `typography sets every role` checks the scale is complete. New code uses `MaterialTheme.typography.*`; a size with no fitting role gets a named style in `ui/theme`, never a raw `sp`.
+- **Spacing (`ShopSpacing.kt`):** `ExtraSmall` 4dp, `Small` 8dp, `Medium` 12dp, `Large` 16dp, `ExtraLarge` 24dp, `Huge` 32dp, for padding and gaps. New code uses them; screens move to them with the rest of P2-07.
+- **System bars:** `MainActivity` calls `enableEdgeToEdge()`, which draws the app behind the bars: the status bar is transparent, and so is the navigation bar on Android 10+, where the system adds its own contrast scrim; on Android 7–9 the navigation bar gets a translucent scrim. The theme no longer writes the deprecated `window.statusBarColor`/`navigationBarColor`, which used to clear that scrim. Full-screen composables with their own top bar need `Modifier.statusBarsPadding()`.
 
 ## Shared components (`ui/screens/components/`)
 
