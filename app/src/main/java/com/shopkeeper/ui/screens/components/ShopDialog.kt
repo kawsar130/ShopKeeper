@@ -38,10 +38,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.shopkeeper.R
+import com.shopkeeper.ui.theme.bodyCompact
 
 /**
  * Standard modal dialog: a [ShopDialogCard] in a dialog window. Put any custom dialog content in
@@ -184,14 +184,14 @@ private fun ShopDialogHeader(title: String, subtitle: String?, icon: ImageVector
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -257,7 +257,7 @@ fun ShopConfirmationDialog(
 
             Text(
                 text = title,
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
@@ -267,10 +267,9 @@ fun ShopConfirmationDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = subtitle,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyCompact,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 18.sp
+                    textAlign = TextAlign.Center
                 )
             }
 
@@ -300,7 +299,7 @@ fun ShopConfirmationDialog(
                         text = cancelButtonText,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
 
@@ -320,7 +319,7 @@ fun ShopConfirmationDialog(
                         text = confirmButtonText,
                         color = confirmButtonContentColor,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
             }

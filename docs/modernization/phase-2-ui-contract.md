@@ -342,6 +342,12 @@ Theme (2026-12-09), the first of several PRs; the screens move to the tokens fil
 - Rules (ArchitectureRulesTest, AGENTS.md rule 4): `color schemes set every role` and `typography sets every role` (the roles are read from the library), `text sizes come from the typography` (25 files known) and `shapes come from the theme` (9 screen files known; the shared components are exempt, as the done-when grep says). Each known entry is a file with its count, so a file can't gain uses while it waits.
 - Goldens: 30 changed, every change a colour that used to be Material's baseline. Unselected chip borders (`outlineVariant`) went from purple-grey `#CAC4D0`/`#49454F` to slate `#CBD5E1`/`#475569`, the same brightness. The snackbar (`inverseSurface`) went from `#322F35`/`#E6E0E9` to slate `#1E293B`/`#F1F5F9`. 18 more images were re-encoded with no pixel change and were left as they were.
 
+Shared components (2026-12-09), the second PR: the 13 files in `ui/screens/components/` and `ui/navigation/` that set `fontSize` now use the type scale.
+- `Type.kt` adds three named styles for sizes Material has no role for: `fieldLabel` (13sp SemiBold), `bodyCompact` (13sp) and `fieldText` (15sp), as `Typography` extensions. Each size maps to one style (design-system.md lists them); a text keeps its own weight where it set one. `SearchBarComponent` lost its unused `fontSize` parameter.
+- Goldens: 76 changed, 21 of them in size. Before, most text inherited `bodyLarge`'s 24sp line height whatever its size (text inside buttons, chips and the rail already had those components' styles); the roles carry their own, so labels, chips and badges sit tighter. The product card is 7% shorter, a form field's label sits closer to it, and the currency picker shows five rows instead of four. No text changed weight; the currency picker's 11sp country line sets Normal, as the 11sp spec-code hint does. In Spanish, the Buying Price label now fits on one line at the default font size, with about 2px to spare, so it will still wrap at larger font sizes (P2-12's font-scale goldens).
+- The tighter currency rows showed an old bug in the golden: every currency whose symbol is `$` is ticked. Recorded as U-19.
+- `fontSize` known list: 25 files to 12.
+
 ---
 
 ## P2-08 Add the missing shared components

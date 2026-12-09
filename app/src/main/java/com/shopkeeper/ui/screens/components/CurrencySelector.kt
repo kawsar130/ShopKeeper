@@ -42,8 +42,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
+import com.shopkeeper.ui.theme.bodyCompact
+import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.theme.fieldText
 
 data class CurrencyInfo(
     val code: String,
@@ -263,7 +265,7 @@ fun CurrencyPickerDialog(
             ) {
                 Text(
                     text = stringResource(R.string.currency_no_results, searchQuery),
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyCompact,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -278,7 +280,7 @@ fun CurrencyPickerDialog(
                     Text(
                         text = stringResource(R.string.currency_use_custom_symbol, searchQuery.trim()),
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
+                        style = MaterialTheme.typography.fieldLabel
                     )
                 }
             }
@@ -322,7 +324,7 @@ fun CurrencyPickerDialog(
                                     Text(
                                         text = curr.symbol,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 15.sp,
+                                        style = MaterialTheme.typography.fieldText,
                                         color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                     )
                                 }
@@ -330,7 +332,7 @@ fun CurrencyPickerDialog(
                                     Text(
                                         text = "${curr.name} (${curr.code})",
                                         fontWeight = FontWeight.SemiBold,
-                                        fontSize = 13.sp,
+                                        style = MaterialTheme.typography.fieldLabel,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -338,7 +340,8 @@ fun CurrencyPickerDialog(
                                     if (curr.country.isNotEmpty()) {
                                         Text(
                                             text = curr.country,
-                                            fontSize = 11.sp,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Normal,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -367,7 +370,7 @@ fun CurrencyPickerDialog(
         // 3. Custom Currency Input
         Text(
             text = stringResource(R.string.currency_custom_label),
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -404,7 +407,7 @@ fun CurrencyPickerDialog(
                 Text(
                     text = stringResource(R.string.action_apply),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
+                    style = MaterialTheme.typography.fieldLabel
                 )
             }
         }

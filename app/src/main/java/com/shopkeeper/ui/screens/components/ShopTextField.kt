@@ -11,12 +11,12 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.theme.fieldText
 
 /**
  * High-contrast, shopkeeper-friendly input field.
@@ -50,7 +50,7 @@ fun ShopTextField(
                 text = label,
                 color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.fieldLabel,
                 modifier = Modifier.padding(bottom = 6.dp)
             )
         }
@@ -64,7 +64,7 @@ fun ShopTextField(
                     Text(
                         text = errorMessage,
                         color = MaterialTheme.colorScheme.error,
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -76,7 +76,7 @@ fun ShopTextField(
                     Text(
                         text = it,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 15.sp,
+                        style = MaterialTheme.typography.fieldText,
                         maxLines = if (singleLine) 1 else Int.MAX_VALUE,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -88,9 +88,8 @@ fun ShopTextField(
             readOnly = readOnly,
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
-            textStyle = TextStyle(
+            textStyle = MaterialTheme.typography.fieldText.copy(
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = textAlign
             ),

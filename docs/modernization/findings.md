@@ -121,6 +121,7 @@ Severity:
 | U-16 | Low | Dead code and noise: an unreachable `else if (filteredCurrencies.isEmpty())` branch in `CurrencySelector`, an unused `GreenSuccess` import in `SettingsScreen` (removed in P1-04), and `@OptIn(ExperimentalFoundationApi)` annotations on expressions. | those files | P2-17 |
 | U-17 | Medium | The language picked in Settings is probably lost after a restart on Android 7–12 (API 24–32). `LanguageManager` uses `AppCompatDelegate.setApplicationLocales`, but the manifest does not declare `AppLocalesMetadataHolderService` with `autoStoreLocales`, and nothing else saves the choice. Android 13+ saves it itself. Found 2026-12-05; not yet reproduced on a device. | `AndroidManifest.xml`, `ui/util/LanguageManager.kt` | **Fixed** in #77 (moved out of P2-10) |
 | U-18 | Medium | `parseToMinorUnits` turns every `,` into `.`, so a price typed with a thousands separator (`1,500`) is saved as 1.50. Found 2026-12-05. | `ui/util/FormatUtils.kt` | **Fixed** in #77 (moved out of P2-10) |
+| U-19 | Low | The currency picker ticks every currency whose symbol is the shop's: a shop on `$` shows US Dollar, Argentine Peso and others as chosen at once. The shop saves its currency as a symbol, so a `$` can't say which one was picked. Found 2026-12-09, when tighter rows brought a second ticked row into the picker's golden. | `CurrencySelector.kt` (`isSelected = curr.symbol == currentCurrency \|\| …`) | P2-10 (currency names); a full fix needs the shop to save a currency code, a data change |
 
 ## X: Tests
 

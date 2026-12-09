@@ -287,16 +287,13 @@ class ArchitectureRulesTest {
             rule = "Text sizes come from MaterialTheme.typography (ui/theme/Type.kt); no fontSize = outside " +
                 "ui/theme. A size with no fitting role gets a named style there (rule 4)",
             violations = uses(outsideTheme, "fontSize ="),
-            // P2-07: moved to the type scale file by file. Each entry is a file and its count, so a count can
-            // only go down: lower it (or remove the entry) in the PR that removes uses.
+            // P2-07: moved to the type scale file by file (the shared components and the rail are done). Each
+            // entry is a file and its count, so a count can only go down: lower it (or remove the entry) in the
+            // PR that removes uses.
             known = setOf(
-                "AdaptiveNavigationShell.kt=4", "AuthScreen.kt=6", "CategoriesScreen.kt=11", "CategoryDialogs.kt=7",
-                "CategoryPickerBottomSheet.kt=8", "CurrencySelector.kt=7", "LowStockAlertRow.kt=3", "ProductCard.kt=9",
-                "ProductFormScreen.kt=3", "ProductListScreen.kt=4", "ProfitPreviewBox.kt=4", "QuantityUnitRow.kt=4",
-                "SearchBarComponent.kt=2", "SettingsDialogs.kt=2", "SettingsScreen.kt=4", "SettingsSections.kt=12",
-                "ShopDialog.kt=6", "ShopEmptyState.kt=3", "ShopSetupCards.kt=13", "ShopSnackbar.kt=1",
-                "ShopTextField.kt=4", "ShopTopBar.kt=1", "SpecCodeInputRow.kt=3", "StaffDialogs.kt=2",
-                "StaffScreen.kt=8"
+                "AuthScreen.kt=6", "CategoriesScreen.kt=11", "CategoryDialogs.kt=7", "ProductFormScreen.kt=3",
+                "ProductListScreen.kt=4", "ProfitPreviewBox.kt=4", "SettingsDialogs.kt=2", "SettingsScreen.kt=4",
+                "SettingsSections.kt=12", "ShopSetupCards.kt=13", "StaffDialogs.kt=2", "StaffScreen.kt=8"
             )
         )
     }
