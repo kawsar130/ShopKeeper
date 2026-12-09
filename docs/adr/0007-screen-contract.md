@@ -57,11 +57,11 @@ Every navigation destination `X` has these parts:
 In place now:
 - **Konsist (`ArchitectureRulesTest`):** `view models do not use Android Context`; `view model functions take no callbacks` (no known entries since the product list migrated); `view models expose no mutable flows`; `view models emit only string resources`; `ui never talks to FirestoreService`.
 - **Reflection tests (`ArchitectureInvariantsTest`):** `viewmodels must never expose raw String flows for user-facing feedback - must use UiText`; `auth and shop setup errors are typed UiText`.
-- **Added by P2-02 (AGENTS.md rule 12):** Konsist `navigation uses typed destinations, not route strings` (no `route: String` property, no `.route` read, and no string literal passed to `navigate(…)`, `composable(…)`, `popUpTo(…)` or `navigation(…)` in `ui/`) and `every destination is listed and has a screen`; `SessionNavigationTest` for the graph choice, which runs the app's own `SessionNavHost`.
+- **Added by P2-02 (AGENTS.md rule 12):** Konsist `navigation uses typed destinations, not route strings` (no `route: String` property, no `.route` read, and no string literal passed to `navigate(…)`, `composable(…)`, `popUpTo(…)` or `navigation(…)` in `ui/`) and `every destination is listed and has a screen`; P2-05 added `main activity only hosts the app` (no composables or ViewModel calls in `MainActivity.kt`, under 120 lines); `SessionNavigationTest` for the graph choice, which runs the app's own `SessionNavHost`.
 - **detekt Compose rules (`config/detekt/detekt.yml`):**
   - `ViewModelForwarding` (none baselined since the product list migrated). An empty baseline does not prove every screen is done, because it misses ViewModels passed through provider lambdas; the P2-04 Konsist rule below covers those.
   - `UnstableCollections` (6 baselined after Categories migrated, removed by P2-13).
-  - `ModifierMissing` (2 baselined, `MainAppNavHost` and `ShopSnackbarHost`, removed by P2-05).
+  - `ModifierMissing` (none baselined since P2-05 moved `MainAppNavHost` to `ShopNavHost` and gave `ShopSnackbarHost` a modifier).
   - `ViewModelInjection`, `MutableParams` and `ComposableParamOrder`, with nothing baselined.
 
 Added with the first migrated screen (Staff), each with a known list of the screens still to migrate, which only shrinks (Konsist, `ArchitectureRulesTest`):

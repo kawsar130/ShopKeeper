@@ -20,7 +20,6 @@
     <ID>LongMethod:CategoryPickerBottomSheet.kt$@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable fun CategoryPickerBottomSheet( selectedCategory: String, availableCategories: List&lt;String&gt;, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, categoryItemCounts: Map&lt;String, Int&gt; = emptyMap(), onCategoryCreated: ((String) -&gt; Unit)? = null )</ID>
     <ID>LongMethod:CurrencySelector.kt$@Composable fun CurrencyPickerDialog( currentCurrency: String, onDismiss: () -&gt; Unit, onSelectCurrency: (String) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:LowStockAlertRow.kt$@Composable fun LowStockAlertRow( enabled: Boolean, onEnabledChange: (Boolean) -&gt; Unit, threshold: Int, onThresholdChange: (Int) -&gt; Unit, modifier: Modifier = Modifier, unit: String = "pcs" )</ID>
-    <ID>LongMethod:MainActivity.kt$@Composable fun MainAppNavHost(sessionViewModel: SessionViewModel)</ID>
     <ID>LongMethod:ProductCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProductCard( product: Product, currencySymbol: String, onEditClick: (Product) -&gt; Unit, onDeleteClick: (Product) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:ProductListScreen.kt$@Composable fun ProductTopBarContent( totalCount: Int, filteredCount: Int, isFiltered: Boolean, syncStatus: SyncStatus, searchQuery: String, onSearchQueryChange: (String) -&gt; Unit, categories: List&lt;String&gt;, selectedCategory: String, onCategorySelected: (String) -&gt; Unit, onRefreshSync: () -&gt; Unit, onNavigateToCategories: () -&gt; Unit, onNavigateToSettings: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:ProductRepository.kt$ProductRepository$suspend fun pushPendingChanges(shopId: String): Boolean</ID>
@@ -137,8 +136,6 @@
     <ID>MaxLineLength:SyncStatus.kt$SyncStatus$Success : SyncStatus</ID>
     <ID>MaxLineLength:UserMessage.kt$suspend</ID>
     <ID>MaxLineLength:UserSessionRepository.kt$UserSessionRepository$if</ID>
-    <ID>ModifierMissing:MainActivity.kt$MainAppNavHost</ID>
-    <ID>ModifierMissing:ShopSnackbar.kt$ShopSnackbarHost</ID>
     <ID>NestedBlockDepth:CsvExporter.kt$CsvExporter$fun generateCsvFile( cacheDir: File, shopName: String, currencySymbol: String, products: List&lt;Product&gt; ): Result&lt;File&gt;</ID>
     <ID>ParameterNaming:CategoryChips.kt$onCategorySelected</ID>
     <ID>ParameterNaming:CategoryPickerBottomSheet.kt$onCategoryCreated</ID>
