@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.shopkeeper.data.local.AppDatabase
+import com.shopkeeper.data.local.ProductDao
 import com.shopkeeper.data.local.ProductEntity
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.remote.FirestoreService
@@ -46,9 +47,23 @@ class StockMergeTest {
             ApplicationProvider.getApplicationContext<Context>(),
             AppDatabase::class.java
         ).allowMainThreadQueries().build()
-        val dao = db.productDao()
         var online = false
-        private val onlineChecks = AtomicInteger()
+
+        /**
+         * Background pushes that found the phone offline and finished. Such a push checks the
+         * network, then counts the pending changes ([ProductDao.getPendingDeletedProducts] is its
+         * last read), so a count that went up means it no longer touches the database.
+         */
+        private val offlinePushesDone = AtomicInteger()
+
+        /** The phone's real DAO, counting the reads that end an offline push. */
+        val dao: ProductDao = object : ProductDao by db.productDao() {
+            override suspend fun getPendingDeletedProducts(shopId: String): List<ProductEntity> {
+                val rows = db.productDao().getPendingDeletedProducts(shopId)
+                if (!online) offlinePushesDone.incrementAndGet()
+                return rows
+            }
+        }
         val repository: ProductRepository
 
         init {
@@ -62,7 +77,7 @@ class StockMergeTest {
             coEvery { session.updateLastSyncTime(any()) } just Runs
             val network = mockk<NetworkMonitor>()
             every { network.isOnline } returns MutableStateFlow(false)
-            every { network.isCurrentlyOnline() } answers { online.also { onlineChecks.incrementAndGet() } }
+            every { network.isCurrentlyOnline() } answers { online }
             val auth = mockk<FirebaseAuth>()
             every { auth.currentUser } returns mockk()
             repository = ProductRepository(dao, firestore, session, network, syncScheduler = null, firebaseAuth = auth)
@@ -81,13 +96,15 @@ class StockMergeTest {
 
         /**
          * Runs a repository edit and waits for the background push it starts to find the phone
-         * offline and stop. Otherwise, on a slow machine, that push can start late, during a
-         * later [push], and upload changes the test means to keep pending.
+         * offline and finish. Otherwise, on a slow machine, that push can start late, during a
+         * later [push], and upload changes the test means to keep pending; or it can still be
+         * counting pending changes when the test closes the database, and its exception then
+         * fails whichever test runs next (`UncaughtExceptionsBeforeTest`).
          */
         suspend fun <T> edit(block: suspend () -> T): T {
-            val checksBefore = onlineChecks.get()
+            val donesBefore = offlinePushesDone.get()
             val result = block()
-            withTimeout(5_000) { while (onlineChecks.get() == checksBefore) delay(5) }
+            withTimeout(5_000) { while (offlinePushesDone.get() == donesBefore) delay(5) }
             return result
         }
 
