@@ -289,12 +289,14 @@ class ArchitectureRulesTest {
     @Test
     fun `every destination is listed and has a screen`() {
         val destinations = files.single { it.nameWithExtension == "Destinations.kt" }.text
-        val declared = Regex("""data object (\w+) : Destination\b""").findAll(destinations)
+        // Screens are data objects; a screen with arguments (the product form) is a data class.
+        val declared = Regex("""data (?:object|class) (\w+)(?:\([^)]*\))? : Destination\b""").findAll(destinations)
             .map { it.groupValues[1] }.toSet()
-        val listed = Regex("""val all: List<Destination> = listOf\(([^)]*)\)""").find(destinations)
-            ?.groupValues?.get(1)?.split(",")?.map { it.trim() }?.toSet().orEmpty()
+        val listed = Regex("""val all: List<Destination> = listOf\((.*)\)""").find(destinations)
+            ?.groupValues?.get(1)?.split(",")?.map { it.trim().removeSuffix("()") }?.toSet().orEmpty()
+        // A dialog destination (the product form) registers with dialog<…> instead of composable<…>.
         val registered = uiFiles.flatMap { file ->
-            Regex("""composable<Destination\.(\w+)>""").findAll(file.text).map { it.groupValues[1] }.toList()
+            Regex("""(?:composable|dialog)<Destination\.(\w+)>""").findAll(file.text).map { it.groupValues[1] }.toList()
         }
         val notListed = declared.filterNot { it in listed }.map { "$it is not in Destination.all" }
         val notRegisteredOnce = declared.filter { name -> registered.count { it == name } != 1 }

@@ -3,17 +3,13 @@ package com.shopkeeper.ui.screenshot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
-import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.ui.screens.ProductListScreen
 import com.shopkeeper.ui.theme.ShopKeeperTheme
-import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.ui.viewmodel.InventoryStats
-import com.shopkeeper.ui.viewmodel.ProductFormState
 import com.shopkeeper.ui.viewmodel.ProductListUiState
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentMapOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,9 +68,7 @@ class ProductListScreenScreenshotTest {
         ),
         categories = persistentListOf("All", "Electronics", "Groceries"),
         currencySymbol = "৳",
-        syncStatus = SyncStatus.Success(timestamp = 0L),
-        categoryCounts = persistentMapOf("Groceries" to 2, "Electronics" to 1),
-        nextProductNumber = 1004
+        syncStatus = SyncStatus.Success(timestamp = 0L)
     )
 
     private val emptyShop = ProductListUiState(isLoading = false, currencySymbol = "৳")
@@ -83,7 +77,13 @@ class ProductListScreenScreenshotTest {
     private fun capture(state: ProductListUiState, darkTheme: Boolean = false) {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = darkTheme) {
-                ProductListScreen(state = state, onAction = {}, onOpenCategories = {}, onOpenSettings = {})
+                ProductListScreen(
+                    state = state,
+                    onAction = {},
+                    onOpenForm = {},
+                    onOpenCategories = {},
+                    onOpenSettings = {}
+                )
             }
         }
         composeTestRule.onRoot().captureScreenshot()
@@ -129,14 +129,4 @@ class ProductListScreenScreenshotTest {
 
     @Test
     fun productList_deleteDialog_light() = capture(populated.copy(pendingDelete = oil))
-
-    @Test
-    fun productList_formSaveError_light() = capture(
-        populated.copy(
-            form = ProductFormState(
-                product = rice,
-                error = UiText.StringResource(R.string.error_product_code_taken, "101")
-            )
-        )
-    )
 }

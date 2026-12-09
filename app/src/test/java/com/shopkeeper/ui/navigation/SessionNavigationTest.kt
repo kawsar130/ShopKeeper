@@ -10,7 +10,9 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph
 import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.DialogNavigator
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.testing.TestNavHostController
 import com.shopkeeper.ui.viewmodel.SessionState
 import org.junit.Assert.assertEquals
@@ -51,7 +53,10 @@ class SessionNavigationTest {
         composeTestRule.setContent {
             val context = LocalContext.current
             navController = remember {
-                TestNavHostController(context).apply { navigatorProvider.addNavigator(ComposeNavigator()) }
+                TestNavHostController(context).apply {
+                    navigatorProvider.addNavigator(ComposeNavigator())
+                    navigatorProvider.addNavigator(DialogNavigator())
+                }
             }
             SessionNavHost(
                 navController = navController,
@@ -63,6 +68,7 @@ class SessionNavigationTest {
                 },
                 shopScreens = {
                     composable<Destination.Products> {}
+                    dialog<Destination.ProductForm> {}
                     composable<Destination.Categories> {}
                     composable<Destination.Settings> {}
                     composable<Destination.Staff> {}

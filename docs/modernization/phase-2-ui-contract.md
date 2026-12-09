@@ -11,7 +11,7 @@
 - [x] P2-03 One ViewModel per destination
 - [x] P2-04 Route/Screen split for every screen
 - [ ] P2-05 Slim `MainActivity` to theme, splash and NavHost
-- [ ] P2-06 Product form: `ProductDraft`, validator, saved state
+- [x] P2-06 Product form: `ProductDraft`, validator, saved state
 - [ ] P2-07 Complete the design tokens
 - [ ] P2-08 Add the missing shared components
 - [ ] P2-09 Split the oversized files
@@ -41,7 +41,7 @@
 | Settings | `SettingsViewModel` (own, `hiltViewModel()`) | `SettingsRoute`/`SettingsScreen` | yes | #107 |
 | Auth/Setup | `AuthViewModel` (sign-in), `ShopSetupViewModel`, `SessionViewModel` (activity) | `AuthRoute`/`AuthScreen`, `ShopSetupRoute`/`ShopSetupScreen` | yes | #113 |
 | Product list | `ProductListViewModel` | `ProductListRoute`/`ProductListScreen` | yes | #115 |
-| Product form | | | | |
+| Product form | `ProductFormViewModel` (a `dialog<Destination.ProductForm>` entry) | `ProductFormRoute`/`ProductFormScreen` | yes | P2-06 |
 
 ---
 
@@ -165,7 +165,7 @@ Each is obtained with `hiltViewModel()` inside its route. Remove the `by viewMod
 - [ ] There is a ViewModel unit test covering every Action.
 - [ ] The Roborazzi tests render `XScreen` with fixed states.
 
-Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done), `AuthScreen` (done), `ShopSetupScreen` (done), `ProductListScreen` (done).
+Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done), `AuthScreen` (done), `ShopSetupScreen` (done), `ProductListScreen` (done), `ProductFormScreen` (done).
 
 **Product list (2026-12-08):**
 - `ProductViewModel` is gone. `ProductListViewModel` comes from `hiltViewModel()` in `ProductListRoute`, with one `ProductListUiState`, `ProductListAction`s and a `ShowMessage` effect. No ViewModel is created by the activity except `SessionViewModel`, and every known list of the screen-contract rules is empty.
@@ -288,9 +288,21 @@ Settings (2026-12-08): the same, with `onBack = null` where the tablet rail is s
 - The dialog becomes a stateless `ProductFormScreen(state, onAction)`.
 
 **Done when**
-- [ ] The validator has a table-driven unit test covering each rule and the boundary values.
-- [ ] Rotating with a half-filled form keeps every field.
-- [ ] The dialog file has no validation logic.
+- [x] The validator has a table-driven unit test covering each rule and the boundary values.
+- [x] Rotating with a half-filled form keeps every field.
+- [x] The dialog file has no validation logic.
+
+Product form (2026-12-08):
+- The form is `Destination.ProductForm(productId: String?)`, a `dialog<…>` entry over the product list with its own `ProductFormViewModel` (ADR-0007 part 6). `ProductViewModel`'s last share, the form inside the list, is gone: `ProductListViewModel` lost `form`, `ProductInput`, the save and the category and barcode actions, and the list opens the form through `onOpenForm(productId)`.
+- `ProductDraft` holds every field as typed; each change is written to `SavedStateHandle` (one key per field), and a recreated ViewModel restores it instead of reloading the product. The ViewModel keeps the draft in a `MutableStateFlow` and writes it through to the handle, instead of reading nine `getStateFlow` keys; ADR-0007 part 8 is amended to allow this for forms with many fields.
+- `ProductFormValidator.validate(draft, decimalSeparator, products, editing)` holds every rule the dialog's `onClick` and `ProductInputRules` had, plus code uniqueness (ignoring letter case, as the repository's `COLLATE NOCASE` does; A-20, the `#` prefix, is P3-05's). Errors are `ImmutableMap<ProductField, UiText>` next to each field, with "fix the errors" above them. `ProductInputRules` and five strings only it used are gone.
+- **Departs from the task text:** the draft keeps the category's name, not a `categoryId` (categories become an entity in P3-08), and the low-stock threshold as an `Int` (the stepper never produces text).
+- The route passes the app language's decimal separator to the ViewModel (`DecimalSeparatorKnown`), which reads the prices and the profit line with it. A save waits for the product list's first read, so the code check and the next number never run on an empty list. The product list and the category data are worked out on the Default dispatcher, as in the list.
+- A save comes back to the list as a navigation result (`ProductListResult.ProductSaved`), which shows "Product added!" or "Product updated!" in the list's snackbar. "Barcode scanner coming soon" shows in a snackbar inside the form. Closing pops only the form (`popBackStack<Destination.ProductForm>(inclusive = true)`), so a double tap on Cancel cannot pop the list, and `openProductForm` opens it only while the list is resumed, so a double tap on add or edit cannot stack two forms. If the edited product is deleted (here, on another phone, or while the app was away), the form closes at once and the list says so (`ProductListResult.EditedProductGone`, `product_form_closed_product_deleted` in three locales); the old list closed it the same way, without a message. Cancel is disabled while a save runs. The tablet rail stays, with Products selected, under the form.
+- `ShopFormDialogContent` is `ShopFormDialog` without its own window, for a `dialog<…>` destination (which makes the window itself, with `ShopFormDialogProperties`).
+- `AddEditProductDialog.kt` (657 lines) became `ProductFormScreen.kt`, `ProfitPreviewBox.kt` and `ProductFormScreenPreviews.kt` (the split P2-09 asked for).
+- Tests: `ProductFormValidatorTest` (20, table-driven), `ProductFormViewModelTest` (16) and `ProductFormSaveTest` (13), sharing `ProductFormViewModelFixture` (Robolectric because `toRoute` needs a `Bundle`), 6 goldens in `ProductFormScreenScreenshotTest` (light, dark, refused, code taken, bn, es; on a taller phone so the whole form shows); `ProductListFormTest` became `ProductListActionsTest`; `ProductListResultTest` (now 8, with the form's results and the double-tap guard) and `SessionNavigationTest` register the dialog. The destination rule now reads data-class destinations and `dialog<…>` registrations.
+- Not changed, seen in the goldens: in Spanish, "Precio de Compra (Opcional)" wraps to two lines and pushes its field below the Selling Price field (P2-12); the "Estimated Profit & Markup" label is cut short in all three languages (P2-10); the profit line counts an unreadable price as 0, as the old dialog did; the code placeholder shows the next number without the `#` it is saved with (A-20).
 
 ---
 
@@ -347,7 +359,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 |---|---|
 | `SettingsScreen.kt` | `SettingsScreen.kt` (layout), `settings/ShopSection.kt`, `SyncSection.kt`, `DataSection.kt`, `LanguageSection.kt`, `AccountSection.kt`, `LanguagePickerDialog.kt`, `DeleteAccountDialog.kt` |
 | ~~`CategoryScreen.kt`~~ (done with the Categories migration: `CategoriesScreen.kt` and `CategoryDialogs.kt`, both under 400 lines; grouping and totals moved to `CategoryGroups` in `CategoriesViewModel.kt`) | `CategoryScreen.kt`, `CategoryCard.kt`, `AddCategoryDialog.kt`, `RenameCategoryDialog.kt`, `DeleteCategoryDialog.kt`; grouping and totals move to `CategoriesViewModel` or `CatalogRules` |
-| `AddEditProductDialog.kt` | `ProductFormScreen.kt`, `ProfitPreview.kt` (validation already moved in P2-06) |
+| ~~`AddEditProductDialog.kt`~~ | Done in P2-06: `ProductFormScreen.kt`, `ProfitPreviewBox.kt`, `ProductFormScreenPreviews.kt` |
 | `CurrencySelector.kt` | `CurrencyChips.kt`, `CurrencyPickerDialog.kt`; the currency table goes to `data/model/Currencies.kt`, or is replaced by `java.util.Currency` plus a curated list of codes |
 
 **Done when**

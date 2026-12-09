@@ -232,13 +232,9 @@
     <string name="sync_status_connected">সংযুক্ত</string>
     <string name="settings_cloud_sync_desc">আপনার পণ্যের ইনভেন্টরি ক্লাউড ফায়ারস্টোরে নিরাপদে সংরক্ষিত থাকে এবং আপনার ও আপনার কর্মীদের মধ্যে তাৎক্ষণিক সিঙ্ক হয়।</string>
     <string name="setup_shop_name_required_error">দোকানের নাম আবশ্যক</string>
-    <string name="error_product_name_empty">পণ্যের নাম খালি রাখা যাবে না।</string>
-    <string name="error_prices_negative">মূল্য নেতিবাচক হতে পারে না।</string>
-    <string name="error_quantity_negative">পরিমাণ নেতিবাচক হতে পারে না।</string>
-    <string name="error_price_exceed_limit">মূল্য ১,০০০,০০০,০০০ অতিক্রম করতে পারে না।</string>
-    <string name="error_quantity_exceed_limit">পরিমাণ ১,০০০,০০০ অতিক্রম করতে পারে না।</string>
     <string name="product_toast_added">পণ্য সফলভাবে যোগ করা হয়েছে!</string>
     <string name="product_toast_updated">পণ্য আপডেট করা হয়েছে!</string>
+    <string name="product_form_closed_product_deleted">আপনি যে পণ্যটি সম্পাদনা করছিলেন সেটি মুছে ফেলা হয়েছে, তাই ফর্মটি বন্ধ করা হয়েছে।</string>
     <string name="product_toast_deleted">Deleted \'%1$s\'</string>
     <string name="product_toast_delete_failed">মুছতে ব্যর্থ: %1$s</string>
     <string name="product_toast_save_failed">পণ্য সংরক্ষণে ত্রুটি: %1$s</string>

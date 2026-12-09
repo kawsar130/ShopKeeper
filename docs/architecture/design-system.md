@@ -34,6 +34,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | :--- | :--- |
 | `ShopDialog` | Any dialog with custom content. `ShopDialogCard` is its card on its own, for previews. |
 | `ShopFormDialog` | Full-width forms and pickers: title, optional subtitle and icon, close button, scrolling content that moves up with the keyboard. Pass `scrollable = false` when the content is a `LazyColumn`. |
+| `ShopFormDialogContent` | What `ShopFormDialog` draws, without its window: for a navigation `dialog<…>` destination registered with `ShopFormDialogProperties` (the product form). |
 | `ShopConfirmationDialog` | Confirm or cancel prompts, including destructive ones. |
 | `ShopEmptyState` | Empty lists, no search results, first-run states. |
 | `SearchBarComponent` | Every search field. |

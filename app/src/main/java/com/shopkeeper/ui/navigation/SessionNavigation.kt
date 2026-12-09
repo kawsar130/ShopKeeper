@@ -2,6 +2,8 @@ package com.shopkeeper.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -101,6 +103,16 @@ fun NavController.openShopSection(section: Destination) {
         launchSingleTop = true
         restoreState = keepsState
     }
+}
+
+/**
+ * Opens the product form over the product list ([from], its entry) on [productId], or on none to
+ * add a product. Does nothing once something covers the list, so a second tap before the form
+ * shows (on the add button, or on another product) can't stack a second form.
+ */
+fun NavController.openProductForm(from: NavBackStackEntry, productId: String?) {
+    if (from.lifecycle.currentState != Lifecycle.State.RESUMED) return
+    navigate(Destination.ProductForm(productId))
 }
 
 /**

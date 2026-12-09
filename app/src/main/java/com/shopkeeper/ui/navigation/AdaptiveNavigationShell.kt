@@ -58,7 +58,9 @@ fun AdaptiveNavigationShell(
 ) {
     // The rail belongs to an open shop, not to sign-in and shop setup.
     val showRail = isExpandedOrMedium && when (currentDestination) {
-        Destination.Products, Destination.Categories, Destination.Settings, Destination.Staff -> true
+        Destination.Products, is Destination.ProductForm, Destination.Categories, Destination.Settings,
+        Destination.Staff -> true
+
         Destination.SignIn, Destination.ShopSetup, null -> false
     }
 
@@ -95,7 +97,9 @@ fun AdaptiveNavigationShell(
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
-                val isProducts = currentDestination == Destination.Products
+                // The product form is a dialog over the list, so Products stays selected under it.
+                val isProducts = currentDestination == Destination.Products ||
+                    currentDestination is Destination.ProductForm
                 NavigationRailItem(
                     selected = isProducts,
                     onClick = onNavigateToProducts,

@@ -4,7 +4,7 @@ Every word the user sees comes from `strings.xml`, in English, Bengali and Spani
 
 ## Steps
 
-1. **Name the key** after where the text appears and what it is, in snake case: `product_form_supplier_label`, `staff_add_failed`, `error_price_exceed_limit`. Check that no existing key already says the same thing (`grep -n "supplier" app/src/main/res/values/strings.xml`).
+1. **Name the key** after where the text appears and what it is, in snake case: `product_form_supplier_label`, `staff_add_failed`, `price_too_large_error`. Check that no existing key already says the same thing (`grep -n "supplier" app/src/main/res/values/strings.xml`).
 2. **Add the English text** to `app/src/main/res/values/strings.xml`.
    - Use positional placeholders for values: `<string name="product_toast_deleted">Deleted %1$s</string>`.
    - For counts, use plurals:

@@ -74,9 +74,6 @@ import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.formatProductCode
 import com.shopkeeper.ui.util.showUserMessage
-import com.shopkeeper.ui.viewmodel.CatalogRules
-import com.shopkeeper.ui.viewmodel.ProductFormState
-import com.shopkeeper.ui.viewmodel.ProductInput
 import com.shopkeeper.ui.viewmodel.ProductListAction
 import com.shopkeeper.ui.viewmodel.ProductListEffect
 import com.shopkeeper.ui.viewmodel.ProductListUiState
@@ -86,12 +83,14 @@ import kotlinx.coroutines.launch
 /**
  * The product list. Collects the ViewModel's state and effects, and the results other screens leave
  * for it ([resultsFrom], its own back stack entry). [onShowContent] runs once the list has its
- * products, which the app's splash waits for.
+ * products, which the app's splash waits for. [onOpenForm] opens the product form on a product's
+ * id, or on none to add one.
  */
 @Composable
 fun ProductListRoute(
     resultsFrom: NavBackStackEntry,
     onShowContent: () -> Unit,
+    onOpenForm: (productId: String?) -> Unit,
     onOpenCategories: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -122,12 +121,17 @@ fun ProductListRoute(
                     ProductListAction.CategoryRenamed(result.oldName, result.newName)
 
                 is ProductListResult.CategoryDeleted -> ProductListAction.CategoryDeleted(result.name)
+
+                is ProductListResult.ProductSaved -> ProductListAction.ProductSaved(result.isNew)
+
+                ProductListResult.EditedProductGone -> ProductListAction.EditedProductGone
             }
         )
     }
     ProductListScreen(
         state = state,
         onAction = viewModel::onAction,
+        onOpenForm = onOpenForm,
         onOpenCategories = onOpenCategories,
         onOpenSettings = onOpenSettings,
         modifier = modifier,
@@ -136,13 +140,15 @@ fun ProductListRoute(
 }
 
 /**
- * The shop's products with search, category filter and stock totals, the product form and the delete
- * dialog. Stateless: everything comes from [state], and every tap goes to [onAction].
+ * The shop's products with search, category filter and stock totals, and the delete dialog.
+ * Stateless: everything comes from [state], and every tap goes to [onAction]; adding and editing
+ * open the product form through [onOpenForm].
  */
 @Composable
 fun ProductListScreen(
     state: ProductListUiState,
     onAction: (ProductListAction) -> Unit,
+    onOpenForm: (productId: String?) -> Unit,
     onOpenCategories: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -169,7 +175,7 @@ fun ProductListScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { onAction(ProductListAction.AddClicked) },
+                onClick = { onOpenForm(null) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = CircleShape,
@@ -187,6 +193,7 @@ fun ProductListScreen(
         ProductListBody(
             state = state,
             onAction = onAction,
+            onOpenForm = onOpenForm,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
@@ -194,7 +201,6 @@ fun ProductListScreen(
         )
     }
 
-    state.form?.let { form -> ProductForm(form = form, state = state, onAction = onAction) }
     state.pendingDelete?.let { product -> DeleteProductDialog(product = product, onAction = onAction) }
 }
 
@@ -203,6 +209,7 @@ fun ProductListScreen(
 private fun ProductListBody(
     state: ProductListUiState,
     onAction: (ProductListAction) -> Unit,
+    onOpenForm: (productId: String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -224,7 +231,7 @@ private fun ProductListBody(
                 subtitle = stringResource(R.string.products_empty_subtitle),
                 actionText = stringResource(R.string.products_add_product),
                 actionIcon = Icons.Default.Add,
-                onActionClick = { onAction(ProductListAction.AddClicked) }
+                onActionClick = { onOpenForm(null) }
             )
 
             state.products.isEmpty() -> ShopEmptyState(
@@ -245,7 +252,7 @@ private fun ProductListBody(
                     ProductCard(
                         product = product,
                         currencySymbol = state.currencySymbol,
-                        onEditClick = { onAction(ProductListAction.EditClicked(it)) },
+                        onEditClick = { onOpenForm(it.id) },
                         onDeleteClick = { onAction(ProductListAction.DeleteClicked(it)) },
                         modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
                     )
@@ -273,41 +280,6 @@ private fun DownloadingProducts() {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-}
-
-/** The add or edit form. It keeps what is typed; the ViewModel checks and saves it. */
-@Composable
-private fun ProductForm(form: ProductFormState, state: ProductListUiState, onAction: (ProductListAction) -> Unit) {
-    AddEditProductDialog(
-        productToEdit = form.product,
-        currencySymbol = state.currencySymbol,
-        availableCategories = state.categories,
-        totalProductsCount = state.nextProductNumber - CatalogRules.FIRST_AUTO_CODE,
-        categoryItemCounts = state.categoryCounts,
-        isSaving = form.isSaving,
-        saveError = form.error?.asString(),
-        onEdit = { onAction(ProductListAction.FormEdited) },
-        onScanBarcodeClick = { onAction(ProductListAction.ScanBarcodeClicked) },
-        onCategoryCreated = { onAction(ProductListAction.CategoryCreated(it)) },
-        onDismiss = { onAction(ProductListAction.FormDismissed) },
-        onSave = { id, code, name, category, purchasePriceMinor, salesPriceMinor, quantity, unit, lowStockThreshold ->
-            onAction(
-                ProductListAction.SaveClicked(
-                    ProductInput(
-                        id = id,
-                        code = code,
-                        name = name,
-                        category = category,
-                        purchasePriceMinor = purchasePriceMinor,
-                        salesPriceMinor = salesPriceMinor,
-                        quantity = quantity,
-                        unit = unit,
-                        lowStockThreshold = lowStockThreshold
-                    )
-                )
-            )
-        }
-    )
 }
 
 @Composable

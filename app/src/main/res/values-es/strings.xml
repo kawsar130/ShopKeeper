@@ -235,13 +235,9 @@
     <string name="sync_status_connected">Conectado</string>
     <string name="settings_cloud_sync_desc">El inventario de tus productos se respalda de forma segura en Cloud Firestore con sincronización instantánea entre tú y tu personal.</string>
     <string name="setup_shop_name_required_error">El nombre de la tienda es obligatorio</string>
-    <string name="error_product_name_empty">El nombre del producto no puede estar vacío.</string>
-    <string name="error_prices_negative">Los precios no pueden ser negativos.</string>
-    <string name="error_quantity_negative">La cantidad no puede ser negativa.</string>
-    <string name="error_price_exceed_limit">El precio no puede exceder 1,000,000,000.</string>
-    <string name="error_quantity_exceed_limit">La cantidad no puede exceder 1,000,000.</string>
     <string name="product_toast_added">¡Producto agregado exitosamente!</string>
     <string name="product_toast_updated">¡Producto actualizado!</string>
+    <string name="product_form_closed_product_deleted">El producto que estabas editando se eliminó, así que se cerró su formulario.</string>
     <string name="product_toast_deleted">Eliminado \'%1$s\'</string>
     <string name="product_toast_delete_failed">Error al eliminar: %1$s</string>
     <string name="product_toast_save_failed">Error al guardar producto: %1$s</string>

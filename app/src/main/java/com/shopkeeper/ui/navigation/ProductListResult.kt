@@ -17,6 +17,12 @@ sealed interface ProductListResult {
     data class CategoryRenamed(val oldName: String, val newName: String) : ProductListResult
 
     data class CategoryDeleted(val name: String) : ProductListResult
+
+    /** The product form saved a product; [isNew] if it was added. */
+    data class ProductSaved(val isNew: Boolean) : ProductListResult
+
+    /** The product form closed because the product it edited was deleted. */
+    data object EditedProductGone : ProductListResult
 }
 
 /** Leaves [result] for the product list. Does nothing outside the shop, where there is no product list. */
@@ -44,6 +50,9 @@ private const val SHOW = "show"
 private const val SHOW_ALL_CODES = "showCategory"
 private const val RENAMED = "renamed"
 private const val DELETED = "deleted"
+private const val SAVED = "saved"
+private const val ADDED = "added"
+private const val GONE = "gone"
 
 /** Three strings per result (kind and two values), because a saved state holds only simple types. */
 private fun ProductListResult.encode(): List<String> = when (this) {
@@ -55,6 +64,10 @@ private fun ProductListResult.encode(): List<String> = when (this) {
     is ProductListResult.CategoryRenamed -> listOf(RENAMED, oldName, newName)
 
     is ProductListResult.CategoryDeleted -> listOf(DELETED, name, "")
+
+    is ProductListResult.ProductSaved -> listOf(SAVED, if (isNew) ADDED else "", "")
+
+    ProductListResult.EditedProductGone -> listOf(GONE, "", "")
 }
 
 private fun decode(encoded: List<String>): List<ProductListResult> {
@@ -65,6 +78,8 @@ private fun decode(encoded: List<String>): List<ProductListResult> {
             SHOW_ALL_CODES -> ProductListResult.ShowOnList(category = a, code = null)
             RENAMED -> ProductListResult.CategoryRenamed(oldName = a, newName = b)
             DELETED -> ProductListResult.CategoryDeleted(name = a)
+            SAVED -> ProductListResult.ProductSaved(isNew = a == ADDED)
+            GONE -> ProductListResult.EditedProductGone
             else -> null
         }
     }

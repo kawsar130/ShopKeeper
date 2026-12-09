@@ -22,20 +22,24 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import com.shopkeeper.ui.navigation.AdaptiveNavigationShell
 import com.shopkeeper.ui.navigation.Destination
 import com.shopkeeper.ui.navigation.ProductListResult
 import com.shopkeeper.ui.navigation.SessionNavHost
+import com.shopkeeper.ui.navigation.openProductForm
 import com.shopkeeper.ui.navigation.openShopSection
 import com.shopkeeper.ui.navigation.sendToProductList
 import com.shopkeeper.ui.navigation.toDestination
 import com.shopkeeper.ui.screens.AuthRoute
 import com.shopkeeper.ui.screens.CategoriesRoute
+import com.shopkeeper.ui.screens.ProductFormRoute
 import com.shopkeeper.ui.screens.ProductListRoute
 import com.shopkeeper.ui.screens.SettingsRoute
 import com.shopkeeper.ui.screens.ShopSetupRoute
 import com.shopkeeper.ui.screens.StaffRoute
+import com.shopkeeper.ui.screens.components.ShopFormDialogProperties
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.viewmodel.SessionState
 import com.shopkeeper.ui.viewmodel.SessionViewModel
@@ -133,8 +137,27 @@ fun MainAppNavHost(sessionViewModel: SessionViewModel) {
                         ProductListRoute(
                             resultsFrom = entry,
                             onShowContent = sessionViewModel::onShopScreenShown,
+                            onOpenForm = { productId ->
+                                navController.openProductForm(from = entry, productId = productId)
+                            },
                             onOpenCategories = { navController.navigate(Destination.Categories) },
                             onOpenSettings = { navController.navigate(Destination.Settings) }
+                        )
+                    }
+
+                    // Add or edit a product, a dialog over the list
+                    // Closing pops only the form, so a second tap on Cancel can't pop the list too.
+                    dialog<Destination.ProductForm>(dialogProperties = ShopFormDialogProperties) {
+                        ProductFormRoute(
+                            onSaveComplete = { isNew ->
+                                navController.sendToProductList(ProductListResult.ProductSaved(isNew))
+                                navController.popBackStack<Destination.ProductForm>(inclusive = true)
+                            },
+                            onProductDelete = {
+                                navController.sendToProductList(ProductListResult.EditedProductGone)
+                                navController.popBackStack<Destination.ProductForm>(inclusive = true)
+                            },
+                            onClose = { navController.popBackStack<Destination.ProductForm>(inclusive = true) }
                         )
                     }
 

@@ -30,7 +30,7 @@ import org.junit.Before
 
 /**
  * The shop the product list tests share: three products in Room, a custom category, and mocked
- * repositories. [ProductListViewModelTest] and [ProductListFormTest] extend it.
+ * repositories. [ProductListViewModelTest] and [ProductListActionsTest] extend it.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class ProductListViewModelFixture {
@@ -106,24 +106,6 @@ abstract class ProductListViewModelFixture {
     }
 
     protected fun ProductListViewModel.names() = state.value.products.map { it.name }
-
-    protected fun input(
-        id: String? = null,
-        code: String = "",
-        name: String = "Sugar 1kg",
-        category: String = "Groceries",
-        quantity: Int = 10
-    ) = ProductInput(
-        id = id,
-        code = code,
-        name = name,
-        category = category,
-        purchasePriceMinor = 9_000L,
-        salesPriceMinor = 11_000L,
-        quantity = quantity,
-        unit = "pcs",
-        lowStockThreshold = 0
-    )
 
     protected fun message(kind: UserMessage.Kind, resId: Int, vararg args: Any): ProductListEffect {
         val text = UiText.StringResource(resId, *args)
