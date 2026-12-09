@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 
 /**
@@ -111,7 +112,7 @@ fun LowStockAlertRow(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 12.dp),
+                        .padding(top = ShopSpacing.Medium),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -149,7 +150,7 @@ fun LowStockAlertRow(
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 12.dp)
+                            modifier = Modifier.padding(horizontal = ShopSpacing.Medium)
                         )
 
                         IconButton(

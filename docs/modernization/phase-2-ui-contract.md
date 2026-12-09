@@ -333,6 +333,7 @@ Product form (2026-12-08):
 - [x] `grep -rn "fontSize =" app/src/main/java | grep -v ui/theme` returns nothing.
 - [x] `grep -rn "RoundedCornerShape(" app/src/main/java | grep -v "ui/theme\|components/"` returns nothing (and nothing in `components/` either).
 - [ ] The goldens are re-recorded once, reviewed side by side, and any intended visual change is noted in the PR.
+- [ ] The spacing values not on the scale (about 110, mostly 10, 6, 14 and 20dp) are snapped to it, or kept on purpose with the reason written here.
 
 Theme (2026-12-09), the first of several PRs; the screens move to the tokens file by file after it:
 - `Type.kt` sets all fifteen roles. `titleSmall`, `bodySmall` and `labelMedium` keep Material's values, because built-in components use them (field supporting text, rail labels), so no text changed. The 13sp size, the most common hand-set one (34 uses), has no Material role; it gets a named style when the first screen moves.
@@ -357,6 +358,10 @@ Screens (2026-12-09), the third PR: the last 12 files (Auth, shop setup, Categor
 Shapes (2026-12-09), the fourth PR: all 59 inline `RoundedCornerShape(...)` outside `ui/theme` are gone, 37 in 9 screen files and 22 in 8 shared components. 58 now read `MaterialTheme.shapes`; the bottom sheet's was dropped (below). The rule `shapes come from the theme` no longer exempts `components/`, and its known list is empty.
 - 6, 8, 12, 16 and 24dp map exactly to `extraSmall` … `extraLarge`. The two in-between radii became `medium` (12dp): the Staff row (10dp) and the low-stock alert card (14dp). The category picker's bottom sheet drops its own shape for `ModalBottomSheet`'s default, the same 24dp top corners.
 - Goldens: 13 changed, none in size: 6 product-form images (the low-stock card) and 7 Staff images (the rows).
+
+Spacing (2026-12-09), the fifth PR: every padding, `spacedBy` gap and `Spacer` that was 4, 8, 12, 16, 24 or 32dp now uses `ShopSpacing` (152 calls, 163 values in the UI). These are exact swaps: no golden changed.
+- About 110 values are not on the spacing scale and stay raw: 10dp (43), 6dp (22), 14dp (18), 20dp (14), and a few 2, 3, 11, 18, 22, 48 and 80dp, in 22 files. Snapping them to the scale would move most screens, so it waits for a decision rather than riding along here.
+- Spacing has no rule test (AGENTS.md rule 4: review only); a rule could only ban raw `dp` once the off-grid values are settled.
 
 ---
 

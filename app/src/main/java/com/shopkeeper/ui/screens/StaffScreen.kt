@@ -54,6 +54,7 @@ import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.screens.components.ShopTopBar
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.ObserveEffects
@@ -133,8 +134,8 @@ private fun StaffContent(
                 .widthIn(max = 760.dp)
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(ShopSpacing.Large),
+            verticalArrangement = Arrangement.spacedBy(ShopSpacing.Large)
         ) {
             if (state.isOwner) {
                 AddStaffCard(
@@ -188,9 +189,9 @@ private fun CardIcon(icon: ImageVector) {
 private fun CollaboratorNotice() {
     StaffCard {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(ShopSpacing.Large),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
         ) {
             CardIcon(Icons.Default.Info)
             Column(modifier = Modifier.weight(1f)) {
@@ -214,7 +215,7 @@ private fun CollaboratorNotice() {
 @Composable
 private fun AddStaffCard(emailInput: String, emailError: String?, onAction: (StaffAction) -> Unit) {
     StaffCard {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(ShopSpacing.Large)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -253,7 +254,7 @@ private fun AddStaffCard(emailInput: String, emailError: String?, onAction: (Sta
                 }
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
             Button(
                 onClick = { onAction(StaffAction.AddClicked) },
@@ -273,7 +274,7 @@ private fun AddStaffCard(emailInput: String, emailError: String?, onAction: (Sta
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Small))
 
             Text(
                 text = stringResource(R.string.staff_add_instructions),
@@ -293,7 +294,7 @@ private fun StaffListCard(
     modifier: Modifier = Modifier
 ) {
     StaffCard(modifier = modifier) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(ShopSpacing.Large)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -311,9 +312,9 @@ private fun StaffListCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Small))
 
             if (staff.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -326,7 +327,7 @@ private fun StaffListCard(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
                 ) {
                     items(staff, key = { it.email }) { member ->
                         StaffRow(
@@ -354,7 +355,7 @@ private fun StaffRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = ShopSpacing.Medium, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 
 /**
@@ -66,7 +67,7 @@ fun QuantityUnitRow(
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium),
             verticalAlignment = Alignment.Top
         ) {
             // Quantity with Stepper
@@ -148,7 +149,7 @@ fun QuantityUnitRow(
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.padding(top = ShopSpacing.ExtraSmall)
                     )
                 }
             }
@@ -163,13 +164,13 @@ fun QuantityUnitRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Medium,
                 style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = ShopSpacing.ExtraSmall)
             )
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall)
             ) {
                 commonUnits.forEach { unit ->
                     val isSelected = unit.equals(selectedUnit, ignoreCase = true)

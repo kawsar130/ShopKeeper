@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.theme.fieldLabel
 
@@ -59,7 +60,7 @@ fun ShopEmptyState(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 32.dp, vertical = 24.dp),
+            .padding(horizontal = ShopSpacing.Huge, vertical = ShopSpacing.ExtraLarge),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -78,7 +79,7 @@ fun ShopEmptyState(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
         Text(
             text = title,
@@ -126,7 +127,7 @@ fun ShopEmptyState(
         }
 
         if (!secondaryActionText.isNullOrBlank() && onSecondaryActionClick != null) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
             OutlinedButton(
                 onClick = onSecondaryActionClick,
                 shape = MaterialTheme.shapes.medium,

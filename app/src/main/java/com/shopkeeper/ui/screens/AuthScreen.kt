@@ -45,6 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.theme.fieldText
@@ -116,7 +117,7 @@ fun AuthScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp),
+                    .padding(ShopSpacing.ExtraLarge),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AuthHeader()
@@ -155,7 +156,7 @@ private fun AuthHeader() {
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
         Text(
             text = stringResource(R.string.auth_title),
@@ -168,7 +169,7 @@ private fun AuthHeader() {
             style = MaterialTheme.typography.bodyCompact,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
+            modifier = Modifier.padding(top = ShopSpacing.ExtraSmall, bottom = 18.dp)
         )
     }
 }
@@ -242,7 +243,7 @@ private fun DemoModeButton(enabled: Boolean, onClick: () -> Unit) {
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(ShopSpacing.Small))
             Text(
                 text = stringResource(R.string.auth_continue_demo),
                 fontWeight = FontWeight.SemiBold,
@@ -263,13 +264,13 @@ private fun AuthErrorBanner(error: UiText?) {
     ) {
         val errorMsg = error?.asString().orEmpty()
         Column {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(12.dp)
+                    .padding(ShopSpacing.Medium)
             ) {
                 Column {
                     Text(

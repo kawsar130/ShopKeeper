@@ -55,6 +55,7 @@ import com.shopkeeper.ui.screens.components.ShopDialogCard
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.util.LanguageManager
 import com.shopkeeper.ui.util.ObserveEffects
@@ -173,8 +174,8 @@ private fun SettingsContent(
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(ShopSpacing.Large),
+            verticalArrangement = Arrangement.spacedBy(ShopSpacing.Large)
         ) {
             ProfileSection(
                 shopName = state.shopName,
@@ -262,7 +263,7 @@ fun DeleteAccountDialogContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
         Text(
             text = stringResource(R.string.dialog_delete_account_title),
@@ -271,7 +272,7 @@ fun DeleteAccountDialogContent(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Small))
 
         Text(
             text = if (isOwner) {
@@ -284,7 +285,7 @@ fun DeleteAccountDialogContent(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
         // Non-technical friendly Acknowledgment Checkbox Gate
         Row(
@@ -293,7 +294,7 @@ fun DeleteAccountDialogContent(
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))
                 .clickable(enabled = !isDeletingAccount) { isAcknowledged = !isAcknowledged }
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = ShopSpacing.Small),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
@@ -386,7 +387,7 @@ fun DeleteAccountDialogPreview() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(ShopSpacing.Large),
             contentAlignment = Alignment.Center
         ) {
             ShopDialogCard {
@@ -409,7 +410,7 @@ fun DeleteAccountDialogActivePreview() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(ShopSpacing.Large),
             contentAlignment = Alignment.Center
         ) {
             ShopDialogCard {

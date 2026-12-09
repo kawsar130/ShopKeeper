@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.viewmodel.StaffAction
 import com.shopkeeper.ui.viewmodel.StaffUiState
@@ -102,7 +103,7 @@ private fun PersonSummary(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(ShopSpacing.Medium),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {

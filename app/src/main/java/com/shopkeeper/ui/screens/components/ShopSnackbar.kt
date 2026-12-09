@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.shopColors
 import com.shopkeeper.ui.util.ShopSnackbarVisuals
 import com.shopkeeper.ui.util.UserMessage
@@ -58,7 +59,7 @@ fun ShopSnackbar(message: String, kind: UserMessage.Kind, modifier: Modifier = M
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Medium),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.inverseSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
@@ -66,9 +67,9 @@ fun ShopSnackbar(message: String, kind: UserMessage.Kind, modifier: Modifier = M
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = ShopSpacing.Large, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
         ) {
             Icon(
                 imageVector = icon,

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.shopkeeper.R
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.bodyCompact
 
 /**
@@ -142,7 +143,7 @@ fun ShopDialogCard(
     Card(
         modifier = modifier
             .fillMaxWidth(widthFraction)
-            .padding(vertical = 16.dp),
+            .padding(vertical = ShopSpacing.Large),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -162,7 +163,7 @@ fun ShopDialogCard(
 private fun ShopDialogHeader(title: String, subtitle: String?, icon: ImageVector?, onClose: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
@@ -252,7 +253,7 @@ fun ShopConfirmationDialog(
                         modifier = Modifier.size(28.dp)
                     )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.Large))
             }
 
             Text(
@@ -264,7 +265,7 @@ fun ShopConfirmationDialog(
             )
 
             if (!subtitle.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.Small))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyCompact,
@@ -274,7 +275,7 @@ fun ShopConfirmationDialog(
             }
 
             if (content != null) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.Large))
                 content()
             }
 
