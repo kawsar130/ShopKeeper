@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
@@ -163,7 +162,7 @@ fun CurrencySelector(
                 selected = isSelected,
                 onClick = { onCurrencySelected(curr) },
                 label = { Text(curr, fontWeight = FontWeight.Bold) },
-                shape = RoundedCornerShape(12.dp),
+                shape = MaterialTheme.shapes.medium,
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
@@ -190,7 +189,7 @@ fun CurrencySelector(
                     Text(stringResource(R.string.currency_more_button), fontWeight = FontWeight.SemiBold)
                 }
             },
-            shape = RoundedCornerShape(12.dp),
+            shape = MaterialTheme.shapes.medium,
             colors = FilterChipDefaults.filterChipColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 labelColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -272,7 +271,7 @@ fun CurrencyPickerDialog(
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(
                     onClick = { onSelectCurrency(searchQuery.trim()) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -296,7 +295,7 @@ fun CurrencyPickerDialog(
                     val isSelected = curr.symbol == currentCurrency || curr.code == currentCurrency
                     Surface(
                         onClick = { onSelectCurrency(curr.symbol) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.medium,
                         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                         border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
                         modifier = Modifier
@@ -318,7 +317,7 @@ fun CurrencyPickerDialog(
                                 Box(
                                     modifier = Modifier
                                         .size(40.dp)
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(MaterialTheme.shapes.medium)
                                         .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -396,7 +395,7 @@ fun CurrencyPickerDialog(
                 enabled = customSymbolInput.trim().isNotEmpty(),
                 // As tall as the text field beside it.
                 modifier = Modifier.heightIn(min = 56.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
