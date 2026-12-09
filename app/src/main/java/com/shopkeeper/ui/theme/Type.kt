@@ -122,9 +122,13 @@ val Typography = Typography(
 )
 
 /*
- * Named styles for sizes the Material scale has no role for. Read them like the roles, as
+ * Named styles for sizes or weights the Material scale has no role for. Read them like the roles, as
  * `MaterialTheme.typography.fieldLabel`; a text may still set its own weight or color.
  */
+
+/** 11sp: small notes and hints under a field or a list row, such as a currency's country. */
+val Typography.caption: TextStyle
+    get() = Caption
 
 /** 13sp SemiBold: the label above a field, and small section headings. */
 val Typography.fieldLabel: TextStyle
@@ -137,6 +141,14 @@ val Typography.bodyCompact: TextStyle
 /** 15sp: the text typed into a field, and the main line of a list row. */
 val Typography.fieldText: TextStyle
     get() = FieldText
+
+private val Caption = TextStyle(
+    fontFamily = FontFamily.Default,
+    fontWeight = FontWeight.Normal,
+    fontSize = 11.sp,
+    lineHeight = 15.sp,
+    letterSpacing = 0.4.sp
+)
 
 private val FieldLabel = TextStyle(
     fontFamily = FontFamily.Default,

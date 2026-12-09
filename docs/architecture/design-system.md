@@ -22,15 +22,16 @@ What the UI is built from: theme tokens, shared components and motion. Rules 4, 
   | `extraLarge` | 24dp | dialogs, bottom sheets |
 
   Read them through `MaterialTheme.shapes.*`. Nine screen files still build their own `RoundedCornerShape(...)` (task P2-07); the rule `shapes come from the theme` lists them with a count each, and the counts only go down. The shared components in `ui/screens/components/` are exempt from that rule and still hold about 20 inline shapes.
-- **Typography (`Type.kt`):** all fifteen Material roles, `displayLarge` to `labelSmall`. `titleSmall`, `bodySmall` and `labelMedium` keep Material's values because built-in components use them. Three named styles cover sizes Material has no role for; read them like the roles (`MaterialTheme.typography.fieldLabel`):
+- **Typography (`Type.kt`):** all fifteen Material roles, `displayLarge` to `labelSmall`. `titleSmall`, `bodySmall` and `labelMedium` keep Material's values because built-in components use them. Four named styles cover sizes or weights Material has no role for; read them like the roles (`MaterialTheme.typography.fieldLabel`):
 
   | Style | Size | Used for |
   | :--- | :--- | :--- |
+  | `caption` | 11sp | small notes and hints under a field or a row |
   | `fieldLabel` | 13sp SemiBold | the label above a field, small section headings |
   | `bodyCompact` | 13sp | secondary text: dialog and empty-state subtitles, short notes |
   | `fieldText` | 15sp | text typed into a field, the main line of a list row |
 
-  Pick by size, the regular style first and the weighted one second: 11 `labelSmall`; 12 `bodySmall` or `labelMedium`; 13 `bodyCompact` or `fieldLabel`; 14 `bodyMedium` or `labelLarge`; 15 `fieldText`; 16 `bodyLarge` or `titleMedium`; 18 `titleLarge`; 20 `headlineSmall`; 24 `headlineMedium`. A text may still set its own weight or color. The shared components and the navigation rail use the scale; the screens still set `fontSize` in 12 files (task P2-07; the rule `text sizes come from the typography` lists them with a count each). `typography sets every role` checks the scale is complete. New code uses `MaterialTheme.typography.*`; a size with no fitting role gets a named style in `ui/theme`, never a raw `sp`.
+  Pick by size, the regular style first and the weighted one second: 11 `caption` or `labelSmall`; 12 `bodySmall` or `labelMedium`; 13 `bodyCompact` or `fieldLabel`; 14 `bodyMedium` or `labelLarge`; 15 `fieldText`; 16 `bodyLarge` or `titleMedium`; 18 `titleLarge`; 20 `headlineSmall`; 24 `headlineMedium`. A text may still set its own weight or color. No code outside `ui/theme` sets `fontSize`; the rule `text sizes come from the typography` keeps it that way. `typography sets every role` checks the scale is complete. New code uses `MaterialTheme.typography.*`; a size with no fitting role gets a named style in `ui/theme`, never a raw `sp`.
 - **Spacing (`ShopSpacing.kt`):** `ExtraSmall` 4dp, `Small` 8dp, `Medium` 12dp, `Large` 16dp, `ExtraLarge` 24dp, `Huge` 32dp, for padding and gaps. New code uses them; screens move to them with the rest of P2-07.
 - **System bars:** `MainActivity` calls `enableEdgeToEdge()`, which draws the app behind the bars: the status bar is transparent, and so is the navigation bar on Android 10+, where the system adds its own contrast scrim; on Android 7–9 the navigation bar gets a translucent scrim. The theme no longer writes the deprecated `window.statusBarColor`/`navigationBarColor`, which used to clear that scrim. Full-screen composables with their own top bar need `Modifier.statusBarsPadding()`.
 

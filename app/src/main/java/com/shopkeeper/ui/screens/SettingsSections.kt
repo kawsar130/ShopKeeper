@@ -45,9 +45,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.CurrencySelector
+import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.util.AppLanguage
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -88,8 +88,8 @@ internal fun ProfileSection(shopName: String, email: String, isOwner: Boolean, o
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = shopName,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -101,7 +101,7 @@ internal fun ProfileSection(shopName: String, email: String, isOwner: Boolean, o
                     }
                     Text(
                         text = "${stringResource(R.string.settings_signed_in_as, email)} • $roleBadge",
-                        fontSize = 13.sp,
+                        style = MaterialTheme.typography.bodyCompact,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -170,12 +170,12 @@ internal fun StaffSection(onOpenStaff: () -> Unit) {
                     Text(
                         text = stringResource(R.string.settings_staff_management),
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = stringResource(R.string.settings_manage_staff),
-                        fontSize = 12.sp,
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -233,7 +233,7 @@ internal fun SyncSection(
                 Text(
                     text = stringResource(R.string.settings_cloud_sync),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -242,9 +242,8 @@ internal fun SyncSection(
 
             Text(
                 text = stringResource(R.string.settings_cloud_sync_desc),
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 18.sp
+                style = MaterialTheme.typography.bodyCompact,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -305,7 +304,7 @@ internal fun CurrencySection(currency: String, onCurrencyChange: (String) -> Uni
                 Text(
                     text = stringResource(R.string.settings_currency),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -343,7 +342,7 @@ internal fun LanguageSection(currentLang: AppLanguage, onLanguageClick: () -> Un
                 Text(
                     text = stringResource(R.string.settings_language),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -352,7 +351,7 @@ internal fun LanguageSection(currentLang: AppLanguage, onLanguageClick: () -> Un
 
             Text(
                 text = stringResource(R.string.settings_language_desc),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyCompact,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
@@ -410,7 +409,7 @@ internal fun PrivacySection(onDeleteAccountClick: () -> Unit) {
                 Text(
                     text = stringResource(R.string.settings_privacy_section),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -419,9 +418,8 @@ internal fun PrivacySection(onDeleteAccountClick: () -> Unit) {
 
             Text(
                 text = stringResource(R.string.settings_privacy_desc),
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 18.sp
+                style = MaterialTheme.typography.bodyCompact,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -513,7 +511,7 @@ private fun LastSynced(lastSync: Long) {
         }
         Text(
             text = stringResource(R.string.settings_last_synced, dateFormatted),
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }

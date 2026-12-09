@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.bodyCompact
+import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
 
@@ -340,8 +341,7 @@ fun CurrencyPickerDialog(
                                     if (curr.country.isNotEmpty()) {
                                         Text(
                                             text = curr.country,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Normal,
+                                            style = MaterialTheme.typography.caption,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis

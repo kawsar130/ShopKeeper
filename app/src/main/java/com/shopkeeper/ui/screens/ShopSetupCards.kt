@@ -43,12 +43,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.ui.screens.components.CurrencySelector
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.bodyCompact
+import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.viewmodel.ShopSetupAction
 import com.shopkeeper.ui.viewmodel.ShopSetupUiState
 
@@ -83,14 +85,14 @@ internal fun ChooseShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
                 Text(
                     text = stringResource(R.string.setup_existing_shops_header),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
             Text(
                 text = stringResource(R.string.setup_or_select_existing),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyCompact,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
             )
@@ -159,7 +161,7 @@ private fun ShopRow(shop: ShopInfo, onClick: () -> Unit, modifier: Modifier = Mo
                 Text(
                     text = shop.shopName,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.fieldText,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -170,7 +172,7 @@ private fun ShopRow(shop: ShopInfo, onClick: () -> Unit, modifier: Modifier = Mo
                     } else {
                         shop.ownerEmail
                     },
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -201,12 +203,12 @@ internal fun LoadingCard() {
             Text(
                 text = stringResource(R.string.action_loading),
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(R.string.setup_subtitle),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyCompact,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp)
             )
@@ -237,7 +239,7 @@ internal fun LookupFailedCard(state: ShopSetupUiState, onAction: (ShopSetupActio
                 Text(
                     text = stringResource(R.string.action_retry),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp
+                    style = MaterialTheme.typography.fieldText
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -284,7 +286,7 @@ internal fun CreateShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
             Text(
                 text = stringResource(R.string.setup_currency_label),
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -344,7 +346,7 @@ private fun CreateButton(isCreating: Boolean, onClick: () -> Unit) {
             Text(
                 text = stringResource(R.string.setup_create_shop_button),
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
+                style = MaterialTheme.typography.fieldText
             )
         }
     }
@@ -374,12 +376,12 @@ private fun SetupHeader() {
             Text(
                 text = stringResource(R.string.setup_title),
                 fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = stringResource(R.string.setup_subtitle),
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -398,7 +400,7 @@ private fun ErrorBanner(text: String) {
         Text(
             text = text,
             color = MaterialTheme.colorScheme.onErrorContainer,
-            fontSize = 12.sp
+            style = MaterialTheme.typography.bodySmall
         )
     }
 }
@@ -415,7 +417,7 @@ private fun QuietTextButton(text: String, onClick: () -> Unit, enabled: Boolean 
     ) {
         Text(
             text = text,
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.fieldLabel,
             fontWeight = FontWeight.Medium
         )
     }

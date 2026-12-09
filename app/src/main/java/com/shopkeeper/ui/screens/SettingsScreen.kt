@@ -48,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
@@ -57,6 +56,7 @@ import com.shopkeeper.ui.screens.components.ShopDialogCard
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.util.LanguageManager
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.rememberGoogleSignInLauncher
@@ -267,7 +267,7 @@ fun DeleteAccountDialogContent(
 
         Text(
             text = stringResource(R.string.dialog_delete_account_title),
-            fontSize = 20.sp,
+            style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -280,10 +280,9 @@ fun DeleteAccountDialogContent(
             } else {
                 stringResource(R.string.dialog_delete_account_staff_desc)
             },
-            fontSize = 13.sp,
+            style = MaterialTheme.typography.bodyCompact,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            lineHeight = 18.sp
+            textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -310,10 +309,9 @@ fun DeleteAccountDialogContent(
             Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = stringResource(R.string.dialog_delete_account_ack),
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-                lineHeight = 16.sp
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -331,7 +329,7 @@ fun DeleteAccountDialogContent(
                 )
                 Text(
                     text = stringResource(R.string.dialog_delete_account_progress),
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.bodyCompact,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

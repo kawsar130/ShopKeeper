@@ -43,7 +43,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
@@ -55,6 +54,8 @@ import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.screens.components.SpecCodeInputRow
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.ui.util.decimalSeparatorOf
@@ -174,7 +175,7 @@ private fun FormErrorBanner(error: UiText?) {
                 Text(
                     text = error.asString(),
                     color = MaterialTheme.colorScheme.onErrorContainer,
-                    fontSize = 13.sp,
+                    style = MaterialTheme.typography.fieldLabel,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -308,7 +309,7 @@ private fun FormButtons(
             Text(
                 text = stringResource(R.string.action_cancel),
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.fieldText,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -337,7 +338,7 @@ private fun FormButtons(
                 text = stringResource(if (isEditing) R.string.action_save else R.string.action_add),
                 color = MaterialTheme.colorScheme.onPrimary,
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
+                style = MaterialTheme.typography.fieldText
             )
         }
     }

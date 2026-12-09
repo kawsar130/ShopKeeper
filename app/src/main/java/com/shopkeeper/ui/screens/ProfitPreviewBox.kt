@@ -26,8 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
+import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.util.formatMoney
 import com.shopkeeper.ui.viewmodel.ProfitPreview
 import java.util.Locale
@@ -71,13 +71,13 @@ private fun LossWarning(lossMinor: Long, currencySymbol: String) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.profit_loss_alert),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.fieldLabel,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
             Text(
                 text = "-$currencySymbol${formatMoney(lossMinor)}",
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.error
             )
@@ -105,7 +105,7 @@ private fun ProfitLine(profit: ProfitPreview, currencySymbol: String) {
             )
             Text(
                 text = stringResource(R.string.profit_markup_label),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.fieldLabel,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -127,7 +127,7 @@ private fun ProfitLine(profit: ProfitPreview, currencySymbol: String) {
                     String.format(Locale.US, "%.1f", profit.markupPercent)
                 )
             },
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = if (profit.profitMinor > 0) {
                 MaterialTheme.colorScheme.secondary

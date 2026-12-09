@@ -25,11 +25,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopDialog
+import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.AppLanguage
 
 /** The language picker. */
@@ -65,12 +65,12 @@ internal fun LanguageDialog(currentLang: AppLanguage, onChoose: (AppLanguage) ->
                             } else {
                                 MaterialTheme.colorScheme.onSurface
                             },
-                            fontSize = 15.sp
+                            style = MaterialTheme.typography.fieldText
                         )
                         if (lang.nativeName.isNotBlank() && lang != AppLanguage.SYSTEM) {
                             Text(
                                 text = lang.nativeName,
-                                fontSize = 12.sp,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }

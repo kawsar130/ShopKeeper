@@ -39,15 +39,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.ShopDialog
 import com.shopkeeper.ui.screens.components.ShopTextField
+import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.viewmodel.CategoriesAction
 import com.shopkeeper.ui.viewmodel.CategoryDialog
 import kotlinx.collections.immutable.ImmutableList
@@ -118,8 +118,7 @@ private fun RenameCategoryDialog(dialog: CategoryDialog.Rename, onAction: (Categ
                     Text(
                         text = stringResource(R.string.category_dialog_rename_merge_warning, dialog.input.trim()),
                         color = MaterialTheme.colorScheme.onErrorContainer,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
@@ -145,7 +144,7 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
         Text(
             text = stringResource(R.string.category_dialog_delete_title),
             fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.error
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -153,9 +152,8 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
         if (dialog.productCount == 0) {
             Text(
                 text = stringResource(R.string.category_dialog_delete_empty_desc, dialog.name),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 20.sp
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         } else {
             Text(
@@ -164,16 +162,15 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
                     dialog.name,
                     dialog.productCount
                 ),
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 20.sp
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = stringResource(R.string.category_dialog_reassign_label),
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.fieldLabel,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(bottom = 6.dp)
@@ -201,7 +198,7 @@ private fun DialogTitle(text: String) {
     Text(
         text = text,
         fontWeight = FontWeight.Bold,
-        fontSize = 18.sp,
+        style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onSurface
     )
 }
@@ -292,9 +289,8 @@ private fun DeleteTargetPicker(target: String, targets: ImmutableList<String>, o
             },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = menuOpen) },
             shape = RoundedCornerShape(12.dp),
-            textStyle = TextStyle(
+            textStyle = MaterialTheme.typography.fieldText.copy(
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold
             ),
             colors = OutlinedTextFieldDefaults.colors(

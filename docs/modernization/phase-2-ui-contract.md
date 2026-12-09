@@ -330,7 +330,7 @@ Product form (2026-12-08):
   - no `RoundedCornerShape(` outside `ui.theme` and `components`
 
 **Done when**
-- [ ] `grep -rn "fontSize =" app/src/main/java | grep -v ui/theme` returns nothing.
+- [x] `grep -rn "fontSize =" app/src/main/java | grep -v ui/theme` returns nothing.
 - [ ] `grep -rn "RoundedCornerShape(" app/src/main/java | grep -v "ui/theme\|components/"` returns nothing.
 - [ ] The goldens are re-recorded once, reviewed side by side, and any intended visual change is noted in the PR.
 
@@ -347,6 +347,12 @@ Shared components (2026-12-09), the second PR: the 13 files in `ui/screens/compo
 - Goldens: 76 changed, 21 of them in size. Before, most text inherited `bodyLarge`'s 24sp line height whatever its size (text inside buttons, chips and the rail already had those components' styles); the roles carry their own, so labels, chips and badges sit tighter. The product card is 7% shorter, a form field's label sits closer to it, and the currency picker shows five rows instead of four. No text changed weight; the currency picker's 11sp country line sets Normal, as the 11sp spec-code hint does. In Spanish, the Buying Price label now fits on one line at the default font size, with about 2px to spare, so it will still wrap at larger font sizes (P2-12's font-scale goldens).
 - The tighter currency rows showed an old bug in the golden: every currency whose symbol is `$` is ticked. Recorded as U-19.
 - `fontSize` known list: 25 files to 12.
+
+Screens (2026-12-09), the third PR: the last 12 files (Auth, shop setup, Categories, the product list and form, Settings, Staff) use the type scale, so no code outside `ui/theme` sets `fontSize` and the rule's known list is empty.
+- A fourth named style, `caption` (11sp, regular), covers small regular-weight notes: the Staff instructions, the demo-mode note on sign-in and the add-staff dialog's subtitle (all three raw 11sp before), and, from the components PR, the currency country line and the spec-code hint (which were `labelSmall` with `FontWeight.Normal`).
+- `lineHeight` overrides that matched their new style's own line height were removed.
+- Two sizes had no style: the sign-in title (22sp) is now `headlineMedium` (24sp), and the shop name on Settings (17sp) `titleLarge` (18sp). The Staff dialog's `subtitleSize` parameter became `subtitleStyle`.
+- Goldens: 72 changed, none in size (the screens fill their test windows). Text sits tighter, as in the components PR; checked side by side in Settings, Categories, sign-in in Spanish and shop setup in Bengali. Rows that open something stay at 48dp or more.
 
 ---
 
