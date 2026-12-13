@@ -39,7 +39,7 @@ credentials = "1.6.0"
 googleid = "1.2.1"
 
 # Firebase & Crashlytics
-firebaseBom = "35.2.0"
+firebaseBom = "35.3.0"
 
 # Observability
 leakcanary = "2.14"
