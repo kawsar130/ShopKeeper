@@ -67,7 +67,7 @@ fun ShopSnackbar(message: String, kind: UserMessage.Kind, modifier: Modifier = M
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = ShopSpacing.Large, vertical = 14.dp),
+                .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Medium),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
         ) {

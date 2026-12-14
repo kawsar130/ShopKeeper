@@ -120,7 +120,7 @@ fun ShopFormDialogContent(
     ShopDialogCard(
         modifier = modifier.imePadding(),
         widthFraction = 0.95f,
-        contentPadding = 20.dp,
+        contentPadding = ShopSpacing.LargePlus,
         scrollState = if (scrollable) rememberScrollState() else null
     ) {
         ShopDialogHeader(title = title, subtitle = subtitle, icon = icon, onClose = onClose)
@@ -136,7 +136,7 @@ fun ShopFormDialogContent(
 fun ShopDialogCard(
     modifier: Modifier = Modifier,
     widthFraction: Float = 0.92f,
-    contentPadding: Dp = 22.dp,
+    contentPadding: Dp = ShopSpacing.ExtraLarge,
     scrollState: ScrollState? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -279,11 +279,11 @@ fun ShopConfirmationDialog(
                 content()
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 OutlinedButton(
                     onClick = onDismissRequest,

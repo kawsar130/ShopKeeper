@@ -242,7 +242,7 @@ fun CurrencyPickerDialog(
         icon = Icons.Default.Payments,
         scrollable = false
     ) {
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
         // 1. Search Field
         SearchBarComponent(
@@ -260,7 +260,7 @@ fun CurrencyPickerDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .padding(vertical = 20.dp),
+                    .padding(vertical = ShopSpacing.LargePlus),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -290,7 +290,7 @@ fun CurrencyPickerDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
             ) {
                 items(filteredCurrencies, key = { it.code }) { curr ->
                     val isSelected = curr.symbol == currentCurrency || curr.code == currentCurrency
@@ -306,7 +306,7 @@ fun CurrencyPickerDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = ShopSpacing.Medium, vertical = 10.dp),
+                                .padding(horizontal = ShopSpacing.Medium, vertical = ShopSpacing.Medium),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -365,7 +365,7 @@ fun CurrencyPickerDialog(
 
         Spacer(modifier = Modifier.height(ShopSpacing.Medium))
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
         // 3. Custom Currency Input
         Text(
@@ -374,7 +374,7 @@ fun CurrencyPickerDialog(
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Small))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

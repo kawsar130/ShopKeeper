@@ -90,7 +90,7 @@ fun ShopEmptyState(
         )
 
         if (!subtitle.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Small))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyCompact,
@@ -100,7 +100,7 @@ fun ShopEmptyState(
         }
 
         if (!actionText.isNullOrBlank() && onActionClick != null) {
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
             Button(
                 onClick = onActionClick,
                 shape = MaterialTheme.shapes.medium,
@@ -116,7 +116,7 @@ fun ShopEmptyState(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                 }
                 Text(
                     text = actionText,

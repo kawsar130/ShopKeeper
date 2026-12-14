@@ -97,14 +97,14 @@ fun CategoryPickerBottomSheet(
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.fieldLabel,
-            modifier = Modifier.padding(bottom = 6.dp)
+            modifier = Modifier.padding(bottom = ShopSpacing.Small)
         )
 
         // Tier 1: Horizontal Chips Row
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
         ) {
             topCategories.forEach { category ->
                 val isSelected = category.equals(selectedCategory, ignoreCase = true)
@@ -205,7 +205,7 @@ fun CategoryPickerBottomSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
+                    .padding(horizontal = ShopSpacing.LargePlus)
                     .navigationBarsPadding()
             ) {
                 // Header
@@ -263,7 +263,8 @@ fun CategoryPickerBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Medium),
+                                // 16dp keeps the card at least 48dp tall to tap.
+                                .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Large),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -272,7 +273,7 @@ fun CategoryPickerBottomSheet(
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp)
                             )
-                            Spacer(modifier = Modifier.width(10.dp))
+                            Spacer(modifier = Modifier.width(ShopSpacing.Small))
                             Text(
                                 text = stringResource(R.string.category_create_new, searchQuery.trim()),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -326,7 +327,7 @@ fun CategoryPickerBottomSheet(
                                         onCategorySelected(category)
                                         isSheetOpen = false
                                     }
-                                    .padding(vertical = 14.dp, horizontal = ShopSpacing.Small),
+                                    .padding(vertical = ShopSpacing.Large, horizontal = ShopSpacing.Small),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -372,7 +373,7 @@ fun CategoryPickerBottomSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
             }
         }
     }

@@ -56,7 +56,7 @@ fun ProductCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Small),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -82,7 +82,7 @@ fun ProductCard(
                         modifier = Modifier
                             .clip(MaterialTheme.shapes.small)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .padding(horizontal = 10.dp, vertical = ShopSpacing.ExtraSmall)
+                            .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.ExtraSmall)
                     ) {
                         Text(
                             text = product.category,
@@ -99,7 +99,7 @@ fun ProductCard(
                             modifier = Modifier
                                 .clip(MaterialTheme.shapes.extraSmall)
                                 .background(MaterialTheme.colorScheme.primaryContainer)
-                                .padding(horizontal = ShopSpacing.Small, vertical = 3.dp)
+                                .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.ExtraSmall)
                         ) {
                             Text(
                                 text = formatProductCode(product.code),
@@ -142,7 +142,7 @@ fun ProductCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
             // Product Title (Full Card Width, Independent)
             Text(
@@ -168,7 +168,7 @@ fun ProductCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = ShopSpacing.Medium),
+                        .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Medium),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -248,13 +248,13 @@ fun ProductCard(
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
             ) {
                 Box(
                     modifier = Modifier
                         .clip(MaterialTheme.shapes.small)
                         .background(stockBg)
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.ExtraSmall)
                 ) {
                     Text(
                         text = stockText,
@@ -287,7 +287,7 @@ fun ProductCard(
                     modifier = Modifier
                         .clip(MaterialTheme.shapes.small)
                         .background(profitBg)
-                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.ExtraSmall)
                 ) {
                     Text(
                         text = stringResource(

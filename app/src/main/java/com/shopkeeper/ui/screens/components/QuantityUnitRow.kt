@@ -77,7 +77,7 @@ fun QuantityUnitRow(
                     color = if (errorMessage != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.fieldLabel,
-                    modifier = Modifier.padding(bottom = 6.dp)
+                    modifier = Modifier.padding(bottom = ShopSpacing.Small)
                 )
 
                 Row(
@@ -105,7 +105,7 @@ fun QuantityUnitRow(
                         )
                     }
 
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(ShopSpacing.Small))
 
                     // The error message is shown under the whole row, so the field only turns red.
                     ShopTextField(
@@ -122,7 +122,7 @@ fun QuantityUnitRow(
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(ShopSpacing.Small))
 
                     IconButton(
                         onClick = {
@@ -155,7 +155,7 @@ fun QuantityUnitRow(
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
         // Unit Selection Chips
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -169,7 +169,7 @@ fun QuantityUnitRow(
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small),
                 verticalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall)
             ) {
                 commonUnits.forEach { unit ->
