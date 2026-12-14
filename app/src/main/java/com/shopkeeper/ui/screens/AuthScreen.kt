@@ -102,7 +102,7 @@ fun AuthScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(20.dp),
+            .padding(ShopSpacing.LargePlus),
         contentAlignment = Alignment.Center
     ) {
         Card(
@@ -123,11 +123,11 @@ fun AuthScreen(
                 AuthHeader()
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
 
                 GoogleSignInButton(isWorking = state.isWorking, onClick = { onAction(AuthAction.GoogleSignInClicked) })
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
                 DemoModeButton(enabled = !state.isWorking, onClick = { onAction(AuthAction.DemoModeClicked) })
 
@@ -169,7 +169,7 @@ private fun AuthHeader() {
             style = MaterialTheme.typography.bodyCompact,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = ShopSpacing.ExtraSmall, bottom = 18.dp)
+            modifier = Modifier.padding(top = ShopSpacing.ExtraSmall, bottom = ShopSpacing.Large)
         )
     }
 }
@@ -195,7 +195,7 @@ private fun GoogleSignInButton(isWorking: Boolean, onClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onPrimary,
                 strokeWidth = 2.dp
             )
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
             Text(
                 text = stringResource(R.string.action_loading),
                 color = MaterialTheme.colorScheme.onPrimary,
@@ -209,7 +209,7 @@ private fun GoogleSignInButton(isWorking: Boolean, onClick: () -> Unit) {
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                 Text(
                     text = stringResource(R.string.auth_google_sign_in),
                     color = MaterialTheme.colorScheme.onPrimary,
@@ -280,7 +280,7 @@ private fun AuthErrorBanner(error: UiText?) {
                         fontWeight = FontWeight.SemiBold
                     )
                     if (errorMsg.contains("DEVELOPER_ERROR") || errorMsg.contains("Code 10")) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(ShopSpacing.Small))
                         Text(
                             text = stringResource(R.string.auth_demo_disclaimer),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

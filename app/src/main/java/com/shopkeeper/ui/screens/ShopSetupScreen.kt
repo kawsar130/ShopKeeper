@@ -9,9 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.viewmodel.SetupStep
 import com.shopkeeper.ui.viewmodel.ShopSetupAction
 import com.shopkeeper.ui.viewmodel.ShopSetupUiState
@@ -45,7 +45,7 @@ fun ShopSetupScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(20.dp),
+            .padding(ShopSpacing.LargePlus),
         contentAlignment = Alignment.Center
     ) {
         when (state.step) {

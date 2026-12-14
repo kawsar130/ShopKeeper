@@ -37,7 +37,7 @@ import com.shopkeeper.ui.util.AppLanguage
 @Composable
 internal fun LanguageDialog(currentLang: AppLanguage, onChoose: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
     ShopDialog(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        Column {
             Text(
                 text = stringResource(R.string.dialog_select_language_title),
                 style = MaterialTheme.typography.titleLarge,
@@ -53,7 +53,7 @@ internal fun LanguageDialog(currentLang: AppLanguage, onChoose: (AppLanguage) ->
                         .heightIn(min = 48.dp)
                         .clip(MaterialTheme.shapes.small)
                         .clickable { onChoose(lang) }
-                        .padding(horizontal = ShopSpacing.Small, vertical = 10.dp),
+                        .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.Medium),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {

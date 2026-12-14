@@ -369,6 +369,14 @@ Snapping, shared components (2026-12-14), the sixth PR: the values not on the sc
 - Goldens: 62 changed, 21 in size (the product card, empty states, snackbar and quantity row); every dialog golden moved by the 24dp padding. Labels now sit 8dp above the shared fields (`ShopTextField`, the quantity row, the category picker); the card's badges are slightly more compact and its edges line up at 16dp; the currency picker's taller rows show four instead of five, so its golden no longer shows the U-19 double tick; every `ShopDialog` has 24dp padding.
 - Left: 72 raw values in 13 screen files.
 
+Snapping, sign-in, setup, Settings and Staff (2026-12-14), the seventh PR: the 43 off-scale values in `AuthScreen`, `ShopSetupScreen`, `ShopSetupCards`, `SettingsScreen`, `SettingsSections`, `SettingsDialogs`, `StaffScreen` and `StaffDialogs` now use the scale, by the same rules.
+- 20dp stays as `LargePlus` around the sign-in and setup cards and above the buttons of the sign-in card and the delete-account dialog; its KDoc now says so. Inside the setup cards, 20 and 22dp became 24dp, so every setup step has the same padding, and 18dp became 16dp.
+- The language dialog lost its own 20dp padding: `ShopDialog` already pads its content by 24dp, so it had 44dp.
+- 10dp became 12dp between a card's header icon and its title and between rows and buttons; 8dp between a spinner and its label (inside the sign-in button, `ButtonDefaults.IconSpacing`), and around the delete-account checkbox row, whose checkbox already carries its own inset. design-system.md now spells out the header-icon case. The 6dp after that checkbox became 4dp, and the 6dp in the sign-in error became 8dp.
+- 14dp became 16dp next to the 16dp card padding in Settings and Staff and inside the setup shop rows, and 12dp above the setup error banner.
+- Goldens: 38 changed, none in size (Settings 9, shop setup 13, sign-in 6, Staff 10); every change is a few pixels of spacing. The two `SyncStatusIndicator` goldens were re-encoded with no pixel change and were left out.
+- Left: 29 raw values in 5 screen files (Categories and its dialogs, the product list, the product form and the profit preview).
+
 ---
 
 ## P2-08 Add the missing shared components

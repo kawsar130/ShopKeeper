@@ -72,10 +72,10 @@ private fun SetupCard(modifier: Modifier = Modifier, content: @Composable () -> 
 @Composable
 internal fun ChooseShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction) -> Unit, onLogOut: () -> Unit) {
     SetupCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        Column(modifier = Modifier.padding(ShopSpacing.ExtraLarge)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 Icon(
                     imageVector = Icons.Default.CloudDone,
@@ -98,7 +98,7 @@ internal fun ChooseShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
             )
 
             LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(ShopSpacing.Medium),
                 modifier = Modifier.fillMaxWidth().height(200.dp)
             ) {
                 items(state.shops, key = { it.shopId }) { shop ->
@@ -153,7 +153,7 @@ private fun ShopRow(shop: ShopInfo, onClick: () -> Unit, modifier: Modifier = Mo
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(ShopSpacing.Large),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -199,7 +199,7 @@ internal fun LoadingCard() {
                 color = MaterialTheme.colorScheme.primary,
                 strokeWidth = 3.dp
             )
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
             Text(
                 text = stringResource(R.string.action_loading),
                 fontWeight = FontWeight.Bold,
@@ -220,9 +220,9 @@ internal fun LoadingCard() {
 @Composable
 internal fun LookupFailedCard(state: ShopSetupUiState, onAction: (ShopSetupAction) -> Unit, onLogOut: () -> Unit) {
     SetupCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(22.dp)) {
+        Column(modifier = Modifier.padding(ShopSpacing.ExtraLarge)) {
             SetupHeader()
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
             state.error?.let { ErrorBanner(text = it.asString()) }
             Spacer(modifier = Modifier.height(ShopSpacing.ExtraLarge))
             Button(
@@ -253,12 +253,12 @@ internal fun CreateShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
     SetupCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
-                .padding(22.dp)
+                .padding(ShopSpacing.ExtraLarge)
                 .verticalScroll(rememberScrollState())
         ) {
             SetupHeader()
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
             val nameError = state.shopNameError?.asString()
             ShopTextField(
@@ -302,7 +302,7 @@ internal fun CreateShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
                 exit = ShopMotion.collapseOut()
             ) {
                 Column {
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(ShopSpacing.Medium))
                     ErrorBanner(text = state.error?.asString().orEmpty())
                 }
             }
@@ -357,7 +357,7 @@ private fun CreateButton(isCreating: Boolean, onClick: () -> Unit) {
 private fun SetupHeader() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
     ) {
         Box(
             modifier = Modifier
@@ -395,7 +395,7 @@ private fun ErrorBanner(text: String) {
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(10.dp)
+            .padding(ShopSpacing.Medium)
     ) {
         Text(
             text = text,

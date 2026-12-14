@@ -105,7 +105,7 @@ private fun PersonSummary(
                 .fillMaxWidth()
                 .padding(ShopSpacing.Medium),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
         ) {
             Box(
                 modifier = Modifier
