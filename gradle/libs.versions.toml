@@ -46,7 +46,7 @@ leakcanary = "2.14"
 
 # Coroutines & Async
 coroutines = "1.11.0"
-kotlinxSerialization = "1.8.1"
+kotlinxSerialization = "1.13.0"
 kotlinxCollectionsImmutable = "0.5.2"
 
 # DataStore
