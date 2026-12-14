@@ -129,14 +129,17 @@ fun ProductFormScreen(
             title = stringResource(if (state.isEditing) R.string.dialog_edit_title else R.string.dialog_add_title)
         ) {
             if (state.isLoading) {
-                Box(modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = ShopSpacing.LoadingInset),
+                    contentAlignment = Alignment.Center
+                ) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, strokeWidth = 3.dp)
                 }
             } else {
                 FormErrorBanner(state.formError)
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.Medium))
                 ProductFields(state = state, onAction = onAction)
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
                 FormButtons(
                     isEditing = state.isEditing,
                     isSaving = state.isSaving,
@@ -162,9 +165,9 @@ private fun FormErrorBanner(error: UiText?) {
                     .padding(top = ShopSpacing.Medium)
                     .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(ShopSpacing.Medium),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
             ) {
                 Icon(
                     imageVector = Icons.Default.ErrorOutline,
@@ -219,9 +222,9 @@ private fun ColumnScope.ProductFields(state: ProductFormUiState, onAction: (Prod
         categoryItemCounts = state.categoryCounts,
         onCategoryCreated = { onAction(ProductFormAction.CategoryCreated(it)) }
     )
-    Spacer(modifier = Modifier.height(14.dp))
+    Spacer(modifier = Modifier.height(ShopSpacing.Medium))
     PriceFields(state = state, onAction = onAction)
-    Spacer(modifier = Modifier.height(14.dp))
+    Spacer(modifier = Modifier.height(ShopSpacing.Medium))
     QuantityUnitRow(
         quantityStr = draft.quantityText,
         onQuantityChange = { onAction(ProductFormAction.QuantityChanged(it)) },
@@ -229,7 +232,7 @@ private fun ColumnScope.ProductFields(state: ProductFormUiState, onAction: (Prod
         onUnitSelected = { onAction(ProductFormAction.UnitSelected(it)) },
         errorMessage = state.fieldErrors[ProductField.Quantity]?.asString()
     )
-    Spacer(modifier = Modifier.height(14.dp))
+    Spacer(modifier = Modifier.height(ShopSpacing.Medium))
     LowStockAlertRow(
         enabled = draft.isLowStockAlertOn,
         onEnabledChange = { onAction(ProductFormAction.LowStockAlertSwitched(it)) },
@@ -237,7 +240,7 @@ private fun ColumnScope.ProductFields(state: ProductFormUiState, onAction: (Prod
         onThresholdChange = { onAction(ProductFormAction.LowStockThresholdChanged(it)) },
         unit = draft.unit
     )
-    Spacer(modifier = Modifier.height(14.dp))
+    Spacer(modifier = Modifier.height(ShopSpacing.Medium))
     ProfitPreviewBox(profit = state.profit, currencySymbol = state.currencySymbol)
 }
 
@@ -247,7 +250,7 @@ private fun PriceFields(state: ProductFormUiState, onAction: (ProductFormAction)
     val buyingError = state.fieldErrors[ProductField.BuyingPrice]?.asString()
     val sellingError = state.fieldErrors[ProductField.SellingPrice]?.asString()
     val priceKeyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)) {
         ShopTextField(
             value = state.draft.buyingPriceText,
             onValueChange = { onAction(ProductFormAction.BuyingPriceChanged(it)) },
@@ -313,7 +316,7 @@ private fun FormButtons(
                 fontWeight = FontWeight.SemiBold
             )
         }
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(ShopSpacing.Medium))
         Button(
             onClick = { onAction(ProductFormAction.SaveClicked) },
             enabled = !isSaving,

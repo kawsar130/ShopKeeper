@@ -181,8 +181,8 @@ private fun CategoriesContent(
                     .fillMaxSize()
                     .padding(horizontal = ShopSpacing.Large),
                 contentPadding = PaddingValues(top = ShopSpacing.Medium, bottom = ShopSpacing.Huge),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium),
+                verticalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 item(span = { GridItemSpan(maxLineSpan) }, contentType = CategoriesContentType.HEADER) {
                     CategoriesHeader(
@@ -251,7 +251,7 @@ private fun CategoriesHeader(categoryCount: Int, productCount: Int, onAdd: () ->
                 contentDescription = null,
                 modifier = Modifier.size(16.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
             Text(
                 text = stringResource(R.string.category_action_add),
                 style = MaterialTheme.typography.fieldLabel,
@@ -316,7 +316,7 @@ private fun CategoryCard(
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
+                            Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                             Text(
                                 text = stringResource(R.string.category_view_in_products),
                                 fontWeight = FontWeight.Bold,
@@ -351,7 +351,7 @@ private fun CategoryCardHeader(
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
         ) {
             Box(
                 modifier = Modifier
@@ -409,7 +409,7 @@ private fun CategoryCardActions(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall),
-        modifier = Modifier.padding(start = 6.dp)
+        modifier = Modifier.padding(start = ShopSpacing.Small)
     ) {
         Box(
             modifier = Modifier
@@ -459,7 +459,7 @@ private fun CategoryCardActions(
                 imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                 contentDescription = stringResource(R.string.category_expand_content_description),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 2.dp)
+                modifier = Modifier.padding(start = ShopSpacing.Hairline)
             )
         }
     }
@@ -471,7 +471,7 @@ private fun CategoryProductRow(product: Product, currencySymbol: String, onClick
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = ShopSpacing.Large, vertical = 10.dp),
+            .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Medium),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

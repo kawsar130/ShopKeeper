@@ -302,6 +302,30 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `spacing comes from ShopSpacing`() {
+        // A raw dp as a padding, a gap or a Spacer's size, even when the call spans lines or nests one
+        // level of parentheses. Sizes, borders and strokes are not spacing and stay as they are.
+        // Not caught: a dp held in a local constant (`val Gap = 10.dp`, then `spacedBy(Gap)`). Review that.
+        val args = """(?:[^()]|\([^()]*\))*?"""
+        val rawDp = """\d+(?:\.\d+)?\.dp"""
+        val rawSpacing = Regex(
+            """\b(?:padding|absolutePadding|paddingFromBaseline|spacedBy|PaddingValues)\($args$rawDp""" +
+                """|\bverticalItemSpacing\s*=\s*$rawDp""" +
+                """|\bSpacer\($args\.(?:height|width|size|requiredHeight|requiredWidth|requiredSize)\(\s*$rawDp"""
+        )
+        assertOnlyKnown(
+            rule = "Padding, spacedBy gaps and Spacers use ShopSpacing (ui/theme/ShopSpacing.kt) or a Material " +
+                "default such as ButtonDefaults.IconSpacing; no raw dp outside ui/theme. For no space, leave " +
+                "the parameter out or use PaddingValues() (rule 4)",
+            violations = outsideTheme
+                .map { it.nameWithExtension to rawSpacing.findAll(it.text).count() }
+                .filter { (_, count) -> count > 0 }
+                .map { (name, count) -> "$name=$count" },
+            known = emptySet()
+        )
+    }
+
+    @Test
     fun `dialogs go through ShopDialog`() {
         val raw = setOf("androidx.compose.ui.window.Dialog", "androidx.compose.material3.AlertDialog")
         assertOnlyKnown(

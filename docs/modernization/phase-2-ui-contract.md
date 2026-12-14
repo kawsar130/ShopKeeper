@@ -12,7 +12,7 @@
 - [x] P2-04 Route/Screen split for every screen
 - [x] P2-05 Slim `MainActivity` to theme, splash and NavHost
 - [x] P2-06 Product form: `ProductDraft`, validator, saved state
-- [ ] P2-07 Complete the design tokens
+- [x] P2-07 Complete the design tokens
 - [ ] P2-08 Add the missing shared components
 - [ ] P2-09 Split the oversized files
 - [ ] P2-10 Fix localization of text, money, numbers and dates
@@ -210,7 +210,7 @@ Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done
   - `SessionViewModel` reaches Firebase only through a new `data/auth/FirebaseSignIn` (who is signed in, and signing out), so the Firebase rule's list did not grow; P3-05 grows it into an `AuthRepository`.
   - detekt baseline: 217 → 207, removals only, plus `MainAppNavHost` renamed.
 - **Not changed, seen in the new goldens:**
-  - The disabled sign-in buttons and the create button's spinner keep hard-coded colours, so "Loading…" and the spinner are faint and Demo Mode looks enabled (P2-07, P2-14).
+  - The disabled sign-in buttons and the create button's spinner keep hard-coded colours, so "Loading…" and the spinner are faint and Demo Mode looks enabled (P2-14).
   - The picker's subtitle starts with "Or" (P2-10).
   - The `DEVELOPER_ERROR` check in the error banner never matches (P2-10).
 - **Device check (owner):** sign-in, Demo Mode, picking and creating a shop, logout from setup and from Settings, a failed lookup (see the note on cached results above: airplane mode may show the create form). Regenerate the baseline profile: it names the old `AuthState` classes.
@@ -332,8 +332,8 @@ Product form (2026-12-08):
 **Done when**
 - [x] `grep -rn "fontSize =" app/src/main/java | grep -v ui/theme` returns nothing.
 - [x] `grep -rn "RoundedCornerShape(" app/src/main/java | grep -v "ui/theme\|components/"` returns nothing (and nothing in `components/` either).
-- [ ] The goldens are re-recorded once, reviewed side by side, and any intended visual change is noted in the PR.
-- [ ] The spacing values not on the scale (about 110, mostly 10, 6, 14 and 20dp) are snapped to it, or kept on purpose with the reason written here.
+- [x] The goldens are re-recorded once, reviewed side by side, and any intended visual change is noted in the PR. **Departs from the task text:** re-recorded per slice (eight PRs), not once; each note below lists the changed goldens and what moved. The last two snapping PRs compared every changed golden pixel by pixel and the larger changes side by side.
+- [x] The spacing values not on the scale (about 110, mostly 10, 6, 14 and 20dp) are snapped to it, or kept on purpose with the reason written here.
 
 Theme (2026-12-09), the first of several PRs; the screens move to the tokens file by file after it:
 - `Type.kt` sets all fifteen roles. `titleSmall`, `bodySmall` and `labelMedium` keep Material's values, because built-in components use them (field supporting text, rail labels), so no text changed. The 13sp size, the most common hand-set one (34 uses), has no Material role; it gets a named style when the first screen moves.
@@ -376,6 +376,14 @@ Snapping, sign-in, setup, Settings and Staff (2026-12-14), the seventh PR: the 4
 - 14dp became 16dp next to the 16dp card padding in Settings and Staff and inside the setup shop rows, and 12dp above the setup error banner.
 - Goldens: 38 changed, none in size (Settings 9, shop setup 13, sign-in 6, Staff 10); every change is a few pixels of spacing. The two `SyncStatusIndicator` goldens were re-encoded with no pixel change and were left out.
 - Left: 29 raw values in 5 screen files (Categories and its dialogs, the product list, the product form and the profit preview).
+
+Snapping, Categories, product list and form (2026-12-14), the eighth and last PR: the 29 off-scale values in `CategoriesScreen`, `CategoryDialogs`, `ProductListScreen`, `ProductFormScreen` and `ProfitPreviewBox` now use the scale, so no padding, gap or spacer outside `ui/theme` has a raw dp.
+- The named fixed spaces take their jobs: `FabClearance` below the product list, `Hairline` between a product row's two lines and before the Categories expand arrow, `LoadingInset` around the form's spinner. 20dp stays as `LargePlus` above the buttons of the product form and the category dialogs.
+- Form fields were 14dp apart and are now 12dp, like the first two fields already were; the side-by-side price fields and the Cancel and Save buttons are 12dp apart too, like `ShopDialog`'s buttons. The form's error banner and the profit preview have 12dp padding, like the setup error banner, and the banner's icon sits 8dp from its text.
+- Categories: cards sit 12dp apart (10dp before), the header's icon tile 12dp from its title, the product rows inside an open card have 12dp above and below, and the icons inside the Add Category and View in Products List buttons use `ButtonDefaults.IconSpacing`. The delete dialog's "Reassign products to" label sits 8dp above its picker.
+- On phones, the product list's top bar has 8dp above and below its 48dp icon buttons, so it is 64dp tall like Material's top app bar, and its icon buttons are 8dp apart (6dp before). On wider screens the buttons move to the rail and the bar is as tall as its title.
+- Rule test `spacing comes from ShopSpacing` (ArchitectureRulesTest, AGENTS.md rule 4): no raw dp in a `padding(`, `absolutePadding(`, `paddingFromBaseline(`, `spacedBy(`, `PaddingValues(`, `verticalItemSpacing =` or a `Spacer`'s height, width or size outside `ui/theme`, even across lines or inside one level of parentheses. A dp held in a local constant is not caught; there are none today. Its known list is empty; on the code before this PR it reported all five files.
+- Goldens: 32 changed, none in size (product form 6, product list 11, Categories 14, the tablet navigation shell 1, which shows the product list). A long category subtitle truncates a little sooner, because the icon tile and the actions each moved 2dp in. The two `SyncStatusIndicator` goldens were re-encoded with no pixel change and were left out.
 
 ---
 
@@ -508,6 +516,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - [ ] Language rows, category sheet rows and the category header use `selectable`/`clickable(role = …)` with a selected state.
 - [ ] The expand arrow's description changes with its state ("Expand"/"Collapse" strings).
 - [ ] The `ProductCard` Edit/Delete descriptions include the product name (`edit_product_named`, `delete_product_named`).
+- [ ] The disabled sign-in buttons and the create button's spinner use the button's disabled colours (no hard-coded `onPrimary`/`onSurface` in `AuthScreen` and `DemoModeButton`), so "Loading…" stays readable and Demo Mode looks disabled while it is.
 - [ ] The `ShopConfirmationDialog` icon has `contentDescription = null`, because the title already describes it.
 - [ ] The decorative camera icon in `SpecCodeInputRow` has `contentDescription = null`.
 - [ ] `ShopErrorBanner` and the sync indicator use `liveRegion = LiveRegionMode.Polite`.
