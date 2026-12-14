@@ -19,7 +19,10 @@ object ShopSpacing {
     /** 16dp: screen edges and card padding. */
     val Large = 16.dp
 
-    /** 20dp: inside form dialogs and sheets, and above a dialog's or an empty state's buttons. */
+    /**
+     * 20dp: inside form dialogs and sheets, around the sign-in and setup cards, and above the
+     * buttons of a dialog, an empty state or the sign-in card.
+     */
     val LargePlus = 20.dp
 
     /** 24dp: between sections, and dialog padding. */

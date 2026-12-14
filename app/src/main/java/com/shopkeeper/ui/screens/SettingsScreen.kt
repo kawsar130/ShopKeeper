@@ -294,7 +294,7 @@ fun DeleteAccountDialogContent(
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))
                 .clickable(enabled = !isDeletingAccount) { isAcknowledged = !isAcknowledged }
-                .padding(horizontal = 10.dp, vertical = ShopSpacing.Small),
+                .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.Small),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
@@ -306,7 +306,7 @@ fun DeleteAccountDialogContent(
                     checkmarkColor = MaterialTheme.colorScheme.onError
                 )
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(ShopSpacing.ExtraSmall))
             Text(
                 text = stringResource(R.string.dialog_delete_account_ack),
                 style = MaterialTheme.typography.labelMedium,
@@ -315,12 +315,12 @@ fun DeleteAccountDialogContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
 
         if (isDeletingAccount) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
             ) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
@@ -337,7 +337,7 @@ fun DeleteAccountDialogContent(
             // Stacked Full-Width Buttons (Zero truncation, accessible on any screen width)
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 Button(
                     onClick = onConfirmDelete,

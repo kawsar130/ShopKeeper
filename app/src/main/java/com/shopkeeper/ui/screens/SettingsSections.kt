@@ -109,9 +109,9 @@ internal fun ProfileSection(shopName: String, email: String, isOwner: Boolean, o
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
             OutlinedButton(
                 onClick = onLogoutClick,
@@ -151,7 +151,7 @@ internal fun StaffSection(onOpenStaff: () -> Unit) {
         Column(modifier = Modifier.padding(ShopSpacing.Large)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 Box(
                     modifier = Modifier
@@ -223,7 +223,7 @@ internal fun SyncSection(
         Column(modifier = Modifier.padding(ShopSpacing.Large)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 Icon(
                     imageVector = Icons.Default.CloudSync,
@@ -238,7 +238,7 @@ internal fun SyncSection(
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
             Text(
                 text = stringResource(R.string.settings_cloud_sync_desc),
@@ -272,7 +272,7 @@ internal fun SyncSection(
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
             SyncNowButton(isSyncing = isSyncing, showSyncSuccess = showSyncSuccess, onClick = onSyncClick)
 
@@ -294,7 +294,7 @@ internal fun CurrencySection(currency: String, onCurrencyChange: (String) -> Uni
         Column(modifier = Modifier.padding(ShopSpacing.Large)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 Icon(
                     imageVector = Icons.Default.Payments,
@@ -309,7 +309,7 @@ internal fun CurrencySection(currency: String, onCurrencyChange: (String) -> Uni
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
             CurrencySelector(
                 selectedCurrency = currency,
@@ -332,7 +332,7 @@ internal fun LanguageSection(currentLang: AppLanguage, onLanguageClick: () -> Un
         Column(modifier = Modifier.padding(ShopSpacing.Large)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 Icon(
                     imageVector = Icons.Default.Translate,
@@ -399,7 +399,7 @@ internal fun PrivacySection(onDeleteAccountClick: () -> Unit) {
         Column(modifier = Modifier.padding(ShopSpacing.Large)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 Icon(
                     imageVector = Icons.Default.DeleteForever,
@@ -422,7 +422,7 @@ internal fun PrivacySection(onDeleteAccountClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
             OutlinedButton(
                 onClick = onDeleteAccountClick,

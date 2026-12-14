@@ -218,7 +218,7 @@ private fun AddStaffCard(emailInput: String, emailError: String?, onAction: (Sta
         Column(modifier = Modifier.padding(ShopSpacing.Large)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 CardIcon(Icons.Default.PersonAdd)
                 Column {
@@ -236,7 +236,7 @@ private fun AddStaffCard(emailInput: String, emailError: String?, onAction: (Sta
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
             ShopTextField(
                 value = emailInput,
@@ -297,7 +297,7 @@ private fun StaffListCard(
         Column(modifier = Modifier.padding(ShopSpacing.Large)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
             ) {
                 Icon(
                     imageVector = Icons.Default.Group,
@@ -355,7 +355,7 @@ private fun StaffRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = ShopSpacing.Medium, vertical = 10.dp),
+            .padding(horizontal = ShopSpacing.Medium, vertical = ShopSpacing.Medium),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
