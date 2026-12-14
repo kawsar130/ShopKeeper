@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
 
@@ -51,7 +51,7 @@ fun ShopTextField(
                 color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.fieldLabel,
-                modifier = Modifier.padding(bottom = 6.dp)
+                modifier = Modifier.padding(bottom = ShopSpacing.Small)
             )
         }
         OutlinedTextField(

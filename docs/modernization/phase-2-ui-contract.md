@@ -363,6 +363,12 @@ Spacing (2026-12-09), the fifth PR: every padding, `spacedBy` gap and `Spacer` t
 - About 110 values are not on the spacing scale and stay raw: 10dp (43), 6dp (22), 14dp (18), 20dp (14), and a few 2, 3, 11, 18, 22, 48 and 80dp, in 22 files. Snapping them to the scale would move most screens, so it waits for a decision rather than riding along here.
 - Spacing has no rule test (AGENTS.md rule 4: review only); a rule could only ban raw `dp` once the off-grid values are settled.
 
+Snapping, shared components (2026-12-14), the sixth PR: the values not on the scale are snapped to it, as decided in a side chat that day, in three PRs grouped like the type slices; the last adds a rule test and ticks the spacing box.
+- `ShopSpacing` gains `LargePlus` (20dp: inside form dialogs and sheets, and above a dialog's or an empty state's buttons) and three named fixed spaces: `Hairline` (2dp), `LoadingInset` (48dp) and `FabClearance` (80dp).
+- The 39 off-scale values in `ui/screens/components/` now use the scale, including `ShopDialog`'s two content paddings (the form dialog's 20dp, and 22dp, now 24dp, in every other dialog). 6dp became 8dp between items and 4dp between an icon and its label (and inside the card's small badges); 10dp became 12dp, or 8dp in the card's chips and badges and between an icon and its label; 14dp became 12 or 16dp to match the neighbouring padding; 3dp became 4dp. The category sheet's rows got 16dp (not 12dp) so they stay at least 48dp tall, and its "Create new" card went from 12 to 16dp because it was about 44dp tall. The empty state's button uses Material's `ButtonDefaults.IconSpacing` (8dp) after its icon.
+- Goldens: 62 changed, 21 in size (the product card, empty states, snackbar and quantity row); every dialog golden moved by the 24dp padding. Labels now sit 8dp above the shared fields (`ShopTextField`, the quantity row, the category picker); the card's badges are slightly more compact and its edges line up at 16dp; the currency picker's taller rows show four instead of five, so its golden no longer shows the U-19 double tick; every `ShopDialog` has 24dp padding.
+- Left: 72 raw values in 13 screen files.
+
 ---
 
 ## P2-08 Add the missing shared components

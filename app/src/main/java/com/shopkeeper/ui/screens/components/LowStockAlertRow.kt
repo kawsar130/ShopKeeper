@@ -64,7 +64,7 @@ fun LowStockAlertRow(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp)
+                .padding(ShopSpacing.Large)
         ) {
             // Toggle Header
             Row(
@@ -82,7 +82,7 @@ fun LowStockAlertRow(
                         tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(22.dp)
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(ShopSpacing.Small))
                     Text(
                         text = stringResource(R.string.low_stock_alert_title),
                         style = MaterialTheme.typography.labelLarge,
