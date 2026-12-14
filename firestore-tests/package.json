@@ -11,8 +11,8 @@
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
-    "firebase": "13.4.0",
-    "firebase-tools": "15.38.1"
+    "firebase": "13.5.0",
+    "firebase-tools": "15.39.0"
   },
   "//": [
     "overrides: the direct dependencies above are already their latest releases, but their own",
