@@ -465,3 +465,9 @@ Allowed exceptions live in one `knownViolations` list per test. The list holds f
 - **Closed, and now ignored in `dependabot.yml`,** because the project cannot take them yet:
   - **Compose rules 0.5 and later (#95).** They are built for detekt 2, still in alpha; 0.4.x is the last line for detekt 1.23. They come back with a stable detekt 2.
   - **Kotlin 2.5 (#96).** Hilt's code generator reads Kotlin metadata only up to 2.4 (even Hilt 2.61), and CodeQL supports Kotlin only below 2.4.30. Kotlin 2.4.x patches still arrive. Remove the rule once both support 2.5.
+
+**Monthly, one Gradle group (2026-12-14)**
+- Merging a week's six update PRs took most of a day: `main` requires every PR to be up to date, so each merge sent the next PR back for a rebase and a fresh CI run, and Dependabot did not answer `@dependabot rebase`.
+- `dependabot.yml` now runs monthly for all three ecosystems, and the five Gradle groups became one, `gradle-libraries` (every dependency but the Android Gradle Plugin, Hilt and Google sign-in, which still come one PR each). LeakCanary joined the group. The ignore rules are unchanged.
+- Security updates are not affected; they come when an advisory appears.
+- Bringing a Dependabot branch up to date with `gh pr update-branch <n>` (GitHub does it, no Dependabot reply needed) worked where `@dependabot rebase` did not.
