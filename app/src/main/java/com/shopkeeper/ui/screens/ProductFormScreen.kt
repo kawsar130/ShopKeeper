@@ -53,6 +53,7 @@ import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.screens.components.SpecCodeInputRow
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.ObserveEffects
@@ -158,7 +159,7 @@ private fun FormErrorBanner(error: UiText?) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 12.dp)
+                    .padding(top = ShopSpacing.Medium)
                     .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.errorContainer)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -202,7 +203,7 @@ private fun ColumnScope.ProductFields(state: ProductFormUiState, onAction: (Prod
         },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
     )
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(ShopSpacing.Medium))
     SpecCodeInputRow(
         code = draft.code,
         onCodeChange = { onAction(ProductFormAction.CodeChanged(it)) },
@@ -210,7 +211,7 @@ private fun ColumnScope.ProductFields(state: ProductFormUiState, onAction: (Prod
         errorMessage = state.fieldErrors[ProductField.Code]?.asString(),
         onScanBarcodeClick = { onAction(ProductFormAction.ScanBarcodeClicked) }
     )
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(ShopSpacing.Medium))
     CategoryPickerBottomSheet(
         selectedCategory = draft.category,
         availableCategories = state.categories,
@@ -331,7 +332,7 @@ private fun FormButtons(
                     color = MaterialTheme.colorScheme.onPrimary,
                     strokeWidth = 2.dp
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(ShopSpacing.Small))
             }
             Text(
                 text = stringResource(if (isEditing) R.string.action_save else R.string.action_add),

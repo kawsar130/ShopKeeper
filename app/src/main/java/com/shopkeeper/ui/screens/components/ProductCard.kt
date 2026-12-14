@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.shopColors
 import com.shopkeeper.ui.util.formatMoney
@@ -64,7 +65,7 @@ fun ProductCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(ShopSpacing.Large)
         ) {
             // Header Row: Category Badge + Spec Badge + Edit / Delete Actions
             Row(
@@ -75,13 +76,13 @@ fun ProductCard(
                 Row(
                     modifier = Modifier.weight(1f, fill = false),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
                 ) {
                     Box(
                         modifier = Modifier
                             .clip(MaterialTheme.shapes.small)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                            .padding(horizontal = 10.dp, vertical = ShopSpacing.ExtraSmall)
                     ) {
                         Text(
                             text = product.category,
@@ -98,7 +99,7 @@ fun ProductCard(
                             modifier = Modifier
                                 .clip(MaterialTheme.shapes.extraSmall)
                                 .background(MaterialTheme.colorScheme.primaryContainer)
-                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                                .padding(horizontal = ShopSpacing.Small, vertical = 3.dp)
                         ) {
                             Text(
                                 text = formatProductCode(product.code),
@@ -114,7 +115,7 @@ fun ProductCard(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall)
                 ) {
                     IconButton(
                         onClick = { onEditClick(product) },
@@ -155,7 +156,7 @@ fun ProductCard(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
             // Price Tag Box
             Surface(
@@ -167,7 +168,7 @@ fun ProductCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = 14.dp, vertical = ShopSpacing.Medium),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -179,7 +180,7 @@ fun ProductCard(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.secondary
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(ShopSpacing.ExtraSmall))
                         Text(
                             text = "$currencySymbol${formatMoney(product.salesPriceMinor)}",
                             style = MaterialTheme.typography.headlineSmall,
@@ -192,7 +193,7 @@ fun ProductCard(
 
                     Box(
                         modifier = Modifier
-                            .padding(horizontal = 12.dp)
+                            .padding(horizontal = ShopSpacing.Medium)
                             .width(1.dp)
                             .height(42.dp)
                             .background(MaterialTheme.colorScheme.outline)
@@ -206,7 +207,7 @@ fun ProductCard(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(ShopSpacing.ExtraSmall))
                         Text(
                             text = "$currencySymbol${formatMoney(product.purchasePriceMinor)}",
                             style = MaterialTheme.typography.headlineSmall,
@@ -219,7 +220,7 @@ fun ProductCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
             // Stock Status & Profit Badges with Units
             val shopColors = MaterialTheme.shopColors

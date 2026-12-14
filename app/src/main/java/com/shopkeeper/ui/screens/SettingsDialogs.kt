@@ -29,6 +29,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopDialog
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.AppLanguage
 
@@ -43,7 +44,7 @@ internal fun LanguageDialog(currentLang: AppLanguage, onChoose: (AppLanguage) ->
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
             AppLanguage.entries.forEach { lang ->
                 val isSelected = currentLang == lang
                 Row(
@@ -52,7 +53,7 @@ internal fun LanguageDialog(currentLang: AppLanguage, onChoose: (AppLanguage) ->
                         .heightIn(min = 48.dp)
                         .clip(MaterialTheme.shapes.small)
                         .clickable { onChoose(lang) }
-                        .padding(horizontal = 8.dp, vertical = 10.dp),
+                        .padding(horizontal = ShopSpacing.Small, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -85,7 +86,7 @@ internal fun LanguageDialog(currentLang: AppLanguage, onChoose: (AppLanguage) ->
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End

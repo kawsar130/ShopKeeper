@@ -70,6 +70,7 @@ import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.formatProductCode
 import com.shopkeeper.ui.util.showUserMessage
@@ -272,7 +273,7 @@ private fun DownloadingProducts() {
             strokeWidth = 3.dp,
             modifier = Modifier.size(36.dp)
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Large))
         Text(
             text = stringResource(R.string.products_downloading),
             style = MaterialTheme.typography.bodyMedium,
@@ -300,7 +301,7 @@ private fun DeleteProductDialog(product: Product, onAction: (ProductListAction) 
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(12.dp)
+                .padding(ShopSpacing.Medium)
         ) {
             Column {
                 Text(
@@ -349,7 +350,7 @@ fun ProductTopBarContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = ShopSpacing.Large, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -419,7 +420,7 @@ fun ProductTopBarContent(
                     onQueryChange = onSearchQueryChange,
                     modifier = Modifier
                         .testTag("search_field")
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Small)
                 )
 
                 // Category Filter Chips
@@ -427,7 +428,7 @@ fun ProductTopBarContent(
                     categories = categories,
                     selectedCategory = selectedCategory,
                     onCategorySelected = onCategorySelected,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.padding(bottom = ShopSpacing.Small)
                 )
             }
         }

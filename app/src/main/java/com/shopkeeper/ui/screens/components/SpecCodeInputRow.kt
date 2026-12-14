@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.theme.fieldLabel
 
@@ -72,12 +73,12 @@ fun SpecCodeInputRow(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(
                     onClick = { isExpanded = true },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = ShopSpacing.Small, vertical = ShopSpacing.ExtraSmall),
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.primary
                     )
@@ -87,7 +88,7 @@ fun SpecCodeInputRow(
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(ShopSpacing.ExtraSmall))
                     Text(
                         text = stringResource(R.string.action_add_spec),
                         style = MaterialTheme.typography.fieldLabel,
@@ -102,7 +103,7 @@ fun SpecCodeInputRow(
                         isExpanded = true
                         onScanBarcodeClick()
                     },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = ShopSpacing.Small, vertical = ShopSpacing.ExtraSmall),
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.secondary
                     )
@@ -112,7 +113,7 @@ fun SpecCodeInputRow(
                         contentDescription = stringResource(R.string.barcode_scanner_description),
                         modifier = Modifier.size(16.dp)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(ShopSpacing.ExtraSmall))
                     Text(
                         text = stringResource(R.string.action_scan_barcode),
                         style = MaterialTheme.typography.fieldLabel,

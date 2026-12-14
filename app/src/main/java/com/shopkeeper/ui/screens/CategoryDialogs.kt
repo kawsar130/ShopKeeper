@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.ShopDialog
 import com.shopkeeper.ui.screens.components.ShopTextField
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.viewmodel.CategoriesAction
@@ -66,7 +67,7 @@ internal fun CategoryDialogs(dialog: CategoryDialog?, onAction: (CategoriesActio
 private fun AddCategoryDialog(dialog: CategoryDialog.Add, onAction: (CategoriesAction) -> Unit) {
     ShopDialog(onDismissRequest = { onAction(CategoriesAction.DialogDismissed) }) {
         DialogTitle(stringResource(R.string.category_dialog_add_title))
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Large))
         CategoryNameField(
             value = dialog.input,
             error = dialog.error?.asString(),
@@ -87,7 +88,7 @@ private fun AddCategoryDialog(dialog: CategoryDialog.Add, onAction: (CategoriesA
 private fun RenameCategoryDialog(dialog: CategoryDialog.Rename, onAction: (CategoriesAction) -> Unit) {
     ShopDialog(onDismissRequest = { onAction(CategoriesAction.DialogDismissed) }) {
         DialogTitle(stringResource(R.string.category_dialog_rename_title))
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Large))
         CategoryNameField(
             value = dialog.input,
             error = dialog.error?.asString(),
@@ -98,13 +99,13 @@ private fun RenameCategoryDialog(dialog: CategoryDialog.Rename, onAction: (Categ
 
         // Renaming onto another category merges the two; say so before it happens.
         if (dialog.mergesInto) {
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(12.dp)
+                    .padding(ShopSpacing.Medium)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -113,7 +114,7 @@ private fun RenameCategoryDialog(dialog: CategoryDialog.Rename, onAction: (Categ
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(20.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(ShopSpacing.Small))
                     Text(
                         text = stringResource(R.string.category_dialog_rename_merge_warning, dialog.input.trim()),
                         color = MaterialTheme.colorScheme.onErrorContainer,
@@ -146,7 +147,7 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.error
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
         if (dialog.productCount == 0) {
             Text(
@@ -165,7 +166,7 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
             Text(
                 text = stringResource(R.string.category_dialog_reassign_label),
@@ -178,7 +179,7 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
             DeleteTargetPicker(target = dialog.target, targets = dialog.targets, onAction = onAction)
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.ExtraLarge))
         DialogButtons(
             confirmText = if (dialog.productCount > 0) {
                 stringResource(R.string.category_dialog_reassign_and_delete_confirm)
@@ -249,7 +250,7 @@ private fun DialogButtons(
         TextButton(onClick = { onAction(CategoriesAction.DialogDismissed) }) {
             Text(stringResource(R.string.action_cancel))
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(ShopSpacing.Small))
         Button(
             onClick = { onAction(CategoriesAction.DialogConfirmed) },
             enabled = confirmEnabled,

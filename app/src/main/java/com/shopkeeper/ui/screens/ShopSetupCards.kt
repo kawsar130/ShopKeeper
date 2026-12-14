@@ -47,6 +47,7 @@ import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.ui.screens.components.CurrencySelector
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
@@ -93,7 +94,7 @@ internal fun ChooseShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
                 text = stringResource(R.string.setup_or_select_existing),
                 style = MaterialTheme.typography.bodyCompact,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
+                modifier = Modifier.padding(top = ShopSpacing.ExtraSmall, bottom = ShopSpacing.Large)
             )
 
             LazyColumn(
@@ -109,9 +110,9 @@ internal fun ChooseShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
             OutlinedButton(
                 onClick = { onAction(ShopSetupAction.CreateInsteadClicked) },
@@ -125,14 +126,14 @@ internal fun ChooseShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
                 )
             ) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(ShopSpacing.Small))
                 Text(
                     text = stringResource(R.string.setup_create_shop_button),
                     fontWeight = FontWeight.SemiBold
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Small))
             QuietTextButton(text = stringResource(R.string.action_logout), onClick = onLogOut)
         }
     }
@@ -191,7 +192,7 @@ private fun ShopRow(shop: ShopInfo, onClick: () -> Unit, modifier: Modifier = Mo
 internal fun LoadingCard() {
     SetupCard(modifier = Modifier.fillMaxWidth(0.9f)) {
         Column(
-            modifier = Modifier.padding(32.dp),
+            modifier = Modifier.padding(ShopSpacing.Huge),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             CircularProgressIndicator(
@@ -209,7 +210,7 @@ internal fun LoadingCard() {
                 text = stringResource(R.string.setup_subtitle),
                 style = MaterialTheme.typography.bodyCompact,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = ShopSpacing.ExtraSmall)
             )
         }
     }
@@ -223,7 +224,7 @@ internal fun LookupFailedCard(state: ShopSetupUiState, onAction: (ShopSetupActio
             SetupHeader()
             Spacer(modifier = Modifier.height(18.dp))
             state.error?.let { ErrorBanner(text = it.asString()) }
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.ExtraLarge))
             Button(
                 onClick = { onAction(ShopSetupAction.RetryClicked) },
                 modifier = Modifier
@@ -241,7 +242,7 @@ internal fun LookupFailedCard(state: ShopSetupUiState, onAction: (ShopSetupActio
                     style = MaterialTheme.typography.fieldText
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Small))
             QuietTextButton(text = stringResource(R.string.action_logout), onClick = onLogOut)
         }
     }
@@ -280,7 +281,7 @@ internal fun CreateShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
                 }
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
             Text(
                 text = stringResource(R.string.setup_currency_label),
@@ -288,7 +289,7 @@ internal fun CreateShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Small))
 
             CurrencySelector(
                 selectedCurrency = state.currency,
@@ -306,11 +307,11 @@ internal fun CreateShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.ExtraLarge))
 
             CreateButton(isCreating = state.isCreating, onClick = { onAction(ShopSetupAction.CreateClicked) })
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(ShopSpacing.Small))
             // Not while creating: logging out then could race the shop being saved.
             QuietTextButton(
                 text = stringResource(R.string.action_cancel),

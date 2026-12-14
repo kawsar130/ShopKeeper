@@ -62,6 +62,7 @@ import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.theme.ShopMotion
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
@@ -178,8 +179,8 @@ private fun CategoriesContent(
                 columns = GridCells.Adaptive(minSize = 360.dp),
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp),
+                    .padding(horizontal = ShopSpacing.Large),
+                contentPadding = PaddingValues(top = ShopSpacing.Medium, bottom = ShopSpacing.Huge),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -201,7 +202,7 @@ private fun CategoriesContent(
                     )
                 }
                 item(contentType = CategoriesContentType.SPACER) {
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(ShopSpacing.ExtraLarge))
                 }
             }
         }
@@ -217,7 +218,7 @@ private fun CategoriesHeader(categoryCount: Int, productCount: Int, onAdd: () ->
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 4.dp),
+            .padding(bottom = ShopSpacing.ExtraSmall),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -304,7 +305,7 @@ private fun CategoryCard(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                            .padding(horizontal = ShopSpacing.Medium, vertical = ShopSpacing.ExtraSmall),
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -343,7 +344,7 @@ private fun CategoryCardHeader(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onToggle)
-            .padding(16.dp),
+            .padding(ShopSpacing.Large),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -407,14 +408,14 @@ private fun CategoryCardActions(
     val count = group.products.size
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall),
         modifier = Modifier.padding(start = 6.dp)
     ) {
         Box(
             modifier = Modifier
                 .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.secondaryContainer)
-                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.ExtraSmall)
         ) {
             Text(
                 text = money(currencySymbol, group.sellingTotalMinor),
@@ -470,7 +471,7 @@ private fun CategoryProductRow(product: Product, currencySymbol: String, onClick
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = ShopSpacing.Large, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -493,7 +494,7 @@ private fun CategoryProductRow(product: Product, currencySymbol: String, onClick
             )
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(ShopSpacing.Small))
 
         Column(horizontalAlignment = Alignment.End) {
             Text(

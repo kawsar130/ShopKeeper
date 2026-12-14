@@ -14,7 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.shopkeeper.ui.theme.ShopSpacing
 
 @Composable
 fun CategoryChips(
@@ -37,8 +37,8 @@ fun CategoryChips(
     LazyRow(
         state = listState,
         modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        contentPadding = PaddingValues(horizontal = ShopSpacing.Large),
+        horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
     ) {
         items(categories, key = { it }) { category ->
             val isSelected = category.equals(selectedCategory, ignoreCase = true)

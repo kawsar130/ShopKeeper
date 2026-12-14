@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.util.formatMoney
 import com.shopkeeper.ui.viewmodel.ProfitPreview
@@ -59,7 +60,7 @@ private fun LossWarning(lossMinor: Long, currencySymbol: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
     ) {
         Icon(
             imageVector = Icons.Default.Warning,
@@ -94,7 +95,7 @@ private fun ProfitLine(profit: ProfitPreview, currencySymbol: String) {
         Row(
             modifier = Modifier.weight(1f, fill = false),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.TrendingUp,
@@ -111,7 +112,7 @@ private fun ProfitLine(profit: ProfitPreview, currencySymbol: String) {
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(ShopSpacing.Small))
         Text(
             text = if (profit.isBreakEven) {
                 stringResource(R.string.profit_break_even_label)

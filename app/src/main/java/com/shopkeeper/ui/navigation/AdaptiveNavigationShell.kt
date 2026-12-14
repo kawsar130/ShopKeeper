@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
+import com.shopkeeper.ui.theme.ShopSpacing
 
 /**
  * Adaptive navigation container that automatically switches between standard mobile navigation
@@ -76,7 +77,7 @@ fun AdaptiveNavigationShell(
                 header = {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(top = 16.dp, bottom = 12.dp)
+                        modifier = Modifier.padding(top = ShopSpacing.Large, bottom = ShopSpacing.Medium)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Store,
@@ -84,7 +85,7 @@ fun AdaptiveNavigationShell(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(32.dp)
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(ShopSpacing.ExtraSmall))
                         Text(
                             text = stringResource(R.string.app_name),
                             fontWeight = FontWeight.Bold,
@@ -94,7 +95,7 @@ fun AdaptiveNavigationShell(
                     }
                 }
             ) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.Small))
 
                 // The product form is a dialog over the list, so Products stays selected under it.
                 val isProducts = currentDestination == Destination.Products ||
@@ -125,7 +126,7 @@ fun AdaptiveNavigationShell(
                     )
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.ExtraSmall))
 
                 val isCategories = currentDestination == Destination.Categories
                 NavigationRailItem(
@@ -154,7 +155,7 @@ fun AdaptiveNavigationShell(
                     )
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.ExtraSmall))
 
                 val isSettings = currentDestination == Destination.Settings || currentDestination == Destination.Staff
                 NavigationRailItem(
@@ -188,7 +189,7 @@ fun AdaptiveNavigationShell(
                 // Bottom sync status badge with one-tap refresh
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(bottom = 16.dp)
+                    modifier = Modifier.padding(bottom = ShopSpacing.Large)
                 ) {
                     IconButton(
                         onClick = onRefreshSync,

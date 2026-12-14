@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
+import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.theme.fieldLabel
@@ -153,8 +154,8 @@ fun CurrencySelector(
 
     FlowRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small),
+        verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
     ) {
         chips.forEach { curr ->
             val isSelected = curr == selectedCurrency
@@ -179,7 +180,7 @@ fun CurrencySelector(
             label = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
@@ -251,7 +252,7 @@ fun CurrencyPickerDialog(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
         // 2. The matching currencies, or an offer to use what was typed as a custom symbol
         if (filteredCurrencies.isEmpty()) {
@@ -268,7 +269,7 @@ fun CurrencyPickerDialog(
                     style = MaterialTheme.typography.bodyCompact,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.Medium))
                 Button(
                     onClick = { onSelectCurrency(searchQuery.trim()) },
                     shape = MaterialTheme.shapes.medium,
@@ -305,13 +306,13 @@ fun CurrencyPickerDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = ShopSpacing.Medium, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium),
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Box(
@@ -362,7 +363,7 @@ fun CurrencyPickerDialog(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.Medium))
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         Spacer(modifier = Modifier.height(10.dp))
 
@@ -377,7 +378,7 @@ fun CurrencyPickerDialog(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
         ) {
             ShopTextField(
                 value = customSymbolInput,
