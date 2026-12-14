@@ -75,7 +75,7 @@ private fun AddCategoryDialog(dialog: CategoryDialog.Add, onAction: (CategoriesA
             placeholder = stringResource(R.string.category_dialog_add_placeholder),
             onAction = onAction
         )
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
         DialogButtons(
             confirmText = stringResource(R.string.action_add),
             confirmEnabled = dialog.input.trim().isNotBlank(),
@@ -124,7 +124,7 @@ private fun RenameCategoryDialog(dialog: CategoryDialog.Rename, onAction: (Categ
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
         val trimmed = dialog.input.trim()
         DialogButtons(
             confirmText = if (dialog.mergesInto) {
@@ -173,7 +173,7 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
                 style = MaterialTheme.typography.fieldLabel,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = 6.dp)
+                modifier = Modifier.padding(bottom = ShopSpacing.Small)
             )
 
             DeleteTargetPicker(target = dialog.target, targets = dialog.targets, onAction = onAction)

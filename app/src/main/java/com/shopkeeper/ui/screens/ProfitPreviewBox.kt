@@ -45,7 +45,7 @@ fun ProfitPreviewBox(profit: ProfitPreview, currencySymbol: String, modifier: Mo
             .clip(MaterialTheme.shapes.medium)
             .background(containerColor)
             .border(1.dp, borderColor, MaterialTheme.shapes.medium)
-            .padding(horizontal = 14.dp, vertical = 11.dp)
+            .padding(ShopSpacing.Medium)
     ) {
         if (profit.isLoss) {
             LossWarning(lossMinor = abs(profit.profitMinor), currencySymbol = currencySymbol)

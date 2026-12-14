@@ -258,7 +258,7 @@ private fun ProductListBody(
                     )
                 }
                 item(span = { GridItemSpan(maxLineSpan) }, contentType = "spacer") {
-                    Spacer(modifier = Modifier.height(80.dp))
+                    Spacer(modifier = Modifier.height(ShopSpacing.FabClearance))
                 }
             }
         }
@@ -312,7 +312,7 @@ private fun DeleteProductDialog(product: Product, onAction: (ProductListAction) 
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(ShopSpacing.Hairline))
                 val displayCode = formatProductCode(product.code)
                 Text(
                     text = "${stringResource(R.string.code_prefix, displayCode)} • ${product.category}",
@@ -350,7 +350,7 @@ fun ProductTopBarContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = ShopSpacing.Large, vertical = 10.dp),
+                .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Small),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -377,7 +377,7 @@ fun ProductTopBarContent(
             if (!isExpandedOrMedium) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
                 ) {
                     IconButton(onClick = onRefreshSync) {
                         SyncStatusIndicator(status = syncStatus)
