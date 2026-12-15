@@ -758,6 +758,30 @@ class CanonicalComponentsScreenshotTest {
         composeTestRule.onRoot().captureScreenshot()
     }
 
+    // The dark snackbar is light (inverseSurface), so its icons take the light theme's green and red.
+    @Test
+    fun shopSnackbar_success_dark() {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = true) {
+                ShopSnackbar(message = stringResource(R.string.product_toast_added), kind = UserMessage.Kind.Success)
+            }
+        }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun shopSnackbar_error_dark() {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = true) {
+                ShopSnackbar(
+                    message = stringResource(R.string.error_product_code_taken, "101"),
+                    kind = UserMessage.Kind.Error
+                )
+            }
+        }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
     @Test
     @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
     fun shopSnackbar_error_bengali() {

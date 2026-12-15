@@ -13,6 +13,8 @@ import androidx.compose.ui.graphics.Color
  * Color.kt, so they follow the theme's light or dark mode.
  *
  * `onSuccessContainer` and `onWarningContainer` are for text and icons on the matching container.
+ * `inverseSuccess` and `inverseError` are for icons on `inverseSurface` (the snackbar), which is dark in
+ * the light theme and light in the dark one, so they take the other theme's green and red.
  */
 @Immutable
 data class ShopExtendedColors(
@@ -23,7 +25,9 @@ data class ShopExtendedColors(
     val warning: Color,
     val onWarning: Color,
     val warningContainer: Color,
-    val onWarningContainer: Color
+    val onWarningContainer: Color,
+    val inverseSuccess: Color,
+    val inverseError: Color
 )
 
 internal val LightShopColors = ShopExtendedColors(
@@ -34,7 +38,9 @@ internal val LightShopColors = ShopExtendedColors(
     warning = AmberDeep,
     onWarning = PureWhite,
     warningContainer = AmberLight,
-    onWarningContainer = AmberDarkest
+    onWarningContainer = AmberDarkest,
+    inverseSuccess = GreenSuccessDark,
+    inverseError = RedAlertDark
 )
 
 internal val DarkShopColors = ShopExtendedColors(
@@ -45,7 +51,9 @@ internal val DarkShopColors = ShopExtendedColors(
     warning = AmberWarningDark,
     onWarning = Slate900,
     warningContainer = AmberContainerDark,
-    onWarningContainer = AmberWarningDark
+    onWarningContainer = AmberWarningDark,
+    inverseSuccess = GreenSuccess,
+    inverseError = RedAlert
 )
 
 /** Provided by [ShopKeeperTheme]; the light values are only a fallback for code outside the theme. */
