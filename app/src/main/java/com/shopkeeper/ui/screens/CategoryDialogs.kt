@@ -25,8 +25,6 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,8 +44,6 @@ import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.ShopDialog
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.theme.ShopSpacing
-import com.shopkeeper.ui.theme.fieldLabel
-import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.viewmodel.CategoriesAction
 import com.shopkeeper.ui.viewmodel.CategoryDialog
 import kotlinx.collections.immutable.ImmutableList
@@ -168,14 +164,6 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
 
             Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
-            Text(
-                text = stringResource(R.string.category_dialog_reassign_label),
-                style = MaterialTheme.typography.fieldLabel,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(bottom = ShopSpacing.Small)
-            )
-
             DeleteTargetPicker(target = dialog.target, targets = dialog.targets, onAction = onAction)
         }
 
@@ -276,10 +264,13 @@ private fun DeleteTargetPicker(target: String, targets: ImmutableList<String>, o
     // Whether the list is open is a detail of this menu; nothing else needs it.
     var menuOpen by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = menuOpen, onExpandedChange = { menuOpen = it }) {
-        OutlinedTextField(
+        ShopTextField(
             value = target,
             onValueChange = {},
+            label = stringResource(R.string.category_dialog_reassign_label),
             readOnly = true,
+            // A long category name wraps rather than running off the field.
+            singleLine = false,
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Category,
@@ -288,23 +279,9 @@ private fun DeleteTargetPicker(target: String, targets: ImmutableList<String>, o
                 )
             },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = menuOpen) },
-            shape = MaterialTheme.shapes.medium,
-            textStyle = MaterialTheme.typography.fieldText.copy(
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.SemiBold
-            ),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                disabledContainerColor = MaterialTheme.colorScheme.surface,
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+            // On the field, not the column with the label: the anchor's click must sit on the node
+            // that carries the text, or TalkBack's double-tap only focuses the field.
+            fieldModifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
         )
 
         ExposedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {

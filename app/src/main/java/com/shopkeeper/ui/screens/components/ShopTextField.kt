@@ -26,12 +26,15 @@ import com.shopkeeper.ui.theme.fieldText
  *
  * @param textAlign where the typed text sits; the quantity field centres it between its steppers.
  *   The placeholder always starts at the start.
+ * @param fieldModifier applies to the field itself, not to the column that also holds the label, for
+ *   modifiers that must sit on the node carrying the text, such as a dropdown's `menuAnchor`.
  */
 @Composable
 fun ShopTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    fieldModifier: Modifier = Modifier,
     label: String? = null,
     placeholder: String? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
@@ -57,7 +60,7 @@ fun ShopTextField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(fieldModifier),
             isError = isError,
             supportingText = if (isError && !errorMessage.isNullOrBlank()) {
                 {

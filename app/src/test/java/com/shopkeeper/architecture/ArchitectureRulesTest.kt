@@ -346,9 +346,7 @@ class ArchitectureRulesTest {
                 .filterNot { it.nameWithExtension in setOf("ShopTextField.kt", "SearchBarComponent.kt") }
                 .filter { textField.containsMatchIn(it.text) }
                 .map { it.nameWithExtension },
-            // The delete dialog's read-only target picker, moved out of the old CategoryScreen.kt
-            // unchanged when Categories migrated; P2-08 moves it to ShopTextField.
-            known = setOf("CategoryDialogs.kt")
+            known = emptySet()
         )
     }
 

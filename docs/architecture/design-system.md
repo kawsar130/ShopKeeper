@@ -47,7 +47,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | `ShopConfirmationDialog` | Confirm or cancel prompts, including destructive ones. |
 | `ShopEmptyState` | Empty lists, no search results, first-run states. |
 | `SearchBarComponent` | Every search field. |
-| `ShopTextField` | Every text input; it handles the label, the error state and the error message. `textAlign` centres the text where a field sits between controls (the quantity stepper). |
+| `ShopTextField` | Every text input; it handles the label, the error state and the error message. `textAlign` centres the text where a field sits between controls (the quantity stepper). `fieldModifier` reaches the field itself rather than the column with its label; a read-only dropdown puts its `menuAnchor` there, so TalkBack's double-tap opens the menu (the Categories delete picker). |
 | `QuantityUnitRow` | Stock quantity with stepper and unit selector. |
 | `SpecCodeInputRow` | The product code field, hidden until the user opens it. |
 | `LowStockAlertRow` | The low-stock threshold setting in the product form. |
@@ -60,7 +60,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | `ShopSnackbarHost`, `ShopSnackbar` | Snackbars. Show messages with `snackbarHostState.showUserMessage(message, context)`, so the icon and colour follow `UserMessage.Kind`. |
 
 **Gaps:**
-- Raw `OutlinedTextField` remains in `CategoryDialogs` (the delete dialog's target picker), and a hand-built empty state in `CategoryPickerBottomSheet` (finding U-07, task P2-08).
+- A hand-built empty state remains in `CategoryPickerBottomSheet` (finding U-07, task P2-08). Every text field goes through `ShopTextField`, and its rule test has no exceptions.
 - About 15 hand-built section cards should become one `ShopCard`. The same goes for the icon badge, error banner, filter chip and top bar (finding U-08, task P2-08).
 
 ## Motion (`ui/theme/Motion.kt`, `ShopMotion`)
