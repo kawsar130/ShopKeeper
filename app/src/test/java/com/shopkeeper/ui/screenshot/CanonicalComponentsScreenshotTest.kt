@@ -25,8 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -872,6 +874,21 @@ class CanonicalComponentsScreenshotTest {
                 CurrencyPickerDialog(currentCurrency = "$", onDismiss = {}, onSelectCurrency = {})
             }
         }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    // A search that matches no currency: ShopEmptyState with the offer to use the text as the symbol.
+    @Test
+    fun currencyPickerDialog_noResults_light() {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = false) {
+                CurrencyPickerDialog(currentCurrency = "$", onDismiss = {}, onSelectCurrency = {})
+            }
+        }
+        composeTestRule.onAllNodes(hasSetTextAction())[0].performTextReplacement("zzz")
+        // Let the dialog window draw the new state before the capture.
+        composeTestRule.mainClock.advanceTimeBy(500)
+        composeTestRule.waitForIdle()
         composeTestRule.onRoot().captureScreenshot()
     }
 

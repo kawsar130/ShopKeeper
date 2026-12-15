@@ -182,7 +182,6 @@
     <string name="category_sheet_title">Seleccionar Categoría</string>
     <string name="category_search_placeholder">Buscar o agregar categoría…</string>
     <string name="category_create_new">Crear Nueva Categoría: \"%1$s\"</string>
-    <string name="category_no_results">No se encontraron categorías coincidentes</string>
     <string name="category_default_general">General</string>
     <string name="quantity_stepper_decrease">Disminuir stock</string>
     <string name="quantity_stepper_increase">Aumentar stock</string>

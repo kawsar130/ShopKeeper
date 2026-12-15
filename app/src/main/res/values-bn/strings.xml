@@ -179,7 +179,6 @@
     <string name="category_sheet_title">ক্যাটাগরি নির্বাচন করুন</string>
     <string name="category_search_placeholder">ক্যাটাগরি খুঁজুন বা যোগ করুন…</string>
     <string name="category_create_new">নতুন ক্যাটাগরি তৈরি করুন: \"%1$s\"</string>
-    <string name="category_no_results">কোনো মিলযুক্ত ক্যাটাগরি পাওয়া যায়নি</string>
     <string name="category_default_general">সাধারণ</string>
     <string name="quantity_stepper_decrease">স্টক কমান</string>
     <string name="quantity_stepper_increase">স্টক বাড়ান</string>
