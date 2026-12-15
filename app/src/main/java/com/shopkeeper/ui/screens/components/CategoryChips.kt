@@ -6,14 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import com.shopkeeper.ui.theme.ShopSpacing
 
 @Composable
@@ -42,29 +37,11 @@ fun CategoryChips(
     ) {
         items(categories, key = { it }) { category ->
             val isSelected = category.equals(selectedCategory, ignoreCase = true)
-            FilterChip(
+            ShopFilterChip(
+                label = category,
                 selected = isSelected,
                 onClick = { onCategorySelected(category) },
-                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
-                label = {
-                    Text(
-                        text = category,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                    )
-                },
-                shape = MaterialTheme.shapes.medium,
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    labelColor = MaterialTheme.colorScheme.onSurface
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    enabled = true,
-                    selected = isSelected,
-                    borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                    selectedBorderColor = MaterialTheme.colorScheme.primary
-                )
+                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
             )
         }
     }

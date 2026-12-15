@@ -16,11 +16,12 @@ import androidx.core.view.WindowCompat
 
 /**
  * Every Material 3 color role is set in both schemes, so no component falls back to the library's
- * purple baseline (`color schemes set every role` in ArchitectureRulesTest checks this).
+ * purple baseline (`color schemes set every role` in DesignSystemRulesTest checks this).
  *
  * `outlineVariant` is a step darker than `outline` here, against Material's usual order: `outline`
  * (Slate200) is the app's soft field and card border, and `outlineVariant` keeps the weight the
- * library's default gave unselected chip borders. Pick by look, not by the role's name.
+ * library's default gave unselected chip borders (`ShopFilterChip`, `ShopMoreChip`). Pick by look,
+ * not by the role's name.
  */
 private val LightColorScheme = lightColorScheme(
     primary = BluePrimary,

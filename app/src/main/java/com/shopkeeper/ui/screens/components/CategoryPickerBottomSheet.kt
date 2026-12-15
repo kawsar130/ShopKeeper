@@ -24,8 +24,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -106,68 +104,24 @@ fun CategoryPickerBottomSheet(
         ) {
             topCategories.forEach { category ->
                 val isSelected = category.equals(selectedCategory, ignoreCase = true)
-                FilterChip(
+                ShopFilterChip(
+                    label = category,
                     selected = isSelected,
-                    onClick = { onCategorySelected(category) },
-                    label = {
-                        Text(
-                            text = category,
-                            style = MaterialTheme.typography.fieldLabel,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                        )
-                    },
-                    shape = MaterialTheme.shapes.medium,
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        labelColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = isSelected,
-                        borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                        selectedBorderColor = MaterialTheme.colorScheme.primary
-                    )
+                    onClick = { onCategorySelected(category) }
                 )
             }
 
             // Dynamic Dual-State Trailing Chip: "More (N)..." if categories overflow, else "Add Category"
-            FilterChip(
-                selected = false,
+            ShopMoreChip(
+                label = if (remainingCount > 0) {
+                    stringResource(R.string.category_more_button, remainingCount)
+                } else {
+                    stringResource(R.string.category_add_new_chip)
+                },
                 onClick = {
                     searchQuery = ""
                     isSheetOpen = true
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                },
-                label = {
-                    Text(
-                        text = if (remainingCount > 0) {
-                            stringResource(R.string.category_more_button, remainingCount)
-                        } else {
-                            stringResource(R.string.category_add_new_chip)
-                        },
-                        style = MaterialTheme.typography.fieldLabel,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                },
-                shape = MaterialTheme.shapes.medium,
-                colors = FilterChipDefaults.filterChipColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    labelColor = MaterialTheme.colorScheme.primary
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    enabled = true,
-                    selected = false,
-                    borderColor = MaterialTheme.colorScheme.outlineVariant
-                )
+                }
             )
         }
     }

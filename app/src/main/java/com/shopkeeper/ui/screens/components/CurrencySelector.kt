@@ -17,14 +17,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -159,42 +156,17 @@ fun CurrencySelector(
     ) {
         chips.forEach { curr ->
             val isSelected = curr == selectedCurrency
-            FilterChip(
+            ShopFilterChip(
+                label = curr,
                 selected = isSelected,
-                onClick = { onCurrencySelected(curr) },
-                label = { Text(curr, fontWeight = FontWeight.Bold) },
-                shape = MaterialTheme.shapes.medium,
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    labelColor = MaterialTheme.colorScheme.onSurface
-                )
+                onClick = { onCurrencySelected(curr) }
             )
         }
 
         // "+ More..." chip - always visible on screen without scrolling
-        FilterChip(
-            selected = false,
-            onClick = { showPickerModal = true },
-            label = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(stringResource(R.string.currency_more_button), fontWeight = FontWeight.SemiBold)
-                }
-            },
-            shape = MaterialTheme.shapes.medium,
-            colors = FilterChipDefaults.filterChipColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        ShopMoreChip(
+            label = stringResource(R.string.currency_more_button),
+            onClick = { showPickerModal = true }
         )
     }
 
