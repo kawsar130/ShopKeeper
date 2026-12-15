@@ -11,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -129,5 +130,67 @@ class CategoryCrudLogicTest {
         assertFalse("Only changing the letter case is not a merge", CatalogRules.renameClashes("HARDWARE", "Hardware", existing))
         assertFalse(CatalogRules.renameClashes("Tools", "Hardware", existing))
         assertFalse(CatalogRules.renameClashes("  ", "Hardware", existing))
+    }
+
+    @Test
+    fun `a stored category with surrounding spaces is listed once, trimmed`() {
+        val result = CatalogRules.managedCategories(
+            categories = listOf(" Snacks ", "  "),
+            products = listOf(Product(category = "Snacks"))
+        )
+        assertEquals(listOf("General", "Snacks"), result)
+    }
+
+    private val pickerCategories = listOf("General", "Electronics", "Groceries", "Snacks")
+
+    @Test
+    fun `a blank picker search lists every category and offers nothing to create`() {
+        val search = CatalogRules.pickerSearch(pickerCategories, "   ")
+
+        assertEquals(pickerCategories, search.matches)
+        assertNull(search.createName)
+    }
+
+    @Test
+    fun `the picker offers a new name trimmed, and lists what contains the search`() {
+        assertEquals("Toys", CatalogRules.pickerSearch(pickerCategories, "  Toys ").createName)
+
+        val search = CatalogRules.pickerSearch(pickerCategories, "ro")
+        assertEquals(listOf("Electronics", "Groceries"), search.matches)
+        assertEquals("ro", search.createName)
+    }
+
+    @Test
+    fun `the picker does not offer a name that already exists in another letter case`() {
+        val search = CatalogRules.pickerSearch(pickerCategories, " snacks ")
+
+        assertEquals(listOf("Snacks"), search.matches)
+        assertNull(search.createName)
+    }
+
+    @Test
+    fun `the picker never offers to create All, the filter for every category`() {
+        listOf("All", "all", " ALL ").forEach { query ->
+            val search = CatalogRules.pickerSearch(pickerCategories, query)
+            assertNull("\"$query\" must not be offered", search.createName)
+            assertEquals("\"$query\" lists every category instead of nothing", pickerCategories, search.matches)
+        }
+    }
+
+    @Test
+    fun `the picker never offers to create General, which is always listed`() {
+        val search = CatalogRules.pickerSearch(pickerCategories, "general")
+
+        assertNull(search.createName)
+        assertEquals(listOf("General"), search.matches)
+    }
+
+    @Test
+    fun `a picker search always lists a category or offers to create one`() {
+        val categories = CatalogRules.managedCategories(listOf("Small parts", "Snacks"))
+        listOf("", " ", "All", "all", "General", "Snacks", "sm", "Toys", "zzz", "  x ").forEach { query ->
+            val search = CatalogRules.pickerSearch(categories, query)
+            assertTrue("\"$query\" left the sheet empty", search.matches.isNotEmpty() || search.createName != null)
+        }
     }
 }
