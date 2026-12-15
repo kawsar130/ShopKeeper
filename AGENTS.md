@@ -48,6 +48,7 @@ When a ViewModel needs the Activity (the Google account picker), the screen does
 **5. Use the shared components.**
 - Dialogs: `ShopDialog` (a dialog with a title and a row of buttons uses its `title`, `confirmButton` and `dismissButton` slots rather than building its own; the delete-account dialog's stacked buttons are a different layout and draw themselves), `ShopFormDialog` (full-width forms and pickers; `ShopFormDialogContent` inside a navigation `dialog<…>` destination) / `ShopConfirmationDialog`.
 - Empty states: `ShopEmptyState`.
+- Cards on screens: `ShopCard` (the outlined, flat card) and `ShopSectionCard` (a card that starts with an `IconBadge`, a title and an optional subtitle; `ShopSectionHeader` is that header on its own).
 - Errors and warnings shown in place: `ShopErrorBanner`.
 - Chips: `ShopFilterChip` (one value of a few; `accent` for the units) and `ShopMoreChip` (the "+ More" or "+ Add" action at the end of a row).
 - Search: `SearchBarComponent`.
@@ -58,7 +59,7 @@ When a ViewModel needs the Activity (the Google account picker), the screen does
 - Sync badge: `SyncStatusIndicator`.
 
 All live in `ui/screens/components/`.
-*Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField`, `chips go through ShopFilterChip` (DesignSystemRulesTest); empty states and the rest: review only. Known violations: none.
+*Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField`, `chips go through ShopFilterChip`, `screens draw cards with ShopCard` (DesignSystemRulesTest); empty states and the rest: review only. Known violations: none.
 
 **6. Room is the only source the UI observes. Only the data layer talks to Firebase.** Writes go to Room first, marked pending, then sync. See [data and sync](docs/architecture/data-and-sync.md).
 *Enforced by:* `ui never talks to FirestoreService`, `only the data layer and DI use Firebase` (ArchitectureRulesTest); `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly` (ArchitectureInvariantsTest). Known violations: `AuthViewModel` and `SettingsViewModel` use `FirebaseAuth` [P3-05]; `util/CrashLogger` [P3-03].

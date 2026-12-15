@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Store
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.People
@@ -49,12 +52,15 @@ import com.shopkeeper.ui.screens.components.CurrencyPickerDialog
 import com.shopkeeper.ui.screens.components.ProductCard
 import com.shopkeeper.ui.screens.components.QuantityUnitRow
 import com.shopkeeper.ui.screens.components.SearchBarComponent
+import com.shopkeeper.ui.screens.components.ShopCard
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopDialog
 import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopErrorBanner
 import com.shopkeeper.ui.screens.components.ShopFilterChip
 import com.shopkeeper.ui.screens.components.ShopMoreChip
+import com.shopkeeper.ui.screens.components.ShopSectionCard
+import com.shopkeeper.ui.screens.components.ShopSectionHeader
 import com.shopkeeper.ui.screens.components.ShopSnackbar
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
@@ -827,6 +833,67 @@ class CanonicalComponentsScreenshotTest {
     @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
     fun shopFilterChip_bengali() {
         composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { ChipsSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    // ShopSectionCard and IconBadge: the Settings sync card (default badge), the privacy card (error
+    // badge), and a large ShopSectionHeader with a subtitle, as at the top of shop setup.
+    @Composable
+    private fun SectionCardsSample() {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ShopSectionCard(
+                title = stringResource(R.string.settings_cloud_sync),
+                icon = Icons.Default.CloudSync
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_cloud_sync_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            ShopSectionCard(
+                title = stringResource(R.string.settings_privacy_section),
+                icon = Icons.Default.DeleteForever,
+                badgeContainerColor = MaterialTheme.colorScheme.errorContainer,
+                badgeContentColor = MaterialTheme.colorScheme.onErrorContainer
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_privacy_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            ShopCard(modifier = Modifier.fillMaxWidth()) {
+                ShopSectionHeader(
+                    title = stringResource(R.string.setup_title),
+                    icon = Icons.Default.Store,
+                    subtitle = stringResource(R.string.setup_subtitle),
+                    large = true,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+        }
+    }
+
+    @Test
+    fun shopSectionCard_light() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { SectionCardsSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun shopSectionCard_dark() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = true) { SectionCardsSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
+    fun shopSectionCard_bengali() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { SectionCardsSample() } }
         composeTestRule.onRoot().captureScreenshot()
     }
 
