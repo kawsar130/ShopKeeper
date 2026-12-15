@@ -286,7 +286,8 @@ fun ShopConfirmationDialog(
                 ) {
                     Icon(
                         imageVector = icon,
-                        contentDescription = title,
+                        // The title below says it.
+                        contentDescription = null,
                         tint = iconTint,
                         modifier = Modifier.size(28.dp)
                     )

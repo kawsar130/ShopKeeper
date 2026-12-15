@@ -110,7 +110,7 @@ fun SpecCodeInputRow(
                 ) {
                     Icon(
                         imageVector = Icons.Default.CameraAlt,
-                        contentDescription = stringResource(R.string.barcode_scanner_description),
+                        contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(ShopSpacing.ExtraSmall))

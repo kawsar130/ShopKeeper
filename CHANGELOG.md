@@ -33,6 +33,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Google sign-in failed in release builds** with "Google Web Client ID is not configured in google-services.json". The app looked up `default_web_client_id` by name (`getIdentifier`), and the stricter resource shrinker that AGP 9 turns on by default removed it from release builds (debug builds were unaffected). Sign-in and the re-authentication before account deletion now use `R.string.default_web_client_id` directly. An architecture test forbids `getIdentifier()`, and CI checks that the release APK contains the client ID.
 
 ### Changed
+- **TalkBack reads labels, states and names** (P2-14, first part). Nothing changes on screen.
+  - Text fields are read with their label ("Stock Quantity, edit box") instead of the label being a separate stop, and a required field's "*" is not read out.
+  - The delete-account acknowledgement is one checkbox, announced once.
+  - The language, category and currency pickers announce their rows as radio buttons, with the current one selected.
+  - A category card's header says whether it is expanded and offers "Expand" or "Collapse".
+  - Edit and Delete on a product card name the product ("Edit ABS Motor Capacitor").
+  - Dialog icons and the camera icon no longer repeat the text next to them.
+  - The sync indicator is announced when it changes, and says "Syncing" while it syncs.
+  - `TalkBackSemanticsTest` covers these; they are not yet tried with TalkBack on a phone.
 - **One card style** (P2-08). The cards in Settings, Staff, shop setup, sign-in and Categories are now drawn by the shared `ShopCard`, and the ones with an icon header by `ShopSectionCard`: every header starts with the same tinted icon badge, so the Settings sync, currency, language and privacy cards and the Staff list gain one where they had a bare icon, and the badges share two sizes instead of five; in the dark theme their icons are lighter and easier to see. The shop rows on setup are now buttons for TalkBack. The language and privacy descriptions now sit 12dp under their headers, like the others. Card titles are headings for TalkBack. A rule test keeps raw Material cards out of the screens.
 - **One chip style** (P2-08). The category, currency and unit chips now share `ShopFilterChip`: the same 13sp label (bold when selected), the same outline, and the units keep their green. The "+ More" and "+ Add" chips share `ShopMoreChip`, so the currency picker's "More…" is now tinted like the category one, and TalkBack announces these chips as buttons instead of unchecked checkboxes. A rule test keeps raw Material chips out of the screens.
 - **Empty states use `ShopEmptyState`** (P2-08). The currency picker's "No currency found" state, with its offer to use the typed text as the symbol, now uses the shared empty state (icon, title and button). The category sheet's own empty state could never show ("General" is always listed, and a search that matches nothing offers "Create new"), so it and its "No matching categories found" string are gone.

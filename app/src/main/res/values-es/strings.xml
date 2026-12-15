@@ -4,7 +4,8 @@
     <string name="action_save">Guardar</string>
     <string name="action_cancel">Cancelar</string>
     <string name="action_delete">Eliminar</string>
-    <string name="action_edit">Editar</string>
+    <string name="action_edit_product_named">Editar %1$s</string>
+    <string name="action_delete_product_named">Eliminar %1$s</string>
     <string name="action_back">Volver</string>
     <string name="action_close">Cerrar</string>
     <string name="action_search">Buscar</string>
@@ -75,7 +76,10 @@
     <string name="category_count_single">1 Categoría</string>
     <string name="category_count_plural">%1$d Categorías</string>
     <string name="category_view_in_products">Ver en Lista de Productos →</string>
-    <string name="category_expand_content_description">Alternar artículos de la categoría</string>
+    <string name="category_expand_action">Expandir</string>
+    <string name="category_collapse_action">Contraer</string>
+    <string name="category_state_expanded">Expandida</string>
+    <string name="category_state_collapsed">Contraída</string>
     <string name="category_action_add">Agregar Categoría</string>
     <string name="category_action_rename">Renombrar</string>
     <string name="category_action_delete">Eliminar</string>
@@ -174,7 +178,6 @@
     <string name="action_add_spec">Agregar Esp.</string>
     <string name="action_hide_spec">Ocultar Código</string>
     <string name="action_scan_barcode">Escanear Código</string>
-    <string name="barcode_scanner_description">Escanear código de barras con la cámara</string>
     <string name="category_picker_label">Categoría</string>
     <string name="category_more_button">Más (%1$d)…</string>
     <string name="category_more_plain">Más…</string>
@@ -212,7 +215,6 @@
     <string name="price_zero_placeholder">0.00</string>
     <string name="barcode_scanner_coming_soon">El escáner de código de barras estará disponible en la próxima versión</string>
     <string name="action_clear_search">Limpiar búsqueda</string>
-    <string name="category_selected">Seleccionado</string>
     <string name="currency_picker_title">Seleccionar Moneda de la Tienda</string>
     <string name="currency_picker_subtitle">Busca una moneda o ingresa un símbolo personalizado</string>
     <string name="currency_more_button">Más…</string>
@@ -231,6 +233,7 @@
     <string name="sync_status_error">Error de sincronización: %1$s</string>
     <string name="sync_status_synced">Sincronizado</string>
     <string name="sync_status_connected">Conectado</string>
+    <string name="sync_status_syncing">Sincronizando</string>
     <string name="settings_cloud_sync_desc">El inventario de tus productos se respalda de forma segura en Cloud Firestore con sincronización instantánea entre tú y tu personal.</string>
     <string name="setup_shop_name_required_error">El nombre de la tienda es obligatorio</string>
     <string name="product_toast_added">¡Producto agregado exitosamente!</string>

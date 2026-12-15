@@ -123,7 +123,7 @@ fun ProductCard(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Edit,
-                            contentDescription = stringResource(R.string.action_edit),
+                            contentDescription = stringResource(R.string.action_edit_product_named, product.name),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
@@ -134,7 +134,7 @@ fun ProductCard(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,
-                            contentDescription = stringResource(R.string.action_delete),
+                            contentDescription = stringResource(R.string.action_delete_product_named, product.name),
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )

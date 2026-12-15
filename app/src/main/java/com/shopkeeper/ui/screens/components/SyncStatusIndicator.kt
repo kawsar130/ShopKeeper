@@ -14,6 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.data.model.SyncStatus
@@ -31,9 +35,24 @@ fun SyncStatusIndicator(
     val successTint = MaterialTheme.shopColors.success
     val warningTint = MaterialTheme.shopColors.warning
     val errorTint = MaterialTheme.colorScheme.error
+    val description = when (status) {
+        is SyncStatus.Syncing -> stringResource(R.string.sync_status_syncing)
+        is SyncStatus.Success -> stringResource(R.string.sync_status_synced)
+        is SyncStatus.PendingSync -> stringResource(R.string.sync_status_pending, status.pendingChangesCount)
+        is SyncStatus.Offline -> stringResource(R.string.sync_status_offline, status.pendingChangesCount)
+        is SyncStatus.Error -> stringResource(R.string.sync_status_error, status.errorMessage)
+        SyncStatus.Idle -> stringResource(R.string.sync_status_connected)
+    }
 
     Box(
-        modifier = modifier.size(36.dp),
+        // One node TalkBack reads, and re-reads politely when the state changes. The icons and
+        // the spinner inside draw the state and say nothing themselves.
+        modifier = modifier
+            .size(36.dp)
+            .clearAndSetSemantics {
+                contentDescription = description
+                liveRegion = LiveRegionMode.Polite
+            },
         contentAlignment = Alignment.Center
     ) {
         when (status) {
@@ -48,7 +67,7 @@ fun SyncStatusIndicator(
             is SyncStatus.Success -> {
                 Icon(
                     imageVector = Icons.Default.CloudDone,
-                    contentDescription = stringResource(R.string.sync_status_synced),
+                    contentDescription = null,
                     tint = successTint,
                     modifier = Modifier.size(20.dp)
                 )
@@ -57,7 +76,7 @@ fun SyncStatusIndicator(
             is SyncStatus.PendingSync -> {
                 Icon(
                     imageVector = Icons.Default.CloudUpload,
-                    contentDescription = stringResource(R.string.sync_status_pending, status.pendingChangesCount),
+                    contentDescription = null,
                     tint = warningTint,
                     modifier = Modifier.size(20.dp)
                 )
@@ -66,7 +85,7 @@ fun SyncStatusIndicator(
             is SyncStatus.Offline -> {
                 Icon(
                     imageVector = Icons.Default.CloudOff,
-                    contentDescription = stringResource(R.string.sync_status_offline, status.pendingChangesCount),
+                    contentDescription = null,
                     tint = warningTint,
                     modifier = Modifier.size(20.dp)
                 )
@@ -75,7 +94,7 @@ fun SyncStatusIndicator(
             is SyncStatus.Error -> {
                 Icon(
                     imageVector = Icons.Default.SyncProblem,
-                    contentDescription = stringResource(R.string.sync_status_error, status.errorMessage),
+                    contentDescription = null,
                     tint = errorTint,
                     modifier = Modifier.size(20.dp)
                 )
@@ -84,7 +103,7 @@ fun SyncStatusIndicator(
             SyncStatus.Idle -> {
                 Icon(
                     imageVector = Icons.Default.CloudDone,
-                    contentDescription = stringResource(R.string.sync_status_connected),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
