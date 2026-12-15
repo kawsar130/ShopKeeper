@@ -1,5 +1,6 @@
 package com.shopkeeper.ui.screens.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
@@ -134,16 +137,12 @@ fun CategoryPickerBottomSheet(
             containerColor = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth()
         ) {
-            val filteredCategories = remember(cleanCategories, searchQuery) {
-                if (searchQuery.isBlank()) {
-                    cleanCategories
-                } else {
-                    cleanCategories.filter { it.contains(searchQuery.trim(), ignoreCase = true) }
-                }
+            // Never offers a reserved name ("All", "General") and never leaves the list empty.
+            val search = remember(cleanCategories, searchQuery) {
+                CatalogRules.pickerSearch(cleanCategories, searchQuery)
             }
-
-            val isExactMatch = cleanCategories.any { it.equals(searchQuery.trim(), ignoreCase = true) }
-            val showCreateNewOption = searchQuery.trim().isNotBlank() && !isExactMatch
+            val filteredCategories = search.matches
+            val newCategoryName = search.createName
 
             LaunchedEffect(Unit) {
                 delay(150)
@@ -196,14 +195,26 @@ fun CategoryPickerBottomSheet(
 
                 Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
+                // "All" is the product list's filter, not a category: say why it is not offered.
+                AnimatedVisibility(
+                    visible = search.isReserved,
+                    enter = ShopMotion.expandIn(),
+                    exit = ShopMotion.collapseOut()
+                ) {
+                    ShopErrorBanner(
+                        message = stringResource(R.string.category_name_reserved),
+                        icon = Icons.Default.Info,
+                        modifier = Modifier.padding(bottom = ShopSpacing.Medium)
+                    )
+                }
+
                 // Instant "+ Create New Category" Action
-                if (showCreateNewOption) {
+                if (newCategoryName != null) {
                     Card(
                         onClick = {
-                            val newCat = searchQuery.trim()
-                            localCreatedCategories = localCreatedCategories + newCat
-                            onCategorySelected(newCat)
-                            onCategoryCreated?.invoke(newCat)
+                            localCreatedCategories = localCreatedCategories + newCategoryName
+                            onCategorySelected(newCategoryName)
+                            onCategoryCreated?.invoke(newCategoryName)
                             isSheetOpen = false
                         },
                         shape = MaterialTheme.shapes.medium,
@@ -227,7 +238,7 @@ fun CategoryPickerBottomSheet(
                             )
                             Spacer(modifier = Modifier.width(ShopSpacing.Small))
                             Text(
-                                text = stringResource(R.string.category_create_new, searchQuery.trim()),
+                                text = stringResource(R.string.category_create_new, newCategoryName),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.labelLarge
@@ -237,8 +248,8 @@ fun CategoryPickerBottomSheet(
                 }
 
                 // Category List with Item Counts
-                // No empty state needed: a blank search lists "General", and a search that matches
-                // nothing offers "Create new" above.
+                // No empty state needed: CatalogRules.pickerSearch always lists a category or
+                // offers "Create new" above.
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
