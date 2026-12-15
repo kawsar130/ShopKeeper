@@ -168,6 +168,25 @@ class DesignSystemRulesTest {
     }
 
     @Test
+    fun `screens draw cards with ShopCard`() {
+        // Shared components may build their own card (a dialog, the snackbar, the product card);
+        // screens use ShopCard, or ShopSectionCard for a card with an icon header.
+        val rawCard = Regex(
+            """(?<![A-Za-z])(Elevated|Outlined)?Card\(""" +
+                """|^import androidx\.compose\.material3\.(Elevated|Outlined)?Card(Defaults)?\b""",
+            RegexOption.MULTILINE
+        )
+        assertOnlyKnown(
+            rule = "Screens draw cards with ShopCard or ShopSectionCard (rule 5)",
+            violations = outsideTheme
+                .filterNot { it.isIn("ui/screens/components") }
+                .filter { rawCard.containsMatchIn(it.text) }
+                .map { it.nameWithExtension },
+            known = emptySet()
+        )
+    }
+
+    @Test
     fun `lazy list items animate`() {
         val itemsCall = Regex("""(?<![A-Za-z.])items(Indexed)?\(""")
         assertOnlyKnown(

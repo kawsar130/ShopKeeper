@@ -1,6 +1,5 @@
 package com.shopkeeper.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +23,6 @@ import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,7 +37,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,13 +46,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
 import com.shopkeeper.data.model.StaffMember
+import com.shopkeeper.ui.screens.components.ShopCard
 import com.shopkeeper.ui.screens.components.ShopEmptyState
+import com.shopkeeper.ui.screens.components.ShopSectionHeader
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.caption
-import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.showUserMessage
 import com.shopkeeper.ui.viewmodel.StaffAction
@@ -156,85 +153,29 @@ private fun StaffContent(
     }
 }
 
-/** The cards on this screen: rounded, outlined, flat. */
-@Composable
-private fun StaffCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        content()
-    }
-}
-
-/** A card's leading icon on a tinted square. */
-@Composable
-private fun CardIcon(icon: ImageVector) {
-    Box(
-        modifier = Modifier
-            .size(38.dp)
-            .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-    }
-}
-
 /** Shown to staff instead of the form: only the owner manages staff. */
 @Composable
 private fun CollaboratorNotice() {
-    StaffCard {
-        Row(
-            modifier = Modifier.padding(ShopSpacing.Large),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
-        ) {
-            CardIcon(Icons.Default.Info)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.staff_collaborator_title),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.fieldText,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.staff_collaborator_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+    ShopCard(modifier = Modifier.fillMaxWidth()) {
+        ShopSectionHeader(
+            title = stringResource(R.string.staff_collaborator_title),
+            icon = Icons.Default.Info,
+            subtitle = stringResource(R.string.staff_collaborator_desc),
+            modifier = Modifier.padding(ShopSpacing.Large)
+        )
     }
 }
 
 /** The owner's form for adding a staff member by e-mail. */
 @Composable
 private fun AddStaffCard(emailInput: String, emailError: String?, onAction: (StaffAction) -> Unit) {
-    StaffCard {
+    ShopCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(ShopSpacing.Large)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
-            ) {
-                CardIcon(Icons.Default.PersonAdd)
-                Column {
-                    Text(
-                        text = stringResource(R.string.staff_title),
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.staff_grant_access_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+            ShopSectionHeader(
+                title = stringResource(R.string.staff_title),
+                icon = Icons.Default.PersonAdd,
+                subtitle = stringResource(R.string.staff_grant_access_subtitle)
+            )
 
             Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
@@ -293,24 +234,12 @@ private fun StaffListCard(
     onRemove: (StaffMember) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    StaffCard(modifier = modifier) {
+    ShopCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(ShopSpacing.Large)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Group,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.staff_list_header, staff.size),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            ShopSectionHeader(
+                title = stringResource(R.string.staff_list_header, staff.size),
+                icon = Icons.Default.Group
+            )
 
             Spacer(modifier = Modifier.height(ShopSpacing.Medium))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline)
