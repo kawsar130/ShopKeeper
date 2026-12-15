@@ -1,7 +1,6 @@
 package com.shopkeeper.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -61,9 +59,18 @@ internal fun CategoryDialogs(dialog: CategoryDialog?, onAction: (CategoriesActio
 
 @Composable
 private fun AddCategoryDialog(dialog: CategoryDialog.Add, onAction: (CategoriesAction) -> Unit) {
-    ShopDialog(onDismissRequest = { onAction(CategoriesAction.DialogDismissed) }) {
-        DialogTitle(stringResource(R.string.category_dialog_add_title))
-        Spacer(modifier = Modifier.height(ShopSpacing.Large))
+    ShopDialog(
+        onDismissRequest = { onAction(CategoriesAction.DialogDismissed) },
+        title = { Text(stringResource(R.string.category_dialog_add_title)) },
+        confirmButton = {
+            ConfirmButton(
+                text = stringResource(R.string.action_add),
+                enabled = dialog.input.trim().isNotBlank(),
+                onAction = onAction
+            )
+        },
+        dismissButton = { CancelButton(onAction) }
+    ) {
         CategoryNameField(
             value = dialog.input,
             error = dialog.error?.asString(),
@@ -71,20 +78,28 @@ private fun AddCategoryDialog(dialog: CategoryDialog.Add, onAction: (CategoriesA
             placeholder = stringResource(R.string.category_dialog_add_placeholder),
             onAction = onAction
         )
-        Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
-        DialogButtons(
-            confirmText = stringResource(R.string.action_add),
-            confirmEnabled = dialog.input.trim().isNotBlank(),
-            onAction = onAction
-        )
     }
 }
 
 @Composable
 private fun RenameCategoryDialog(dialog: CategoryDialog.Rename, onAction: (CategoriesAction) -> Unit) {
-    ShopDialog(onDismissRequest = { onAction(CategoriesAction.DialogDismissed) }) {
-        DialogTitle(stringResource(R.string.category_dialog_rename_title))
-        Spacer(modifier = Modifier.height(ShopSpacing.Large))
+    val trimmed = dialog.input.trim()
+    ShopDialog(
+        onDismissRequest = { onAction(CategoriesAction.DialogDismissed) },
+        title = { Text(stringResource(R.string.category_dialog_rename_title)) },
+        confirmButton = {
+            ConfirmButton(
+                text = if (dialog.mergesInto) {
+                    stringResource(R.string.category_action_merge)
+                } else {
+                    stringResource(R.string.action_save)
+                },
+                enabled = trimmed.isNotBlank() && trimmed != dialog.oldName,
+                onAction = onAction
+            )
+        },
+        dismissButton = { CancelButton(onAction) }
+    ) {
         CategoryNameField(
             value = dialog.input,
             error = dialog.error?.asString(),
@@ -112,39 +127,40 @@ private fun RenameCategoryDialog(dialog: CategoryDialog.Rename, onAction: (Categ
                     )
                     Spacer(modifier = Modifier.width(ShopSpacing.Small))
                     Text(
-                        text = stringResource(R.string.category_dialog_rename_merge_warning, dialog.input.trim()),
+                        text = stringResource(R.string.category_dialog_rename_merge_warning, trimmed),
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
-        val trimmed = dialog.input.trim()
-        DialogButtons(
-            confirmText = if (dialog.mergesInto) {
-                stringResource(R.string.category_action_merge)
-            } else {
-                stringResource(R.string.action_save)
-            },
-            confirmEnabled = trimmed.isNotBlank() && trimmed != dialog.oldName,
-            onAction = onAction
-        )
     }
 }
 
 @Composable
 private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (CategoriesAction) -> Unit) {
-    ShopDialog(onDismissRequest = { onAction(CategoriesAction.DialogDismissed) }) {
-        Text(
-            text = stringResource(R.string.category_dialog_delete_title),
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.error
-        )
-        Spacer(modifier = Modifier.height(ShopSpacing.Medium))
-
+    ShopDialog(
+        onDismissRequest = { onAction(CategoriesAction.DialogDismissed) },
+        title = {
+            Text(
+                text = stringResource(R.string.category_dialog_delete_title),
+                color = MaterialTheme.colorScheme.error
+            )
+        },
+        confirmButton = {
+            ConfirmButton(
+                text = if (dialog.productCount > 0) {
+                    stringResource(R.string.category_dialog_reassign_and_delete_confirm)
+                } else {
+                    stringResource(R.string.category_action_delete)
+                },
+                enabled = true,
+                onAction = onAction,
+                destructive = true
+            )
+        },
+        dismissButton = { CancelButton(onAction) }
+    ) {
         if (dialog.productCount == 0) {
             Text(
                 text = stringResource(R.string.category_dialog_delete_empty_desc, dialog.name),
@@ -166,29 +182,7 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
 
             DeleteTargetPicker(target = dialog.target, targets = dialog.targets, onAction = onAction)
         }
-
-        Spacer(modifier = Modifier.height(ShopSpacing.ExtraLarge))
-        DialogButtons(
-            confirmText = if (dialog.productCount > 0) {
-                stringResource(R.string.category_dialog_reassign_and_delete_confirm)
-            } else {
-                stringResource(R.string.category_action_delete)
-            },
-            confirmEnabled = true,
-            onAction = onAction,
-            destructive = true
-        )
     }
-}
-
-@Composable
-private fun DialogTitle(text: String) {
-    Text(
-        text = text,
-        fontWeight = FontWeight.Bold,
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onSurface
-    )
 }
 
 @Composable
@@ -222,38 +216,34 @@ private fun CategoryNameField(
     )
 }
 
-/** Cancel and the confirm button, right-aligned. */
 @Composable
-private fun DialogButtons(
-    confirmText: String,
-    confirmEnabled: Boolean,
+private fun CancelButton(onAction: (CategoriesAction) -> Unit) {
+    TextButton(onClick = { onAction(CategoriesAction.DialogDismissed) }) {
+        Text(stringResource(R.string.action_cancel))
+    }
+}
+
+@Composable
+private fun ConfirmButton(
+    text: String,
+    enabled: Boolean,
     onAction: (CategoriesAction) -> Unit,
     destructive: Boolean = false
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically
+    Button(
+        onClick = { onAction(CategoriesAction.DialogConfirmed) },
+        enabled = enabled,
+        colors = if (destructive) {
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError
+            )
+        } else {
+            ButtonDefaults.buttonColors()
+        },
+        shape = MaterialTheme.shapes.medium
     ) {
-        TextButton(onClick = { onAction(CategoriesAction.DialogDismissed) }) {
-            Text(stringResource(R.string.action_cancel))
-        }
-        Spacer(modifier = Modifier.width(ShopSpacing.Small))
-        Button(
-            onClick = { onAction(CategoriesAction.DialogConfirmed) },
-            enabled = confirmEnabled,
-            colors = if (destructive) {
-                ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                )
-            } else {
-                ButtonDefaults.buttonColors()
-            },
-            shape = MaterialTheme.shapes.medium
-        ) {
-            Text(confirmText)
-        }
+        Text(text)
     }
 }
 

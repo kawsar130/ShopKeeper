@@ -41,7 +41,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 
 | Component | Use it for |
 | :--- | :--- |
-| `ShopDialog` | Any dialog with custom content. `ShopDialogCard` is its card on its own, for previews. |
+| `ShopDialog` | Any dialog with custom content. Its slots set the layout: `title` at the top in the dialog title style (`titleLarge`, bold, a TalkBack heading; a deletion sets `color = error` on its `Text`), 16dp, the content, 20dp, then `dismissButton` and `confirmButton` at the end, 8dp apart. The category dialogs and the language picker use them. `ShopDialogCard` is its card on its own, for previews. |
 | `ShopFormDialog` | Full-width forms and pickers: title, optional subtitle and icon, close button, scrolling content that moves up with the keyboard. Pass `scrollable = false` when the content is a `LazyColumn`. |
 | `ShopFormDialogContent` | What `ShopFormDialog` draws, without its window: for a navigation `dialog<…>` destination registered with `ShopFormDialogProperties` (the product form). |
 | `ShopConfirmationDialog` | Confirm or cancel prompts, including destructive ones. |

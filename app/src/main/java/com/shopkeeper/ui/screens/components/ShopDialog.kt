@@ -24,16 +24,21 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -47,11 +52,20 @@ import com.shopkeeper.ui.theme.bodyCompact
 /**
  * Standard modal dialog: a [ShopDialogCard] in a dialog window. Put any custom dialog content in
  * here; never call `Dialog()` or `AlertDialog()` directly (AGENTS.md rule 5).
+ *
+ * The slots lay out a dialog the same way every time: [title] at the top in the dialog title style
+ * (set a `color` on its `Text` to change it, such as `error` for a deletion), then [content], then
+ * [dismissButton] and [confirmButton] side by side at the end. A dialog with a title and buttons in a
+ * row uses the slots, not its own row; leave them out only for a different layout, such as the
+ * stacked full-width buttons of the delete-account dialog.
  */
 @Composable
 fun ShopDialog(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    title: (@Composable () -> Unit)? = null,
+    confirmButton: (@Composable () -> Unit)? = null,
+    dismissButton: (@Composable () -> Unit)? = null,
     properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false),
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -59,7 +73,31 @@ fun ShopDialog(
         onDismissRequest = onDismissRequest,
         properties = properties
     ) {
-        ShopDialogCard(modifier = modifier, content = content)
+        ShopDialogCard(modifier = modifier) {
+            if (title != null) {
+                // Replaces the text style rather than merging it (as ProvideTextStyle would), so the
+                // title has titleLarge's own line height. A heading, so TalkBack can jump to it.
+                CompositionLocalProvider(
+                    LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+                    LocalTextStyle provides MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                ) {
+                    Box(modifier = Modifier.semantics { heading() }) { title() }
+                }
+                Spacer(modifier = Modifier.height(ShopSpacing.Large))
+            }
+            content()
+            if (confirmButton != null || dismissButton != null) {
+                Spacer(modifier = Modifier.height(ShopSpacing.LargePlus))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    dismissButton?.invoke()
+                    confirmButton?.invoke()
+                }
+            }
+        }
     }
 }
 

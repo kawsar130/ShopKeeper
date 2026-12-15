@@ -15,9 +15,12 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +39,7 @@ import com.shopkeeper.ui.screens.components.ProductCard
 import com.shopkeeper.ui.screens.components.QuantityUnitRow
 import com.shopkeeper.ui.screens.components.SearchBarComponent
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
+import com.shopkeeper.ui.screens.components.ShopDialog
 import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopSnackbar
 import com.shopkeeper.ui.screens.components.ShopTopBar
@@ -771,6 +775,61 @@ class CanonicalComponentsScreenshotTest {
     @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
     fun shopTopBar_bengali() {
         composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { TopBarSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    // ShopDialog with its slots: the title (red, as a deletion sets it), the content, then Cancel and
+    // the confirm button at the end.
+    @Composable
+    private fun SlottedDialogSample() {
+        ShopDialog(
+            onDismissRequest = {},
+            title = {
+                Text(
+                    text = stringResource(R.string.category_dialog_delete_title),
+                    color = MaterialTheme.colorScheme.error
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {},
+                    shape = MaterialTheme.shapes.medium,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) {
+                    Text(stringResource(R.string.category_action_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {}) { Text(stringResource(R.string.action_cancel)) }
+            }
+        ) {
+            Text(
+                text = stringResource(R.string.category_dialog_delete_empty_desc, "Kitchen"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+
+    @Test
+    fun shopDialog_slots_light() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { SlottedDialogSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun shopDialog_slots_dark() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = true) { SlottedDialogSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
+    fun shopDialog_slots_bengali() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { SlottedDialogSample() } }
         composeTestRule.onRoot().captureScreenshot()
     }
 
