@@ -34,6 +34,7 @@ Session data lives in DataStore (`UserSessionRepository`): user email, name and 
 | Edit | `updateProduct` → `ProductDao.saveLocalEdit` | Update, pending. A stock change becomes `quantityDelta`, added to the existing delta, when `serverQuantity` is known. |
 | Delete | `deleteProduct` → `markDeletedLocally` | Tombstone, pending. In a local-only shop the row is deleted outright. |
 | Rename or delete a category | `reassignCategory` | Every active product of that category (matched ignoring ASCII case and surrounding spaces) is moved, marked pending. |
+| Repair "All" (automatic) | `repairReservedCategory` | Products filed under "All", the list's filter for every category, move to "General" the same way. Runs at start for the saved shop and after every download is applied; a demo shop is repaired but never uploaded. See [ADR-0008](../adr/0008-repair-products-filed-under-all.md). |
 
 After each write the repository starts an upload right away on its own coroutine scope, and also calls `SyncScheduler.scheduleSync()`. That enqueues a unique `SyncWorker` (network required, `ExistingWorkPolicy.REPLACE`) as the fallback that survives the app being closed. Two upload paths for one write is finding A-04; P3-04 merges them into one `SyncEngine`.
 
@@ -66,10 +67,11 @@ After each write the repository starts an upload right away on its own coroutine
   - Rows with pending edits keep their edits. If their stock base is known, it moves to the cloud's stock (`rebaseStock`).
   - Rows with a pending deletion are not brought back.
   - Every other synced row of the shop is deleted and the cloud's list inserted. This rewrites the whole list on each snapshot (finding A-13).
+  - Then, still under `syncMutex`, products filed under "All" move to "General" (`repairReservedCategory`). If any moved, they are pushed once the lock is released ([ADR-0008](../adr/0008-repair-products-filed-under-all.md)).
 
 ## When sync happens
 
-- **App start:** `SessionViewModel` calls `startRealtimeSync` for the saved shop.
+- **App start:** `SessionViewModel` calls `startRealtimeSync` for the saved shop. `ProductRepository` also moves the saved shop's products filed under "All" to "General" and, if any moved in a cloud shop, pushes them.
 - **A shop just chosen, created or opened in Demo Mode:** `SessionViewModel` seeds the demo products (demo shops only) and runs `syncFromRemote`, which pushes anything left from an earlier session, downloads the products and starts realtime sync.
 - **Connectivity change:** `ProductRepository` watches `NetworkMonitor.isOnline`. When the device comes online with a shop selected, it waits 1.5 s, pushes pending changes and starts realtime sync. When it goes offline, it shows the Offline status.
 - **After every local write:** the immediate push plus the `SyncWorker` fallback.
@@ -110,6 +112,7 @@ The `message` strings are English and come from the data layer (finding A-06; P3
 | `StockMergeTest` | Stock changes from several phones adding up, delta and absolute pushes. |
 | `ProductRepositorySyncRaceTest` | Edits made while an upload is in flight stay pending. |
 | `ProductRepositoryShopIsolationTest` | Shop scoping, and rows kept across logout. |
+| `ReservedCategoryRepairTest` | Products filed under "All" move to "General" on the phone and in the cloud ([ADR-0008](../adr/0008-repair-products-filed-under-all.md)). |
 | `RealtimeSyncStartTest` | Listeners attach once per shop. |
 | `ShopCurrencyTest` | Currency changes are cloud-first and owner-only. |
 | `AccountDeletionTest` | Order and failure handling of account deletion. |
