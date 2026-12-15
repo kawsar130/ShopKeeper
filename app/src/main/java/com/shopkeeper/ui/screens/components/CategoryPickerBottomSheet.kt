@@ -1,5 +1,6 @@
 package com.shopkeeper.ui.screens.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
@@ -191,6 +194,19 @@ fun CategoryPickerBottomSheet(
                 )
 
                 Spacer(modifier = Modifier.height(ShopSpacing.Large))
+
+                // "All" is the product list's filter, not a category: say why it is not offered.
+                AnimatedVisibility(
+                    visible = search.isReserved,
+                    enter = ShopMotion.expandIn(),
+                    exit = ShopMotion.collapseOut()
+                ) {
+                    ShopErrorBanner(
+                        message = stringResource(R.string.category_name_reserved),
+                        icon = Icons.Default.Info,
+                        modifier = Modifier.padding(bottom = ShopSpacing.Medium)
+                    )
+                }
 
                 // Instant "+ Create New Category" Action
                 if (newCategoryName != null) {

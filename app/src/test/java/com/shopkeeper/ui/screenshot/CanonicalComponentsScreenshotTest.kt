@@ -1,5 +1,6 @@
 package com.shopkeeper.ui.screenshot
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,17 +29,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
+import com.shopkeeper.ui.screens.components.CategoryPickerBottomSheet
 import com.shopkeeper.ui.screens.components.CurrencyPickerDialog
 import com.shopkeeper.ui.screens.components.ProductCard
 import com.shopkeeper.ui.screens.components.QuantityUnitRow
@@ -68,6 +74,8 @@ class CanonicalComponentsScreenshotTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
 
     // -------------------------------------------------------------------------
     // ShopEmptyState Tests
@@ -942,4 +950,30 @@ class CanonicalComponentsScreenshotTest {
         }
         composeTestRule.onRoot().captureScreenshot()
     }
+
+    // A search for "All": no "Create new" offer, the reserved-name note, and every category listed.
+    private fun categoryPickerReserved(darkTheme: Boolean) {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = darkTheme) {
+                CategoryPickerBottomSheet(
+                    selectedCategory = "Groceries",
+                    availableCategories = listOf("General", "Electrical", "Groceries", "Hardware"),
+                    onCategorySelected = {}
+                )
+            }
+        }
+        composeTestRule.onNodeWithText(context.getString(R.string.category_add_new_chip))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeTestRule.onAllNodes(hasSetTextAction())[0].performTextReplacement("All")
+        // Let the sheet finish opening and the note expand before the capture.
+        composeTestRule.mainClock.advanceTimeBy(1_000)
+        composeTestRule.waitForIdle()
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun categoryPickerSheet_reservedSearch_light() = categoryPickerReserved(darkTheme = false)
+
+    @Test
+    fun categoryPickerSheet_reservedSearch_dark() = categoryPickerReserved(darkTheme = true)
 }

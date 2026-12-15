@@ -46,26 +46,29 @@ object CatalogRules {
     }
 
     /**
-     * What the category picker sheet shows for a search: the categories to list, and the name it
-     * offers to create, if any.
+     * What the category picker sheet shows for a search: the categories to list, the name it
+     * offers to create, if any, and whether the search is the reserved name "All", which the sheet
+     * explains instead of offering it.
      */
-    data class PickerSearch(val matches: List<String>, val createName: String?)
+    data class PickerSearch(val matches: List<String>, val createName: String?, val isReserved: Boolean = false)
 
     /**
      * The category picker's search over [categories] (from [managedCategories]). A blank search
      * lists them all. Otherwise it lists those containing [query] and offers to create the trimmed
      * query, unless that name is already listed (ignoring case) or reserved ("All", "General").
      * Searching a reserved name that matches nothing lists every category, so the sheet is never empty.
+     * A search for "All" is flagged [PickerSearch.isReserved] so the sheet can say why nothing is offered.
      */
     fun pickerSearch(categories: List<String>, query: String): PickerSearch {
         val name = query.trim()
         if (name.isEmpty()) return PickerSearch(categories, createName = null)
         val matches = categories.filter { it.contains(name, ignoreCase = true) }
-        val canCreate = !name.isAll() && !name.isGeneral() && categories.none { it.equals(name, ignoreCase = true) }
+        val isReserved = name.isAll()
+        val canCreate = !isReserved && !name.isGeneral() && categories.none { it.equals(name, ignoreCase = true) }
         return when {
             canCreate -> PickerSearch(matches, createName = name)
-            matches.isEmpty() -> PickerSearch(categories, createName = null)
-            else -> PickerSearch(matches, createName = null)
+            matches.isEmpty() -> PickerSearch(categories, createName = null, isReserved = isReserved)
+            else -> PickerSearch(matches, createName = null, isReserved = isReserved)
         }
     }
 

@@ -149,6 +149,7 @@ class CategoryCrudLogicTest {
 
         assertEquals(pickerCategories, search.matches)
         assertNull(search.createName)
+        assertFalse(search.isReserved)
     }
 
     @Test
@@ -173,6 +174,7 @@ class CategoryCrudLogicTest {
         listOf("All", "all", " ALL ").forEach { query ->
             val search = CatalogRules.pickerSearch(pickerCategories, query)
             assertNull("\"$query\" must not be offered", search.createName)
+            assertTrue("\"$query\" is explained as reserved", search.isReserved)
             assertEquals("\"$query\" lists every category instead of nothing", pickerCategories, search.matches)
         }
     }
@@ -183,6 +185,7 @@ class CategoryCrudLogicTest {
 
         assertNull(search.createName)
         assertEquals(listOf("General"), search.matches)
+        assertFalse("General is listed, so nothing needs explaining", search.isReserved)
     }
 
     @Test
