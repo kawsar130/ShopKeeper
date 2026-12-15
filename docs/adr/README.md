@@ -11,6 +11,7 @@ Each ADR records one decision: the context, what was decided, the consequences, 
 | [0005](0005-trunk-based-branching-automated-ci-quality-gate.md) | Trunk-based branching, pre-push hook and CI quality gate | Accepted (2026-11-07) |
 | [0006](0006-product-sync-transactions-with-stock-deltas.md) | Product sync through transactions, with stock pushed as changes | Accepted (2026-12-01) |
 | [0007](0007-screen-contract.md) | One contract for every screen | Accepted (2026-12-07), screens migrate in Phase 2 |
+| [0008](0008-repair-products-filed-under-all.md) | Move products filed under "All" to "General" through the normal write path | Proposed (2026-12-15) |
 
 ## Writing a new ADR
 
