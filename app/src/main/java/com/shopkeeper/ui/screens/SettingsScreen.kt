@@ -2,7 +2,6 @@ package com.shopkeeper.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -257,7 +259,8 @@ fun DeleteAccountDialogContent(
         ) {
             Icon(
                 imageVector = Icons.Default.DeleteForever,
-                contentDescription = stringResource(R.string.dialog_delete_account_title),
+                // The title below says it.
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(28.dp)
             )
@@ -293,13 +296,20 @@ fun DeleteAccountDialogContent(
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))
-                .clickable(enabled = !isDeletingAccount) { isAcknowledged = !isAcknowledged }
+                .toggleable(
+                    value = isAcknowledged,
+                    enabled = !isDeletingAccount,
+                    role = Role.Checkbox,
+                    onValueChange = { isAcknowledged = it }
+                )
                 .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.Small),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(
                 checked = isAcknowledged,
-                onCheckedChange = { isAcknowledged = it },
+                onCheckedChange = null,
+                // Without its own click the box no longer reserves 48dp; keep the space so the row does not shrink.
+                modifier = Modifier.minimumInteractiveComponentSize(),
                 enabled = !isDeletingAccount,
                 colors = CheckboxDefaults.colors(
                     checkedColor = MaterialTheme.colorScheme.error,

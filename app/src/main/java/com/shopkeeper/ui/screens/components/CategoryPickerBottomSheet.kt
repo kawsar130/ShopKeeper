@@ -1,7 +1,6 @@
 package com.shopkeeper.ui.screens.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,6 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Category
@@ -45,6 +46,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -254,6 +256,7 @@ fun CategoryPickerBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .fillMaxHeight(0.6f)
+                        .selectableGroup()
                 ) {
                     items(filteredCategories, key = { it }) { category ->
                         val isSelected = category.equals(selectedCategory, ignoreCase = true)
@@ -262,7 +265,7 @@ fun CategoryPickerBottomSheet(
                             modifier = Modifier
                                 .animateItem(fadeInSpec = null, fadeOutSpec = null)
                                 .fillMaxWidth()
-                                .clickable {
+                                .selectable(selected = isSelected, role = Role.RadioButton) {
                                     onCategorySelected(category)
                                     isSheetOpen = false
                                 }
@@ -301,7 +304,7 @@ fun CategoryPickerBottomSheet(
                                 if (isSelected) {
                                     Icon(
                                         imageVector = Icons.Default.Check,
-                                        contentDescription = stringResource(R.string.category_selected),
+                                        contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )

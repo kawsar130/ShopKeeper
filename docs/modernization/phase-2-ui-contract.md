@@ -512,17 +512,29 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 
 **Fixes:** U-14
 
-- [ ] `ShopTextField` and `QuantityUnitRow` pass the label through the field's `label` slot, or link it with `semantics { contentDescription }`, so TalkBack reads the label with the field.
-- [ ] The settings checkbox row uses `Modifier.toggleable(role = Role.Checkbox)` with `onCheckedChange = null` on the `Checkbox`.
-- [ ] Language rows, category sheet rows and the category header use `selectable`/`clickable(role = …)` with a selected state.
-- [ ] The expand arrow's description changes with its state ("Expand"/"Collapse" strings).
-- [ ] The `ProductCard` Edit/Delete descriptions include the product name (`edit_product_named`, `delete_product_named`).
+- [x] `ShopTextField` and `QuantityUnitRow` pass the label through the field's `label` slot, or link it with `semantics { contentDescription }`, so TalkBack reads the label with the field.
+- [x] The settings checkbox row uses `Modifier.toggleable(role = Role.Checkbox)` with `onCheckedChange = null` on the `Checkbox`.
+- [x] Language rows, category sheet rows and the category header use `selectable`/`clickable(role = …)` with a selected state.
+- [x] The expand arrow's description changes with its state ("Expand"/"Collapse" strings).
+- [x] The `ProductCard` Edit/Delete descriptions include the product name (`edit_product_named`, `delete_product_named`).
 - [ ] The disabled sign-in buttons and the create button's spinner use the button's disabled colours (no hard-coded `onPrimary`/`onSurface` in `AuthScreen` and `DemoModeButton`), so "Loading…" stays readable and Demo Mode looks disabled while it is.
 - [ ] Dark theme: `onSecondary` on `secondary` (white on light green, the selected unit chip) and `onPrimary` on `primary` reach 4.5:1, or the chips use darker fills.
-- [ ] The `ShopConfirmationDialog` icon has `contentDescription = null`, because the title already describes it.
-- [ ] The decorative camera icon in `SpecCodeInputRow` has `contentDescription = null`.
-- [ ] `ShopErrorBanner` and the sync indicator use `liveRegion = LiveRegionMode.Polite`.
-- [ ] A Compose UI test checks the semantics of `ProductCard` and `ShopTextField`.
+- [x] The `ShopConfirmationDialog` icon has `contentDescription = null`, because the title already describes it.
+- [x] The decorative camera icon in `SpecCodeInputRow` has `contentDescription = null`.
+- [x] `ShopErrorBanner` and the sync indicator use `liveRegion = LiveRegionMode.Polite`.
+- [x] A Compose UI test checks the semantics of `ProductCard` and `ShopTextField`.
+
+*TalkBack part done (PR "fix(a11y): TalkBack reads labels, states and names", P2-14 first part).* What it does, where it differs from the boxes above:
+- `ShopTextField` sets its label as the field's `contentDescription` and hides the visible label from TalkBack, so the two are one stop. A required field's trailing " *" is left out of the description, so TalkBack does not say "star". `QuantityUnitRow` does the same for "Stock Quantity" through `fieldModifier`.
+- The delete-account acknowledgement row is `toggleable(role = Role.Checkbox)`. The `Checkbox` inside has `onCheckedChange = null` and `minimumInteractiveComponentSize()`, because without a click of its own it would drop its 48dp space and the row would shrink.
+- Language rows and category sheet rows are `selectable(role = Role.RadioButton)` inside a `selectableGroup()`. The currency picker's rows, which had the same "Selected" icon, use `Surface(selected = …)` with `Role.RadioButton`, in a `selectableGroup()`. The check icons that said "Selected" now say nothing, and `category_selected` is gone.
+- The category header, rather than the arrow, carries the state: a `Role.Button` with `stateDescription` "Expanded"/"Collapsed" and the click label "Expand"/"Collapse" (`category_state_*`, `category_expand_action`, `category_collapse_action`). The arrow itself is decorative (`contentDescription = null`), and `category_expand_content_description` is gone.
+- Edit and Delete on `ProductCard` read "Edit <name>"/"Delete <name>" (`action_edit_product_named`, `action_delete_product_named`).
+- The icons in `ShopConfirmationDialog` and the delete-account dialog, and the camera icon, have `contentDescription = null`; `barcode_scanner_description` is gone.
+- `SyncStatusIndicator` is one node with the state as its description (new `sync_status_syncing` for the spinner) and `liveRegion = Polite`; the icons inside say nothing. Both callers put it in an `IconButton`, which merges it, and the test checks that the button carries the description and the live region. `ShopErrorBanner` already had its live region (P2-08).
+- `TalkBackSemanticsTest` checks the text fields (with and without a label, and a required one), the quantity field, the product card, the checkbox row (role, state and 48dp height), the language, category sheet and currency rows, the category header, the sync indicator, and that a confirmation dialog's title is read once. The camera and delete-account icons are review only. Nothing changes on screen, and no golden changed.
+- Not yet tried with TalkBack on a phone. Worth checking there: that a field with a description still reads its typed value, and that the sync announcements are not too chatty.
+The colour items above (disabled sign-in buttons, dark `onSecondary`/`onPrimary` contrast) are the next PR.
 
 ---
 

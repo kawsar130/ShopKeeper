@@ -25,6 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -61,6 +64,7 @@ fun QuantityUnitRow(
     }
 
     val currentQty = quantityStr.toIntOrNull() ?: 0
+    val quantityLabel = stringResource(R.string.quantity_label)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -71,11 +75,13 @@ fun QuantityUnitRow(
             // Quantity with Stepper
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.quantity_label) + " *",
+                    text = "$quantityLabel *",
                     color = if (errorMessage != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.fieldLabel,
-                    modifier = Modifier.padding(bottom = ShopSpacing.Small)
+                    modifier = Modifier
+                        .padding(bottom = ShopSpacing.Small)
+                        .semantics { hideFromAccessibility() }
                 )
 
                 Row(
@@ -112,6 +118,7 @@ fun QuantityUnitRow(
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
+                        fieldModifier = Modifier.semantics { contentDescription = quantityLabel },
                         isError = errorMessage != null,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Number,

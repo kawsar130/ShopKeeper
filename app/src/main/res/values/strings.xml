@@ -5,7 +5,8 @@
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
-    <string name="action_edit">Edit</string>
+    <string name="action_edit_product_named">Edit %1$s</string>
+    <string name="action_delete_product_named">Delete %1$s</string>
     <string name="action_back">Back</string>
     <string name="action_close">Close</string>
     <string name="action_search">Search</string>
@@ -84,7 +85,10 @@
     <string name="category_count_single">1 Category</string>
     <string name="category_count_plural">%1$d Categories</string>
     <string name="category_view_in_products">View in Products List →</string>
-    <string name="category_expand_content_description">Toggle category items</string>
+    <string name="category_expand_action">Expand</string>
+    <string name="category_collapse_action">Collapse</string>
+    <string name="category_state_expanded">Expanded</string>
+    <string name="category_state_collapsed">Collapsed</string>
     <string name="category_action_add">Add Category</string>
     <string name="category_action_rename">Rename</string>
     <string name="category_action_delete">Delete</string>
@@ -191,7 +195,6 @@
     <string name="action_add_spec">Add Spec</string>
     <string name="action_hide_spec">Hide Code</string>
     <string name="action_scan_barcode">Scan Barcode</string>
-    <string name="barcode_scanner_description">Scan barcode with camera</string>
 
     <!-- Category Picker & Bottom Sheet -->
     <string name="category_picker_label">Category</string>
@@ -239,7 +242,6 @@
     <string name="price_zero_placeholder">0.00</string>
     <string name="barcode_scanner_coming_soon">Barcode camera scanner will be available in the upcoming release</string>
     <string name="action_clear_search">Clear search</string>
-    <string name="category_selected">Selected</string>
 
     <!-- Currency Selector (Phase 1 P0) -->
     <string name="currency_picker_title">Select Shop Currency</string>
@@ -264,6 +266,7 @@
     <string name="sync_status_error">Sync Error: %1$s</string>
     <string name="sync_status_synced">Synced</string>
     <string name="sync_status_connected">Connected</string>
+    <string name="sync_status_syncing">Syncing</string>
 
     <!-- Settings & Shop Setup -->
     <string name="settings_cloud_sync_desc">Your product inventory is securely backed up in Cloud Firestore with instant real-time synchronization between you and your staff.</string>

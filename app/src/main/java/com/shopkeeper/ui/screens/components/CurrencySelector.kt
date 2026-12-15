@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Payments
@@ -36,6 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -239,12 +243,14 @@ fun CurrencyPickerDialog(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .selectableGroup(),
                 verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
             ) {
                 items(filteredCurrencies, key = { it.code }) { curr ->
                     val isSelected = curr.symbol == currentCurrency || curr.code == currentCurrency
                     Surface(
+                        selected = isSelected,
                         onClick = { onSelectCurrency(curr.symbol) },
                         shape = MaterialTheme.shapes.medium,
                         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
@@ -252,6 +258,7 @@ fun CurrencyPickerDialog(
                         modifier = Modifier
                             .fillMaxWidth()
                             .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                            .semantics { role = Role.RadioButton }
                     ) {
                         Row(
                             modifier = Modifier
@@ -302,7 +309,7 @@ fun CurrencyPickerDialog(
                             if (isSelected) {
                                 Icon(
                                     imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = stringResource(R.string.category_selected),
+                                    contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
                                 )

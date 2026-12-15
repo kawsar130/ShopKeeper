@@ -49,6 +49,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -334,10 +337,26 @@ private fun CategoryCardHeader(
     onAction: (CategoriesAction) -> Unit
 ) {
     val count = group.products.size
+    val toggleModifier = if (count > 0) {
+        val state = stringResource(
+            if (isExpanded) R.string.category_state_expanded else R.string.category_state_collapsed
+        )
+        Modifier
+            .clickable(
+                onClickLabel = stringResource(
+                    if (isExpanded) R.string.category_collapse_action else R.string.category_expand_action
+                ),
+                role = Role.Button,
+                onClick = onToggle
+            )
+            .semantics { stateDescription = state }
+    } else {
+        Modifier.clickable(onClick = onToggle)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
+            .then(toggleModifier)
             .padding(ShopSpacing.Large),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -439,7 +458,8 @@ private fun CategoryCardActions(
         if (count > 0) {
             Icon(
                 imageVector = if (isExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                contentDescription = stringResource(R.string.category_expand_content_description),
+                // The header says whether it is open and what a tap does.
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = ShopSpacing.Hairline)
             )

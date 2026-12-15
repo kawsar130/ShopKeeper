@@ -4,7 +4,8 @@
     <string name="action_save">সংরক্ষণ করুন</string>
     <string name="action_cancel">বাতিল</string>
     <string name="action_delete">মুছুন</string>
-    <string name="action_edit">সম্পাদনা</string>
+    <string name="action_edit_product_named">%1$s সম্পাদনা করুন</string>
+    <string name="action_delete_product_named">%1$s মুছুন</string>
     <string name="action_back">পেছনে</string>
     <string name="action_close">বন্ধ করুন</string>
     <string name="action_search">অনুসন্ধান</string>
@@ -73,7 +74,10 @@
     <string name="category_count_single">১টি ক্যাটাগরি</string>
     <string name="category_count_plural">%1$dটি ক্যাটাগরি</string>
     <string name="category_view_in_products">পণ্যের তালিকায় দেখুন →</string>
-    <string name="category_expand_content_description">ক্যাটাগরির পণ্য টগল করুন</string>
+    <string name="category_expand_action">প্রসারিত করুন</string>
+    <string name="category_collapse_action">সংকুচিত করুন</string>
+    <string name="category_state_expanded">প্রসারিত</string>
+    <string name="category_state_collapsed">সংকুচিত</string>
     <string name="category_action_add">ক্যাটাগরি যোগ করুন</string>
     <string name="category_action_rename">নাম পরিবর্তন</string>
     <string name="category_action_delete">মুছুন</string>
@@ -171,7 +175,6 @@
     <string name="action_add_spec">স্পেক যোগ করুন</string>
     <string name="action_hide_spec">কোড লুকান</string>
     <string name="action_scan_barcode">বারকোড স্ক্যান</string>
-    <string name="barcode_scanner_description">ক্যামেরা দিয়ে বারকোড স্ক্যান করুন</string>
     <string name="category_picker_label">ক্যাটাগরি</string>
     <string name="category_more_button">আরও (%1$d)…</string>
     <string name="category_more_plain">আরও…</string>
@@ -209,7 +212,6 @@
     <string name="price_zero_placeholder">0.00</string>
     <string name="barcode_scanner_coming_soon">পরবর্তী আপডেটে বারকোড ক্যামেরা স্ক্যানার যুক্ত হবে</string>
     <string name="action_clear_search">অনুসন্ধান মুছুন</string>
-    <string name="category_selected">নির্বাচিত</string>
     <string name="currency_picker_title">দোকানের মুদ্রা নির্বাচন করুন</string>
     <string name="currency_picker_subtitle">মুদ্রা অনুসন্ধান করুন বা একটি নিজস্ব প্রতীক লিখুন</string>
     <string name="currency_more_button">আরও…</string>
@@ -228,6 +230,7 @@
     <string name="sync_status_error">সিঙ্ক ত্রুটি: %1$s</string>
     <string name="sync_status_synced">সিঙ্ক সম্পন্ন</string>
     <string name="sync_status_connected">সংযুক্ত</string>
+    <string name="sync_status_syncing">সিঙ্ক হচ্ছে</string>
     <string name="settings_cloud_sync_desc">আপনার পণ্যের ইনভেন্টরি ক্লাউড ফায়ারস্টোরে নিরাপদে সংরক্ষিত থাকে এবং আপনার ও আপনার কর্মীদের মধ্যে তাৎক্ষণিক সিঙ্ক হয়।</string>
     <string name="setup_shop_name_required_error">দোকানের নাম আবশ্যক</string>
     <string name="product_toast_added">পণ্য সফলভাবে যোগ করা হয়েছে!</string>
