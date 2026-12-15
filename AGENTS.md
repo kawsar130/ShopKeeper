@@ -46,7 +46,7 @@ When a ViewModel needs the Activity (the Google account picker), the screen does
 *Enforced by:* `ui uses theme colors, not palette constants` (no import of any `Color.kt` constant and no `Color(0x…)` outside `ui/theme`), `color schemes set every role`, `typography sets every role`, `text sizes come from the typography` (no `fontSize =` outside `ui/theme`), `shapes come from the theme` (no `RoundedCornerShape(` outside `ui/theme`), `spacing comes from ShopSpacing` (no raw dp in a padding, `spacedBy` gap, `PaddingValues` or `Spacer` outside `ui/theme`) (ArchitectureRulesTest).
 
 **5. Use the shared components.**
-- Dialogs: `ShopDialog`, `ShopFormDialog` (full-width forms and pickers; `ShopFormDialogContent` inside a navigation `dialog<…>` destination) / `ShopConfirmationDialog`.
+- Dialogs: `ShopDialog` (a dialog with a title and a row of buttons uses its `title`, `confirmButton` and `dismissButton` slots rather than building its own; the delete-account dialog's stacked buttons are a different layout and draw themselves), `ShopFormDialog` (full-width forms and pickers; `ShopFormDialogContent` inside a navigation `dialog<…>` destination) / `ShopConfirmationDialog`.
 - Empty states: `ShopEmptyState`.
 - Search: `SearchBarComponent`.
 - Text input: `ShopTextField`.
