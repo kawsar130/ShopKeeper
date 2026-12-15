@@ -41,17 +41,24 @@ fun ShopSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier
     }
 }
 
-/** One snackbar: the icon and its color come from [kind], never from the (translated) text. */
+/**
+ * One snackbar: the icon and its color come from [kind], never from the (translated) text. It sits on
+ * `inverseSurface`, so its icons use the inverse success and error colours.
+ */
 @Composable
 fun ShopSnackbar(message: String, kind: UserMessage.Kind, modifier: Modifier = Modifier) {
     val (icon, tint, description) = when (kind) {
         UserMessage.Kind.Success -> Triple(
             Icons.Default.CheckCircle,
-            MaterialTheme.shopColors.success,
+            MaterialTheme.shopColors.inverseSuccess,
             R.string.status_success
         )
 
-        UserMessage.Kind.Error -> Triple(Icons.Default.ErrorOutline, MaterialTheme.colorScheme.error, R.string.status_error)
+        UserMessage.Kind.Error -> Triple(
+            Icons.Default.ErrorOutline,
+            MaterialTheme.shopColors.inverseError,
+            R.string.status_error
+        )
 
         UserMessage.Kind.Info -> Triple(Icons.Default.Info, MaterialTheme.colorScheme.inverseOnSurface, R.string.status_info)
     }

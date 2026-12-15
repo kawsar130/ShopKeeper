@@ -15,7 +15,8 @@ import org.robolectric.annotation.Config
 
 /**
  * Every colour the app puts text on, and the text colour it pairs with it, reach WCAG AA's 4.5:1 in
- * both themes (P2-14). Covers the Material roles the app uses and `MaterialTheme.shopColors`.
+ * both themes (P2-14), and the snackbar's icons 3:1. Covers the Material roles the app uses and
+ * `MaterialTheme.shopColors`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -73,13 +74,21 @@ class ColorContrastTest {
             Triple("onWarning on warning", shop.onWarning, shop.warning),
             Triple("onWarningContainer on warningContainer", shop.onWarningContainer, shop.warningContainer)
         )
-        val failing = pairs
-            .map { (name, text, background) -> name to contrast(text, background) }
-            .filter { (_, ratio) -> ratio < MIN_TEXT_CONTRAST }
-            .map { (name, ratio) -> "$name: ${"%.2f".format(Locale.ROOT, ratio)}:1" }
+        // Icons need 3:1 (WCAG 1.4.11): the snackbar's success and error icons on inverseSurface.
+        val iconPairs = listOf(
+            Triple("inverseSuccess on inverseSurface", shop.inverseSuccess, scheme.inverseSurface),
+            Triple("inverseError on inverseSurface", shop.inverseError, scheme.inverseSurface),
+            Triple("inverseOnSurface on inverseSurface", scheme.inverseOnSurface, scheme.inverseSurface)
+        )
+        val failing = pairs.below(MIN_TEXT_CONTRAST) + iconPairs.below(MIN_ICON_CONTRAST)
 
-        assertTrue("Below 4.5:1 (dark = $darkTheme):\n${failing.joinToString("\n")}", failing.isEmpty())
+        assertTrue("Too little contrast (dark = $darkTheme):\n${failing.joinToString("\n")}", failing.isEmpty())
     }
+
+    private fun List<Triple<String, Color, Color>>.below(minimum: Double): List<String> = this
+        .map { (name, foreground, background) -> name to contrast(foreground, background) }
+        .filter { (_, ratio) -> ratio < minimum }
+        .map { (name, ratio) -> "$name: ${"%.2f".format(Locale.ROOT, ratio)}:1 (needs $minimum)" }
 
     private fun contrast(a: Color, b: Color): Double {
         val lighter = maxOf(a.luminance(), b.luminance())
@@ -89,5 +98,6 @@ class ColorContrastTest {
 
     private companion object {
         const val MIN_TEXT_CONTRAST = 4.5
+        const val MIN_ICON_CONTRAST = 3.0
     }
 }

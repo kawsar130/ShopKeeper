@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Google sign-in failed in release builds** with "Google Web Client ID is not configured in google-services.json". The app looked up `default_web_client_id` by name (`getIdentifier`), and the stricter resource shrinker that AGP 9 turns on by default removed it from release builds (debug builds were unaffected). Sign-in and the re-authentication before account deletion now use `R.string.default_web_client_id` directly. An architecture test forbids `getIdentifier()`, and CI checks that the release APK contains the client ID.
 
 ### Changed
+- **Snackbar icons stand out.** The tick and the error icon used colours made for the normal background, so they were faint on the snackbar, which is dark in the light theme and light in the dark one. They now use the other theme's green and red, and a test checks them.
 - **Readable colours in both themes** (P2-14, last part). Every text colour now reaches 4.5:1 against what it sits on, and `ColorContrastTest` keeps it so.
   - In the dark theme, filled buttons, the add button and selected chips are a lighter blue with dark text instead of white on mid-blue, and the selected unit chip has dark green text instead of white on light green.
   - In the dark theme, the out-of-stock and loss badges use pale pink text. In the light theme, red text on pale red (error banners, those badges) is a deeper red, and the low-stock badge a deeper amber.

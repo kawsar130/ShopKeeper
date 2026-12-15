@@ -547,7 +547,7 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - `BlueSecondary` and `AmberWarning` are no longer used, so they are gone.
 - The test also checks `primary` on `background` and `surfaceVariant`, `secondary` on `surfaceVariant` and the snackbar's `inverseOnSurface` on `inverseSurface`.
 - Goldens changed: in the dark theme the filled buttons, FABs and selected chips are a light blue with dark text, blue text is lighter, the selected unit chip has dark green text, and the out-of-stock and loss badges and the form's loss amount are pale pink (`onErrorContainer`) instead of coral. In the light theme red text on pale red is a little deeper and the low-stock badge a deeper amber. Sign-in shows a readable "Loading…" and Create shop a visible spinner while they work.
-- Not changed: the dark snackbar's success and error icons sit on the light `inverseSurface` at about 1.6:1 and 2.5:1, under the 3:1 icons need. Left for a follow-up.
+- Follow-up (its own PR): the snackbar's success and error icons used the theme's `success` and `error` on `inverseSurface`, at 1.59 and 2.52:1 in dark and 2.92 and 3.03:1 in light, under the 3:1 icons need. `shopColors` gained `inverseSuccess` and `inverseError` (the other theme's green and red: 4.58/4.41 in dark, 8.40/5.29 in light), `ColorContrastTest` checks them, and dark success and error snackbar goldens were added.
 
 ---
 
