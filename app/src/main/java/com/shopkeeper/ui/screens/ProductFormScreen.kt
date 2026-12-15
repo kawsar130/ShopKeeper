@@ -2,7 +2,6 @@ package com.shopkeeper.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -48,13 +45,13 @@ import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.CategoryPickerBottomSheet
 import com.shopkeeper.ui.screens.components.LowStockAlertRow
 import com.shopkeeper.ui.screens.components.QuantityUnitRow
+import com.shopkeeper.ui.screens.components.ShopErrorBanner
 import com.shopkeeper.ui.screens.components.ShopFormDialogContent
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.screens.components.SpecCodeInputRow
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
-import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.UiText
@@ -159,29 +156,7 @@ fun ProductFormScreen(
 private fun FormErrorBanner(error: UiText?) {
     AnimatedVisibility(visible = error != null, enter = ShopMotion.expandIn(), exit = ShopMotion.collapseOut()) {
         if (error != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = ShopSpacing.Medium)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(ShopSpacing.Medium),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ErrorOutline,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(
-                    text = error.asString(),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                    style = MaterialTheme.typography.fieldLabel,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+            ShopErrorBanner(message = error.asString(), modifier = Modifier.padding(top = ShopSpacing.Medium))
         }
     }
 }

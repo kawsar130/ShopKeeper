@@ -258,7 +258,6 @@
     <string name="buying_price_prefix">Buying: %1$s</string>
     <string name="quantity_prefix">Qty: %1$d</string>
     <string name="code_prefix">Code: %1$s</string>
-    <string name="auth_error_prefix">⚠️ %1$s</string>
 
     <!-- Sync Status Accessibility Descriptions -->
     <string name="sync_status_pending">Pending Sync (%1$d)</string>

@@ -41,6 +41,7 @@ import com.shopkeeper.ui.screens.components.SearchBarComponent
 import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopDialog
 import com.shopkeeper.ui.screens.components.ShopEmptyState
+import com.shopkeeper.ui.screens.components.ShopErrorBanner
 import com.shopkeeper.ui.screens.components.ShopSnackbar
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
@@ -775,6 +776,36 @@ class CanonicalComponentsScreenshotTest {
     @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
     fun shopTopBar_bengali() {
         composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { TopBarSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    // ShopErrorBanner: the lookup failure from shop setup, with the sign-in demo note as its details.
+    @Composable
+    private fun ErrorBannerSample() {
+        Column(modifier = Modifier.padding(16.dp)) {
+            ShopErrorBanner(
+                message = stringResource(R.string.auth_error_shop_lookup_failed, "UNAVAILABLE"),
+                details = stringResource(R.string.auth_demo_disclaimer)
+            )
+        }
+    }
+
+    @Test
+    fun shopErrorBanner_light() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { ErrorBannerSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun shopErrorBanner_dark() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = true) { ErrorBannerSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
+    fun shopErrorBanner_bengali() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { ErrorBannerSample() } }
         composeTestRule.onRoot().captureScreenshot()
     }
 

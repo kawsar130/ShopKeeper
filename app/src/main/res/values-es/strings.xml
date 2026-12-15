@@ -227,7 +227,6 @@
     <string name="buying_price_prefix">Compra: %1$s</string>
     <string name="quantity_prefix">Cant: %1$d</string>
     <string name="code_prefix">Cód: %1$s</string>
-    <string name="auth_error_prefix">⚠️ %1$s</string>
     <string name="sync_status_pending">Sincronización pendiente (%1$d)</string>
     <string name="sync_status_offline">Sin conexión (%1$d pendientes)</string>
     <string name="sync_status_error">Error de sincronización: %1$s</string>

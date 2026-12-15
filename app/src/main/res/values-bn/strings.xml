@@ -224,7 +224,6 @@
     <string name="buying_price_prefix">কেনা: %1$s</string>
     <string name="quantity_prefix">পরিমাণ: %1$d</string>
     <string name="code_prefix">কোড: %1$s</string>
-    <string name="auth_error_prefix">⚠️ %1$s</string>
     <string name="sync_status_pending">সিঙ্ক বাকি (%1$d)</string>
     <string name="sync_status_offline">অফলাইন (%1$dটি বাকি)</string>
     <string name="sync_status_error">সিঙ্ক ত্রুটি: %1$s</string>
