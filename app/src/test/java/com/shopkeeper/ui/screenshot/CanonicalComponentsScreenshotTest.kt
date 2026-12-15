@@ -2,8 +2,11 @@ package com.shopkeeper.ui.screenshot
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,6 +47,8 @@ import com.shopkeeper.ui.screens.components.ShopConfirmationDialog
 import com.shopkeeper.ui.screens.components.ShopDialog
 import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopErrorBanner
+import com.shopkeeper.ui.screens.components.ShopFilterChip
+import com.shopkeeper.ui.screens.components.ShopMoreChip
 import com.shopkeeper.ui.screens.components.ShopSnackbar
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
@@ -778,6 +783,42 @@ class CanonicalComponentsScreenshotTest {
     @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
     fun shopTopBar_bengali() {
         composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { TopBarSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    // ShopFilterChip, selected and not, in primary and in the units' secondary, then ShopMoreChip.
+    @OptIn(ExperimentalLayoutApi::class)
+    @Composable
+    private fun ChipsSample() {
+        FlowRow(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ShopFilterChip(label = "General", selected = true, onClick = {})
+            ShopFilterChip(label = "Groceries", selected = false, onClick = {})
+            ShopFilterChip(label = "pcs", selected = true, onClick = {}, accent = MaterialTheme.colorScheme.secondary)
+            ShopFilterChip(label = "kg", selected = false, onClick = {}, accent = MaterialTheme.colorScheme.secondary)
+            ShopMoreChip(label = stringResource(R.string.currency_more_button), onClick = {})
+        }
+    }
+
+    @Test
+    fun shopFilterChip_light() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { ChipsSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    fun shopFilterChip_dark() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = true) { ChipsSample() } }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    @Test
+    @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
+    fun shopFilterChip_bengali() {
+        composeTestRule.setContent { ShopKeeperTheme(darkTheme = false) { ChipsSample() } }
         composeTestRule.onRoot().captureScreenshot()
     }
 

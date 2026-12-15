@@ -30,7 +30,7 @@ ShopKeeper is an offline-first Android inventory app for small shops. The owner 
 
 ## 3. Rules
 
-Each rule names its check: tests in `ArchitectureRulesTest` (Konsist, parsed sources) and `ArchitectureInvariantsTest` (reflection, resources), plus lint and detekt. "Review only" means no automated check exists. Known violations are listed so you don't copy them; the rule tests list them too, and fail if one is fixed but still listed.
+Each rule names its check: tests in `ArchitectureRulesTest` and `DesignSystemRulesTest` (Konsist, parsed sources; the second holds rules 4, 5 and 11) and `ArchitectureInvariantsTest` (reflection, resources), plus lint and detekt. "Review only" means no automated check exists. Known violations are listed so you don't copy them; the rule tests list them too, and fail if one is fixed but still listed.
 
 **1. Money is `Long` minor units.** Buying Price is `purchasePriceMinor`, Selling Price is `salesPriceMinor` (cents, poisha). No `Double`/`Float` for money anywhere. Convert only through `MinorUnits` (exact, `BigDecimal`) or the formatters in `ui/util/FormatUtils.kt`. Percentages (markup, margin) may be `Double`.
 *Enforced by:* `money is never floating point`, `room entities have no floating-point columns` (ArchitectureRulesTest); `monetary fields in data models must be Long minor units`, `data models have no floating-point money getters`, `format utilities must never accept floating-point types` (ArchitectureInvariantsTest).
@@ -43,12 +43,13 @@ When a ViewModel needs the Activity (the Google account picker), the screen does
 *Enforced by:* `view models do not use Android Context`, `view model functions take no callbacks`, `view model functions take no File`, `view models expose no mutable flows`; for the screen contract, `screens take state, not ViewModels, Context or flows`, `ui states are immutable`, `view models send effects through a channel, not a SharedFlow` and `view models come from hiltViewModel, not by viewModels` (ArchitectureRulesTest). Known violations: none; every screen is on the contract, the product form as a `dialog<…>` destination with its own ViewModel. Staff is the simplest example.
 
 **4. Colors, shapes, type and spacing come from the theme.** Use `MaterialTheme.colorScheme`, `MaterialTheme.shopColors` (success and warning), `MaterialTheme.shapes`, `MaterialTheme.typography` and `ShopSpacing` for padding and gaps. No `Color(0x…)`, no color-token imports and no `isSystemInDarkTheme()` colour switches outside `ui/theme/`.
-*Enforced by:* `ui uses theme colors, not palette constants` (no import of any `Color.kt` constant and no `Color(0x…)` outside `ui/theme`), `color schemes set every role`, `typography sets every role`, `text sizes come from the typography` (no `fontSize =` outside `ui/theme`), `shapes come from the theme` (no `RoundedCornerShape(` outside `ui/theme`), `spacing comes from ShopSpacing` (no raw dp in a padding, `spacedBy` gap, `PaddingValues` or `Spacer` outside `ui/theme`) (ArchitectureRulesTest).
+*Enforced by:* `ui uses theme colors, not palette constants` (no import of any `Color.kt` constant and no `Color(0x…)` outside `ui/theme`), `color schemes set every role`, `typography sets every role`, `text sizes come from the typography` (no `fontSize =` outside `ui/theme`), `shapes come from the theme` (no `RoundedCornerShape(` outside `ui/theme`), `spacing comes from ShopSpacing` (no raw dp in a padding, `spacedBy` gap, `PaddingValues` or `Spacer` outside `ui/theme`) (DesignSystemRulesTest).
 
 **5. Use the shared components.**
 - Dialogs: `ShopDialog` (a dialog with a title and a row of buttons uses its `title`, `confirmButton` and `dismissButton` slots rather than building its own; the delete-account dialog's stacked buttons are a different layout and draw themselves), `ShopFormDialog` (full-width forms and pickers; `ShopFormDialogContent` inside a navigation `dialog<…>` destination) / `ShopConfirmationDialog`.
 - Empty states: `ShopEmptyState`.
 - Errors and warnings shown in place: `ShopErrorBanner`.
+- Chips: `ShopFilterChip` (one value of a few; `accent` for the units) and `ShopMoreChip` (the "+ More" or "+ Add" action at the end of a row).
 - Search: `SearchBarComponent`.
 - Text input: `ShopTextField`.
 - Quantity and unit: `QuantityUnitRow`.
@@ -57,7 +58,7 @@ When a ViewModel needs the Activity (the Google account picker), the screen does
 - Sync badge: `SyncStatusIndicator`.
 
 All live in `ui/screens/components/`.
-*Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField` (ArchitectureRulesTest); empty states and the rest: review only. Known violations: none.
+*Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField`, `chips go through ShopFilterChip` (DesignSystemRulesTest); empty states and the rest: review only. Known violations: none.
 
 **6. Room is the only source the UI observes. Only the data layer talks to Firebase.** Writes go to Room first, marked pending, then sync. See [data and sync](docs/architecture/data-and-sync.md).
 *Enforced by:* `ui never talks to FirestoreService`, `only the data layer and DI use Firebase` (ArchitectureRulesTest); `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly` (ArchitectureInvariantsTest). Known violations: `AuthViewModel` and `SettingsViewModel` use `FirebaseAuth` [P3-05]; `util/CrashLogger` [P3-03].
@@ -75,7 +76,7 @@ All live in `ui/screens/components/`.
 *Enforced by:* `ui text says Buying Price and Selling Price` (ArchitectureRulesTest, English `strings.xml`); comments and docs: review only.
 
 **11. One motion system.** Durations, easing and transitions come from `ShopMotion` (`ui/theme/Motion.kt`); no ad-hoc `tween(...)` and no default `fadeIn()`/`expandVertically()`. Collapsible content uses `AnimatedVisibility(enter = ShopMotion.expandIn(), exit = ShopMotion.collapseOut())`. Lazy list items use `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)`. A new screen gets its level in `ShopMotion.depth`.
-*Enforced by:* `lazy list items animate` (ArchitectureRulesTest), `ShopMotionTest` (screen transitions); ad-hoc `tween`/`fadeIn`: review only.
+*Enforced by:* `lazy list items animate` (DesignSystemRulesTest), `ShopMotionTest` (screen transitions); ad-hoc `tween`/`fadeIn`: review only.
 
 **12. Navigation uses typed destinations, and only the session moves the user between graphs.** Screens are `@Serializable` objects in `Destination` (`ui/navigation/Destinations.kt`), listed in `Destination.all` and registered once in `ShopNavHost` (`ui/navigation/ShopNavHost.kt`), which passes them to `SessionNavHost`. `MainActivity` holds only the splash, the theme and `ShopNavHost`. No code reads, builds or compares a route string; use `NavDestination.toDestination()`. Sign-in and shop setup (`AuthGraph`) and the shop (`MainGraph`) are switched only by the session state (`sessionTargetFor`, `FollowSession`); screens change that state and never navigate between the graphs. See [ADR-0007](docs/adr/0007-screen-contract.md) part 9.
 *Enforced by:* `navigation uses typed destinations, not route strings`, `every destination is listed and has a screen`, `main activity only hosts the app` (ArchitectureRulesTest); `SessionNavigationTest`.
