@@ -399,13 +399,13 @@ Snapping, Categories, product list and form (2026-12-14), the eighth and last PR
 - **`ShopFilterChip`:** one style for the category chips, the category picker, currency chips and unit chips.
 - **`ShopTopBar(title, navigationIcon, actions)`:** includes the divider. *Added with the Staff screen (2026-12-07) as `ShopTopBar(title, onBack)`, with a Roborazzi test; `actions` comes when a screen needs one. Categories and Settings move to it as they migrate.*
 - **`ShopDialog`:** gets `title`, `confirmButton` and `dismissButton` slots, so the three category dialogs stop building their own button rows.
-- **Text fields:** replace the raw `OutlinedTextField` in `CategoryDialogs` (the delete dialog's target picker), `CurrencySelector` and `QuantityUnitRow` with `ShopTextField`, extending it with a `trailingIcon` and keyboard options if needed. *`CurrencySelector` and `QuantityUnitRow` done (2026-12-08): `ShopTextField` gained `textAlign` for the centred quantity; the quantity now uses its SemiBold 15sp instead of Bold 16sp, and the currency picker got its first goldens.*
+- **Text fields:** replace the raw `OutlinedTextField` in `CategoryDialogs` (the delete dialog's target picker), `CurrencySelector` and `QuantityUnitRow` with `ShopTextField`, extending it with a `trailingIcon` and keyboard options if needed. *`CurrencySelector` and `QuantityUnitRow` done (2026-12-08): `ShopTextField` gained `textAlign` for the centred quantity; the quantity now uses its SemiBold 15sp instead of Bold 16sp, and the currency picker got its first goldens. `CategoryDialogs` done (2026-12-14): the delete dialog's read-only picker is a `ShopTextField` with the dialog's "Reassign products to" as its label. `ShopTextField` gained `fieldModifier`, for modifiers that must sit on the field rather than the column with its label: the dropdown's `menuAnchor` gives the field's own node the click that opens the menu, which TalkBack needs (on the column, a double-tap only focused the field). The picker keeps the old field's `singleLine = false`, so a long name wraps. The detekt baseline's `LongParameterList` entry for `ShopTextField` was updated for the new signature (the same finding, not a new one). No golden changed; `CategoryDialogsTest` opens the picker by touch and by an accessibility click, chooses a category and checks that the menu closes.*
 - **Empty states:** replace the hand-built ones in `CurrencySelector` and `CategoryPickerBottomSheet` with `ShopEmptyState`. *`CurrencySelector`'s was the unreachable branch P2-17 removed.*
 
 Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` (light, dark, bn), an entry in `docs/architecture/design-system.md`, and an AGENTS.md row.
 
 **Done when**
-- [ ] The Konsist "text fields go through ShopTextField" test has no exceptions.
+- [x] The Konsist "text fields go through ShopTextField" test has no exceptions.
 
 ---
 
