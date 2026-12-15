@@ -44,10 +44,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shopkeeper.R
+import com.shopkeeper.ui.screens.components.ShopErrorBanner
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.bodyCompact
-import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.UiText
@@ -265,30 +265,14 @@ private fun AuthErrorBanner(error: UiText?) {
         val errorMsg = error?.asString().orEmpty()
         Column {
             Spacer(modifier = Modifier.height(ShopSpacing.Large))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(ShopSpacing.Medium)
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.auth_error_prefix, errorMsg),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    if (errorMsg.contains("DEVELOPER_ERROR") || errorMsg.contains("Code 10")) {
-                        Spacer(modifier = Modifier.height(ShopSpacing.Small))
-                        Text(
-                            text = stringResource(R.string.auth_demo_disclaimer),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.caption
-                        )
-                    }
+            ShopErrorBanner(
+                message = errorMsg,
+                details = if (errorMsg.contains("DEVELOPER_ERROR") || errorMsg.contains("Code 10")) {
+                    stringResource(R.string.auth_demo_disclaimer)
+                } else {
+                    null
                 }
-            }
+            )
         }
     }
 }

@@ -48,6 +48,7 @@ When a ViewModel needs the Activity (the Google account picker), the screen does
 **5. Use the shared components.**
 - Dialogs: `ShopDialog` (a dialog with a title and a row of buttons uses its `title`, `confirmButton` and `dismissButton` slots rather than building its own; the delete-account dialog's stacked buttons are a different layout and draw themselves), `ShopFormDialog` (full-width forms and pickers; `ShopFormDialogContent` inside a navigation `dialog<…>` destination) / `ShopConfirmationDialog`.
 - Empty states: `ShopEmptyState`.
+- Errors and warnings shown in place: `ShopErrorBanner`.
 - Search: `SearchBarComponent`.
 - Text input: `ShopTextField`.
 - Quantity and unit: `QuantityUnitRow`.

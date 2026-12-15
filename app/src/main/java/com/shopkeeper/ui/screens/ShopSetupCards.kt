@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.ui.screens.components.CurrencySelector
+import com.shopkeeper.ui.screens.components.ShopErrorBanner
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
@@ -223,7 +224,7 @@ internal fun LookupFailedCard(state: ShopSetupUiState, onAction: (ShopSetupActio
         Column(modifier = Modifier.padding(ShopSpacing.ExtraLarge)) {
             SetupHeader()
             Spacer(modifier = Modifier.height(ShopSpacing.Large))
-            state.error?.let { ErrorBanner(text = it.asString()) }
+            state.error?.let { ShopErrorBanner(message = it.asString()) }
             Spacer(modifier = Modifier.height(ShopSpacing.ExtraLarge))
             Button(
                 onClick = { onAction(ShopSetupAction.RetryClicked) },
@@ -303,7 +304,7 @@ internal fun CreateShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
             ) {
                 Column {
                     Spacer(modifier = Modifier.height(ShopSpacing.Medium))
-                    ErrorBanner(text = state.error?.asString().orEmpty())
+                    ShopErrorBanner(message = state.error?.asString().orEmpty())
                 }
             }
 
@@ -385,23 +386,6 @@ private fun SetupHeader() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-    }
-}
-
-@Composable
-private fun ErrorBanner(text: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(ShopSpacing.Medium)
-    ) {
-        Text(
-            text = text,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            style = MaterialTheme.typography.bodySmall
-        )
     }
 }
 

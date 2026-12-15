@@ -46,6 +46,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | `ShopFormDialogContent` | What `ShopFormDialog` draws, without its window: for a navigation `dialog<…>` destination registered with `ShopFormDialogProperties` (the product form). |
 | `ShopConfirmationDialog` | Confirm or cancel prompts, including destructive ones. |
 | `ShopEmptyState` | Empty lists, no search results, first-run states. |
+| `ShopErrorBanner` | An error or a warning shown in place (a failed save or sign-in, a rename that will merge two categories): an icon (`ErrorOutline` by default), the message and optional details on `errorContainer`. It is a polite live region, so TalkBack reads it when it appears. Callers keep their own `AnimatedVisibility` and the space around it. |
 | `SearchBarComponent` | Every search field. |
 | `ShopTextField` | Every text input; it handles the label, the error state and the error message. `textAlign` centres the text where a field sits between controls (the quantity stepper). `fieldModifier` reaches the field itself rather than the column with its label; a read-only dropdown puts its `menuAnchor` there, so TalkBack's double-tap opens the menu (the Categories delete picker). |
 | `QuantityUnitRow` | Stock quantity with stepper and unit selector. |
