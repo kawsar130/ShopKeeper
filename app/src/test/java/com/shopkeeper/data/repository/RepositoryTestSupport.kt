@@ -14,16 +14,22 @@ import org.junit.Assert.fail
  * whichever coroutine test runs next.
  *
  * The test's `networkMonitor.isOnline` must start `false`: the check then ends by reporting
- * [SyncStatus.Offline]. It does not cover the startup claim of pre-v5 rows, which runs alongside;
- * P3-02 replaces this with an injected scope the tests can cancel and join.
+ * [SyncStatus.Offline]. It also waits for the startup repairs (the claim of pre-v5 rows and the
+ * move of products filed under "All", with its upload), which run alongside. P3-02 replaces this
+ * with an injected scope the tests can cancel and join.
  */
 internal fun ProductRepository.awaitStartupCheck(): ProductRepository = apply {
     try {
-        runBlocking { withTimeout(5_000) { syncStatus.first { it is SyncStatus.Offline } } }
+        runBlocking {
+            withTimeout(5_000) {
+                syncStatus.first { it is SyncStatus.Offline }
+                awaitStartupWork()
+            }
+        }
     } catch (e: TimeoutCancellationException) {
         fail(
-            "The startup check never reported Offline: isOnline must start false, or the check threw " +
-                "(see the uncaught exception). ${e.message}"
+            "The startup check never reported Offline or its repairs never ended: isOnline must start false, " +
+                "or the check threw (see the uncaught exception). ${e.message}"
         )
     }
 }

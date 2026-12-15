@@ -1,7 +1,7 @@
 # ADR-0008: Move products filed under "All" to "General" through the normal write path
 
 ## Status
-Proposed (2026-12-15). Waiting for the owner's approval before any code is written.
+Accepted (2026-12-15).
 
 ## Context
 "All" is the product list's filter for every category (`CatalogRules.ALL_CATEGORIES`). It was never meant to be stored, but two paths could store it:
@@ -24,7 +24,7 @@ Constraints:
 - **When it runs.** It is idempotent (an `UPDATE` that matches nothing once the data is clean), so it runs every time products can arrive, not once behind a flag:
   1. at app start, for the saved shop, next to `claimUnownedProducts`;
   2. right after each cloud download is applied to Room, inside the same `syncMutex` block: `applyRemoteSnapshot` (realtime) and the download step of `syncFromRemote`.
-- **How it syncs.** When it moves at least one product in a cloud shop, it starts the usual push on `repositoryScope` and calls `SyncScheduler.scheduleSync()`, as `reassignCategory` does. The push is launched, not awaited, because it takes `syncMutex`. Stock is untouched: rows from the cloud have a known `serverQuantity`, so they push a change of 0 and keep any unsynced local change.
+- **How it syncs.** When it moves at least one product in a cloud shop, it calls `SyncScheduler.scheduleSync()` and runs the usual push, as `reassignCategory` does. The push runs after `syncMutex` is released (it takes the lock itself) and after the download has updated the last sync time, in the coroutine that applied the download: the repository's own for app start and realtime snapshots, so the next snapshot waits for it; the caller's for `syncFromRemote`, so a manual refresh waits for it. Stock is untouched: rows from the cloud have a known `serverQuantity`, so they push a change of 0 and keep any unsynced local change.
 - **Demo shops.** The repair runs in Room (the user still gets the products back under "General"), but it never starts a push or schedules the worker. An empty shop id does nothing.
 - **No message.** The products move silently. The CHANGELOG entry says so.
 
@@ -40,10 +40,11 @@ Constraints:
 - A v1.0.0 phone that edits one of these products offline can push "All" back; the next updated phone moves it again. This settles because each round needs a user edit on the old phone.
 - An edit made on the same product while the push is in flight stays pending, through the same `updatedAt` check as a rename.
 - The repaired products get a new `updatedAt`.
+- In `syncFromRemote` the repair's push counts against the refresh's 25-second timeout. On a slow network the refresh can then report a failure although the download was stored; the move stays pending and the next push, or `SyncWorker`, uploads it.
 - Each applied snapshot runs one extra `UPDATE` over the shop's rows. `TRIM` prevents the `category` index from being used, so it is a scan; snapshots already rewrite the whole list (finding A-13), so the cost is small next to them.
 - Only spaces around the name are matched (SQLite `TRIM`), not tabs or line breaks. A category saved as "All" with a tab around it would stay hidden; we accept that.
 - Custom categories in DataStore are not touched; `CatalogRules` already hides one named "All".
 - This adds a write triggered by the download path to the merge model. Changing or removing it needs a new ADR.
 
 ## Enforced by
-A repository test using `FakeCloud`: "All" rows (several cases and spacing) on the phone at start, and arriving in a realtime snapshot or a full download, end as "General" both in Room and in the fake cloud, with stock and any pending stock change unchanged; other categories ("Allergy", "Small") and deleted rows are untouched; a demo shop is repaired in Room and never pushed. The existing `StockMergeTest` and `ProductRepositorySyncRaceTest` keep the merge model itself.
+`ReservedCategoryRepairTest`, using `FakeCloud`: "All" rows (several cases and spacing) on the phone at start, and arriving in a realtime snapshot or a full download, end as "General" both in Room and in the fake cloud, with stock unchanged (and, for the repair at start, a pending stock change still merged); other categories ("Allergy", "Small") and deleted rows are untouched; an offline phone keeps the move pending; a demo shop is repaired in Room and never pushed. The existing `StockMergeTest` and `ProductRepositorySyncRaceTest` keep the merge model itself.

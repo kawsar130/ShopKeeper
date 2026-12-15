@@ -18,6 +18,7 @@ import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -52,6 +53,15 @@ class ProductRepository(
 
         /** Products per Firestore transaction (reads + writes stay well under the 500 limit). */
         internal const val PUSH_CHUNK_SIZE = 200
+
+        /**
+         * The product list's filter for every category (`CatalogRules.ALL_CATEGORIES`), never a
+         * category of its own. Products saved under it are moved to [DEFAULT_CATEGORY] (ADR-0008).
+         */
+        private const val RESERVED_CATEGORY = "All"
+
+        /** The category a product gets when it has none. */
+        private const val DEFAULT_CATEGORY = "General"
     }
 
     private val repositoryScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -82,13 +92,18 @@ class ProductRepository(
         }.distinctUntilChanged()
     }
 
+    /** Repairs of the saved shop's rows, run once on start; see [awaitStartupWork]. */
+    private val startupWork: Job
+
     init {
-        repositoryScope.launch {
-            // Rows from before schema v5 have no shop; they belong to the signed-in shop.
+        startupWork = repositoryScope.launch {
             val shopId = userSession.getShopId()
             if (shopId.isNotEmpty()) {
+                // Rows from before schema v5 have no shop; they belong to the signed-in shop.
                 val claimed = productDao.claimUnownedProducts(shopId)
                 if (claimed > 0) Log.d(TAG, "Assigned $claimed pre-v5 product row(s) to shop $shopId")
+                val moved = syncMutex.withLock { repairReservedCategory(shopId) }
+                uploadRepair(shopId, moved)
             }
         }
         repositoryScope.launch {
@@ -128,6 +143,36 @@ class ProductRepository(
     }
 
     private fun isDemoShop(shopId: String): Boolean = shopId.isEmpty() || shopId.startsWith("DEMO", ignoreCase = true)
+
+    /** Waits for the startup repairs of the saved shop's rows, including their upload. For tests. */
+    internal suspend fun awaitStartupWork() = startupWork.join()
+
+    /**
+     * Moves the shop's active products filed under [RESERVED_CATEGORY] (any letter case, spaces
+     * around it) to [DEFAULT_CATEGORY], marked pending, as a category rename does (ADR-0008).
+     * Returns how many moved. Call it holding [syncMutex], so it never runs between a push's
+     * read and its confirmation, then pass the result to [uploadRepair] after releasing the lock.
+     */
+    private suspend fun repairReservedCategory(shopId: String): Int {
+        val moved = productDao.reassignCategory(
+            shopId,
+            RESERVED_CATEGORY,
+            DEFAULT_CATEGORY,
+            System.currentTimeMillis().toString()
+        )
+        if (moved > 0) Log.d(TAG, "Moved $moved product(s) of shop $shopId to \"$DEFAULT_CATEGORY\"")
+        return moved
+    }
+
+    /**
+     * Uploads products [repairReservedCategory] moved, through the normal push and the
+     * [SyncScheduler] fallback. Demo shops are local-only: their rows are repaired but never sent.
+     */
+    private suspend fun uploadRepair(shopId: String, moved: Int) {
+        if (moved == 0 || isDemoShop(shopId)) return
+        syncScheduler?.scheduleSync()
+        pushPendingChanges(shopId)
+    }
 
     /**
      * Verifies that FirebaseAuth has a valid active session so that Cloud Firestore security rules
@@ -442,14 +487,26 @@ class ProductRepository(
         return Result.success(Unit)
     }
 
+    /**
+     * Writes downloaded products to Room and moves any filed under "All" to "General" (ADR-0008),
+     * under [syncMutex]. Returns how many products moved, for [uploadRepair], or null, writing
+     * nothing, when [onlyIfCurrentShop] is set and the user has left [shopId] meanwhile.
+     */
+    private suspend fun storeDownload(
+        shopId: String,
+        remoteProducts: List<Product>,
+        onlyIfCurrentShop: Boolean = false
+    ): Int? = syncMutex.withLock {
+        if (onlyIfCurrentShop && userSession.getShopId() != shopId) return null
+        productDao.syncRemoteProducts(shopId, remoteProducts.map { ProductEntity.fromRemote(it, shopId) })
+        repairReservedCategory(shopId)
+    }
+
     /** Applies one cloud snapshot of a shop's products to Room, unless the user left that shop. */
     internal suspend fun applyRemoteSnapshot(shopId: String, remoteProducts: List<Product>) {
-        syncMutex.withLock {
-            if (userSession.getShopId() != shopId) return
-            val entities = remoteProducts.map { ProductEntity.fromRemote(it, shopId) }
-            productDao.syncRemoteProducts(shopId, entities)
-        }
+        val moved = storeDownload(shopId, remoteProducts, onlyIfCurrentShop = true) ?: return
         userSession.updateLastSyncTime()
+        uploadRepair(shopId, moved)
         val pending = getPendingCount()
         _syncStatus.value = when {
             pending == 0 -> SyncStatus.Success("Cloud sync active")
@@ -576,11 +633,9 @@ class ProductRepository(
                 val result = firestoreService.getProducts(shopId)
                 if (result.isSuccess) {
                     val remoteProducts = result.getOrNull() ?: emptyList()
-                    val entities = remoteProducts.map { ProductEntity.fromRemote(it, shopId) }
-
-                    syncMutex.withLock { productDao.syncRemoteProducts(shopId, entities) }
-
+                    val moved = storeDownload(shopId, remoteProducts) ?: 0
                     userSession.updateLastSyncTime()
+                    uploadRepair(shopId, moved)
                     val remaining = getPendingCount()
                     if (remaining == 0) {
                         _syncStatus.value = SyncStatus.Success("Successfully synced ${remoteProducts.size} products")
