@@ -3,7 +3,9 @@ package com.shopkeeper.ui.theme
 import androidx.compose.ui.graphics.Color
 
 val BluePrimary = Color(0xFF1E40AF) // Trustworthy deep blue
-val BlueSecondary = Color(0xFF3B82F6)
+
+// Primary on dark surfaces: 4.75:1 on Slate700, 6.7:1 on Slate800; carries Slate900 text (8.2:1).
+val BlueBright = Color(0xFF78B3FB)
 val BlueLight = Color(0xFFDBEAFE)
 val BlueDeep = Color(0xFF1E3A8A) // Primary container (dark surfaces)
 
@@ -14,7 +16,6 @@ val GreenContainerDark = Color(0xFF14532D)
 val GreenPale = Color(0xFFBBF7D0) // Text on the dark green container
 val GreenDeepest = Color(0xFF052E16)
 
-val AmberWarning = Color(0xFFD97706) // Low stock warning (light surfaces)
 val AmberWarningDark = Color(0xFFFBBF24) // High-contrast vibrant amber (dark surfaces)
 val AmberLight = Color(0xFFFEF3C7)
 val AmberContainerDark = Color(0xFF451A03)
@@ -24,6 +25,7 @@ val AmberDarkest = Color(0xFF78350F) // Text on light amber surfaces
 val RedAlert = Color(0xFFDC2626) // Out of stock / delete (light surfaces)
 val RedAlertDark = Color(0xFFF87171) // High-contrast vibrant red (dark surfaces)
 val RedLight = Color(0xFFFEE2E2)
+val RedDeep = Color(0xFFB91C1C) // Text on the light red container (5.3:1)
 val RedContainerDark = Color(0xFF450A0A)
 val RedPale = Color(0xFFFECACA) // Text on the dark red container
 

@@ -31,10 +31,10 @@ internal val LightShopColors = ShopExtendedColors(
     onSuccess = PureWhite,
     successContainer = GreenLight,
     onSuccessContainer = GreenSuccess,
-    warning = AmberWarning,
+    warning = AmberDeep,
     onWarning = PureWhite,
     warningContainer = AmberLight,
-    onWarningContainer = AmberWarning
+    onWarningContainer = AmberDarkest
 )
 
 internal val DarkShopColors = ShopExtendedColors(

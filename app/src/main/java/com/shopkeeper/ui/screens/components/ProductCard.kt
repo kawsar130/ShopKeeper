@@ -232,7 +232,7 @@ fun ProductCard(
                 else -> shopColors.successContainer
             }
             val stockTextColor = when {
-                isOut -> MaterialTheme.colorScheme.error
+                isOut -> MaterialTheme.colorScheme.onErrorContainer
                 isLow -> shopColors.onWarningContainer
                 else -> shopColors.onSuccessContainer
             }
@@ -273,7 +273,7 @@ fun ProductCard(
                 }
                 val profitTextColor = when {
                     profitMinor > 0 -> shopColors.onSuccessContainer
-                    profitMinor < 0 -> MaterialTheme.colorScheme.error
+                    profitMinor < 0 -> MaterialTheme.colorScheme.onErrorContainer
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
                 val profitSign = when {
