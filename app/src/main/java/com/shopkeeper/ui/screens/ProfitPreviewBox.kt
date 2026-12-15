@@ -79,7 +79,7 @@ private fun LossWarning(lossMinor: Long, currencySymbol: String) {
                 text = "-$currencySymbol${formatMoney(lossMinor)}",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.onErrorContainer
             )
         }
     }

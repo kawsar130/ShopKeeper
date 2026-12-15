@@ -19,7 +19,7 @@
 - [ ] P2-11 Lists: keys and `animateItem` everywhere
 - [ ] P2-12 Touch targets and fixed heights
 - [ ] P2-13 Compose stability and work out of composition
-- [ ] P2-14 Accessibility fixes
+- [x] P2-14 Accessibility fixes
 - [ ] P2-15 Adaptive navigation and layout
 - [ ] P2-16 Write the `add-a-screen` playbook and skill
 - [x] P2-17 Remove dead code and noise (#106)
@@ -210,7 +210,7 @@ Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done
   - `SessionViewModel` reaches Firebase only through a new `data/auth/FirebaseSignIn` (who is signed in, and signing out), so the Firebase rule's list did not grow; P3-05 grows it into an `AuthRepository`.
   - detekt baseline: 217 → 207, removals only, plus `MainAppNavHost` renamed.
 - **Not changed, seen in the new goldens:**
-  - The disabled sign-in buttons and the create button's spinner keep hard-coded colours, so "Loading…" and the spinner are faint and Demo Mode looks enabled (P2-14).
+  - The disabled sign-in buttons and the create button's spinner keep hard-coded colours, so "Loading…" and the spinner are faint and Demo Mode looks enabled (P2-14; fixed there).
   - The picker's subtitle starts with "Or" (P2-10).
   - The `DEVELOPER_ERROR` check in the error banner never matches (P2-10).
 - **Device check (owner):** sign-in, Demo Mode, picking and creating a shop, logout from setup and from Settings, a failed lookup (see the note on cached results above: airplane mode may show the create form). Regenerate the baseline profile: it names the old `AuthState` classes.
@@ -517,8 +517,8 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - [x] Language rows, category sheet rows and the category header use `selectable`/`clickable(role = …)` with a selected state.
 - [x] The expand arrow's description changes with its state ("Expand"/"Collapse" strings).
 - [x] The `ProductCard` Edit/Delete descriptions include the product name (`edit_product_named`, `delete_product_named`).
-- [ ] The disabled sign-in buttons and the create button's spinner use the button's disabled colours (no hard-coded `onPrimary`/`onSurface` in `AuthScreen` and `DemoModeButton`), so "Loading…" stays readable and Demo Mode looks disabled while it is.
-- [ ] Dark theme: `onSecondary` on `secondary` (white on light green, the selected unit chip) and `onPrimary` on `primary` reach 4.5:1, or the chips use darker fills.
+- [x] The disabled sign-in buttons and the create button's spinner use the button's disabled colours (no hard-coded `onPrimary`/`onSurface` in `AuthScreen` and `DemoModeButton`), so "Loading…" stays readable and Demo Mode looks disabled while it is.
+- [x] Dark theme: `onSecondary` on `secondary` (white on light green, the selected unit chip) and `onPrimary` on `primary` reach 4.5:1, or the chips use darker fills.
 - [x] The `ShopConfirmationDialog` icon has `contentDescription = null`, because the title already describes it.
 - [x] The decorative camera icon in `SpecCodeInputRow` has `contentDescription = null`.
 - [x] `ShopErrorBanner` and the sync indicator use `liveRegion = LiveRegionMode.Polite`.
@@ -534,7 +534,20 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - `SyncStatusIndicator` is one node with the state as its description (new `sync_status_syncing` for the spinner) and `liveRegion = Polite`; the icons inside say nothing. Both callers put it in an `IconButton`, which merges it, and the test checks that the button carries the description and the live region. `ShopErrorBanner` already had its live region (P2-08).
 - `TalkBackSemanticsTest` checks the text fields (with and without a label, and a required one), the quantity field, the product card, the checkbox row (role, state and 48dp height), the language, category sheet and currency rows, the category header, the sync indicator, and that a confirmation dialog's title is read once. The camera and delete-account icons are review only. Nothing changes on screen, and no golden changed.
 - Not yet tried with TalkBack on a phone. Worth checking there: that a field with a description still reads its typed value, and that the sync announcements are not too chatty.
-The colour items above (disabled sign-in buttons, dark `onSecondary`/`onPrimary` contrast) are the next PR.
+
+*Colour part done (PR "fix(a11y): readable colours in both themes", P2-14 second part); P2-14 is done.*
+- The sign-in, Create shop and Settings "Sync now" buttons set `disabledContainerColor = surfaceVariant` and `disabledContentColor = onSurfaceVariant`, and their contents follow `LocalContentColor`. Sign-in's "Loading…" reads dark on light grey instead of white on light grey; Create shop's spinner is dark grey instead of white; "Sync now" no longer draws full `onPrimary` over a 70% `primary` while it syncs. The Demo Mode button's text and icon follow the button too, so it greys out while sign-in works; its icon, when enabled, is now `onSurface` like its text (was `onSurfaceVariant`).
+- `ColorContrastTest` checks that every text pair reaches 4.5:1 in both themes. It found seven failures, and all of them are fixed:
+  - **Dark `onPrimary` on `primary`** (3.68): `primary` is now `BlueBright` (#78B3FB) with `onPrimary = Slate900` (8.2:1). That also fixes **dark `primary` as text** on a card (3.98 → 6.7) and on `surfaceVariant`, the "+ More" chips and the low-stock threshold (2.82 → 4.75).
+  - **Dark `onSecondary` on `secondary`** (1.74, the selected unit chip): `onSecondary` is now `GreenDeepest`.
+  - **Dark `onError` on `error`** (2.77): `onError` is now `Slate900`.
+  - **Light `onErrorContainer` on `errorContainer`** (3.95): `onErrorContainer` is now `RedDeep` (#B91C1C).
+  - **Light `onWarning` on `warning` and `onWarningContainer` on `warningContainer`** (3.19 and 2.86, the low-stock badge): `warning` is now `AmberDeep`, and `onWarningContainer` is `AmberDarkest`.
+- The product card's out-of-stock and loss badges and the form's loss amount drew `error` on `errorContainer`; they use `onErrorContainer` now.
+- `BlueSecondary` and `AmberWarning` are no longer used, so they are gone.
+- The test also checks `primary` on `background` and `surfaceVariant`, `secondary` on `surfaceVariant` and the snackbar's `inverseOnSurface` on `inverseSurface`.
+- Goldens changed: in the dark theme the filled buttons, FABs and selected chips are a light blue with dark text, blue text is lighter, the selected unit chip has dark green text, and the out-of-stock and loss badges and the form's loss amount are pale pink (`onErrorContainer`) instead of coral. In the light theme red text on pale red is a little deeper and the low-stock badge a deeper amber. Sign-in shows a readable "Loading…" and Create shop a visible spinner while they work.
+- Not changed: the dark snackbar's success and error icons sit on the light `inverseSurface` at about 1.6:1 and 2.5:1, under the 3:1 icons need. Left for a follow-up.
 
 ---
 

@@ -27,6 +27,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -282,27 +283,26 @@ private fun SyncNowButton(isSyncing: Boolean, showSyncSuccess: Boolean, onClick:
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
-            disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-            disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+            // While it syncs the button is disabled; these keep its text readable.
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
     ) {
         if (isSyncing) {
             CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = LocalContentColor.current,
                 strokeWidth = 2.dp
             )
         } else {
             Icon(
                 imageVector = Icons.Default.CloudSync,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary
+                contentDescription = null
             )
         }
         Spacer(modifier = Modifier.width(ShopSpacing.Small))
         Text(
             text = stringResource(R.string.settings_sync_now),
-            color = MaterialTheme.colorScheme.onPrimary,
             fontWeight = FontWeight.Bold
         )
         if (showSyncSuccess) {
@@ -310,7 +310,6 @@ private fun SyncNowButton(isSyncing: Boolean, showSyncSuccess: Boolean, onClick:
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = stringResource(R.string.sync_status_synced),
-                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(18.dp)
             )
         }
