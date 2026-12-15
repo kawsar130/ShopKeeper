@@ -58,6 +58,11 @@ class CategoryCrudLogicTest {
     }
 
     @Test
+    fun `with no categories at all the list still holds General, so the category sheet is never empty`() {
+        assertEquals(listOf("General"), CatalogRules.managedCategories(categories = emptyList()))
+    }
+
+    @Test
     fun `empty custom categories are preserved and visible alongside populated categories`() {
         val result = CatalogRules.managedCategories(
             categories = listOf("Stationery"),

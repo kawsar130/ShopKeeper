@@ -57,7 +57,7 @@ When a ViewModel needs the Activity (the Google account picker), the screen does
 - Sync badge: `SyncStatusIndicator`.
 
 All live in `ui/screens/components/`.
-*Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField` (ArchitectureRulesTest); empty states and the rest: review only. Known violations: a hand-built empty state in `CategoryPickerBottomSheet` [P2-08].
+*Enforced by:* `dialogs go through ShopDialog`, `text fields go through ShopTextField` (ArchitectureRulesTest); empty states and the rest: review only. Known violations: none.
 
 **6. Room is the only source the UI observes. Only the data layer talks to Firebase.** Writes go to Room first, marked pending, then sync. See [data and sync](docs/architecture/data-and-sync.md).
 *Enforced by:* `ui never talks to FirestoreService`, `only the data layer and DI use Firebase` (ArchitectureRulesTest); `inventory viewmodels must observe Room SSOT via Repositories and never reference Firestore directly` (ArchitectureInvariantsTest). Known violations: `AuthViewModel` and `SettingsViewModel` use `FirebaseAuth` [P3-05]; `util/CrashLogger` [P3-03].

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -43,7 +44,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopSpacing
-import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
@@ -256,35 +256,13 @@ fun CurrencyPickerDialog(
 
         // 2. The matching currencies, or an offer to use what was typed as a custom symbol
         if (filteredCurrencies.isEmpty()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(vertical = ShopSpacing.LargePlus),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.currency_no_results, searchQuery),
-                    style = MaterialTheme.typography.bodyCompact,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(ShopSpacing.Medium))
-                Button(
-                    onClick = { onSelectCurrency(searchQuery.trim()) },
-                    shape = MaterialTheme.shapes.medium,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text(
-                        text = stringResource(R.string.currency_use_custom_symbol, searchQuery.trim()),
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.fieldLabel
-                    )
-                }
-            }
+            ShopEmptyState(
+                icon = Icons.Default.SearchOff,
+                title = stringResource(R.string.currency_no_results, searchQuery),
+                actionText = stringResource(R.string.currency_use_custom_symbol, searchQuery.trim()),
+                onActionClick = { onSelectCurrency(searchQuery.trim()) },
+                modifier = Modifier.weight(1f)
+            )
         } else {
             LazyColumn(
                 modifier = Modifier
