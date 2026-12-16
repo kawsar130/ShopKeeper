@@ -6,46 +6,63 @@ import java.text.DecimalFormatSymbols
 import java.util.Locale
 
 /**
- * Standard monetary amount formatter for UI display using exact Long minor units.
- * Adds thousands comma separators:
- * - 150000L -> "1,500"
- * - 150050L -> "1,500.50"
- * - 150005L -> "1,500.05"
- * - 0L -> "0"
- * - -50L -> "-0.50"
+ * An amount of money for display, in [locale]'s digits and separators, with no currency symbol:
+ * English "1,500.50", Bangla "১,৫০০.৫০" (lakh grouping: "১২,৩৪,৫৬৭"), Spanish "1.500,50". Whole
+ * amounts drop the decimals ("1,500"); a negative amount starts with "-". Exact: Long minor units
+ * only, never a floating-point number (rule 1). The owner's choices are in i18n.md.
  */
-fun formatMoney(amountMinor: Long): String {
-    if (amountMinor == 0L) return "0"
-    val isNegative = amountMinor < 0
-    val absMinor = kotlin.math.abs(amountMinor)
-    val major = absMinor / 100
-    val cents = absMinor % 100
-    val sign = if (isNegative) "-" else ""
-    val formattedMajor = String.format(Locale.US, "%,d", major)
-    return if (cents == 0L) {
-        "$sign$formattedMajor"
-    } else {
-        "$sign$formattedMajor.${String.format(Locale.US, "%02d", cents)}"
-    }
+fun formatAmount(amountMinor: Long, locale: Locale): String {
+    val style = numberStyleOf(locale)
+    // Divide before taking the magnitude: abs(Long.MIN_VALUE) is still negative.
+    val major = group(kotlin.math.abs(amountMinor / 100).toString(), style)
+    val cents = kotlin.math.abs(amountMinor % 100)
+    val body = if (cents == 0L) major else "$major${style.decimalSeparator}${cents.toString().padStart(2, '0')}"
+    val sign = if (amountMinor < 0) "-" else ""
+    return localizeDigits(sign + body, locale)
 }
 
 /**
- * Clean numeric formatter for input editing fields using exact Long minor units (no commas).
+ * A price with the shop's currency symbol, always before the amount and with no space, in every
+ * language (the owner's choice): "$1,500.50", "৳১,৫০০.৫০", "€1.500,50". A negative price puts its
+ * sign first ("-৳৪০"); [showPlus] does the same with "+" for a positive one, for profits.
+ */
+fun formatPrice(amountMinor: Long, currencySymbol: String, locale: Locale, showPlus: Boolean = false): String {
+    val sign = when {
+        amountMinor < 0 -> "-"
+        showPlus && amountMinor > 0 -> "+"
+        else -> ""
+    }
+    return sign + currencySymbol + formatAmount(amountMinor, locale).removePrefix("-")
+}
+
+/** Digits in the last group, and in every group outside Bangla's lakh grouping. */
+private const val THOUSANDS_GROUP = 3
+
+/** Digits in each group before the last in lakh grouping (12,34,567). */
+private const val LAKH_GROUP = 2
+
+/** Groups [digits] in threes ("1,234,567"), or in lakhs for Bangla ("12,34,567"). */
+private fun group(digits: String, style: NumberStyle): String {
+    if (digits.length <= THOUSANDS_GROUP) return digits
+    val last = digits.takeLast(THOUSANDS_GROUP)
+    val head = digits.dropLast(THOUSANDS_GROUP)
+    val size = if (style.lakhGrouping) LAKH_GROUP else THOUSANDS_GROUP
+    val groups = head.reversed().chunked(size).map { it.reversed() }.reversed()
+    return (groups + last).joinToString(style.groupingSeparator.toString())
+}
+
+/**
+ * Clean numeric formatter for input editing fields using exact Long minor units (no grouping, Latin
+ * digits, '.' as the decimal point, which every language's parser accepts).
  * - 150000L -> "1500"
  * - 150050L -> "1500.50"
  */
 fun formatInputNumber(amountMinor: Long): String {
     if (amountMinor == 0L) return "0"
-    val isNegative = amountMinor < 0
-    val absMinor = kotlin.math.abs(amountMinor)
-    val major = absMinor / 100
-    val cents = absMinor % 100
-    val sign = if (isNegative) "-" else ""
-    return if (cents == 0L) {
-        "$sign$major"
-    } else {
-        "$sign$major.${String.format(Locale.US, "%02d", cents)}"
-    }
+    val major = kotlin.math.abs(amountMinor / 100)
+    val cents = kotlin.math.abs(amountMinor % 100)
+    val sign = if (amountMinor < 0) "-" else ""
+    return if (cents == 0L) "$sign$major" else "$sign$major.${cents.toString().padStart(2, '0')}"
 }
 
 /** The decimal separator of [locale]: '.' for English and Bengali, ',' for Spanish. */

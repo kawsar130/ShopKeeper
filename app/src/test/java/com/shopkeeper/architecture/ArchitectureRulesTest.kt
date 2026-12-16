@@ -186,6 +186,32 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `numbers and dates follow the app language`() {
+        // Fixed patterns and Locale.US (String.format, "%.1f".format, DecimalFormat, NumberFormat,
+        // SimpleDateFormat) and a currency symbol pasted in front by hand. Only ui/util formats; the
+        // rest calls formatPrice, formatPercent and formatDateTime (rules 1 and 2, i18n.md).
+        val handFormatted = Regex(
+            listOf(
+                """\.format\(""",
+                """DecimalFormat\(""",
+                """NumberFormat\.""",
+                """SimpleDateFormat\(""",
+                """DateTimeFormatter\.""",
+                """\$\{?currencySymbol""",
+                """currencySymbol\s*\+"""
+            ).joinToString("|")
+        )
+        val comment = Regex("""//[^\n]*|/\*[\s\S]*?\*/""")
+        assertOnlyKnown(
+            rule = "The UI formats money, numbers and dates with formatPrice/formatPercent/formatDateTime (rules 1, 2)",
+            violations = uiFiles.filterNot { it.isIn("ui/util") }
+                .filter { handFormatted.containsMatchIn(it.text.replace(comment, "")) }
+                .map { it.nameWithExtension },
+            known = emptySet()
+        )
+    }
+
+    @Test
     fun `only the data layer and DI use Firebase`() {
         assertOnlyKnown(
             rule = "Only the data layer talks to Firebase (rule 6)",

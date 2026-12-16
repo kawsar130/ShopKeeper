@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +46,8 @@ import com.shopkeeper.ui.screens.components.ShopCard
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
-import com.shopkeeper.ui.util.formatMoney
+import com.shopkeeper.ui.util.appLocale
+import com.shopkeeper.ui.util.formatPrice
 import com.shopkeeper.ui.util.formatProductCode
 import com.shopkeeper.ui.viewmodel.CategoriesAction
 import com.shopkeeper.ui.viewmodel.CategoryGroup
@@ -312,5 +314,7 @@ private fun CategoryProductRow(product: Product, currencySymbol: String, onClick
     }
 }
 
-/** A money amount with the shop's currency symbol, as the rest of this screen shows it. */
-private fun money(currencySymbol: String, minor: Long): String = "$currencySymbol${formatMoney(minor)}"
+/** A price with the shop's currency symbol, in the app language (`formatPrice`). */
+@Composable
+@ReadOnlyComposable
+private fun money(currencySymbol: String, minor: Long): String = formatPrice(minor, currencySymbol, appLocale())
