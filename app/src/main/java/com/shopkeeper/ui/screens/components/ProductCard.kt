@@ -40,9 +40,10 @@ import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.shopColors
-import com.shopkeeper.ui.util.formatMoney
+import com.shopkeeper.ui.util.appLocale
+import com.shopkeeper.ui.util.formatPercent
+import com.shopkeeper.ui.util.formatPrice
 import com.shopkeeper.ui.util.formatProductCode
-import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -182,7 +183,7 @@ fun ProductCard(
                         )
                         Spacer(modifier = Modifier.height(ShopSpacing.ExtraSmall))
                         Text(
-                            text = "$currencySymbol${formatMoney(product.salesPriceMinor)}",
+                            text = formatPrice(product.salesPriceMinor, currencySymbol, appLocale()),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.secondary,
@@ -209,7 +210,7 @@ fun ProductCard(
                         )
                         Spacer(modifier = Modifier.height(ShopSpacing.ExtraSmall))
                         Text(
-                            text = "$currencySymbol${formatMoney(product.purchasePriceMinor)}",
+                            text = formatPrice(product.purchasePriceMinor, currencySymbol, appLocale()),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -276,13 +277,7 @@ fun ProductCard(
                     profitMinor < 0 -> MaterialTheme.colorScheme.onErrorContainer
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
-                val profitSign = when {
-                    profitMinor > 0 -> "+"
-                    profitMinor < 0 -> "-"
-                    else -> ""
-                }
-                val profitVal = formatMoney(kotlin.math.abs(profitMinor))
-                val markupSign = if (markup > 0) "+" else ""
+                val locale = appLocale()
                 Box(
                     modifier = Modifier
                         .clip(MaterialTheme.shapes.small)
@@ -292,11 +287,8 @@ fun ProductCard(
                     Text(
                         text = stringResource(
                             R.string.product_profit_format,
-                            profitSign,
-                            currencySymbol,
-                            profitVal,
-                            markupSign,
-                            String.format(Locale.US, "%.1f", markup)
+                            formatPrice(profitMinor, currencySymbol, locale, showPlus = true),
+                            formatPercent(markup, locale, showPlus = true)
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,

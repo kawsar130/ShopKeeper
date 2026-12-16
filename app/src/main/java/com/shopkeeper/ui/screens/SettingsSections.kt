@@ -35,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,8 +46,8 @@ import com.shopkeeper.ui.screens.components.ShopSectionHeader
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.util.AppLanguage
-import java.text.SimpleDateFormat
-import java.util.Date
+import com.shopkeeper.ui.util.appLocale
+import com.shopkeeper.ui.util.formatDateTime
 
 // The sections of the Settings screen, top to bottom. Each takes plain values and click lambdas;
 // SettingsScreen wires them to the state and its actions.
@@ -336,11 +335,8 @@ private fun LastSynced(lastSync: Long) {
     Column {
         Spacer(modifier = Modifier.height(ShopSpacing.Small))
         // Locale from the composition, so the date re-formats when the app language changes.
-        val configuration = LocalConfiguration.current
-        val locale = configuration.locales[0]
-        val dateFormatted = remember(lastSync, locale) {
-            SimpleDateFormat("MMM dd, yyyy hh:mm a", locale).format(Date(lastSync))
-        }
+        val locale = appLocale()
+        val dateFormatted = remember(lastSync, locale) { formatDateTime(lastSync, locale) }
         Text(
             text = stringResource(R.string.settings_last_synced, dateFormatted),
             style = MaterialTheme.typography.bodySmall,

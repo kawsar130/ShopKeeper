@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
-import com.shopkeeper.ui.util.formatMoney
+import com.shopkeeper.ui.util.appLocale
+import com.shopkeeper.ui.util.formatPercent
+import com.shopkeeper.ui.util.formatPrice
 import com.shopkeeper.ui.viewmodel.ProfitPreview
-import java.util.Locale
-import kotlin.math.abs
 
 /** The product form's live profit line: a loss warning in red, or the profit and markup. */
 @Composable
@@ -48,7 +48,7 @@ fun ProfitPreviewBox(profit: ProfitPreview, currencySymbol: String, modifier: Mo
             .padding(ShopSpacing.Medium)
     ) {
         if (profit.isLoss) {
-            LossWarning(lossMinor = abs(profit.profitMinor), currencySymbol = currencySymbol)
+            LossWarning(profitMinor = profit.profitMinor, currencySymbol = currencySymbol)
         } else {
             ProfitLine(profit = profit, currencySymbol = currencySymbol)
         }
@@ -56,7 +56,7 @@ fun ProfitPreviewBox(profit: ProfitPreview, currencySymbol: String, modifier: Mo
 }
 
 @Composable
-private fun LossWarning(lossMinor: Long, currencySymbol: String) {
+private fun LossWarning(profitMinor: Long, currencySymbol: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -76,7 +76,7 @@ private fun LossWarning(lossMinor: Long, currencySymbol: String) {
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
             Text(
-                text = "-$currencySymbol${formatMoney(lossMinor)}",
+                text = formatPrice(profitMinor, currencySymbol, appLocale()),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onErrorContainer
@@ -117,14 +117,11 @@ private fun ProfitLine(profit: ProfitPreview, currencySymbol: String) {
             text = if (profit.isBreakEven) {
                 stringResource(R.string.profit_break_even_label)
             } else {
+                val locale = appLocale()
                 stringResource(
                     R.string.profit_markup_format,
-                    "+",
-                    currencySymbol,
-                    formatMoney(profit.profitMinor),
-                    if (profit.markupPercent > 0) "+" else "",
-                    // P2-10 formats percentages with the app language.
-                    String.format(Locale.US, "%.1f", profit.markupPercent)
+                    formatPrice(profit.profitMinor, currencySymbol, locale, showPlus = true),
+                    formatPercent(profit.markupPercent, locale, showPlus = true)
                 )
             },
             style = MaterialTheme.typography.labelLarge,

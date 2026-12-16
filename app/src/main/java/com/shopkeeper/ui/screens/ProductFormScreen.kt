@@ -30,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -55,6 +54,7 @@ import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.ObserveEffects
 import com.shopkeeper.ui.util.UiText
+import com.shopkeeper.ui.util.appLocale
 import com.shopkeeper.ui.util.decimalSeparatorOf
 import com.shopkeeper.ui.util.showUserMessage
 import com.shopkeeper.ui.viewmodel.ProductField
@@ -80,7 +80,7 @@ fun ProductFormRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Prices are read with the app language's decimal separator ("1.500,50" in Spanish).
-    val decimalSeparator = decimalSeparatorOf(LocalConfiguration.current.locales[0])
+    val decimalSeparator = decimalSeparatorOf(appLocale())
     LaunchedEffect(decimalSeparator) {
         viewModel.onAction(ProductFormAction.DecimalSeparatorKnown(decimalSeparator))
     }

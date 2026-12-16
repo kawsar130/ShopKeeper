@@ -6,22 +6,54 @@ import org.junit.Test
 
 class FormatUtilsTest {
 
+    private val english = java.util.Locale.ENGLISH
+    private val bangla = java.util.Locale.forLanguageTag("bn")
+    private val spanish = java.util.Locale.forLanguageTag("es")
+
     @Test
-    fun `formatMoney Long minor units formats whole numbers with thousands separator`() {
-        assertEquals("0", formatMoney(0L))
-        assertEquals("50", formatMoney(5000L))
-        assertEquals("1,000", formatMoney(100000L))
-        assertEquals("1,500", formatMoney(150000L))
-        assertEquals("1,000,000", formatMoney(100000000L))
+    fun `English amounts group in thousands and drop whole decimals`() {
+        assertEquals("0", formatAmount(0L, english))
+        assertEquals("50", formatAmount(5000L, english))
+        assertEquals("1,500", formatAmount(150000L, english))
+        assertEquals("1,000,000", formatAmount(100000000L, english))
+        assertEquals("1,250.75", formatAmount(125075L, english))
+        assertEquals("0.99", formatAmount(99L, english))
+        assertEquals("-0.50", formatAmount(-50L, english))
     }
 
     @Test
-    fun `formatMoney Long minor units formats decimals with two places`() {
-        assertEquals("12.50", formatMoney(1250L))
-        assertEquals("1,250.75", formatMoney(125075L))
-        assertEquals("0.99", formatMoney(99L))
-        assertEquals("0.05", formatMoney(5L))
-        assertEquals("-1,250.50", formatMoney(-125050L))
+    fun `Bangla amounts use Bengali digits and lakh grouping`() {
+        assertEquals("০", formatAmount(0L, bangla))
+        assertEquals("১,৫০০", formatAmount(150000L, bangla))
+        assertEquals("১২,৩৪,৫৬৭", formatAmount(123456700L, bangla))
+        assertEquals("১,০০,০০০.৫০", formatAmount(10000050L, bangla))
+        assertEquals("-০.০৫", formatAmount(-5L, bangla))
+    }
+
+    @Test
+    fun `Spanish amounts swap the separators`() {
+        assertEquals("1.500", formatAmount(150000L, spanish))
+        assertEquals("1.250,75", formatAmount(125075L, spanish))
+        assertEquals("1.000.000", formatAmount(100000000L, spanish))
+    }
+
+    @Test
+    fun `prices put the symbol first, with the sign before it`() {
+        assertEquals("$1,500.50", formatPrice(150050L, "$", english))
+        assertEquals("৳১,৫০০.৫০", formatPrice(150050L, "৳", bangla))
+        assertEquals("€1.500,50", formatPrice(150050L, "€", spanish))
+        assertEquals("-৳৪০", formatPrice(-4000L, "৳", bangla))
+        assertEquals("+$70", formatPrice(7000L, "$", english, showPlus = true))
+        assertEquals("$0", formatPrice(0L, "$", english, showPlus = true))
+        assertEquals("-$1,250.50", formatPrice(-125050L, "$", english))
+    }
+
+    @Test
+    fun `the extremes of Long format without garbling`() {
+        assertEquals("92,233,720,368,547,758.07", formatAmount(Long.MAX_VALUE, english))
+        assertEquals("-92,233,720,368,547,758.08", formatAmount(Long.MIN_VALUE, english))
+        assertEquals("-$92,233,720,368,547,758.08", formatPrice(Long.MIN_VALUE, "$", english))
+        assertEquals("-92233720368547758.08", formatInputNumber(Long.MIN_VALUE))
     }
 
     @Test
