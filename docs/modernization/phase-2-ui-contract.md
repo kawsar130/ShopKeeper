@@ -16,7 +16,7 @@
 - [x] P2-08 Add the missing shared components
 - [x] P2-09 Split the oversized files
 - [ ] P2-10 Fix localization of text, money, numbers and dates
-- [ ] P2-11 Lists: keys and `animateItem` everywhere
+- [x] P2-11 Lists: keys and `animateItem` everywhere
 - [ ] P2-12 Touch targets and fixed heights
 - [ ] P2-13 Compose stability and work out of composition
 - [x] P2-14 Accessibility fixes
@@ -473,12 +473,16 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - Add `key = { it.id }` and `Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)` in `CurrencySelector`, `CategoryPickerBottomSheet` and `ShopSetupScreen`. *Done (#109): the shop list on setup got its missing key (`shopId`); the currency and category lists already had keys. The Konsist rule's known list is empty.*
 - Header and spacer items in `CategoriesScreen` get `contentType`. *Done (#112): the header, category and spacer items have one, and three goldens capture an open category (phone light and dark, tablet).*
 - Draw the products inside an expanded category as lazy items, not with `forEach`.
-- *Open: the products inside an open category. The grid is adaptive (three columns on a landscape tablet), so the products can only become lazy items if an open category spans the whole row, which leaves empty cells beside the cards before it and replaces the expand animation with item placement. This waits for the owner to choose the layout.*
+- *Won't do (owner's decision, 2026-12-16): the products inside an open category stay a `forEach` in the category's card, and the Categories layout stays as it is.*
+  - A small shop's open category holds tens of products, so drawing them with `forEach` is cheap; lazy items would save almost nothing.
+  - On the adaptive tablet grid, lazy products would need an open category to span the whole row. That leaves empty cells beside the cards before it, and replaces the expand animation with item placement.
+  - Phones gain nothing: they already show one column.
+  - If categories with hundreds of products become real, the better fix is a category screen of its own with its own lazy list. That is a new feature with its own spec (`docs/specs/`), not part of P2-11.
 
 **Done when**
 - [x] The Konsist "lazy list items animate" test has no exceptions.
 - [x] `CategoriesScreen`: header and spacer items have `contentType`.
-- [ ] `CategoriesScreen`: the products in an expanded category are lazy items (layout decision open, see above).
+- [x] ~~`CategoriesScreen`: the products in an expanded category are lazy items~~ Won't do (see above).
 
 ---
 
