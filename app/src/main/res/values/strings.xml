@@ -82,8 +82,10 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
-    <string name="category_count_single">1 Category</string>
-    <string name="category_count_plural">%1$d Categories</string>
+    <plurals name="category_count">
+        <item quantity="one">%1$d Category</item>
+        <item quantity="other">%1$d Categories</item>
+    </plurals>
     <string name="category_view_in_products">View in Products List →</string>
     <string name="category_expand_action">Expand</string>
     <string name="category_collapse_action">Collapse</string>
@@ -101,7 +103,10 @@
     <string name="category_dialog_rename_merge_warning">A category named \"%1$s\" already exists. Renaming will merge all products into \"%1$s\".</string>
     <string name="category_dialog_delete_title">Delete Category?</string>
     <string name="category_dialog_delete_empty_desc">Delete category \"%1$s\"? It currently contains no products.</string>
-    <string name="category_dialog_delete_with_products_desc">\"%1$s\" contains %2$d product(s). Choose where to reassign them before deleting:</string>
+    <plurals name="category_dialog_delete_with_products_desc">
+        <item quantity="one">\"%1$s\" contains %2$d product. Choose where to reassign it before deleting:</item>
+        <item quantity="other">\"%1$s\" contains %2$d products. Choose where to reassign them before deleting:</item>
+    </plurals>
     <string name="category_dialog_reassign_label">Reassign products to</string>
     <string name="category_dialog_reassign_and_delete_confirm">Reassign &amp; Delete</string>
     <string name="category_cannot_delete_general">The default \"General\" category cannot be deleted.</string>
@@ -110,9 +115,15 @@
     <string name="category_name_exists_error">A category with this name already exists.</string>
     <string name="category_name_same_error">New name is identical to current name.</string>
     <string name="category_action_merge">Merge Categories</string>
-    <string name="category_renamed_success">Category renamed (%1$d products updated).</string>
+    <plurals name="category_renamed_success">
+        <item quantity="one">Category renamed (%1$d product updated).</item>
+        <item quantity="other">Category renamed (%1$d products updated).</item>
+    </plurals>
     <string name="category_deleted_success">Category deleted successfully.</string>
-    <string name="category_deleted_reassigned">Category deleted (%1$d products moved to %2$s).</string>
+    <plurals name="category_deleted_reassigned">
+        <item quantity="one">Category deleted (%1$d product moved to %2$s).</item>
+        <item quantity="other">Category deleted (%1$d products moved to %2$s).</item>
+    </plurals>
     <string name="category_created_success">Category \"%1$s\" created successfully.</string>
     <string name="category_manage_action">Manage Categories</string>
 
@@ -334,4 +345,9 @@
     <string name="auth_error_no_google_account">No Google account is available on this device. Add one in your phone\'s Settings, then try again.</string>
     <string name="auth_error_google_rejected_app">Google didn\'t accept this app\'s sign-in request. Try again later or contact support.</string>
     <string name="auth_error_google_no_usable_account">Google sign-in found no account this app can use. If this phone has no Google account, add one in Settings, then try again. If it has one, Google may not have accepted this app\'s sign-in request: try again later or contact support.</string>
+    <string name="label_required">%1$s *</string>
+    <string name="detail_pair">%1$s • %2$s</string>
+    <string name="quantity_with_unit">%1$d %2$s</string>
+    <string name="dialog_logout_title">Log Out?</string>
+    <string name="product_delete_title">Delete?</string>
 </resources>

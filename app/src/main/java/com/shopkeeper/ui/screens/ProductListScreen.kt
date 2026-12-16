@@ -268,7 +268,7 @@ private fun DownloadingProducts() {
 private fun DeleteProductDialog(product: Product, onAction: (ProductListAction) -> Unit) {
     ShopConfirmationDialog(
         onDismissRequest = { onAction(ProductListAction.DeleteDismissed) },
-        title = stringResource(R.string.action_delete) + "?",
+        title = stringResource(R.string.product_delete_title),
         subtitle = stringResource(R.string.product_delete_confirm, product.name),
         icon = Icons.Default.Delete,
         iconTint = MaterialTheme.colorScheme.error,
@@ -297,7 +297,11 @@ private fun DeleteProductDialog(product: Product, onAction: (ProductListAction) 
                 Spacer(modifier = Modifier.height(ShopSpacing.Hairline))
                 val displayCode = formatProductCode(product.code)
                 Text(
-                    text = "${stringResource(R.string.code_prefix, displayCode)} • ${product.category}",
+                    text = stringResource(
+                        R.string.detail_pair,
+                        stringResource(R.string.code_prefix, displayCode),
+                        product.category
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

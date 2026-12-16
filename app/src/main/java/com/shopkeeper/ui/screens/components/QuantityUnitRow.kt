@@ -75,7 +75,7 @@ fun QuantityUnitRow(
             // Quantity with Stepper
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "$quantityLabel *",
+                    text = stringResource(R.string.label_required, quantityLabel),
                     color = if (errorMessage != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.fieldLabel,

@@ -73,8 +73,11 @@
         <item quantity="many">%1$d artículos</item>
         <item quantity="other">%1$d artículos</item>
     </plurals>
-    <string name="category_count_single">1 Categoría</string>
-    <string name="category_count_plural">%1$d Categorías</string>
+    <plurals name="category_count">
+        <item quantity="one">%1$d Categoría</item>
+        <item quantity="many">%1$d Categorías</item>
+        <item quantity="other">%1$d Categorías</item>
+    </plurals>
     <string name="category_view_in_products">Ver en Lista de Productos →</string>
     <string name="category_expand_action">Expandir</string>
     <string name="category_collapse_action">Contraer</string>
@@ -92,7 +95,11 @@
     <string name="category_dialog_rename_merge_warning">Ya existe una categoría llamada \"%1$s\". Al renombrar, se fusionarán todos los productos en \"%1$s\".</string>
     <string name="category_dialog_delete_title">¿Eliminar Categoría?</string>
     <string name="category_dialog_delete_empty_desc">¿Eliminar la categoría \"%1$s\"? Actualmente no contiene productos.</string>
-    <string name="category_dialog_delete_with_products_desc">\"%1$s\" contiene %2$d producto(s). Elige dónde reasignarlos antes de eliminar:</string>
+    <plurals name="category_dialog_delete_with_products_desc">
+        <item quantity="one">\"%1$s\" contiene %2$d producto. Elige dónde reasignarlo antes de eliminar:</item>
+        <item quantity="many">\"%1$s\" contiene %2$d productos. Elige dónde reasignarlos antes de eliminar:</item>
+        <item quantity="other">\"%1$s\" contiene %2$d productos. Elige dónde reasignarlos antes de eliminar:</item>
+    </plurals>
     <string name="category_dialog_reassign_label">Reasignar productos a</string>
     <string name="category_dialog_reassign_and_delete_confirm">Reasignar y Eliminar</string>
     <string name="category_cannot_delete_general">La categoría predeterminada \"General\" no se puede eliminar.</string>
@@ -101,9 +108,17 @@
     <string name="category_name_exists_error">Ya existe una categoría con este nombre.</string>
     <string name="category_name_same_error">El nuevo nombre es idéntico al actual.</string>
     <string name="category_action_merge">Fusionar Categorías</string>
-    <string name="category_renamed_success">Categoría renombrada (%1$d productos actualizados).</string>
+    <plurals name="category_renamed_success">
+        <item quantity="one">Categoría renombrada (%1$d producto actualizado).</item>
+        <item quantity="many">Categoría renombrada (%1$d productos actualizados).</item>
+        <item quantity="other">Categoría renombrada (%1$d productos actualizados).</item>
+    </plurals>
     <string name="category_deleted_success">Categoría eliminada exitosamente.</string>
-    <string name="category_deleted_reassigned">Categoría eliminada (%1$d productos movidos a %2$s).</string>
+    <plurals name="category_deleted_reassigned">
+        <item quantity="one">Categoría eliminada (%1$d producto movido a %2$s).</item>
+        <item quantity="many">Categoría eliminada (%1$d productos movidos a %2$s).</item>
+        <item quantity="other">Categoría eliminada (%1$d productos movidos a %2$s).</item>
+    </plurals>
     <string name="category_created_success">Categoría \"%1$s\" creada exitosamente.</string>
     <string name="category_manage_action">Gestionar Categorías</string>
     <string name="settings_title">Ajustes</string>
@@ -289,4 +304,9 @@
     <string name="auth_error_no_google_account">No hay ninguna cuenta de Google en este dispositivo. Añade una en los Ajustes del teléfono e inténtalo de nuevo.</string>
     <string name="auth_error_google_rejected_app">Google no aceptó la solicitud de inicio de sesión de esta aplicación. Inténtalo más tarde o contacta con soporte.</string>
     <string name="auth_error_google_no_usable_account">El inicio de sesión de Google no encontró ninguna cuenta que esta aplicación pueda usar. Si el teléfono no tiene una cuenta de Google, añade una en los Ajustes e inténtalo de nuevo. Si la tiene, puede que Google no haya aceptado la solicitud de inicio de sesión de esta aplicación: inténtalo más tarde o contacta con soporte.</string>
+    <string name="label_required">%1$s *</string>
+    <string name="detail_pair">%1$s • %2$s</string>
+    <string name="quantity_with_unit">%1$d %2$s</string>
+    <string name="dialog_logout_title">¿Cerrar sesión?</string>
+    <string name="product_delete_title">¿Eliminar?</string>
 </resources>

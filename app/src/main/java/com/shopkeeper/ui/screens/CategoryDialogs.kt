@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -142,8 +143,9 @@ private fun DeleteCategoryDialog(dialog: CategoryDialog.Delete, onAction: (Categ
             )
         } else {
             Text(
-                text = stringResource(
-                    R.string.category_dialog_delete_with_products_desc,
+                text = pluralStringResource(
+                    R.plurals.category_dialog_delete_with_products_desc,
+                    dialog.productCount,
                     dialog.name,
                     dialog.productCount
                 ),

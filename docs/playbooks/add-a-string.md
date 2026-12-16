@@ -22,7 +22,7 @@ Every word the user sees comes from `strings.xml`, in English, Bengali and Spani
    - If you can't translate it well, add your best translation and ask for review in the PR. Never leave the key out: the parity test fails, and users would see English.
 4. **Use it.**
    - In a composable: `stringResource(R.string.key, args…)` or `pluralStringResource(R.plurals.key, count, count)`.
-   - In a ViewModel: emit `UiText.StringResource(R.string.key, args…)`. For a snackbar, wrap it in `UserMessage.success(...)`, `.error(...)` or `.info(...)`. Never emit a `String` or `UiText.DynamicString`.
+   - In a ViewModel: emit `UiText.StringResource(R.string.key, args…)`, or `UiText.PluralsResource(R.plurals.key, count, args…)` for a count. For a snackbar, wrap it in `UserMessage.success(...)`, `.error(...)` or `.info(...)`. Never emit a `String` or `UiText.DynamicString`.
    - For an icon's `contentDescription`: a string resource. Use `null` if the icon is decorative.
 5. **Check long text.** If the string appears on a screen with a screenshot test, look at the Bengali and Spanish screenshots for overflow and re-record any that changed ([record-screenshots.md](record-screenshots.md)). Add a Bengali or Spanish screenshot if the screen has none and the text is long.
 6. **Check:** `./gradlew qualityGate`. `all supported locales must have 100 percent string translation parity with default strings xml` fails if any locale is missing the key.

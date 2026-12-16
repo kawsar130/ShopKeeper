@@ -66,7 +66,11 @@ internal fun ProfileSection(shopName: String, email: String, isOwner: Boolean, o
             ShopSectionHeader(
                 title = shopName,
                 icon = Icons.Default.Store,
-                subtitle = "${stringResource(R.string.settings_signed_in_as, email)} • $roleBadge",
+                subtitle = stringResource(
+                    R.string.detail_pair,
+                    stringResource(R.string.settings_signed_in_as, email),
+                    roleBadge
+                ),
                 large = true
             )
 

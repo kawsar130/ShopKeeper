@@ -274,7 +274,7 @@ class CategoriesViewModel @Inject constructor(
                     .also { userSession.renameCustomCategory(oldName, newName) }
             }
             send(CategoriesEffect.CategoryRenamed(oldName, newName))
-            show(UserMessage.success(UiText.StringResource(R.string.category_renamed_success, moved)))
+            show(UserMessage.success(UiText.PluralsResource(R.plurals.category_renamed_success, moved, moved)))
         }
     }
 
@@ -293,7 +293,8 @@ class CategoriesViewModel @Inject constructor(
             send(CategoriesEffect.CategoryDeleted(name))
             show(
                 if (moved > 0) {
-                    UserMessage.success(UiText.StringResource(R.string.category_deleted_reassigned, moved, moveTo))
+                    val text = UiText.PluralsResource(R.plurals.category_deleted_reassigned, moved, moved, moveTo)
+                    UserMessage.success(text)
                 } else {
                     UserMessage.success(UiText.StringResource(R.string.category_deleted_success))
                 }

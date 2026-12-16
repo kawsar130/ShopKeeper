@@ -112,6 +112,11 @@ class CategoriesViewModelTest {
         return CategoriesEffect.ShowMessage(UserMessage.success(text))
     }
 
+    private fun renamed(count: Int): CategoriesEffect {
+        val text = UiText.PluralsResource(R.plurals.category_renamed_success, count, count)
+        return CategoriesEffect.ShowMessage(UserMessage.success(text))
+    }
+
     @Test
     fun `categories list General first, merge case variants and total each one`() = runTest(dispatcher) {
         val state = viewModel().state.value
@@ -170,7 +175,7 @@ class CategoriesViewModelTest {
             vm.onAction(CategoriesAction.InputChanged(" Treats "))
             vm.onAction(CategoriesAction.DialogConfirmed)
             assertEquals(CategoriesEffect.CategoryRenamed("Snacks", "Treats"), awaitItem())
-            assertEquals(success(R.string.category_renamed_success, 2), awaitItem())
+            assertEquals(renamed(2), awaitItem())
         }
         coVerify { repository.reassignCategory("Snacks", "Treats") }
         coVerify { session.renameCustomCategory("Snacks", "Treats") }
@@ -209,7 +214,12 @@ class CategoriesViewModelTest {
         vm.effects.test {
             vm.onAction(CategoriesAction.DialogConfirmed)
             assertEquals(CategoriesEffect.CategoryDeleted("Snacks"), awaitItem())
-            assertEquals(success(R.string.category_deleted_reassigned, 2, "Drinks"), awaitItem())
+            assertEquals(
+                CategoriesEffect.ShowMessage(
+                    UserMessage.success(UiText.PluralsResource(R.plurals.category_deleted_reassigned, 2, 2, "Drinks"))
+                ),
+                awaitItem()
+            )
         }
         coVerify { repository.reassignCategory("Snacks", "Drinks") }
         coVerify { session.deleteCustomCategory("Snacks") }
@@ -291,7 +301,7 @@ class CategoriesViewModelTest {
             vm.onAction(CategoriesAction.InputChanged("drinks"))
             vm.onAction(CategoriesAction.DialogConfirmed)
             assertEquals(CategoriesEffect.CategoryRenamed("Snacks", "drinks"), awaitItem())
-            assertEquals(success(R.string.category_renamed_success, 2), awaitItem())
+            assertEquals(renamed(2), awaitItem())
         }
         coVerify { repository.reassignCategory("Snacks", "drinks") }
     }
