@@ -232,6 +232,7 @@
     <string name="sync_status_connected">সংযুক্ত</string>
     <string name="sync_status_syncing">সিঙ্ক হচ্ছে</string>
     <string name="settings_cloud_sync_desc">আপনার পণ্যের ইনভেন্টরি ক্লাউড ফায়ারস্টোরে নিরাপদে সংরক্ষিত থাকে এবং আপনার ও আপনার কর্মীদের মধ্যে তাৎক্ষণিক সিঙ্ক হয়।</string>
+    <string name="settings_cloud_sync_demo_desc">ডেমো দোকানের ডেটা শুধু এই ফোনেই থাকে, কখনও সিঙ্ক হয় না। ইনভেন্টরি ব্যাকআপ রাখতে ও কর্মীদের সাথে শেয়ার করতে Google দিয়ে সাইন ইন করুন।</string>
     <string name="setup_shop_name_required_error">দোকানের নাম আবশ্যক</string>
     <string name="product_toast_added">পণ্য সফলভাবে যোগ করা হয়েছে!</string>
     <string name="product_toast_updated">পণ্য আপডেট করা হয়েছে!</string>

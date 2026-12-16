@@ -64,6 +64,7 @@ class SettingsViewModelTest {
         every { session.isOwnerFlow } returns MutableStateFlow(true)
         every { session.lastSyncTimeFlow } returns MutableStateFlow(1_765_000_000_000L)
         coEvery { session.getShopId() } returns "SHOP_A"
+        every { session.shopIdFlow } returns MutableStateFlow("SHOP_A")
 
         val network = mockk<NetworkMonitor>()
         every { network.isCurrentlyOnline() } answers { online }
@@ -104,6 +105,7 @@ class SettingsViewModelTest {
         assertEquals(1_765_000_000_000L, state.lastSyncTime)
         assertEquals(3, state.pendingCount)
         assertNull(state.dialog)
+        assertFalse(state.isDemoShop)
     }
 
     @Test
@@ -117,6 +119,31 @@ class SettingsViewModelTest {
         coVerify { session.updateLastSyncTime(any()) }
         assertTrue(vm.state.value.showSyncSuccess)
         assertFalse(vm.state.value.isSyncing)
+    }
+
+    @Test
+    fun `a demo shop offers no sync, and a stray Sync tap does nothing`() = runTest(dispatcher) {
+        every { session.shopIdFlow } returns MutableStateFlow("DEMO_SHOP_LOCAL")
+        coEvery { session.getShopId() } returns "DEMO_SHOP_LOCAL"
+        val vm = viewModel()
+        assertTrue(vm.state.value.isDemoShop)
+
+        vm.effects.test {
+            vm.onAction(SettingsAction.SyncClicked)
+            expectNoEvents()
+        }
+        coVerify(exactly = 0) { repository.pushPendingChanges(any()) }
+        coVerify(exactly = 0) { repository.syncFromRemote() }
+        coVerify(exactly = 0) { session.updateLastSyncTime(any()) }
+        assertFalse(vm.state.value.showSyncSuccess)
+        assertFalse(vm.state.value.isSyncing)
+
+        // Offline it still says nothing: no "you are offline" for a shop that never syncs.
+        online = false
+        vm.effects.test {
+            vm.onAction(SettingsAction.SyncClicked)
+            expectNoEvents()
+        }
     }
 
     @Test

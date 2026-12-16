@@ -82,6 +82,13 @@ class SettingsScreenScreenshotTest {
         owner.copy(isOwner = false, email = "ana@cornershop.test", isSyncing = true, lastSyncTime = 0L)
     )
 
+    /** A demo shop never syncs: no Sync button and no "last synced" line, even with a time saved. */
+    @Test
+    @Config(qualifiers = TALL_PHONE)
+    fun settingsScreen_demoShop_light() = capture(
+        owner.copy(shopName = "Demo Local Shop", email = "demo@shopkeeper.local", isDemoShop = true)
+    )
+
     @Test
     fun settingsScreen_logoutDialogUnsynced_light() = capture(
         owner.copy(pendingCount = 3, dialog = SettingsDialog.Logout)

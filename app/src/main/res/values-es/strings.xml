@@ -235,6 +235,7 @@
     <string name="sync_status_connected">Conectado</string>
     <string name="sync_status_syncing">Sincronizando</string>
     <string name="settings_cloud_sync_desc">El inventario de tus productos se respalda de forma segura en Cloud Firestore con sincronización instantánea entre tú y tu personal.</string>
+    <string name="settings_cloud_sync_demo_desc">Las tiendas de demostración se quedan en este teléfono y nunca se sincronizan. Inicia sesión con Google para respaldar tu inventario y compartirlo con tu personal.</string>
     <string name="setup_shop_name_required_error">El nombre de la tienda es obligatorio</string>
     <string name="product_toast_added">¡Producto agregado exitosamente!</string>
     <string name="product_toast_updated">¡Producto actualizado!</string>

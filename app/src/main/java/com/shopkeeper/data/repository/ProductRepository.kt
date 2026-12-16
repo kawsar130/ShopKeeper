@@ -142,7 +142,7 @@ class ProductRepository(
         }
     }
 
-    private fun isDemoShop(shopId: String): Boolean = shopId.isEmpty() || shopId.startsWith("DEMO", ignoreCase = true)
+    private fun isDemoShop(shopId: String): Boolean = isDemoShopId(shopId)
 
     /** Waits for the startup repairs of the saved shop's rows, including their upload. For tests. */
     internal suspend fun awaitStartupWork() = startupWork.join()

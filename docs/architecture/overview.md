@@ -125,8 +125,8 @@ Migrated so far: Staff (`ui/screens/StaffScreen.kt`, `ui/viewmodel/StaffViewMode
 
 ## Demo Mode
 
-"Continue in Demo Mode" creates a local-only shop with id `DEMO_SHOP_LOCAL` and seeds five sample products (`ProductRepository.seedDemoProductsIfEmpty`). Any shop id that is empty or starts with `DEMO` is treated as local-only:
-- it never syncs;
+"Continue in Demo Mode" creates a local-only shop with id `DEMO_SHOP_LOCAL` and seeds five sample products (`ProductRepository.seedDemoProductsIfEmpty`). Any shop id that is empty or starts with `DEMO` is treated as local-only (`isDemoShopId`, in `data/repository/DemoShop.kt`, is the one place that rule is written):
+- it never syncs, and Settings shows no Sync button or "last synced" line for it, only a line saying its data stays on the phone;
 - staff management is refused (`DemoModeException`);
 - logout clears its rows.
 
