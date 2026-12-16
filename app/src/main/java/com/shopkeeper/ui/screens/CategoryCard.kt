@@ -223,7 +223,7 @@ private fun CategoryCardActions(
         ) {
             Icon(
                 imageVector = Icons.Default.Edit,
-                contentDescription = stringResource(R.string.category_action_rename),
+                contentDescription = stringResource(R.string.category_action_rename_named, group.name),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
@@ -237,7 +237,7 @@ private fun CategoryCardActions(
             ) {
                 Icon(
                     imageVector = Icons.Default.DeleteOutline,
-                    contentDescription = stringResource(R.string.category_action_delete),
+                    contentDescription = stringResource(R.string.category_action_delete_named, group.name),
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(20.dp)
                 )
