@@ -158,6 +158,7 @@ private fun SettingsContent(
             )
             StaffSection(onOpenStaff = { onAction(SettingsAction.StaffClicked) })
             SyncSection(
+                isDemoShop = state.isDemoShop,
                 isSyncing = state.isSyncing,
                 showSyncSuccess = state.showSyncSuccess,
                 lastSync = state.lastSyncTime,

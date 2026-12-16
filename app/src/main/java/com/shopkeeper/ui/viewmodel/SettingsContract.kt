@@ -30,6 +30,8 @@ data class SettingsUiState(
     val isDeletingAccount: Boolean = false,
     /** The screen shows the Google account picker while this is set (account deletion). */
     val isReauthenticationRequested: Boolean = false,
+    /** A Demo Mode shop: it stays on this phone, so Settings offers no sync. */
+    val isDemoShop: Boolean = false,
     val dialog: SettingsDialog? = null,
     /** The app language. The route fills it in, because changing it restarts the activity. */
     val language: AppLanguage = AppLanguage.SYSTEM

@@ -271,6 +271,7 @@
 
     <!-- Settings & Shop Setup -->
     <string name="settings_cloud_sync_desc">Your product inventory is securely backed up in Cloud Firestore with instant real-time synchronization between you and your staff.</string>
+    <string name="settings_cloud_sync_demo_desc">Demo shops stay on this phone and never sync. Sign in with Google to back up your inventory and share it with your staff.</string>
     <string name="setup_shop_name_required_error">Shop name is required</string>
 
     <!-- Product Validation & Feedback -->

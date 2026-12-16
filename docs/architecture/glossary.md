@@ -13,7 +13,7 @@ Terms used in the code, the docs and the UI. When a term appears in code, its na
 | **Owner** | The user who created the shop. The only one who can change shop settings, manage staff or delete the shop. | `ownerUid`, `ownerEmail`, `isOwner` |
 | **Staff (collaborator)** | A user the owner added by email. Can read and edit products, and can remove themselves. | `collaborators` (Firestore), `StaffMember` |
 | **Shop scoping** | Every product row on the phone stores its shop, and every query filters by it, so shops never mix on a shared phone. | `ProductEntity.shopId` |
-| **Demo Mode** | A local-only shop with sample products, for trying the app without signing in. Any shop id that is empty or starts with `DEMO` never syncs. | `DEMO_SHOP_LOCAL`, `isDemoShop` |
+| **Demo Mode** | A local-only shop with sample products, for trying the app without signing in. Any shop id that is empty or starts with `DEMO` never syncs. | `DEMO_SHOP_LOCAL`, `isDemoShopId` |
 | **Product code** | The shop's own code for a product, unique among the shop's active products. Generated as `#1001`, `#1002`, … when left empty. | `Product.code`, `CatalogRules.nextProductNumber` |
 | **Spec code** | The product code field in the form, labelled for model, size or spec codes (e.g. `400MFD`). Hidden until the user opens it. | `SpecCodeInputRow` |
 | **Unit** | What stock is counted in: `pcs`, `kg`, … | `Product.unit` |

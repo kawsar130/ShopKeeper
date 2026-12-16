@@ -15,6 +15,7 @@ import com.shopkeeper.data.repository.NothingToExportException
 import com.shopkeeper.data.repository.OfflineException
 import com.shopkeeper.data.repository.ProductRepository
 import com.shopkeeper.data.repository.UserSessionRepository
+import com.shopkeeper.data.repository.isDemoShopId
 import com.shopkeeper.ui.util.GoogleSignInErrors
 import com.shopkeeper.ui.util.GoogleSignInResult
 import com.shopkeeper.ui.util.UiText
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -81,8 +83,9 @@ class SettingsViewModel @Inject constructor(
     val state: StateFlow<SettingsUiState> = combine(
         session,
         work,
-        savedState.getStateFlow<String?>(KEY_DIALOG, null)
-    ) { session, work, dialog ->
+        savedState.getStateFlow<String?>(KEY_DIALOG, null),
+        userSession.shopIdFlow.map(::isDemoShopId)
+    ) { session, work, dialog, isDemoShop ->
         SettingsUiState(
             shopName = session.shopName,
             currencySymbol = session.currency,
@@ -94,6 +97,7 @@ class SettingsViewModel @Inject constructor(
             pendingCount = work.pending,
             isDeletingAccount = work.deleting,
             isReauthenticationRequested = work.reauth,
+            isDemoShop = isDemoShop,
             // A saved name that no longer matches (an entry renamed in an update) opens nothing.
             dialog = SettingsDialog.entries.firstOrNull { it.name == dialog }
         )
@@ -164,7 +168,8 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun syncNow() {
-        if (isSyncing.value) return
+        // A demo shop has nothing to sync; the screen shows no Sync button for it.
+        if (isSyncing.value || state.value.isDemoShop) return
         if (!productRepository.networkMonitor.isCurrentlyOnline()) {
             show(UserMessage.error(UiText.StringResource(R.string.settings_sync_offline_error)))
             return
@@ -174,9 +179,9 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val currentShopId = userSession.getShopId()
-                if (currentShopId.isNotEmpty()) {
-                    productRepository.pushPendingChanges(currentShopId)
-                }
+                // The state may not have read the shop yet; the saved id decides.
+                if (isDemoShopId(currentShopId)) return@launch
+                productRepository.pushPendingChanges(currentShopId)
                 val syncResult = productRepository.syncFromRemote()
                 if (syncResult.isSuccess) {
                     showSyncSuccess.value = true
@@ -238,7 +243,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val currentShopId = userSession.getShopId()
-                val isDemoShop = currentShopId.isEmpty() || currentShopId.startsWith("DEMO", ignoreCase = true)
+                val isDemoShop = isDemoShopId(currentShopId)
 
                 if (!isDemoShop) {
                     val user = auth.currentUser

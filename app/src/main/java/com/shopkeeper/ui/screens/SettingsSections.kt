@@ -129,9 +129,13 @@ internal fun StaffSection(onOpenStaff: () -> Unit) {
     }
 }
 
-/** Exporting the inventory, syncing now, and when it last synced. */
+/**
+ * Exporting the inventory, syncing now, and when it last synced. A demo shop never syncs, so it
+ * gets only the export and a line saying its data stays on this phone.
+ */
 @Composable
 internal fun SyncSection(
+    isDemoShop: Boolean,
     isSyncing: Boolean,
     showSyncSuccess: Boolean,
     lastSync: Long,
@@ -140,7 +144,9 @@ internal fun SyncSection(
 ) {
     ShopSectionCard(title = stringResource(R.string.settings_cloud_sync), icon = Icons.Default.CloudSync) {
         Text(
-            text = stringResource(R.string.settings_cloud_sync_desc),
+            text = stringResource(
+                if (isDemoShop) R.string.settings_cloud_sync_demo_desc else R.string.settings_cloud_sync_desc
+            ),
             style = MaterialTheme.typography.bodyCompact,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -171,11 +177,13 @@ internal fun SyncSection(
             )
         }
 
-        Spacer(modifier = Modifier.height(ShopSpacing.Medium))
+        if (!isDemoShop) {
+            Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
-        SyncNowButton(isSyncing = isSyncing, showSyncSuccess = showSyncSuccess, onClick = onSyncClick)
+            SyncNowButton(isSyncing = isSyncing, showSyncSuccess = showSyncSuccess, onClick = onSyncClick)
 
-        LastSynced(lastSync)
+            LastSynced(lastSync)
+        }
     }
 }
 
