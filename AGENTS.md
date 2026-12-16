@@ -82,6 +82,9 @@ All live in `ui/screens/components/`.
 **12. Navigation uses typed destinations, and only the session moves the user between graphs.** Screens are `@Serializable` objects in `Destination` (`ui/navigation/Destinations.kt`), listed in `Destination.all` and registered once in `ShopNavHost` (`ui/navigation/ShopNavHost.kt`), which passes them to `SessionNavHost`. `MainActivity` holds only the splash, the theme and `ShopNavHost`. No code reads, builds or compares a route string; use `NavDestination.toDestination()`. Sign-in and shop setup (`AuthGraph`) and the shop (`MainGraph`) are switched only by the session state (`sessionTargetFor`, `FollowSession`); screens change that state and never navigate between the graphs. See [ADR-0007](docs/adr/0007-screen-contract.md) part 9.
 *Enforced by:* `navigation uses typed destinations, not route strings`, `every destination is listed and has a screen`, `main activity only hosts the app` (ArchitectureRulesTest); `SessionNavigationTest`.
 
+**13. No file in `ui/` is over 400 lines.** Split a file that grows past it by what each part draws or does (a card, a top bar, a dialog, the screen's contract), moving whole blocks.
+*Enforced by:* `ui files stay under 400 lines` (ArchitectureRulesTest).
+
 ## 4. Commands
 
 ```bash

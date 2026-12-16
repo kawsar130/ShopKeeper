@@ -14,7 +14,7 @@
 - [x] P2-06 Product form: `ProductDraft`, validator, saved state
 - [x] P2-07 Complete the design tokens
 - [x] P2-08 Add the missing shared components
-- [ ] P2-09 Split the oversized files
+- [x] P2-09 Split the oversized files
 - [ ] P2-10 Fix localization of text, money, numbers and dates
 - [ ] P2-11 Lists: keys and `animateItem` everywhere
 - [ ] P2-12 Touch targets and fixed heights
@@ -418,13 +418,20 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 
 | File | Becomes |
 |---|---|
-| `SettingsScreen.kt` | `SettingsScreen.kt` (layout), `settings/ShopSection.kt`, `SyncSection.kt`, `DataSection.kt`, `LanguageSection.kt`, `AccountSection.kt`, `LanguagePickerDialog.kt`, `DeleteAccountDialog.kt` |
+| ~~`SettingsScreen.kt`~~ (the sections moved to `SettingsSections.kt` and the dialogs to `SettingsDialogs.kt` during the Settings migration) | `SettingsScreen.kt` (layout and dialogs, 207 lines), `DeleteAccountDialog.kt` (its content and previews); the contract moved from `SettingsViewModel.kt` to `SettingsContract.kt` |
 | ~~`CategoryScreen.kt`~~ (done with the Categories migration: `CategoriesScreen.kt` and `CategoryDialogs.kt`, both under 400 lines; grouping and totals moved to `CategoryGroups` in `CategoriesViewModel.kt`) | `CategoryScreen.kt`, `CategoryCard.kt`, `AddCategoryDialog.kt`, `RenameCategoryDialog.kt`, `DeleteCategoryDialog.kt`; grouping and totals move to `CategoriesViewModel` or `CatalogRules` |
 | ~~`AddEditProductDialog.kt`~~ | Done in P2-06: `ProductFormScreen.kt`, `ProfitPreviewBox.kt`, `ProductFormScreenPreviews.kt` |
-| `CurrencySelector.kt` | `CurrencyChips.kt`, `CurrencyPickerDialog.kt`; the currency table goes to `data/model/Currencies.kt`, or is replaced by `java.util.Currency` plus a curated list of codes |
+| `CurrencySelector.kt` | Not split: 372 lines after P2-08, under the limit. The currency table could still move to `data/model/Currencies.kt` with P2-10's currency names. |
 
 **Done when**
-- [ ] No file in `ui/` is over 400 lines (detekt `LargeClass`/file length).
+- [x] No file in `ui/` is over 400 lines. detekt's `LargeClass` counts classes, not files, so a rule test, `ui files stay under 400 lines` (ArchitectureRulesTest), checks it.
+
+*Done.* The four files still over 400 lines were split by moving whole blocks, with no code changes:
+- `CategoriesScreen.kt` (522): the category card, its header and actions, and its product rows moved to `CategoryCard.kt`.
+- `ProductListScreen.kt` (480): the top bar and its previews moved to `ProductTopBar.kt`.
+- `SettingsScreen.kt` (437): `DeleteAccountDialogContent` and its previews moved to `DeleteAccountDialog.kt`.
+- `SettingsViewModel.kt` (441): `SettingsDialog`, `SettingsUiState`, `SettingsAction` and `SettingsEffect` moved to `SettingsContract.kt`.
+- `CategoryCard` became `internal`, because `CategoriesScreen` calls it from another file. The detekt baseline's entries for the moved code were renamed to the new files (9 IDs renamed, 4 lines only re-sorted, no new or removed finding), and so was lint's `ConfigurationScreenWidthHeight` entry, now in `ProductTopBar.kt`. The largest file in `ui/` is now `ProductCard.kt`, at 380 lines.
 
 ---
 

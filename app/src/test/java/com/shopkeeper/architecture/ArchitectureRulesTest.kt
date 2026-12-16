@@ -303,4 +303,16 @@ class ArchitectureRulesTest {
             known = emptySet()
         )
     }
+
+    @Test
+    fun `ui files stay under 400 lines`() {
+        val maxLines = 400
+        assertOnlyKnown(
+            rule = "No file in ui/ is over $maxLines lines; split it by what it draws or does (rule 13)",
+            violations = uiFiles.map { it.nameWithExtension to it.text.trimEnd('\n').lines().size }
+                .filter { (_, lines) -> lines > maxLines }
+                .map { (name, lines) -> "$name ($lines lines)" },
+            known = emptySet()
+        )
+    }
 }
