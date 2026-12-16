@@ -79,7 +79,8 @@
     <string name="category_state_expanded">প্রসারিত</string>
     <string name="category_state_collapsed">সংকুচিত</string>
     <string name="category_action_add">ক্যাটাগরি যোগ করুন</string>
-    <string name="category_action_rename">নাম পরিবর্তন</string>
+    <string name="category_action_rename_named">%1$s-এর নাম পরিবর্তন করুন</string>
+    <string name="category_action_delete_named">%1$s মুছুন</string>
     <string name="category_action_delete">মুছুন</string>
     <string name="category_dialog_add_title">নতুন ক্যাটাগরি তৈরি করুন</string>
     <string name="category_dialog_add_label">ক্যাটাগরির নাম</string>

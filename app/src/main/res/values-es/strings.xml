@@ -81,7 +81,8 @@
     <string name="category_state_expanded">Expandida</string>
     <string name="category_state_collapsed">Contraída</string>
     <string name="category_action_add">Agregar Categoría</string>
-    <string name="category_action_rename">Renombrar</string>
+    <string name="category_action_rename_named">Renombrar %1$s</string>
+    <string name="category_action_delete_named">Eliminar %1$s</string>
     <string name="category_action_delete">Eliminar</string>
     <string name="category_dialog_add_title">Crear Nueva Categoría</string>
     <string name="category_dialog_add_label">Nombre de la Categoría</string>

@@ -90,7 +90,8 @@
     <string name="category_state_expanded">Expanded</string>
     <string name="category_state_collapsed">Collapsed</string>
     <string name="category_action_add">Add Category</string>
-    <string name="category_action_rename">Rename</string>
+    <string name="category_action_rename_named">Rename %1$s</string>
+    <string name="category_action_delete_named">Delete %1$s</string>
     <string name="category_action_delete">Delete</string>
     <string name="category_dialog_add_title">Create New Category</string>
     <string name="category_dialog_add_label">Category Name</string>

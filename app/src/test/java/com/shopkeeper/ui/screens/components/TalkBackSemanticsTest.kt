@@ -245,6 +245,30 @@ class TalkBackSemanticsTest {
     }
 
     @Test
+    fun `a category card's rename and delete buttons name the category`() {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = false) {
+                CategoriesScreen(
+                    state = CategoriesUiState(
+                        isLoaded = true,
+                        groups = CategoryGroups.build(listOf(capacitor), listOf("General", "Electrical")),
+                        productCount = 1,
+                        currencySymbol = "$"
+                    ),
+                    onAction = {},
+                    onBack = null
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Rename Electrical").assertExists()
+        composeTestRule.onNodeWithContentDescription("Delete Electrical").assertExists()
+        composeTestRule.onNodeWithContentDescription("Rename General").assertExists()
+        // "General" cannot be deleted, so it has no delete button.
+        composeTestRule.onNodeWithContentDescription("Delete General").assertDoesNotExist()
+    }
+
+    @Test
     fun `the delete-account acknowledgement is one checkbox row`() {
         // The row, not the box inside it, is the checkbox; the box draws the state and takes no taps.
         composeTestRule.setContent {
