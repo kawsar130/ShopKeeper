@@ -135,7 +135,7 @@ class ArchitectureRulesTest {
     @Test
     fun `view models emit only string resources`() {
         assertOnlyKnown(
-            rule = "ViewModels emit UiText.StringResource, never UiText.DynamicString (rule 2)",
+            rule = "ViewModels emit UiText.StringResource or PluralsResource, never UiText.DynamicString (rule 2)",
             violations = viewModelFiles.filter { it.text.contains("UiText.DynamicString(") }
                 .map { it.nameWithExtension },
             known = emptySet()
@@ -145,7 +145,7 @@ class ArchitectureRulesTest {
     @Test
     fun `composables show no hardcoded text`() {
         // A string literal passed as visible text or as a screen-reader description. Template parts
-        // ($name, ${...}) are values, not text; joining translated pieces is finding U-10 (P2-10).
+        // ($name, ${...}) are values, not text; joining translated pieces is `translated text is never joined in code`.
         val textArgument = """(?:Text\(\s*(?:text\s*=\s*)?|contentDescription\s*=\s*)"""
         val literal = Regex("""(?<![A-Za-z])$textArgument"((?:[^"\\]|\\.)*)"""")
         // A "${" left open means the literal was cut at a string nested inside the template.
@@ -159,6 +159,28 @@ class ArchitectureRulesTest {
         assertOnlyKnown(
             rule = "User-facing text comes from strings.xml, never a literal in a composable (rule 2)",
             violations = composables.filter { hasHardcodedText(it.text) }.map { it.name },
+            known = emptySet()
+        )
+    }
+
+    @Test
+    fun `translated text is never joined in code`() {
+        // A translated string spliced into a template ("${stringResource(...)} • $x") or joined with +
+        // fixes the word order and the separator in English. One format string per sentence instead.
+        // A literal with a separator or a required mark ("•", "… *") is the same join by other means,
+        // such as a translated string stored in a val first.
+        val resource = """(?:pluralStringResource|stringResource)\("""
+        val inTemplate = Regex(""""[^"\n]*\$\{$resource""")
+        val call = """$resource(?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)"""
+        val joined = Regex("""$call\s*\+|\+\s*$resource""")
+        val joinLiteral = Regex(""""[^"\n]*(?:•|\s\*)"""")
+        val comment = Regex("""//[^\n]*|/\*[\s\S]*?\*/""")
+        fun joinsText(code: String) = code.replace(comment, "").let {
+            inTemplate.containsMatchIn(it) || joined.containsMatchIn(it) || joinLiteral.containsMatchIn(it)
+        }
+        assertOnlyKnown(
+            rule = "Sentences are one format string, never translated pieces joined in code (rule 2)",
+            violations = uiFiles.filter { joinsText(it.text) }.map { it.nameWithExtension },
             known = emptySet()
         )
     }

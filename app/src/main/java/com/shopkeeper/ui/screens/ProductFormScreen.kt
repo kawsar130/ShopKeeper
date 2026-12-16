@@ -168,7 +168,8 @@ private fun ColumnScope.ProductFields(state: ProductFormUiState, onAction: (Prod
     ShopTextField(
         value = draft.name,
         onValueChange = { onAction(ProductFormAction.NameChanged(it)) },
-        label = stringResource(R.string.product_name_label) + " *",
+        label = stringResource(R.string.product_name_label),
+        required = true,
         placeholder = stringResource(R.string.product_name_placeholder),
         isError = nameError != null,
         errorMessage = nameError,
@@ -246,7 +247,8 @@ private fun PriceFields(state: ProductFormUiState, onAction: (ProductFormAction)
         ShopTextField(
             value = state.draft.sellingPriceText,
             onValueChange = { onAction(ProductFormAction.SellingPriceChanged(it)) },
-            label = stringResource(R.string.selling_price_label) + " *",
+            label = stringResource(R.string.selling_price_label),
+            required = true,
             placeholder = stringResource(R.string.price_zero_placeholder),
             isError = sellingError != null,
             errorMessage = sellingError,

@@ -205,11 +205,7 @@ private fun CategoriesHeader(categoryCount: Int, productCount: Int, onAdd: () ->
     ) {
         Column {
             Text(
-                text = if (categoryCount == 1) {
-                    stringResource(R.string.category_count_single)
-                } else {
-                    stringResource(R.string.category_count_plural, categoryCount)
-                },
+                text = pluralStringResource(R.plurals.category_count, categoryCount, categoryCount),
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.fieldText,
                 color = MaterialTheme.colorScheme.onSurface

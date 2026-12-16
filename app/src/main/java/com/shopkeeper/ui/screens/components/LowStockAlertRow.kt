@@ -146,7 +146,7 @@ fun LowStockAlertRow(
                         }
 
                         Text(
-                            text = "$threshold $unit",
+                            text = stringResource(R.string.quantity_with_unit, threshold, unit),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,

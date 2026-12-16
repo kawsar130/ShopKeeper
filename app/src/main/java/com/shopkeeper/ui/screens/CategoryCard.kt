@@ -167,9 +167,11 @@ private fun CategoryCardHeader(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    // Joined with " • " as before; P2-10 makes these one translated string.
-                    text = "${pluralStringResource(R.plurals.category_item_count, count, count)} • " +
-                        stringResource(R.string.buying_price_prefix, money(currencySymbol, group.buyingTotalMinor)),
+                    text = stringResource(
+                        R.string.detail_pair,
+                        pluralStringResource(R.plurals.category_item_count, count, count),
+                        stringResource(R.string.buying_price_prefix, money(currencySymbol, group.buyingTotalMinor))
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -276,8 +278,11 @@ private fun CategoryProductRow(product: Product, currencySymbol: String, onClick
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${formatProductCode(product.code)} • " +
-                    stringResource(R.string.quantity_prefix, product.quantity),
+                text = stringResource(
+                    R.string.detail_pair,
+                    formatProductCode(product.code),
+                    stringResource(R.string.quantity_prefix, product.quantity)
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

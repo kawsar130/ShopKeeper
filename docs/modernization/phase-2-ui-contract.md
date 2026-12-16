@@ -463,6 +463,12 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - [ ] Screenshots in `bn` and `es` show no English fragments in the product card, the product form, settings or categories.
 - [ ] `FormatUtilsTest` covers en, bn and es outputs.
 
+**Slices.** Four PRs: (1) text joined in code, (2) money, numbers, percentages and dates, (3) unit, currency and "All"/"General" names, (4) the typed sign-in error.
+
+*Slice 1 done (2026-12-16, text joined in code).* Every sentence is one format string: `label_required` ("%1$s *") for the form's three required labels (`ShopTextField(required = true)` draws it; TalkBack reads only the name, so no code strips a translated "*" any more), `detail_pair` ("%1$s • %2$s") for the category card's two detail lines, the product delete dialog's "Code • category" line and the Settings profile line, `quantity_with_unit` for the low-stock threshold, and whole-sentence titles `dialog_logout_title` and `product_delete_title` (Spanish gains its "¿": "¿Cerrar sesión?"). Counts are `<plurals>`: `category_count` (was a `_single`/`_plural` pair picked in code), the delete dialog's "contains 1 product / 3 products" (was "product(s)"), and the rename and delete-with-reassign messages, which the Categories ViewModel sends as the new `UiText.PluralsResource`. Four lint-baseline `PluralsCandidate` entries for those strings are gone. Rule test `translated text is never joined in code` (in `ui/`, outside comments: no `stringResource(…)` in a string template or joined with `+`, and no literal holding a "•" or a " *"). Chosen over the `list_separator` string this task suggested: a separator string still joins in code, `detail_pair` lets a language reorder. Goldens: 2 changed (the delete dialog's "1 product … reassign it"; the Bangla form's low-stock threshold now prints a Bengali digit, ৫, since `%1$d` formats with the app language). Left for slice 3: the unit (still "kg") and the category names in those lines.
+
+*Owner's decisions for slice 2 (2026-12-16):* Bangla screens use Bengali digits and lakh grouping (১২,৩৪,৫৬৭); the currency symbol goes before the amount with no space in every language (৳১,৫০০.৫০, €1.500,50). Typed prices keep the keyboard's digits, and the CSV export stays in `Locale.US`.
+
 ---
 
 ## P2-11 Lists: keys and `animateItem` everywhere

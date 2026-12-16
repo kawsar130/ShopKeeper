@@ -96,7 +96,7 @@ internal fun LanguageDialog(currentLang: AppLanguage, onChoose: (AppLanguage) ->
 internal fun LogoutDialog(pendingCount: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ShopConfirmationDialog(
         onDismissRequest = onDismiss,
-        title = stringResource(R.string.action_logout) + "?",
+        title = stringResource(R.string.dialog_logout_title),
         subtitle = if (pendingCount > 0) {
             pluralStringResource(R.plurals.dialog_logout_unsynced_desc, pendingCount, pendingCount)
         } else {

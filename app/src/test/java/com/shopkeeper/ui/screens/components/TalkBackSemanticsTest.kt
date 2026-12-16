@@ -209,10 +209,12 @@ class TalkBackSemanticsTest {
     fun `a required field is read without its star`() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                ShopTextField(value = "", onValueChange = {}, label = "Product Name *")
+                ShopTextField(value = "", onValueChange = {}, label = "Product Name", required = true)
             }
         }
 
+        // The mark is drawn ("Product Name *") but not read.
+        composeTestRule.onNodeWithText("Product Name *", useUnmergedTree = true).assertExists()
         composeTestRule.onNode(hasSetTextAction()).assert(hasContentDescription("Product Name"))
     }
 

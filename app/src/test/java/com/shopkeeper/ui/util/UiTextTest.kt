@@ -24,4 +24,18 @@ class UiTextTest {
         assertNotEquals(res1, res3)
         assertNotEquals(res1, res4)
     }
+
+    @Test
+    fun `PluralsResource equality includes the count`() {
+        val one = UiText.PluralsResource(7, 1, 1)
+        val sameOne = UiText.PluralsResource(7, 1, 1)
+        val two = UiText.PluralsResource(7, 2, 2)
+
+        assertEquals(one, sameOne)
+        assertEquals(one.hashCode(), sameOne.hashCode())
+        assertNotEquals(one, two)
+        val plural: UiText = one
+        val string: UiText = UiText.StringResource(7, 1)
+        assertNotEquals(plural, string)
+    }
 }
