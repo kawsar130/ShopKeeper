@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
@@ -187,6 +188,58 @@ class DesignSystemRulesTest {
     }
 
     @Test
+    fun `icon buttons are at least 40dp`() {
+        assertOnlyKnown(
+            rule = "An IconButton is at least 40dp (48dp by default; 40dp only in dense rows); no Modifier.size( " +
+                "below that in its arguments (rule 9)",
+            violations = uiFiles.flatMap { file ->
+                smallIconButtonSizes(file.text).map { "${file.nameWithExtension}: IconButton $it.dp" }
+            },
+            known = emptySet()
+        )
+    }
+
+    @Test
+    fun `the icon button rule sees sizes in nested arguments`() {
+        val sample = """
+            IconButton(onClick = { change((qty - 1).toString()) }, modifier = Modifier.size(32.dp)) {
+                Icon(Icons.Default.Close, null, modifier = Modifier.size(20.dp))
+            }
+            FilledIconButton(onClick = {}, modifier = Modifier.padding(4.dp).size(40.dp)) {}
+            IconToggleButton(checked = true, onCheckedChange = {}, modifier = Modifier.size(36.dp)) {}
+        """.trimIndent()
+        // The Icon's 20dp sits in the trailing lambda, outside the button's arguments, so it doesn't count.
+        assertEquals(listOf("32", "36"), smallIconButtonSizes(sample))
+    }
+
+    /**
+     * Sizes under 40dp set in the argument list of every `…IconButton(` or `…IconToggleButton(` call in
+     * [text]. Not caught, so review them: a size held in a constant or `ShopSpacing`, a named `width =`
+     * argument, `sizeIn`/`defaultMinSize`, a modifier built outside the call, and an unbalanced parenthesis
+     * inside a string in the arguments (it can end the scan early).
+     */
+    private fun smallIconButtonSizes(text: String): List<String> {
+        val size = Regex(
+            """\.(?:size|requiredSize|height|requiredHeight|width|requiredWidth)\(\s*(\d+(?:\.\d+)?)\.dp"""
+        )
+        return Regex("""Icon(?:Toggle)?Button\(""").findAll(text).flatMap { call ->
+            size.findAll(argumentsOf(text, call.range.last)).map { it.groupValues[1] }
+        }.filter { it.toDouble() < MIN_ICON_BUTTON_DP }.toList()
+    }
+
+    /** The text between the parenthesis at [open] and the one that closes it. */
+    private fun argumentsOf(text: String, open: Int): String {
+        var depth = 0
+        for (i in open until text.length) {
+            when (text[i]) {
+                '(' -> depth++
+                ')' -> if (--depth == 0) return text.substring(open + 1, i)
+            }
+        }
+        return text.substring(open + 1)
+    }
+
+    @Test
     fun `lazy list items animate`() {
         val itemsCall = Regex("""(?<![A-Za-z.])items(Indexed)?\(""")
         assertOnlyKnown(
@@ -198,3 +251,5 @@ class DesignSystemRulesTest {
         )
     }
 }
+
+private const val MIN_ICON_BUTTON_DP = 40.0

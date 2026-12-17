@@ -17,7 +17,7 @@
 - [x] P2-09 Split the oversized files
 - [x] P2-10 Fix localization of text, money, numbers and dates
 - [x] P2-11 Lists: keys and `animateItem` everywhere
-- [ ] P2-12 Touch targets and fixed heights
+- [x] P2-12 Touch targets and fixed heights
 - [ ] P2-13 Compose stability and work out of composition
 - [x] P2-14 Accessibility fixes
 - [ ] P2-15 Adaptive navigation and layout
@@ -508,8 +508,16 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - Add a Roborazzi test at font scale 2.0 for the product form and the settings screen.
 
 **Done when**
-- [ ] No `IconButton` has `Modifier.size(` below 40dp (Konsist text rule).
-- [ ] Nothing clips in the font-scale goldens.
+- [x] No `IconButton` has `Modifier.size(` below 40dp (Konsist text rule). *`icon buttons are at least 40dp` in `DesignSystemRulesTest` reads each `…IconButton(` and `…IconToggleButton(` call's arguments, nested ones included, so the Icon's own size in the trailing lambda doesn't count.*
+- [x] Nothing clips in the font-scale goldens. *`productForm_edit_fontScale2` and `settingsScreen_owner_fontScale2`.*
+
+**As built**
+- The currency picker's close button was already the default 48dp: it went with the dialog redesign in #83.
+- The 200% goldens showed two clips on the form: the stock quantity's number (the field was fixed at 48dp) and the profit line, whose amount squeezed the "Estimated Profit & Markup" label and its icon to nothing.
+  - The quantity box is now 48dp plus however much the field's text line (`fieldText`) grows with the font size, set on the box itself. It still lines up with the steppers at normal size, follows Android 14+'s non-linear scaling for that text size, and the number stays centred at 200%. (`48.sp` in dp was tried: non-linear scaling grows large sizes far less than 15sp text, so the number clipped again.) A plain `heightIn(min = 48.dp)` would have let the field's own 56dp minimum take over at normal size.
+  - The profit line is a `FlowRow`: when the label and amount don't fit on one line, the amount moves under the label. Neither ends in "…" any more, so a long amount wraps instead of hiding digits. This also shows up at normal size in Bangla, Spanish and the code-taken English state, whose label was cut off with "…" before; those three goldens changed.
+- The 18 buttons fixed at 48dp or 50dp (Settings, sign-in, shop setup, Staff, the form's Cancel/Save, the delete-account dialog, `ShopConfirmationDialog` and `ShopEmptyState`) use `heightIn(min = …)`. Nothing clipped at 200% yet, but a two-line label would have; their goldens are unchanged at normal size.
+- Not changed: the setup screen's shop list `height(200.dp)` is a list, not a touch target; it belongs to P2-15 (U-15).
 
 ---
 

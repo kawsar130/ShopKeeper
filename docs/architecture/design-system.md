@@ -88,11 +88,9 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 
 - Interactive elements are at least 48dp, or 40dp for icons in dense rows, with at least 4dp between targets.
 - Icons that carry meaning have a `contentDescription` from `strings.xml`. Decorative icons pass `null`.
-- Known gaps (findings U-12 and U-14):
-  - a 32dp close button in the currency picker;
-  - text fields with a fixed height that clip at large font sizes;
-  - labels not linked to their fields;
-  - edit and delete buttons whose descriptions don't name the product.
+- Buttons and fields set a minimum height (`Modifier.heightIn(min = 48.dp)`), never a fixed one, so they grow with the system font size. The one exception is the stock quantity box in `QuantityUnitRow`: it is 48dp to line up with its steppers plus however much its text line grows with the font size, because `OutlinedTextField`'s own 56dp minimum would take over otherwise.
+- `icon buttons are at least 40dp` (`DesignSystemRulesTest`) checks the sizes set in each icon button's arguments. The 200% font goldens (`productForm_edit_fontScale2`, `settingsScreen_owner_fontScale2`) show that nothing clips at the largest system font size.
+- Text that can grow (labels, amounts) wraps rather than ending in "…" where a cut would hide information, such as a price.
 
 ## Adaptive layout
 

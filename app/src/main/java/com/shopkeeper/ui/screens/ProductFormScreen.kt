@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -284,7 +285,7 @@ private fun FormButtons(
             shape = MaterialTheme.shapes.medium,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            modifier = Modifier.height(48.dp)
+            modifier = Modifier.heightIn(min = 48.dp)
         ) {
             Text(
                 text = stringResource(R.string.action_cancel),
@@ -298,7 +299,7 @@ private fun FormButtons(
             onClick = { onAction(ProductFormAction.SaveClicked) },
             enabled = !isSaving,
             shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.height(48.dp).testTag("product_form_save"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("product_form_save"),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
