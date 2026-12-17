@@ -51,6 +51,16 @@ object GoogleSignInErrors {
         }
     }
 
+    /**
+     * Whether an error message says Google refused the app itself (an unregistered package name
+     * or SHA-1, `DEVELOPER_ERROR`, status 10). Read from the exception's own text, never from the
+     * translated message the screen shows.
+     */
+    fun isAppRejected(exceptionMessage: String?): Boolean {
+        val cause = noCredentialCause(exceptionMessage)
+        return cause == GoogleNoCredentialCause.APP_REJECTED
+    }
+
     fun noCredentialMessage(exceptionMessage: String?): UiText = UiText.StringResource(
         when (noCredentialCause(exceptionMessage)) {
             GoogleNoCredentialCause.NO_ACCOUNT -> R.string.auth_error_no_google_account

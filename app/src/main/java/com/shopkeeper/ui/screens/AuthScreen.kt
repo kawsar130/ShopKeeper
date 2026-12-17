@@ -128,7 +128,7 @@ fun AuthScreen(
 
                 DemoModeButton(enabled = !state.isWorking, onClick = { onAction(AuthAction.DemoModeClicked) })
 
-                AuthErrorBanner(error = state.error)
+                AuthErrorBanner(error = state.error, suggestDemoMode = state.suggestDemoMode)
             }
         }
     }
@@ -249,24 +249,22 @@ private fun DemoModeButton(enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** Why the last sign-in failed, until the next attempt. */
+/**
+ * Why the last sign-in failed, until the next attempt. When Google refused the app or found no
+ * usable account ([suggestDemoMode]), it adds that Demo Mode works without Google sign-in.
+ */
 @Composable
-private fun AuthErrorBanner(error: UiText?) {
+private fun AuthErrorBanner(error: UiText?, suggestDemoMode: Boolean) {
     AnimatedVisibility(
         visible = error != null,
         enter = ShopMotion.expandIn(),
         exit = ShopMotion.collapseOut()
     ) {
-        val errorMsg = error?.asString().orEmpty()
         Column {
             Spacer(modifier = Modifier.height(ShopSpacing.Large))
             ShopErrorBanner(
-                message = errorMsg,
-                details = if (errorMsg.contains("DEVELOPER_ERROR") || errorMsg.contains("Code 10")) {
-                    stringResource(R.string.auth_demo_disclaimer)
-                } else {
-                    null
-                }
+                message = error?.asString().orEmpty(),
+                details = if (suggestDemoMode) stringResource(R.string.auth_demo_suggestion) else null
             )
         }
     }

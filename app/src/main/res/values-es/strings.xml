@@ -20,7 +20,7 @@
     <string name="auth_tagline">Gestión Inteligente de Retail e Inventario</string>
     <string name="auth_google_sign_in">Iniciar sesión con Google</string>
     <string name="auth_continue_demo">Continuar en Modo Demo</string>
-    <string name="auth_demo_disclaimer">El modo demo guarda los datos únicamente en este dispositivo.</string>
+    <string name="auth_demo_suggestion">El modo demo funciona sin iniciar sesión con Google. Guarda los datos solo en este teléfono.</string>
     <string name="setup_title">Configura tu Tienda</string>
     <string name="setup_subtitle">Configura los detalles de tu tienda para comenzar</string>
     <string name="setup_shop_name_label">Nombre de la Tienda</string>

@@ -48,6 +48,15 @@ class AuthScreenScreenshotTest {
     @Test
     fun authScreen_error_light() = capture(failed)
 
+    /** Google refused the app: the banner adds that Demo Mode keeps data on this phone. */
+    @Test
+    fun authScreen_appRejected_light() = capture(
+        AuthUiState(
+            error = UiText.StringResource(R.string.auth_error_google_rejected_app),
+            suggestDemoMode = true
+        )
+    )
+
     @Test
     @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
     fun authScreen_error_bengali() = capture(failed)
