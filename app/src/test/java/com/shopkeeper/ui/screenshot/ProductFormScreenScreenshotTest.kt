@@ -142,9 +142,18 @@ class ProductFormScreenScreenshotTest {
     @Config(qualifiers = "es-$TALL_PHONE")
     fun productForm_edit_spanish() = capture(editWithProfit)
 
+    /** The largest system font size (200%): no field, label or button may clip (P2-12). */
+    @Test
+    @Config(qualifiers = FONT_SCALE_PHONE, fontScale = 2.0f)
+    fun productForm_edit_fontScale2() = capture(editWithProfit)
+
     companion object {
         /** A Pixel 7's width and density, tall enough for the whole form. */
         const val TALL_PHONE =
             "w411dp-h1280dp-normal-long-notround-port-420dpi-finger-keyshidden-nokeys-navhidden-nonav"
+
+        /** Tall enough for the whole form at 200% text; mdpi keeps the image small. */
+        const val FONT_SCALE_PHONE =
+            "w411dp-h2200dp-normal-long-notround-port-mdpi-finger-keyshidden-nokeys-navhidden-nonav"
     }
 }

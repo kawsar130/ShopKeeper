@@ -20,6 +20,10 @@ import org.robolectric.annotation.GraphicsMode
 private const val TALL_PHONE =
     "w412dp-h1600dp-normal-long-notround-port-xxhdpi-finger-keyshidden-nokeys-navhidden-nonav"
 
+/** Tall enough for every section at 200% text; mdpi keeps the image small. */
+private const val FONT_SCALE_PHONE =
+    "w412dp-h1800dp-normal-long-notround-port-mdpi-finger-keyshidden-nokeys-navhidden-nonav"
+
 /** The stateless Settings screen with fixed states (ADR-0007 part 10). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -68,6 +72,11 @@ class SettingsScreenScreenshotTest {
 
     @Test
     fun settingsScreen_owner_dark() = capture(owner, darkTheme = true)
+
+    /** The largest system font size (200%): no row, label or button may clip (P2-12). */
+    @Test
+    @Config(qualifiers = FONT_SCALE_PHONE, fontScale = 2.0f)
+    fun settingsScreen_owner_fontScale2() = capture(owner)
 
     @Test
     @Config(qualifiers = "bn-" + TALL_PHONE)

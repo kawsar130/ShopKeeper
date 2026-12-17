@@ -24,20 +24,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.BUILT_IN_UNITS
 import com.shopkeeper.ui.util.unitLabel
 
@@ -117,10 +121,13 @@ fun QuantityUnitRow(
                     ShopTextField(
                         value = quantityStr,
                         onValueChange = { input -> onQuantityChange(input.filter { it.isDigit() }) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        fieldModifier = Modifier.semantics { contentDescription = quantityLabel },
+                        modifier = Modifier.weight(1f),
+                        // The box is 48dp to line up with the steppers, plus however much the field's
+                        // text line grows with the system font size, so the number never clips (P2-12).
+                        // A plain minimum would let the field's own 56dp take over at normal size.
+                        fieldModifier = Modifier
+                            .height(QuantityBoxHeight + textLineGrowth(MaterialTheme.typography.fieldText))
+                            .semantics { contentDescription = quantityLabel },
                         isError = errorMessage != null,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Number,
@@ -204,4 +211,14 @@ fun QuantityUnitRowPreview() {
             onUnitSelected = {}
         )
     }
+}
+
+private val QuantityBoxHeight = 48.dp
+
+/** How much taller [style]'s line is at the current font scale than at 100% (zero when not scaled up). */
+@Composable
+private fun textLineGrowth(style: TextStyle): Dp {
+    val line = style.lineHeight
+    val scaled = with(LocalDensity.current) { line.toDp() }
+    return (scaled - line.value.dp).coerceAtLeast(0.dp)
 }

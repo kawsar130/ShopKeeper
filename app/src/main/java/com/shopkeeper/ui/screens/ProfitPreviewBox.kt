@@ -5,12 +5,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Warning
@@ -23,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopSpacing
@@ -87,13 +85,14 @@ private fun LossWarning(profitMinor: Long, currencySymbol: String) {
 
 @Composable
 private fun ProfitLine(profit: ProfitPreview, currencySymbol: String) {
-    Row(
+    // A FlowRow, so at large text sizes the amount moves under the label instead of squeezing it away.
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall),
+        itemVerticalAlignment = Alignment.CenterVertically
     ) {
         Row(
-            modifier = Modifier.weight(1f, fill = false),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
         ) {
@@ -107,12 +106,9 @@ private fun ProfitLine(profit: ProfitPreview, currencySymbol: String) {
                 text = stringResource(R.string.profit_markup_label),
                 style = MaterialTheme.typography.fieldLabel,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Spacer(modifier = Modifier.width(ShopSpacing.Small))
         Text(
             text = if (profit.isBreakEven) {
                 stringResource(R.string.profit_break_even_label)
@@ -130,9 +126,7 @@ private fun ProfitLine(profit: ProfitPreview, currencySymbol: String) {
                 MaterialTheme.colorScheme.secondary
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            }
         )
     }
 }

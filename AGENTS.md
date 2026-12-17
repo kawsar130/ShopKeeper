@@ -70,8 +70,8 @@ All live in `ui/screens/components/`.
 **8. Resources are referenced through `R`,** never looked up by name (the release resource shrinker removes resources that are only looked up by name).
 *Enforced by:* `resources must be referenced through R, never looked up by name`.
 
-**9. Touch targets are at least 48dp** (40dp for icons in dense rows), with at least 4dp between targets.
-*Enforced by:* review only [P2-12].
+**9. Touch targets are at least 48dp** (40dp for icons in dense rows), with at least 4dp between targets. Buttons and fields set a minimum height (`heightIn(min = …)`), not a fixed one, so they grow with the system font size (the stock quantity box is the one exception; see [design system](docs/architecture/design-system.md)).
+*Enforced by:* `icon buttons are at least 40dp` (DesignSystemRulesTest; sizes set in an `IconButton`'s arguments); the 200% font goldens of the product form and Settings. Other targets and the 4dp gap: review only.
 
 **10. Terminology: "Buying Price" and "Selling Price"** in UI text, comments and docs. Never "Purchase Price" or "Sales Price" in user-facing text. Code names stay `purchasePriceMinor`/`salesPriceMinor` until P3-09.
 *Enforced by:* `ui text says Buying Price and Selling Price` (ArchitectureRulesTest, English `strings.xml`); comments and docs: review only.
