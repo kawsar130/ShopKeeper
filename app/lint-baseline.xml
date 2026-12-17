@@ -170,7 +170,6 @@
             column="13"/>
     </issue>
 
-
     <issue
         id="UnusedResources"
         message="The resource `R.string.action_sign_in` appears to be unused"
@@ -201,17 +200,6 @@
         <location
             file="src/main/res/values/strings.xml"
             line="39"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.products_filter_all` appears to be unused"
-        errorLine1="    &lt;string name=&quot;products_filter_all&quot;>All&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="41"
             column="13"/>
     </issue>
 
@@ -476,17 +464,6 @@
         <location
             file="src/main/res/values/strings.xml"
             line="198"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.category_default_general` appears to be unused"
-        errorLine1="    &lt;string name=&quot;category_default_general&quot;>General&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="204"
             column="13"/>
     </issue>
 

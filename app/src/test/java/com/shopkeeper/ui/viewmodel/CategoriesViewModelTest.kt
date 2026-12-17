@@ -226,6 +226,24 @@ class CategoriesViewModelTest {
     }
 
     @Test
+    fun `deleting into General names General in the app language`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onAction(CategoriesAction.DeleteClicked("Snacks"))
+        vm.effects.test {
+            vm.onAction(CategoriesAction.DialogConfirmed)
+            assertEquals(CategoriesEffect.CategoryDeleted("Snacks"), awaitItem())
+            val general = UiText.StringResource(R.string.category_default_general)
+            assertEquals(
+                CategoriesEffect.ShowMessage(
+                    UserMessage.success(UiText.PluralsResource(R.plurals.category_deleted_reassigned, 2, 2, general))
+                ),
+                awaitItem()
+            )
+        }
+        coVerify { repository.reassignCategory("Snacks", "General") }
+    }
+
+    @Test
     fun `deleting an empty category says it was deleted`() = runTest(dispatcher) {
         coEvery { repository.reassignCategory(any(), any()) } returns Result.success(0)
         val vm = viewModel()

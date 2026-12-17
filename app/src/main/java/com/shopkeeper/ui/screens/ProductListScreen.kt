@@ -54,6 +54,7 @@ import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.util.ObserveEffects
+import com.shopkeeper.ui.util.categoryLabel
 import com.shopkeeper.ui.util.formatProductCode
 import com.shopkeeper.ui.util.showUserMessage
 import com.shopkeeper.ui.viewmodel.ProductListAction
@@ -300,7 +301,7 @@ private fun DeleteProductDialog(product: Product, onAction: (ProductListAction) 
                     text = stringResource(
                         R.string.detail_pair,
                         stringResource(R.string.code_prefix, displayCode),
-                        product.category
+                        categoryLabel(product.category)
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

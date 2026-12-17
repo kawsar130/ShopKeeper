@@ -47,6 +47,7 @@ import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.util.appLocale
+import com.shopkeeper.ui.util.categoryLabel
 import com.shopkeeper.ui.util.formatPrice
 import com.shopkeeper.ui.util.formatProductCode
 import com.shopkeeper.ui.viewmodel.CategoriesAction
@@ -161,7 +162,7 @@ private fun CategoryCardHeader(
 
             Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(
-                    text = group.name,
+                    text = categoryLabel(group.name),
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -227,7 +228,7 @@ private fun CategoryCardActions(
         ) {
             Icon(
                 imageVector = Icons.Default.Edit,
-                contentDescription = stringResource(R.string.category_action_rename_named, group.name),
+                contentDescription = stringResource(R.string.category_action_rename_named, categoryLabel(group.name)),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
@@ -241,7 +242,10 @@ private fun CategoryCardActions(
             ) {
                 Icon(
                     imageVector = Icons.Default.DeleteOutline,
-                    contentDescription = stringResource(R.string.category_action_delete_named, group.name),
+                    contentDescription = stringResource(
+                        R.string.category_action_delete_named,
+                        categoryLabel(group.name)
+                    ),
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(20.dp)
                 )

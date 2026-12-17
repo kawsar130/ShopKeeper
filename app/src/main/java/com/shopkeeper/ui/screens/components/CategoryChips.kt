@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.shopkeeper.ui.theme.ShopSpacing
+import com.shopkeeper.ui.util.categoryLabel
 
 @Composable
 fun CategoryChips(
@@ -38,7 +39,7 @@ fun CategoryChips(
         items(categories, key = { it }) { category ->
             val isSelected = category.equals(selectedCategory, ignoreCase = true)
             ShopFilterChip(
-                label = category,
+                label = categoryLabel(category),
                 selected = isSelected,
                 onClick = { onCategorySelected(category) },
                 modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)

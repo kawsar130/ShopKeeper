@@ -53,18 +53,32 @@ object CatalogRules {
     data class PickerSearch(val matches: List<String>, val createName: String?, val isReserved: Boolean = false)
 
     /**
+     * What "All" and "General" are called in the app language, so a search for "সাধারণ" finds
+     * General and never offers to create a second category that looks the same on screen.
+     */
+    data class ReservedLabels(val all: String = ALL, val general: String = GENERAL)
+
+    /**
      * The category picker's search over [categories] (from [managedCategories]). A blank search
      * lists them all. Otherwise it lists those containing [query] and offers to create the trimmed
      * query, unless that name is already listed (ignoring case) or reserved ("All", "General").
      * Searching a reserved name that matches nothing lists every category, so the sheet is never empty.
      * A search for "All" is flagged [PickerSearch.isReserved] so the sheet can say why nothing is offered.
+     * The reserved names also match in the app language ([labels]).
      */
-    fun pickerSearch(categories: List<String>, query: String): PickerSearch {
+    fun pickerSearch(
+        categories: List<String>,
+        query: String,
+        labels: ReservedLabels = ReservedLabels()
+    ): PickerSearch {
         val name = query.trim()
         if (name.isEmpty()) return PickerSearch(categories, createName = null)
-        val matches = categories.filter { it.contains(name, ignoreCase = true) }
-        val isReserved = name.isAll()
-        val canCreate = !isReserved && !name.isGeneral() && categories.none { it.equals(name, ignoreCase = true) }
+        val matches = categories.filter {
+            it.contains(name, ignoreCase = true) || (it.isGeneral() && labels.general.contains(name, ignoreCase = true))
+        }
+        val isReserved = name.isAll() || name.equals(labels.all, ignoreCase = true)
+        val isGeneral = name.isGeneral() || name.equals(labels.general, ignoreCase = true)
+        val canCreate = !isReserved && !isGeneral && categories.none { it.equals(name, ignoreCase = true) }
         return when {
             canCreate -> PickerSearch(matches, createName = name)
             matches.isEmpty() -> PickerSearch(categories, createName = null, isReserved = isReserved)

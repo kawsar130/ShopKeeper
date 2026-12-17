@@ -189,6 +189,19 @@ class CategoryCrudLogicTest {
     }
 
     @Test
+    fun `the picker matches the reserved names in the app language too`() {
+        val bangla = CatalogRules.ReservedLabels(all = "সব", general = "সাধারণ")
+
+        val general = CatalogRules.pickerSearch(pickerCategories, " সাধারণ ", bangla)
+        assertNull("General already exists, under its Bangla name", general.createName)
+        assertEquals(listOf("General"), general.matches)
+
+        val all = CatalogRules.pickerSearch(pickerCategories, "সব", bangla)
+        assertNull(all.createName)
+        assertTrue(all.isReserved)
+    }
+
+    @Test
     fun `a picker search always lists a category or offers to create one`() {
         val categories = CatalogRules.managedCategories(listOf("Small parts", "Snacks"))
         listOf("", " ", "All", "all", "General", "Snacks", "sm", "Toys", "zzz", "  x ").forEach { query ->

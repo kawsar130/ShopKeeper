@@ -46,4 +46,12 @@ class UiTextPluralsTest {
     fun `english zero takes the other form`() {
         assertEquals("Category renamed (0 products updated).", renamed(0))
     }
+
+    @Test
+    @Config(qualifiers = "bn")
+    fun `a translated name inside a sentence is resolved in the same language`() {
+        val general = UiText.StringResource(R.string.category_default_general)
+        val text = UiText.PluralsResource(R.plurals.category_deleted_reassigned, 2, 2, general)
+        assertEquals("ক্যাটাগরি মুছে ফেলা হয়েছে (২টি পণ্য সাধারণ-এ স্থানান্তরিত হয়েছে)।", text.asString(context))
+    }
 }
