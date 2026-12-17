@@ -293,7 +293,13 @@ class CategoriesViewModel @Inject constructor(
             send(CategoriesEffect.CategoryDeleted(name))
             show(
                 if (moved > 0) {
-                    val text = UiText.PluralsResource(R.plurals.category_deleted_reassigned, moved, moved, moveTo)
+                    // "General" is named in the app language; any other category as the owner typed it.
+                    val place: Any = if (moveTo.equals(GENERAL, ignoreCase = true)) {
+                        UiText.StringResource(R.string.category_default_general)
+                    } else {
+                        moveTo
+                    }
+                    val text = UiText.PluralsResource(R.plurals.category_deleted_reassigned, moved, moved, place)
                     UserMessage.success(text)
                 } else {
                     UserMessage.success(UiText.StringResource(R.string.category_deleted_success))

@@ -54,18 +54,32 @@ sealed interface UiText {
     }
 
     // The arguments are handed on to Android's own vararg methods; the copy is unavoidable and tiny.
+    // An argument that is itself a UiText (a translated name inside a sentence) is resolved first.
     @Suppress("SpreadOperator")
     fun asString(context: Context): String = when (this) {
         is DynamicString -> value
-        is StringResource -> context.getString(resId, *args)
-        is PluralsResource -> context.resources.getQuantityString(resId, count, *args)
+        is StringResource -> context.getString(resId, *resolve(args, context))
+        is PluralsResource -> context.resources.getQuantityString(resId, count, *resolve(args, context))
     }
 
     @Suppress("SpreadOperator")
     @Composable
     fun asString(): String = when (this) {
         is DynamicString -> value
-        is StringResource -> stringResource(resId, *args)
-        is PluralsResource -> pluralStringResource(resId, count, *args)
+        is StringResource -> stringResource(resId, *resolve(args))
+        is PluralsResource -> pluralStringResource(resId, count, *resolve(args))
     }
+}
+
+private fun resolve(args: Array<out Any>, context: Context): Array<Any> {
+    val resolved = ArrayList<Any>(args.size)
+    for (arg in args) resolved.add((arg as? UiText)?.asString(context) ?: arg)
+    return resolved.toTypedArray()
+}
+
+@Composable
+private fun resolve(args: Array<out Any>): Array<Any> {
+    val resolved = ArrayList<Any>(args.size)
+    for (arg in args) resolved.add((arg as? UiText)?.asString() ?: arg)
+    return resolved.toTypedArray()
 }

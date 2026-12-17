@@ -34,6 +34,7 @@ import com.shopkeeper.ui.screens.components.ShopDialog
 import com.shopkeeper.ui.screens.components.ShopErrorBanner
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.theme.ShopSpacing
+import com.shopkeeper.ui.util.categoryLabel
 import com.shopkeeper.ui.viewmodel.CategoriesAction
 import com.shopkeeper.ui.viewmodel.CategoryDialog
 import kotlinx.collections.immutable.ImmutableList
@@ -230,7 +231,7 @@ private fun DeleteTargetPicker(target: String, targets: ImmutableList<String>, o
     var menuOpen by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = menuOpen, onExpandedChange = { menuOpen = it }) {
         ShopTextField(
-            value = target,
+            value = categoryLabel(target),
             onValueChange = {},
             label = stringResource(R.string.category_dialog_reassign_label),
             readOnly = true,
@@ -252,7 +253,7 @@ private fun DeleteTargetPicker(target: String, targets: ImmutableList<String>, o
         ExposedDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             targets.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    text = { Text(categoryLabel(option)) },
                     onClick = {
                         onAction(CategoriesAction.DeleteTargetChosen(option))
                         menuOpen = false

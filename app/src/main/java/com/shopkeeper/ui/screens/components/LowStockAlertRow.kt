@@ -35,6 +35,7 @@ import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.util.unitLabel
 
 /**
  * Low-stock notification configuration row.
@@ -146,7 +147,7 @@ fun LowStockAlertRow(
                         }
 
                         Text(
-                            text = stringResource(R.string.quantity_with_unit, threshold, unit),
+                            text = stringResource(R.string.quantity_with_unit, threshold, unitLabel(unit)),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,

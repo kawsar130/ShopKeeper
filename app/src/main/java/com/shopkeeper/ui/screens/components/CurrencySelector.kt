@@ -48,89 +48,7 @@ import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
-
-data class CurrencyInfo(
-    val code: String,
-    val symbol: String,
-    val name: String,
-    val country: String = ""
-)
-
-val POPULAR_CURRENCIES = listOf("$", "৳", "₹", "€", "£", "AED", "SAR")
-
-val ALL_WORLD_CURRENCIES = listOf(
-    // Americas
-    CurrencyInfo("USD", "$", "US Dollar", "United States"),
-    CurrencyInfo("CAD", "C$", "Canadian Dollar", "Canada"),
-    CurrencyInfo("MXN", "Mex$", "Mexican Peso", "Mexico"),
-    CurrencyInfo("BRL", "R$", "Brazilian Real", "Brazil"),
-    CurrencyInfo("ARS", "$", "Argentine Peso", "Argentina"),
-    CurrencyInfo("COP", "$", "Colombian Peso", "Colombia"),
-    CurrencyInfo("PEN", "S/.", "Peruvian Sol", "Peru"),
-    CurrencyInfo("CLP", "$", "Chilean Peso", "Chile"),
-
-    // South Asia
-    CurrencyInfo("BDT", "৳", "Bangladeshi Taka", "Bangladesh"),
-    CurrencyInfo("INR", "₹", "Indian Rupee", "India"),
-    CurrencyInfo("PKR", "₨", "Pakistani Rupee", "Pakistan"),
-    CurrencyInfo("LKR", "රු", "Sri Lankan Rupee", "Sri Lanka"),
-    CurrencyInfo("NPR", "रू", "Nepalese Rupee", "Nepal"),
-
-    // Middle East
-    CurrencyInfo("AED", "AED", "UAE Dirham", "United Arab Emirates Dubai"),
-    CurrencyInfo("SAR", "SAR", "Saudi Riyal", "Saudi Arabia"),
-    CurrencyInfo("QAR", "QAR", "Qatari Riyal", "Qatar"),
-    CurrencyInfo("KWD", "KD", "Kuwaiti Dinar", "Kuwait"),
-    CurrencyInfo("OMR", "OMR", "Omani Rial", "Oman"),
-    CurrencyInfo("BHD", "BD", "Bahraini Dinar", "Bahrain"),
-    CurrencyInfo("JOD", "JD", "Jordanian Dinar", "Jordan"),
-    CurrencyInfo("IQD", "IQD", "Iraqi Dinar", "Iraq"),
-    CurrencyInfo("ILS", "₪", "Israeli Shekel", "Israel"),
-
-    // Europe
-    CurrencyInfo("EUR", "€", "Euro", "European Union Germany France Italy Spain"),
-    CurrencyInfo("GBP", "£", "British Pound", "United Kingdom UK London"),
-    CurrencyInfo("CHF", "CHF", "Swiss Franc", "Switzerland"),
-    CurrencyInfo("PLN", "zł", "Polish Zloty", "Poland"),
-    CurrencyInfo("SEK", "kr", "Swedish Krona", "Sweden"),
-    CurrencyInfo("NOK", "kr", "Norwegian Krone", "Norway"),
-    CurrencyInfo("DKK", "kr", "Danish Krone", "Denmark"),
-    CurrencyInfo("TRY", "₺", "Turkish Lira", "Turkey"),
-    CurrencyInfo("RUB", "₽", "Russian Ruble", "Russia"),
-    CurrencyInfo("HUF", "Ft", "Hungarian Forint", "Hungary"),
-    CurrencyInfo("CZK", "Kč", "Czech Koruna", "Czech Republic"),
-    CurrencyInfo("RON", "lei", "Romanian Leu", "Romania"),
-
-    // Southeast & East Asia
-    CurrencyInfo("SGD", "S$", "Singapore Dollar", "Singapore"),
-    CurrencyInfo("MYR", "RM", "Malaysian Ringgit", "Malaysia"),
-    CurrencyInfo("IDR", "Rp", "Indonesian Rupiah", "Indonesia"),
-    CurrencyInfo("PHP", "₱", "Philippine Peso", "Philippines"),
-    CurrencyInfo("THB", "฿", "Thai Baht", "Thailand"),
-    CurrencyInfo("VND", "₫", "Vietnamese Dong", "Vietnam"),
-    CurrencyInfo("JPY", "¥", "Japanese Yen", "Japan"),
-    CurrencyInfo("CNY", "¥", "Chinese Yuan", "China"),
-    CurrencyInfo("KRW", "₩", "South Korean Won", "South Korea"),
-    CurrencyInfo("HKD", "HK$", "Hong Kong Dollar", "Hong Kong"),
-    CurrencyInfo("TWD", "NT$", "New Taiwan Dollar", "Taiwan"),
-
-    // Africa
-    CurrencyInfo("NGN", "₦", "Nigerian Naira", "Nigeria"),
-    CurrencyInfo("KES", "KSh", "Kenyan Shilling", "Kenya"),
-    CurrencyInfo("GHS", "GH₵", "Ghanaian Cedi", "Ghana"),
-    CurrencyInfo("ZAR", "R", "South African Rand", "South Africa"),
-    CurrencyInfo("EGP", "E£", "Egyptian Pound", "Egypt"),
-    CurrencyInfo("MAD", "MAD", "Moroccan Dirham", "Morocco"),
-    CurrencyInfo("TZS", "TSh", "Tanzanian Shilling", "Tanzania"),
-    CurrencyInfo("UGX", "USh", "Ugandan Shilling", "Uganda"),
-    CurrencyInfo("ETB", "Br", "Ethiopian Birr", "Ethiopia"),
-    CurrencyInfo("XOF", "CFA", "West African CFA Franc", "Ivory Coast Senegal"),
-    CurrencyInfo("XAF", "FCFA", "Central African CFA Franc", "Cameroon"),
-
-    // Oceania
-    CurrencyInfo("AUD", "A$", "Australian Dollar", "Australia"),
-    CurrencyInfo("NZD", "NZ$", "New Zealand Dollar", "New Zealand")
-)
+import com.shopkeeper.ui.util.appLocale
 
 /**
  * Reusable Currency Selector with 2-row wrapped popular chips (100% visible, no scrolling needed)
@@ -196,19 +114,9 @@ fun CurrencyPickerDialog(
     var searchQuery by remember { mutableStateOf("") }
     var customSymbolInput by remember { mutableStateOf("") }
 
-    val filteredCurrencies = remember(searchQuery) {
-        if (searchQuery.isBlank()) {
-            ALL_WORLD_CURRENCIES
-        } else {
-            val q = searchQuery.trim().lowercase()
-            ALL_WORLD_CURRENCIES.filter {
-                it.code.lowercase().contains(q) ||
-                    it.symbol.lowercase().contains(q) ||
-                    it.name.lowercase().contains(q) ||
-                    it.country.lowercase().contains(q)
-            }
-        }
-    }
+    val locale = appLocale()
+    val rows = remember(locale) { currencyRows(locale) }
+    val filteredCurrencies = remember(rows, searchQuery) { rows.matching(searchQuery, locale) }
 
     ShopFormDialog(
         onDismissRequest = onDismiss,
@@ -247,7 +155,8 @@ fun CurrencyPickerDialog(
                     .selectableGroup(),
                 verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
             ) {
-                items(filteredCurrencies, key = { it.code }) { curr ->
+                items(filteredCurrencies, key = { it.info.code }) { row ->
+                    val curr = row.info
                     val isSelected = curr.symbol == currentCurrency || curr.code == currentCurrency
                     Surface(
                         selected = isSelected,
@@ -288,16 +197,16 @@ fun CurrencyPickerDialog(
                                 }
                                 Column {
                                     Text(
-                                        text = "${curr.name} (${curr.code})",
+                                        text = stringResource(R.string.currency_name_with_code, row.name, curr.code),
                                         fontWeight = FontWeight.SemiBold,
                                         style = MaterialTheme.typography.fieldLabel,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    if (curr.country.isNotEmpty()) {
+                                    if (row.region != null) {
                                         Text(
-                                            text = curr.country,
+                                            text = row.region,
                                             style = MaterialTheme.typography.caption,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,

@@ -38,6 +38,8 @@ import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
+import com.shopkeeper.ui.util.BUILT_IN_UNITS
+import com.shopkeeper.ui.util.unitLabel
 
 /**
  * Integrated Quantity Stepper and Unit Chip Selector.
@@ -55,7 +57,7 @@ fun QuantityUnitRow(
     errorMessage: String? = null
 ) {
     val commonUnits = remember(selectedUnit) {
-        val base = listOf("pcs", "kg", "box", "pkt", "m", "ltr")
+        val base = BUILT_IN_UNITS
         if (selectedUnit.isNotBlank() && !base.contains(selectedUnit.lowercase())) {
             listOf(selectedUnit) + base
         } else {
@@ -180,7 +182,7 @@ fun QuantityUnitRow(
                 commonUnits.forEach { unit ->
                     val isSelected = unit.equals(selectedUnit, ignoreCase = true)
                     ShopFilterChip(
-                        label = unit,
+                        label = unitLabel(unit),
                         selected = isSelected,
                         onClick = { onUnitSelected(unit) },
                         accent = MaterialTheme.colorScheme.secondary

@@ -56,7 +56,9 @@ import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
+import com.shopkeeper.ui.util.categoryLabel
 import com.shopkeeper.ui.viewmodel.CatalogRules
+import com.shopkeeper.ui.viewmodel.ProductDraft
 import kotlinx.coroutines.delay
 
 /**
@@ -110,7 +112,7 @@ fun CategoryPickerBottomSheet(
             topCategories.forEach { category ->
                 val isSelected = category.equals(selectedCategory, ignoreCase = true)
                 ShopFilterChip(
-                    label = category,
+                    label = categoryLabel(category),
                     selected = isSelected,
                     onClick = { onCategorySelected(category) }
                 )
@@ -140,8 +142,12 @@ fun CategoryPickerBottomSheet(
             modifier = Modifier.fillMaxWidth()
         ) {
             // Never offers a reserved name ("All", "General") and never leaves the list empty.
-            val search = remember(cleanCategories, searchQuery) {
-                CatalogRules.pickerSearch(cleanCategories, searchQuery)
+            val labels = CatalogRules.ReservedLabels(
+                all = categoryLabel(CatalogRules.ALL_CATEGORIES),
+                general = categoryLabel(ProductDraft.DEFAULT_CATEGORY)
+            )
+            val search = remember(cleanCategories, searchQuery, labels) {
+                CatalogRules.pickerSearch(cleanCategories, searchQuery, labels)
             }
             val filteredCategories = search.matches
             val newCategoryName = search.createName
@@ -285,7 +291,7 @@ fun CategoryPickerBottomSheet(
                                 )
                                 Spacer(modifier = Modifier.width(ShopSpacing.Medium))
                                 Text(
-                                    text = category,
+                                    text = categoryLabel(category),
                                     style = MaterialTheme.typography.fieldText,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface

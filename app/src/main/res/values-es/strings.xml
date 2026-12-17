@@ -205,6 +205,13 @@
     <string name="quantity_stepper_decrease">Disminuir stock</string>
     <string name="quantity_stepper_increase">Aumentar stock</string>
     <string name="unit_selector_label">Unidad</string>
+    <string name="unit_pcs">pzas</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_box">caja</string>
+    <string name="unit_pkt">paq</string>
+    <string name="unit_m">m</string>
+    <string name="unit_ltr">L</string>
+    <string name="currency_name_with_code">%1$s (%2$s)</string>
     <string name="low_stock_alert_title">Avisarme cuando haya poco stock</string>
     <string name="low_stock_threshold_label">Umbral:</string>
     <string name="low_stock_threshold_suffix">restantes</string>

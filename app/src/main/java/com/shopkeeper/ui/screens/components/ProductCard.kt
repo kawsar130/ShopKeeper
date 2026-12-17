@@ -41,9 +41,11 @@ import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.shopColors
 import com.shopkeeper.ui.util.appLocale
+import com.shopkeeper.ui.util.categoryLabel
 import com.shopkeeper.ui.util.formatPercent
 import com.shopkeeper.ui.util.formatPrice
 import com.shopkeeper.ui.util.formatProductCode
+import com.shopkeeper.ui.util.unitLabel
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -86,7 +88,7 @@ fun ProductCard(
                             .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.ExtraSmall)
                     ) {
                         Text(
-                            text = product.category,
+                            text = categoryLabel(product.category),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.SemiBold,
                             style = MaterialTheme.typography.fieldLabel,
@@ -239,8 +241,8 @@ fun ProductCard(
             }
             val stockText = when {
                 isOut -> stringResource(R.string.stock_out_of_stock)
-                isLow -> stringResource(R.string.stock_low_warning, product.quantity, product.unit)
-                else -> stringResource(R.string.stock_in_stock, product.quantity, product.unit)
+                isLow -> stringResource(R.string.stock_low_warning, product.quantity, unitLabel(product.unit))
+                else -> stringResource(R.string.stock_in_stock, product.quantity, unitLabel(product.unit))
             }
 
             val profitMinor = product.profitMinor

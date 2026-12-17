@@ -222,6 +222,13 @@
     <string name="quantity_stepper_decrease">Decrease stock</string>
     <string name="quantity_stepper_increase">Increase stock</string>
     <string name="unit_selector_label">Unit</string>
+    <string name="unit_pcs">pcs</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_box">box</string>
+    <string name="unit_pkt">pkt</string>
+    <string name="unit_m">m</string>
+    <string name="unit_ltr">ltr</string>
+    <string name="currency_name_with_code">%1$s (%2$s)</string>
 
     <!-- Low Stock Alert -->
     <string name="low_stock_alert_title">Alert me when low on stock</string>
