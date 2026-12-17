@@ -23,7 +23,7 @@
     <string name="auth_tagline">Smart Retail &amp; Inventory Management</string>
     <string name="auth_google_sign_in">Sign in with Google</string>
     <string name="auth_continue_demo">Continue in Demo Mode</string>
-    <string name="auth_demo_disclaimer">Demo mode stores data locally on this device only.</string>
+    <string name="auth_demo_suggestion">Demo Mode works without Google sign-in. It keeps data on this phone only.</string>
 
     <!-- Shop Setup Screen -->
     <string name="setup_title">Setup Your Shop</string>

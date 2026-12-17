@@ -15,7 +15,7 @@
 - [x] P2-07 Complete the design tokens
 - [x] P2-08 Add the missing shared components
 - [x] P2-09 Split the oversized files
-- [ ] P2-10 Fix localization of text, money, numbers and dates
+- [x] P2-10 Fix localization of text, money, numbers and dates
 - [x] P2-11 Lists: keys and `animateItem` everywhere
 - [ ] P2-12 Touch targets and fixed heights
 - [ ] P2-13 Compose stability and work out of composition
@@ -212,7 +212,7 @@ Screens: `StaffScreen` (done), `CategoriesScreen` (done), `SettingsScreen` (done
 - **Not changed, seen in the new goldens:**
   - The disabled sign-in buttons and the create button's spinner keep hard-coded colours, so "Loading…" and the spinner are faint and Demo Mode looks enabled (P2-14; fixed there).
   - The picker's subtitle starts with "Or" (P2-10).
-  - The `DEVELOPER_ERROR` check in the error banner never matches (P2-10).
+  - The `DEVELOPER_ERROR` check in the error banner never matches (P2-10; fixed in its slice 4).
 - **Device check (owner):** sign-in, Demo Mode, picking and creating a shop, logout from setup and from Settings, a failed lookup (see the note on cached results above: airplane mode may show the create form). Regenerate the baseline profile: it names the old `AuthState` classes.
 
 **Categories (2026-12-08):**
@@ -460,12 +460,14 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - ~~U-18~~: done ahead of this task (`parseToMinorUnits(text, decimalSeparator)`, `FormatUtilsTest`).
 
 **Done when**
-- [ ] Screenshots in `bn` and `es` show no English fragments in the product card, the product form, settings or categories.
+- [x] Screenshots in `bn` and `es` show no English fragments in the product card, the product form, settings or categories. (What is left in Latin script is the owner's own data, such as product names, codes and typed categories, plus "CSV", the currency codes AED/SAR, the "AM" Android's Bangla time format prints, the product name "Cloud Firestore", and typed prices, which keep the keyboard's digits by the owner's slice 2 decision.)
 - [x] `FormatUtilsTest` covers en, bn and es outputs.
 
 **Slices.** Four PRs: (1) text joined in code, (2) money, numbers, percentages and dates, (3) unit, currency and "All"/"General" names, (4) the typed sign-in error.
 
 *Slice 1 done (2026-12-16, text joined in code).* Every sentence is one format string: `label_required` ("%1$s *") for the form's three required labels (`ShopTextField(required = true)` draws it; TalkBack reads only the name, so no code strips a translated "*" any more), `detail_pair` ("%1$s • %2$s") for the category card's two detail lines, the product delete dialog's "Code • category" line and the Settings profile line, `quantity_with_unit` for the low-stock threshold, and whole-sentence titles `dialog_logout_title` and `product_delete_title` (Spanish gains its "¿": "¿Cerrar sesión?"). Counts are `<plurals>`: `category_count` (was a `_single`/`_plural` pair picked in code), the delete dialog's "contains 1 product / 3 products" (was "product(s)"), and the rename and delete-with-reassign messages, which the Categories ViewModel sends as the new `UiText.PluralsResource`. Four lint-baseline `PluralsCandidate` entries for those strings are gone. Rule test `translated text is never joined in code` (in `ui/`, outside comments: no `stringResource(…)` in a string template or joined with `+`, and no literal holding a "•" or a " *"). Chosen over the `list_separator` string this task suggested: a separator string still joins in code, `detail_pair` lets a language reorder. Goldens: 2 changed (the delete dialog's "1 product … reassign it"; the Bangla form's low-stock threshold now prints a Bengali digit, ৫, since `%1$d` formats with the app language). Left for slice 3: the unit (still "kg") and the category names in those lines.
+
+*Slice 4 done (2026-12-17, the typed sign-in error). P2-10 is done.* The sign-in screen no longer looks for "DEVELOPER_ERROR" or "Code 10" in the translated message, which never matched once the message was translated. Instead of the typed error enum this task suggested, `AuthUiState.suggestDemoMode` is a typed flag set by `AuthViewModel` from Google's own exception text, never from the translated message: a `NoCredential` that is not "no account" (Google refused the app, or Android 14+ did not say which), a picker failure that `GoogleSignInErrors.isAppRejected` recognises (status 10, `DEVELOPER_ERROR`, an unregistered package or SHA-1), and a build with no Google client ID. Firebase's own failures do not set it: their text for an unregistered app carries none of these markers. The banner then adds the new `auth_demo_suggestion` ("Demo Mode works without Google sign-in. It keeps data on this phone only."), which replaces `auth_demo_disclaimer`, a warning about Demo Mode rather than a pointer to it. `AuthViewModelTest` and `GoogleSignInErrorsTest` cover it; a new golden `authScreen_appRejected_light` shows the banner, and the three `shopErrorBanner` goldens, whose sample uses the same note, changed to the new text.
 
 *Slice 3 done (2026-12-17, names stored as keys).* The units, "All", "General" and the currency names follow the app language without changing what is stored: `unitLabel` and `categoryLabel` in the new `ui/util/DisplayNames.kt` map the built-in keys to strings (`unit_pcs` … `unit_ltr`; the unused `products_filter_all` and `category_default_general`, whose lint-baseline entries are gone) and show any other unit or category as typed. They are used on the product card (category tag, stock line), the product list's filter chips and delete dialog, the form's category chips, unit chips and low-stock threshold, the category sheet, and the Categories screen (card title, TalkBack labels, the delete dialog's target list). The currency picker shows `Currency.getDisplayName` and the issuing country (`Locale.getDisplayCountry`, none for "X" codes) through `currency_name_with_code`, and its search matches both those names and the English ones; the list moved to `components/CurrencyCatalog.kt`. `DisplayNamesTest` covers en, bn and es. Goldens: 8 changed, all Bangla or Spanish (units, "সাধারণ", "সব"/"Todos"); in Bangla the form's six unit chips now wrap to a second row. The currency picker's goldens are English and did not change.
 

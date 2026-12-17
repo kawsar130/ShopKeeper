@@ -20,7 +20,7 @@
     <string name="auth_tagline">স্মার্ট রিটেল ও ইনভেন্টরি ম্যানেজমেন্ট</string>
     <string name="auth_google_sign_in">Google দিয়ে সাইন ইন করুন</string>
     <string name="auth_continue_demo">ডেমো মোডে চালু রাখুন</string>
-    <string name="auth_demo_disclaimer">ডেমো মোডে ডেটা শুধুমাত্র এই ডিভাইসে স্থানীয়ভাবে সংরক্ষণ করা হয়।</string>
+    <string name="auth_demo_suggestion">Google সাইন-ইন ছাড়াই ডেমো মোড ব্যবহার করা যায়। এতে ডেটা শুধু এই ফোনেই থাকে।</string>
     <string name="setup_title">আপনার দোকান সেটআপ করুন</string>
     <string name="setup_subtitle">শুরু করতে আপনার দোকানের বিবরণ কনফিগার করুন</string>
     <string name="setup_shop_name_label">দোকানের নাম</string>

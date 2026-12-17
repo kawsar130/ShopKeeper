@@ -2,6 +2,8 @@ package com.shopkeeper.ui.util
 
 import com.shopkeeper.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GoogleSignInErrorsTest {
@@ -22,6 +24,14 @@ class GoogleSignInErrorsTest {
 
         assertEquals(GoogleNoCredentialCause.APP_REJECTED, GoogleSignInErrors.noCredentialCause(message))
         assertEquals(R.string.auth_error_google_rejected_app, messageFor(message))
+        assertTrue(GoogleSignInErrors.isAppRejected(message))
+    }
+
+    @Test
+    fun `only Google refusing the app counts as rejected`() {
+        assertTrue(GoogleSignInErrors.isAppRejected("Sign-in failed: DEVELOPER_ERROR"))
+        assertFalse(GoogleSignInErrors.isAppRejected("No credentials available"))
+        assertFalse(GoogleSignInErrors.isAppRejected(null))
     }
 
     @Test

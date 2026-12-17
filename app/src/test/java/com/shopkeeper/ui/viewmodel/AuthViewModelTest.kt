@@ -72,11 +72,12 @@ class AuthViewModelTest {
 
     private fun AuthViewModel.finish(result: GoogleSignInResult) = onAction(AuthAction.GoogleSignInFinished(result))
 
-    /** Asserts that [result] ends sign-in, not busy, showing [resId] with [args]. */
-    private fun assertErrorAfter(result: GoogleSignInResult, resId: Int, vararg args: Any) {
+    /** Asserts that [result] ends sign-in, not busy, showing [resId] with [args], and returns the state. */
+    private fun assertErrorAfter(result: GoogleSignInResult, resId: Int, vararg args: Any): AuthUiState {
         val state = pickerOpen().apply { finish(result) }.state.value
         assertFalse("An error never leaves the buttons busy", state.isWorking)
         assertEquals(message(resId, *args), state.error)
+        return state
     }
 
     private val pickerAccount = GoogleSignInResult.Success(
@@ -161,7 +162,28 @@ class AuthViewModelTest {
         val message = "During begin sign in, failure response from one tap: 10: [28444] " +
             "Developer console is not set up correctly."
 
-        assertErrorAfter(GoogleSignInResult.NoCredential(message), R.string.auth_error_google_rejected_app)
+        val state = assertErrorAfter(GoogleSignInResult.NoCredential(message), R.string.auth_error_google_rejected_app)
+        assertTrue("Retrying will not help, so Demo Mode is suggested", state.suggestDemoMode)
+    }
+
+    @Test
+    fun `a picker failure that is Google's developer error suggests Demo Mode`() {
+        val failed = GoogleSignInResult.Failed("10: DEVELOPER_ERROR")
+        assertTrue(assertErrorAfter(failed, R.string.auth_error_sign_in_failed, "10: DEVELOPER_ERROR").suggestDemoMode)
+    }
+
+    @Test
+    fun `no usable account for an unknown reason suggests Demo Mode`() {
+        val android14 = GoogleSignInResult.NoCredential("No credentials available")
+        assertTrue(assertErrorAfter(android14, R.string.auth_error_google_no_usable_account).suggestDemoMode)
+    }
+
+    @Test
+    fun `errors that a retry or a new account can fix do not suggest Demo Mode`() {
+        val noAccount = GoogleSignInResult.NoCredential("one tap: 16: [28433] Cannot find a matching credential.")
+        assertFalse(assertErrorAfter(noAccount, R.string.auth_error_no_google_account).suggestDemoMode)
+        val failed = GoogleSignInResult.Failed("boom")
+        assertFalse(assertErrorAfter(failed, R.string.auth_error_sign_in_failed, "boom").suggestDemoMode)
     }
 
     @Test
@@ -181,7 +203,8 @@ class AuthViewModelTest {
 
     @Test
     fun `missing web client id is reported`() {
-        assertErrorAfter(GoogleSignInResult.ClientIdMissing, R.string.auth_error_google_client_id_missing)
+        val state = assertErrorAfter(GoogleSignInResult.ClientIdMissing, R.string.auth_error_google_client_id_missing)
+        assertTrue("This build cannot use Google at all", state.suggestDemoMode)
     }
 
     @Test

@@ -927,7 +927,7 @@ class CanonicalComponentsScreenshotTest {
         Column(modifier = Modifier.padding(16.dp)) {
             ShopErrorBanner(
                 message = stringResource(R.string.auth_error_shop_lookup_failed, "UNAVAILABLE"),
-                details = stringResource(R.string.auth_demo_disclaimer)
+                details = stringResource(R.string.auth_demo_suggestion)
             )
         }
     }

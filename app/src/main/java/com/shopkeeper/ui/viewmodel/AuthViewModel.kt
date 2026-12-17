@@ -9,6 +9,7 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.shopkeeper.R
 import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.data.repository.UserSessionRepository
+import com.shopkeeper.ui.util.GoogleNoCredentialCause
 import com.shopkeeper.ui.util.GoogleSignInErrors
 import com.shopkeeper.ui.util.GoogleSignInResult
 import com.shopkeeper.ui.util.UiText
@@ -30,7 +31,13 @@ import kotlinx.coroutines.tasks.await
 data class AuthUiState(
     /** Signing in or opening Demo Mode; the buttons are disabled and show progress. */
     val isWorking: Boolean = false,
-    val error: UiText? = null
+    val error: UiText? = null,
+    /**
+     * Google refused this app, found no account it could use without saying why (Android 14+
+     * answers both the same way), or the build has no Google client ID. Trying again will not
+     * help, so the error adds that Demo Mode works without Google sign-in.
+     */
+    val suggestDemoMode: Boolean = false
 )
 
 /** Every interaction on the sign-in screen (ADR-0007 part 3). */
@@ -93,11 +100,15 @@ class AuthViewModel @Inject constructor(
 
             is GoogleSignInResult.NoCredential -> {
                 Log.w(TAG, "Google sign-in returned no credential: ${result.message}")
-                showError(GoogleSignInErrors.noCredentialMessage(result.message))
+                showError(
+                    GoogleSignInErrors.noCredentialMessage(result.message),
+                    suggestDemoMode = GoogleSignInErrors.noCredentialCause(result.message) !=
+                        GoogleNoCredentialCause.NO_ACCOUNT
+                )
             }
 
             GoogleSignInResult.ClientIdMissing ->
-                showError(UiText.StringResource(R.string.auth_error_google_client_id_missing))
+                showError(UiText.StringResource(R.string.auth_error_google_client_id_missing), suggestDemoMode = true)
 
             is GoogleSignInResult.UnexpectedCredential ->
                 showError(UiText.StringResource(R.string.auth_error_unexpected_credential, result.type))
@@ -106,7 +117,10 @@ class AuthViewModel @Inject constructor(
                 showError(UiText.StringResource(R.string.auth_error_unsupported_credential))
 
             is GoogleSignInResult.Failed ->
-                showError(UiText.StringResource(R.string.auth_error_sign_in_failed, result.message))
+                showError(
+                    UiText.StringResource(R.string.auth_error_sign_in_failed, result.message),
+                    suggestDemoMode = GoogleSignInErrors.isAppRejected(result.message)
+                )
         }
     }
 
@@ -144,8 +158,8 @@ class AuthViewModel @Inject constructor(
         // The session opens the shop and seeds its demo products.
     }
 
-    private fun showError(message: UiText) {
-        _state.update { AuthUiState(error = message) }
+    private fun showError(message: UiText, suggestDemoMode: Boolean = false) {
+        _state.update { AuthUiState(error = message, suggestDemoMode = suggestDemoMode) }
     }
 
     private companion object {
