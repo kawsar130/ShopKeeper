@@ -30,7 +30,6 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,6 +37,7 @@ import com.shopkeeper.R
 import com.shopkeeper.data.model.SyncStatus
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
 import com.shopkeeper.ui.theme.ShopSpacing
+import com.shopkeeper.ui.util.isWideWindow
 
 /**
  * Adaptive navigation container that automatically switches between standard mobile navigation
@@ -53,7 +53,7 @@ fun AdaptiveNavigationShell(
     onNavigateToSettings: () -> Unit,
     onRefreshSync: () -> Unit,
     modifier: Modifier = Modifier,
-    isExpandedOrMedium: Boolean = LocalConfiguration.current.screenWidthDp >= 600,
+    isExpandedOrMedium: Boolean = isWideWindow(),
     content: @Composable () -> Unit
 ) {
     // The rail belongs to an open shop, not to sign-in and shop setup.

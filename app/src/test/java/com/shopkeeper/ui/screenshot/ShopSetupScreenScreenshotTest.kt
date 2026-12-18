@@ -86,6 +86,11 @@ class ShopSetupScreenScreenshotTest {
     @Test
     fun shopSetupScreen_chooseShop_dark() = capture(choose, darkTheme = true)
 
+    /** The shop list is as tall as its shops and the card stays phone-sized on a tablet (P2-15, U-24). */
+    @Test
+    @Config(qualifiers = DeviceQualifiers.TABLET)
+    fun shopSetupScreen_chooseShop_tablet() = capture(choose)
+
     @Test
     fun shopSetupScreen_lookupFailed_light() = capture(lookupFailed)
 

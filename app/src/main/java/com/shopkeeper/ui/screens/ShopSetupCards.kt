@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -32,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -57,7 +56,9 @@ import com.shopkeeper.ui.viewmodel.ShopSetupUiState
 
 @Composable
 internal fun ChooseShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction) -> Unit, onLogOut: () -> Unit) {
-    ShopCard(modifier = Modifier.fillMaxWidth()) {
+    // The whole card scrolls, so Create and Log out stay reachable on a short screen or with large text
+    // (U-24). An account owns or works in a few shops, so the list is a plain Column as tall as it needs.
+    ShopCard(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         Column(modifier = Modifier.padding(ShopSpacing.ExtraLarge)) {
             ShopSectionHeader(
                 title = stringResource(R.string.setup_existing_shops_header),
@@ -70,16 +71,14 @@ internal fun ChooseShopCard(state: ShopSetupUiState, onAction: (ShopSetupAction)
 
             Spacer(modifier = Modifier.height(ShopSpacing.Large))
 
-            LazyColumn(
+            Column(
                 verticalArrangement = Arrangement.spacedBy(ShopSpacing.Medium),
-                modifier = Modifier.fillMaxWidth().height(200.dp)
+                modifier = Modifier.fillMaxWidth()
             ) {
-                items(state.shops, key = { it.shopId }) { shop ->
-                    ShopRow(
-                        shop = shop,
-                        onClick = { onAction(ShopSetupAction.ShopChosen(shop)) },
-                        modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
-                    )
+                state.shops.forEach { shop ->
+                    key(shop.shopId) {
+                        ShopRow(shop = shop, onClick = { onAction(ShopSetupAction.ShopChosen(shop)) })
+                    }
                 }
             }
 

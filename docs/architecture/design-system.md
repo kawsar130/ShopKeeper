@@ -94,9 +94,11 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 
 ## Adaptive layout
 
-- Medium and expanded widths (`screenWidthDp >= 600`) show a navigation rail (`AdaptiveNavigationShell`) and wider grids.
+- Medium and expanded widths (600dp and up, read from the window size class by `isWideWindow()` in `ui/util/WindowWidth.kt`, never from the configuration's screen width) show a navigation rail (`AdaptiveNavigationShell`) and wider grids.
+- Content is capped so it doesn't stretch across a tablet: the sign-in and shop setup cards at 480dp (`AuthCardMaxWidth`), Settings and Staff at 760dp, the product search at 840dp. Put `widthIn(max = …)` before `fillMaxWidth()`; the other way round the cap never applies.
+- A screen whose content can be taller than the window scrolls as a whole (Staff and the setup cards use `verticalScroll`), so nothing gets squeezed in landscape or with large text. The app draws edge to edge, so the window doesn't shrink for the keyboard: a screen with a text field keeps clear of it with `consumeWindowInsets(padding).imePadding()` on its content (Staff does).
 - Screenshot tests cover phone, foldable (`DeviceQualifiers.FOLDABLE`) and tablet (`DeviceQualifiers.TABLET`).
-- Task P2-15 moves this to window size classes and adds a bottom bar on phones.
+- P2-15 slice 2 adds a bottom bar on phones (`NavigationSuiteScaffold`).
 
 ## When to add a component
 

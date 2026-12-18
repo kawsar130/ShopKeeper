@@ -42,6 +42,11 @@ class AuthScreenScreenshotTest {
     @Test
     fun authScreen_ready_dark() = capture(AuthUiState(), darkTheme = true)
 
+    /** The card stays phone-sized (480dp at most) in the middle of a tablet (P2-15). */
+    @Test
+    @Config(qualifiers = DeviceQualifiers.TABLET)
+    fun authScreen_ready_tablet() = capture(AuthUiState())
+
     @Test
     fun authScreen_working_light() = capture(AuthUiState(isWorking = true))
 

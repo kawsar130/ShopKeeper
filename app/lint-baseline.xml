@@ -2,32 +2,6 @@
 <issues format="6" by="lint 9.5.3" type="baseline" client="gradle" dependencies="true" name="AGP (9.5.3)" variant="all" version="9.5.3">
 
     <issue
-        id="ConfigurationScreenWidthHeight"
-        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
-        errorLine1="    val isExpandedOrMedium = LocalConfiguration.current.screenWidthDp >= 600"
-        errorLine2="                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/shopkeeper/ui/navigation/ShopNavHost.kt"
-            line="45"
-            column="30"/>
-    </issue>
-
-    <issue
-        id="ConfigurationScreenWidthHeight"
-        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
-        errorLine1="            val isExpandedOrMedium = LocalConfiguration.current.screenWidthDp >= 600"
-        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/shopkeeper/ui/screens/ProductTopBar.kt"
-            line="91"
-            column="38"/>
-    </issue>
-
-
-
-
-
-    <issue
         id="PluralsCandidate"
         message="Formatting %d followed by words (&quot;pending&quot;): This should probably be a plural rather than a string"
         errorLine1="    &lt;string name=&quot;sync_status_offline&quot;>Offline (%1$d pending)&lt;/string>"
