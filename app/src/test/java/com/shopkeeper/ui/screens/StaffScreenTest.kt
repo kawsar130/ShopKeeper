@@ -6,7 +6,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -117,9 +116,21 @@ class StaffScreenTest {
     fun `a member's remove button asks to remove that member`() {
         show(ownerWithStaff)
 
-        composeTestRule.onAllNodesWithContentDescription(string(R.string.action_remove_staff))[1].performClick()
+        composeTestRule.onNodeWithContentDescription(string(R.string.action_remove_staff_named, ben.email))
+            .performClick()
 
         assertEquals(listOf<StaffAction>(StaffAction.RemoveClicked(ben)), actions)
+    }
+
+    @Test
+    fun `a remove button names the member as their row does`() {
+        show(ownerWithStaff)
+
+        // Ana has a display name, so her button uses it; Ben has none, so his uses his address (U-25).
+        composeTestRule.onNodeWithContentDescription(string(R.string.action_remove_staff_named, ana.displayName))
+            .performClick()
+
+        assertEquals(listOf<StaffAction>(StaffAction.RemoveClicked(ana)), actions)
     }
 
     @Test
@@ -147,7 +158,10 @@ class StaffScreenTest {
 
         composeTestRule.onNodeWithText(string(R.string.staff_collaborator_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(string(R.string.staff_add_button)).assertDoesNotExist()
-        composeTestRule.onNodeWithContentDescription(string(R.string.action_remove_staff)).assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(string(R.string.action_remove_staff_named, ana.displayName))
+            .assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(string(R.string.action_remove_staff_named, ben.email))
+            .assertDoesNotExist()
     }
 
     @Test

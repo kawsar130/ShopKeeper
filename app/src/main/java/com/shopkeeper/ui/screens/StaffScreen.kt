@@ -311,7 +311,11 @@ private fun StaffRow(
             IconButton(onClick = onRemove) {
                 Icon(
                     imageVector = Icons.Outlined.Delete,
-                    contentDescription = stringResource(R.string.action_remove_staff),
+                    // Names the member, so TalkBack says who the button removes (U-25).
+                    contentDescription = stringResource(
+                        R.string.action_remove_staff_named,
+                        member.displayName.ifEmpty { member.email }
+                    ),
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(20.dp)
                 )

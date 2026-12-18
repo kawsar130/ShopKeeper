@@ -193,7 +193,7 @@
     <string name="staff_empty">No collaborators added yet.</string>
     <string name="staff_remove_confirm">Remove access for %1$s?</string>
     <string name="product_delete_confirm">Delete %1$s? It will be removed for everyone in this shop.</string>
-    <string name="action_remove_staff">Remove staff</string>
+    <string name="action_remove_staff_named">Remove %1$s</string>
     <string name="staff_add_dialog_title">Add Staff Member?</string>
     <string name="staff_add_dialog_subtitle">Are you sure you want to grant shop inventory access to this account?</string>
     <string name="staff_role_inventory_permission">Can view, add, and manage inventory</string>

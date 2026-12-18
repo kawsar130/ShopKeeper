@@ -176,7 +176,7 @@
     <string name="staff_empty">এখনও কোনো সহযোগী যোগ করা হয়নি।</string>
     <string name="staff_remove_confirm">%1$s-এর অ্যাক্সেস সরিয়ে ফেলবেন?</string>
     <string name="product_delete_confirm">%1$s মুছে ফেলবেন? এই দোকানের সবার জন্য এটি সরিয়ে ফেলা হবে।</string>
-    <string name="action_remove_staff">কর্মী সরান</string>
+    <string name="action_remove_staff_named">%1$s-কে সরান</string>
     <string name="staff_add_dialog_title">কর্মী সদস্য যোগ করবেন?</string>
     <string name="staff_add_dialog_subtitle">আপনি কি এই অ্যাকাউন্টে দোকানের ইনভেন্টরি অ্যাক্সেস দিতে নিশ্চিত?</string>
     <string name="staff_role_inventory_permission">ইনভেন্টরি দেখতে, যোগ করতে এবং পরিচালনা করতে পারবেন</string>

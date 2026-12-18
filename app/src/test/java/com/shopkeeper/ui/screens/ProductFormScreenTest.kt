@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -201,7 +202,9 @@ class ProductFormScreenTest {
     fun `the low-stock switch turns the alert on`() {
         show(newProduct)
 
-        composeTestRule.onNode(isToggleable()).performScrollTo().performClick()
+        composeTestRule.onNode(hasText(string(R.string.low_stock_alert_title)) and isToggleable())
+            .performScrollTo()
+            .performClick()
 
         assertEquals(listOf<ProductFormAction>(ProductFormAction.LowStockAlertSwitched(true)), actions)
     }
