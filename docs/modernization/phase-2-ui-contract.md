@@ -23,7 +23,7 @@
 - [ ] P2-15 Adaptive navigation and layout
 - [ ] P2-16 Write the `add-a-screen` playbook and skill
 - [x] P2-17 Remove dead code and noise (#106)
-- [ ] P2-18 Compose interaction tests per screen
+- [x] P2-18 Compose interaction tests per screen
 
 **Order:**
 1. P2-01 and P2-02 go first.
@@ -640,4 +640,19 @@ For each `XScreen`, render a fixed state, perform the main actions (type, tap, c
 - **Auth/Setup:** sign in, demo, create shop, pick shop.
 
 **Done when**
-- [ ] Each screen has an interaction test file, and the tests run in `testProdDebugUnitTest`.
+- [x] Each screen has an interaction test file, and the tests run in `testProdDebugUnitTest`.
+
+**As built**
+- Six new files in `app/src/test/java/com/shopkeeper/ui/screens/`, 60 tests in all, all on a pinned Pixel 7 screen, and two more in the existing `ShopSetupScreenTest`:
+  - `ProductListScreenTest` (11): search and clear, the edit button opens the form on that product, the add button and the empty state's add button open an empty form, Clear filters, the delete button, the delete dialog's Delete and Cancel, and the Categories and Settings buttons.
+  - `ProductFormScreenTest` (18): a refused save shows the banner and each field's error, a taken code, typing into each field, the quantity keeps only digits, the + stepper, a unit, the low-stock switch, Scan barcode, Save and Add; Save and Cancel disabled while saving; Cancel and the close button.
+  - `StaffScreenTest` (10): typing and adding an address, a refused address, the add and remove dialogs' Confirm/Delete and Cancel, staff see no add form or remove button, and back.
+  - `CategoriesScreenTest` (8): add, rename and delete with reassignment, each as the sequence of actions the screen sends; an empty category deletes without asking; General's Rename asks to rename the stored "General"; Cancel; back; the empty state's button.
+  - `SettingsScreenTest` (9): a currency chip, a signed-in shop offers sync, Export, a demo shop exports but offers no sync, Delete Account, Permanently Delete disabled until the box is ticked, Cancel, nothing tappable while deleting, and back.
+  - `AuthScreenTest` (4): Sign in with Google, Demo Mode, both disabled while signing in, and both usable again after an error.
+  - `ShopSetupScreenTest` (+2): picking a shop from the list, and Create a new shop / Log out from the list.
+- Each test renders the stateless Screen with a fixed state and checks the exact `onAction` calls (or callbacks). A tap that opens a dialog and the dialog's buttons are separate tests, because the dialog appears only when the ViewModel answers; the Categories tests that walk add, rename and delete set that answer by hand with `mutableStateOf`.
+- Checked that they catch a regression: with Permanently Delete always enabled, `SettingsScreenTest` failed; the app code was then restored.
+- Not reachable from a Screen test: snackbars, the share sheet, the Google account picker and applying a language happen in the Routes.
+- The coverage floors cover the data layer and the ViewModels only, so they don't move.
+- Found while writing them, recorded as findings: the low-stock switch has no label of its own (U-23); the setup screen's shop-list card can't scroll as a whole, so Create and Log out get squeezed away on a short screen or with large text (U-24); and Staff's remove button doesn't name the member (U-25).
