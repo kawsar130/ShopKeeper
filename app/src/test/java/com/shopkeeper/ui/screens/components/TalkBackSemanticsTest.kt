@@ -271,6 +271,53 @@ class TalkBackSemanticsTest {
     }
 
     @Test
+    fun `the low-stock header is one switch that is read with its title`() {
+        // The header row, not the Switch inside it, is the switch (U-23), so TalkBack reads the title with it.
+        val switched = mutableListOf<Boolean>()
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = false) {
+                LowStockAlertRow(
+                    enabled = false,
+                    onEnabledChange = { switched += it },
+                    threshold = 5,
+                    onThresholdChange = {}
+                )
+            }
+        }
+
+        composeTestRule.onAllNodes(hasRole(Role.Switch)).assertCountEquals(1)
+        val switch = composeTestRule.onNode(hasRole(Role.Switch))
+        val title = ApplicationProvider.getApplicationContext<Context>().getString(R.string.low_stock_alert_title)
+        switch.assert(hasText(title))
+        switch.assertHeightIsAtLeast(48.dp)
+        switch.assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off))
+        switch.performClick()
+        assertEquals(listOf(true), switched)
+    }
+
+    @Test
+    fun `the low-stock steppers stay their own buttons next to the switch`() {
+        // The switch merges its row; the threshold's - and + below it must not be swallowed into it.
+        val thresholds = mutableListOf<Int>()
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = false) {
+                LowStockAlertRow(
+                    enabled = true,
+                    onEnabledChange = {},
+                    threshold = 5,
+                    onThresholdChange = { thresholds += it }
+                )
+            }
+        }
+        val context = ApplicationProvider.getApplicationContext<Context>()
+
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.low_stock_decrease)).performClick()
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.low_stock_increase)).performClick()
+
+        assertEquals(listOf(4, 6), thresholds)
+    }
+
+    @Test
     fun `the delete-account acknowledgement is one checkbox row`() {
         // The row, not the box inside it, is the checkbox; the box draws the state and takes no taps.
         composeTestRule.setContent {

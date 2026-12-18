@@ -183,7 +183,7 @@
     <string name="staff_empty">Aún no hay colaboradores agregados.</string>
     <string name="staff_remove_confirm">¿Remover acceso para %1$s?</string>
     <string name="product_delete_confirm">¿Eliminar %1$s? Se eliminará para todos en esta tienda.</string>
-    <string name="action_remove_staff">Remover personal</string>
+    <string name="action_remove_staff_named">Remover a %1$s</string>
     <string name="staff_add_dialog_title">¿Agregar Miembro de Personal?</string>
     <string name="staff_add_dialog_subtitle">¿Estás seguro de que deseas otorgar acceso al inventario a esta cuenta?</string>
     <string name="staff_role_inventory_permission">Puede ver, agregar y gestionar el inventario</string>
