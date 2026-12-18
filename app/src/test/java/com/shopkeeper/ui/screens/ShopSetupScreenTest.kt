@@ -1,6 +1,7 @@
 package com.shopkeeper.ui.screens
 
 import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -8,12 +9,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.shopkeeper.R
+import com.shopkeeper.data.model.ShopInfo
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.ui.viewmodel.SetupStep
 import com.shopkeeper.ui.viewmodel.ShopSetupAction
 import com.shopkeeper.ui.viewmodel.ShopSetupUiState
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -23,11 +27,20 @@ import org.robolectric.annotation.Config
 
 /** What the shop setup screen lets the user tap, which its screenshots cannot show. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [33], qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class ShopSetupScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    private val cornerShop = ShopInfo(shopId = "1", shopName = "Corner Shop", ownerEmail = "me@cornershop.test")
+    private val market = ShopInfo(
+        shopId = "2",
+        shopName = "Rahman Brothers Wholesale Market Stall",
+        ownerEmail = "ana@market.test",
+        isOwner = false
+    )
+    private val choose = ShopSetupUiState(step = SetupStep.ChooseShop, shops = persistentListOf(cornerShop, market))
 
     private val actions = mutableListOf<ShopSetupAction>()
     private var logOuts = 0
@@ -75,6 +88,28 @@ class ShopSetupScreenTest {
         composeTestRule.onNodeWithText(string(R.string.action_logout)).performClick()
 
         assertEquals(listOf<ShopSetupAction>(ShopSetupAction.RetryClicked), actions)
+        assertEquals(1, logOuts)
+    }
+
+    @Test
+    fun `on the shop list, tapping a shop picks that shop`() {
+        show(choose)
+
+        composeTestRule.onNodeWithText(market.shopName).performClick()
+
+        assertEquals(listOf<ShopSetupAction>(ShopSetupAction.ShopChosen(market)), actions)
+    }
+
+    @Test
+    fun `on the shop list, Create a new shop opens the create form and Log out logs out`() {
+        show(choose)
+
+        // This card does not scroll; only its list of shops does (finding U-24), so on a short screen these
+        // buttons get squeezed. The Pixel 7 screen this class runs on is tall enough.
+        composeTestRule.onNodeWithText(string(R.string.setup_create_shop_button)).assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithText(string(R.string.action_logout)).assertIsDisplayed().performClick()
+
+        assertEquals(listOf<ShopSetupAction>(ShopSetupAction.CreateInsteadClicked), actions)
         assertEquals(1, logOuts)
     }
 }

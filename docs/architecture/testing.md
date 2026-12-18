@@ -50,7 +50,11 @@ Room checks the migrated schema against the exported JSON in `app/schemas/`. See
 - Run under Robolectric with `createComposeRule()`.
 - Find nodes by semantics (`hasSetTextAction()`, content descriptions, or text from `R.string` read through `ApplicationProvider`), never by hard-coded English.
 
-Example: `SpecCodeInputRowTest`.
+- For a whole screen, render its stateless `XScreen` with a fixed `UiState` in `ShopKeeperTheme(darkTheme = false)`, collect the `onAction` calls in a list, and assert the exact list. A dialog that a tap opens appears only when the ViewModel answers, so test the tap and the open dialog separately, or set the answer by hand with `mutableStateOf` (as `CategoriesScreenTest` does). A field keeps its fixed value, so type into one field per test.
+- Inside a dialog, match with `hasAnyAncestor(isDialog())` when the same text is also on the screen behind it.
+- Pin the screen with `@Config(sdk = [33], qualifiers = RobolectricDeviceQualifiers.Pixel7)`: Robolectric's default screen is 320dp wide and short, and whether a button is reachable can depend on it.
+
+Examples: `SpecCodeInputRowTest` (one component); `ProductListScreenTest`, `CategoriesScreenTest` and the other `*ScreenTest` files in `ui/screens/` (whole screens).
 
 **Screenshots (Roborazzi).**
 - Annotate with `@RunWith(RobolectricTestRunner::class)`, `@GraphicsMode(GraphicsMode.Mode.NATIVE)` and `@Config(sdk = [33], qualifiers = RobolectricDeviceQualifiers.Pixel7)`.
@@ -103,7 +107,7 @@ Kover measures line coverage of the `prodDebug` unit tests, Robolectric and scre
 | `com.shopkeeper.data` | 52% | 52.01% |
 | `com.shopkeeper.ui.viewmodel` | 98% | 98.74% |
 
-The whole app is at 32.6%; the screens are covered by screenshots rather than by line coverage, so there is no floor for them. The floors live in `app/build.gradle.kts` (`kover { reports { variant(...) { verify { … } } } }`).
+The whole app is at 32.6%; the screens are covered by screenshots and interaction tests rather than by line coverage, so there is no floor for them. The floors live in `app/build.gradle.kts` (`kover { reports { variant(...) { verify { … } } } }`).
 
 - **The floors only go up.** When a PR raises coverage, raise the floor to the new value rounded down in the same PR.
 - Both `quickCheck` and `qualityGate` check them.
@@ -112,6 +116,6 @@ The whole app is at 32.6%; the screens are covered by screenshots rather than by
 
 These have no tests yet:
 - `SyncWorker`;
-- interactions on most screens.
+- the work done in each screen's Route: snackbars, the share sheet, the Google account picker, applying a language.
 
-There are no device tests apart from the shared migration test. The gaps are tracked as finding X-01; tasks P2-18 and P3-12 close them.
+There are no device tests apart from the shared migration test. The gaps are tracked as finding X-01; task P3-12 closes them. (Every screen got its interaction tests in P2-18.)
