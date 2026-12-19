@@ -24,12 +24,12 @@ import com.shopkeeper.ui.screens.SettingsRoute
 import com.shopkeeper.ui.screens.ShopSetupRoute
 import com.shopkeeper.ui.screens.StaffRoute
 import com.shopkeeper.ui.screens.components.ShopFormDialogProperties
-import com.shopkeeper.ui.util.isWideWindow
 import com.shopkeeper.ui.viewmodel.SessionState
 import com.shopkeeper.ui.viewmodel.SessionViewModel
 
 /**
- * The app below the theme: the tablet navigation rail, [SessionNavHost] and every screen in it.
+ * The app below the theme: the shop's bottom bar or rail ([ShopNavigationSuite]), [SessionNavHost] and every
+ * screen in it.
  *
  * It reads the session from [sessionViewModel], the one activity-scoped ViewModel, and tells it
  * when the first shop screen is drawn, which ends the system splash (`MainActivity`).
@@ -42,7 +42,6 @@ fun ShopNavHost(sessionViewModel: SessionViewModel, modifier: Modifier = Modifie
     val session by sessionViewModel.state.collectAsStateWithLifecycle()
     val isStartupDone by sessionViewModel.isStartupDone.collectAsStateWithLifecycle()
     val syncStatus by sessionViewModel.syncStatus.collectAsStateWithLifecycle()
-    val isExpandedOrMedium = isWideWindow()
 
     // Tells Android (startup metrics, Play vitals, Macrobenchmark) when real content is on screen.
     ReportDrawnWhen { isStartupDone }
@@ -60,22 +59,18 @@ fun ShopNavHost(sessionViewModel: SessionViewModel, modifier: Modifier = Modifie
         Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
         return
     }
-    AdaptiveNavigationShell(
+    ShopNavigationSuite(
         currentDestination = currentDestination,
         syncStatus = syncStatus,
-        onNavigateToProducts = { navController.openShopSection(Destination.Products) },
-        onNavigateToCategories = { navController.openShopSection(Destination.Categories) },
-        onNavigateToSettings = { navController.openShopSection(Destination.Settings) },
+        onNavigate = navController::openShopSection,
         onRefreshSync = sessionViewModel::refreshSync,
-        modifier = modifier,
-        isExpandedOrMedium = isExpandedOrMedium
+        modifier = modifier
     ) {
         // The session state alone moves the user between sign-in, shop setup and the shop
         // (ADR-0007 part 9); screens only change that state.
         SessionNavHost(
             navController = navController,
             session = session,
-            sideRailShown = isExpandedOrMedium,
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
@@ -87,11 +82,7 @@ fun ShopNavHost(sessionViewModel: SessionViewModel, modifier: Modifier = Modifie
             },
             shopScreens = {
                 productScreens(navController = navController, onShowContent = sessionViewModel::onShopScreenShown)
-                shopSectionScreens(
-                    navController = navController,
-                    sideRailShown = isExpandedOrMedium,
-                    onLogOut = sessionViewModel::logout
-                )
+                shopSectionScreens(navController = navController, onLogOut = sessionViewModel::logout)
             }
         )
     }
@@ -116,9 +107,7 @@ private fun NavGraphBuilder.productScreens(navController: NavHostController, onS
         ProductListRoute(
             resultsFrom = entry,
             onShowContent = onShowContent,
-            onOpenForm = { productId -> navController.openProductForm(from = entry, productId = productId) },
-            onOpenCategories = { navController.navigate(Destination.Categories) },
-            onOpenSettings = { navController.navigate(Destination.Settings) }
+            onOpenForm = { productId -> navController.openProductForm(from = entry, productId = productId) }
         )
     }
 
@@ -139,19 +128,12 @@ private fun NavGraphBuilder.productScreens(navController: NavHostController, onS
 }
 
 /**
- * Categories, Settings and Staff. Categories and Settings show no back arrow when [sideRailShown],
- * because the tablet rail is the way back.
+ * Categories, Settings and Staff. Categories and Settings are sections of their own, reached from the
+ * bottom bar or rail, so they show no back arrow; Staff opens from Settings and has one.
  */
-private fun NavGraphBuilder.shopSectionScreens(
-    navController: NavHostController,
-    sideRailShown: Boolean,
-    onLogOut: () -> Unit
-) {
-    val backUnlessRail: (() -> Unit)? = if (sideRailShown) null else ({ navController.popBackStack() })
-
+private fun NavGraphBuilder.shopSectionScreens(navController: NavHostController, onLogOut: () -> Unit) {
     composable<Destination.Categories> {
         CategoriesRoute(
-            onBack = backUnlessRail,
             // Navigation results: the product list reads them when it shows again.
             onShowOnProductList = { category, code ->
                 navController.sendToProductList(ProductListResult.ShowOnList(category, code))
@@ -168,7 +150,6 @@ private fun NavGraphBuilder.shopSectionScreens(
 
     composable<Destination.Settings> {
         SettingsRoute(
-            onBack = backUnlessRail,
             onOpenStaff = { navController.navigate(Destination.Staff) },
             // Logging out and a deleted account return the session to sign-in; the NavHost follows it.
             onLogOut = onLogOut,

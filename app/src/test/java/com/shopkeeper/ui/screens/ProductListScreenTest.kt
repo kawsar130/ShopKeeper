@@ -37,8 +37,6 @@ class ProductListScreenTest {
 
     private val actions = mutableListOf<ProductListAction>()
     private val openedForms = mutableListOf<String?>()
-    private var categoriesOpened = 0
-    private var settingsOpened = 0
 
     private val rice = Product(
         id = "1",
@@ -81,9 +79,7 @@ class ProductListScreenTest {
                 ProductListScreen(
                     state = state,
                     onAction = { actions += it },
-                    onOpenForm = { openedForms += it },
-                    onOpenCategories = { categoriesOpened++ },
-                    onOpenSettings = { settingsOpened++ }
+                    onOpenForm = { openedForms += it }
                 )
             }
         }
@@ -187,17 +183,5 @@ class ProductListScreenTest {
         show(populated)
 
         composeTestRule.onNodeWithText(string(R.string.product_delete_title)).assertDoesNotExist()
-    }
-
-    @Test
-    fun `the Categories and Settings buttons open those screens`() {
-        show(populated)
-
-        composeTestRule.onNodeWithContentDescription(string(R.string.products_view_categories)).performClick()
-        composeTestRule.onNodeWithContentDescription(string(R.string.products_settings)).performClick()
-
-        assertEquals(1, categoriesOpened)
-        assertEquals(1, settingsOpened)
-        assertEquals(emptyList<ProductListAction>(), actions)
     }
 }

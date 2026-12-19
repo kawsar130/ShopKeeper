@@ -10,7 +10,7 @@ ShopKeeper is an offline-first Android app for small retail shops. The owner and
 <p>
   <img src="app/src/test/snapshots/images/com.shopkeeper.ui.screenshot.CanonicalComponentsScreenshotTest.productCard_inStock_light.png" alt="A product card showing Selling Price, Buying Price, profit and stock" width="32%">
   <img src="app/src/test/snapshots/images/com.shopkeeper.ui.screenshot.ScreensScreenshotTest.categoryScreen_populated_light.png" alt="The categories screen with stock value per category" width="22%">
-  <img src="app/src/test/snapshots/images/com.shopkeeper.ui.screenshot.ScreensScreenshotTest.adaptiveNavigationShell_tablet_light.png" alt="The tablet layout with a navigation rail" width="40%">
+  <img src="app/src/test/snapshots/images/com.shopkeeper.ui.screenshot.ScreensScreenshotTest.shopNavigation_tablet_light.png" alt="The tablet layout with a navigation rail" width="40%">
 </p>
 
 *Screenshots are the Roborazzi goldens from the test suite, so they always match the current UI.*

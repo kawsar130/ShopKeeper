@@ -35,7 +35,7 @@ class ProductListResultTest {
     private var session by mutableStateOf<SessionState>(SessionState.InShop("shop-1"))
     private val received = mutableListOf<ProductListResult>()
 
-    private fun startApp(startState: SessionState, sideRailShown: Boolean = false) {
+    private fun startApp(startState: SessionState) {
         session = startState
         composeTestRule.setContent {
             val context = LocalContext.current
@@ -48,7 +48,6 @@ class ProductListResultTest {
             SessionNavHost(
                 navController = navController,
                 session = session,
-                sideRailShown = sideRailShown,
                 signedOutScreens = {
                     composable<Destination.SignIn> {}
                     composable<Destination.ShopSetup> {}
@@ -112,8 +111,8 @@ class ProductListResultTest {
     }
 
     @Test
-    fun `with the side rail, a result arrives once when Products is chosen again`() {
-        startApp(SessionState.InShop("shop-1"), sideRailShown = true)
+    fun `from the section navigation, a result arrives once when Products is chosen again`() {
+        startApp(SessionState.InShop("shop-1"))
         tap { openShopSection(Destination.Categories) }
         tap { sendToProductList(renamed) }
 

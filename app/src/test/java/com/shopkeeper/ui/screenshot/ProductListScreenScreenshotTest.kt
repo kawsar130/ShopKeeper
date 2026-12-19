@@ -80,9 +80,7 @@ class ProductListScreenScreenshotTest {
                 ProductListScreen(
                     state = state,
                     onAction = {},
-                    onOpenForm = {},
-                    onOpenCategories = {},
-                    onOpenSettings = {}
+                    onOpenForm = {}
                 )
             }
         }

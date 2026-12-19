@@ -24,14 +24,11 @@ import com.shopkeeper.ui.viewmodel.SessionState
  * @param signedOutScreens registers [Destination.SignIn] and [Destination.ShopSetup].
  * @param shopScreens registers [Destination.Products] (the start), [Destination.Categories],
  *   [Destination.Settings] and [Destination.Staff].
- * @param sideRailShown whether the tablet navigation rail is on screen; switching between the
- *   rail's sections then fades instead of sliding.
  */
 @Composable
 fun SessionNavHost(
     navController: NavHostController,
     session: SessionState,
-    sideRailShown: Boolean,
     signedOutScreens: NavGraphBuilder.() -> Unit,
     shopScreens: NavGraphBuilder.() -> Unit,
     modifier: Modifier = Modifier
@@ -46,8 +43,7 @@ fun SessionNavHost(
     val slidePx = with(LocalDensity.current) { ShopMotion.SlideDistance.roundToPx() }
     fun AnimatedContentTransitionScope<NavBackStackEntry>.motion() = ShopMotion.kind(
         from = initialState.destination.toDestination(),
-        to = targetState.destination.toDestination(),
-        sideRailShown = sideRailShown
+        to = targetState.destination.toDestination()
     )
     NavHost(
         navController = navController,

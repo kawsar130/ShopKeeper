@@ -74,8 +74,6 @@ fun ProductListRoute(
     resultsFrom: NavBackStackEntry,
     onShowContent: () -> Unit,
     onOpenForm: (productId: String?) -> Unit,
-    onOpenCategories: () -> Unit,
-    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProductListViewModel = hiltViewModel()
 ) {
@@ -115,8 +113,6 @@ fun ProductListRoute(
         state = state,
         onAction = viewModel::onAction,
         onOpenForm = onOpenForm,
-        onOpenCategories = onOpenCategories,
-        onOpenSettings = onOpenSettings,
         modifier = modifier,
         snackbarHostState = snackbarHostState
     )
@@ -132,8 +128,6 @@ fun ProductListScreen(
     state: ProductListUiState,
     onAction: (ProductListAction) -> Unit,
     onOpenForm: (productId: String?) -> Unit,
-    onOpenCategories: () -> Unit,
-    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
@@ -151,9 +145,7 @@ fun ProductListScreen(
                 categories = state.categories,
                 selectedCategory = state.selectedCategory,
                 onCategorySelected = { onAction(ProductListAction.CategorySelected(it)) },
-                onRefreshSync = { onAction(ProductListAction.RefreshClicked) },
-                onNavigateToCategories = onOpenCategories,
-                onNavigateToSettings = onOpenSettings
+                onRefreshSync = { onAction(ProductListAction.RefreshClicked) }
             )
         },
         floatingActionButton = {

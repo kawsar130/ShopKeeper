@@ -9,11 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,7 +32,8 @@ import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.util.isWideWindow
 
-// The product list's top bar: title, count, sync badge and actions. Split from ProductListScreen.kt (P2-09).
+// The product list's top bar: title, count, the sync badge (on phones), search and the category filter.
+// Split from ProductListScreen.kt (P2-09).
 
 @Composable
 fun ProductTopBarContent(
@@ -50,8 +47,6 @@ fun ProductTopBarContent(
     selectedCategory: String,
     onCategorySelected: (String) -> Unit,
     onRefreshSync: () -> Unit,
-    onNavigateToCategories: () -> Unit,
-    onNavigateToSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -87,31 +82,11 @@ fun ProductTopBarContent(
                 )
             }
 
-            val isExpandedOrMedium = isWideWindow()
-            if (!isExpandedOrMedium) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
-                ) {
-                    IconButton(onClick = onRefreshSync) {
-                        SyncStatusIndicator(status = syncStatus)
-                    }
-
-                    IconButton(onClick = onNavigateToCategories) {
-                        Icon(
-                            imageVector = Icons.Default.Category,
-                            contentDescription = stringResource(R.string.products_view_categories),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.products_settings),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+            // On a phone the bottom bar has the sections but no sync badge, so it sits here; the rail
+            // on a wider window has its own.
+            if (!isWideWindow()) {
+                IconButton(onClick = onRefreshSync) {
+                    SyncStatusIndicator(status = syncStatus)
                 }
             }
         }
@@ -165,9 +140,7 @@ fun ProductTopBarEmptyPreview() {
             categories = emptyList(),
             selectedCategory = "All",
             onCategorySelected = {},
-            onRefreshSync = {},
-            onNavigateToCategories = {},
-            onNavigateToSettings = {}
+            onRefreshSync = {}
         )
     }
 }
@@ -186,9 +159,7 @@ fun ProductTopBarWithProductsPreview() {
             categories = listOf("All", "Groceries", "Electronics", "Clothing"),
             selectedCategory = "All",
             onCategorySelected = {},
-            onRefreshSync = {},
-            onNavigateToCategories = {},
-            onNavigateToSettings = {}
+            onRefreshSync = {}
         )
     }
 }

@@ -61,7 +61,6 @@ class SessionNavigationTest {
             SessionNavHost(
                 navController = navController,
                 session = session,
-                sideRailShown = false,
                 signedOutScreens = {
                     composable<Destination.SignIn> {}
                     composable<Destination.ShopSetup> {}

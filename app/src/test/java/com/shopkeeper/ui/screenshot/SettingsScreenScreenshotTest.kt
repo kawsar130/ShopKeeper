@@ -54,13 +54,12 @@ class SettingsScreenScreenshotTest {
         lastSyncTime = 1_765_000_000_000L
     )
 
-    private fun capture(state: SettingsUiState, darkTheme: Boolean = false, onBack: (() -> Unit)? = {}) {
+    private fun capture(state: SettingsUiState, darkTheme: Boolean = false) {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = darkTheme) {
                 SettingsScreen(
                     state = state,
-                    onAction = {},
-                    onBack = onBack
+                    onAction = {}
                 )
             }
         }
@@ -111,9 +110,9 @@ class SettingsScreenScreenshotTest {
 
     @Test
     @Config(qualifiers = DeviceQualifiers.TABLET)
-    fun settingsScreen_owner_tablet() = capture(owner, onBack = null)
+    fun settingsScreen_owner_tablet() = capture(owner)
 
     @Test
     @Config(qualifiers = DeviceQualifiers.FOLDABLE)
-    fun settingsScreen_owner_foldable() = capture(owner, onBack = null)
+    fun settingsScreen_owner_foldable() = capture(owner)
 }
