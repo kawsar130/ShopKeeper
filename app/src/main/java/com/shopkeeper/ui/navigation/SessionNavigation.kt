@@ -84,7 +84,7 @@ private fun NavController.clearSavedScreens() {
 }
 
 /**
- * Opens one of the shop's sections from the navigation rail: [Destination.Products],
+ * Opens one of the shop's sections from the bottom bar or rail: [Destination.Products],
  * [Destination.Categories] or [Destination.Settings]. Switching between Categories and Settings
  * (with Staff, which opens from Settings) keeps the one you leave, so it comes back as it was;
  * going to the product list, the root of the shop, closes it.

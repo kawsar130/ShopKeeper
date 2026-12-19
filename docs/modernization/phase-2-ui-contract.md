@@ -20,7 +20,7 @@
 - [x] P2-12 Touch targets and fixed heights
 - [ ] P2-13 Compose stability and work out of composition
 - [x] P2-14 Accessibility fixes
-- [ ] P2-15 Adaptive navigation and layout
+- [x] P2-15 Adaptive navigation and layout
 - [ ] P2-16 Write the `add-a-screen` playbook and skill
 - [x] P2-17 Remove dead code and noise (#106)
 - [x] P2-18 Compose interaction tests per screen
@@ -608,7 +608,17 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - Tests: `StaffScreenTest` scrolls to the last of 12 members' remove button on a phone in landscape; `ShopSetupScreenTest` scrolls to Create and Log out with 10 shops at 200% text (U-24).
 - `AdaptiveNavigationShell`'s two detekt baseline entries name its full signature, so they were updated for the new default (`isWideWindow()`); slice 2 replaces the shell and removes them. The two lint baseline entries for `screenWidthDp` are gone.
 - Already right, no change: Settings and the product list put `widthIn(max = …)` before `fillMaxWidth()`; the note above predates their migrations.
-- Left for slice 2: replace `AdaptiveNavigationShell` with `NavigationSuiteScaffold`, which adds a bottom bar on phones.
+
+**As built, slice 2 (bottom bar and rail)**
+- `ShopNavigationSuite` (`ui/navigation/ShopNavigationSuite.kt`) replaces `AdaptiveNavigationShell`. It is Material's `NavigationSuiteScaffold` (`material3-adaptive-navigation-suite`, from the Compose BOM) with the three sections in `ShopSection`: a bottom bar on phones, a rail on medium and expanded windows (`isWideWindow()`), and nothing on sign-in and shop setup.
+- The rail starts with the app's mark and the sync badge (before, the badge sat at the bottom of the rail). They sit in the items slot: the scaffold composes its `primaryActionContent` slot twice, which put two sync buttons in front of TalkBack (`ShopNavigationSuiteTest` caught it).
+- Products, Categories and Settings are now sections on every screen size: switching between them fades (`ShopMotion.kind` lost its `sideRailShown` flag), and Categories and Settings have no back arrow on phones either. Staff still opens from Settings with a back arrow and a slide.
+- The product list's top bar lost its Categories and Settings shortcuts (and their two strings); on phones it keeps the sync badge, which the bottom bar has no room for.
+- Tests: `ShopNavigationSuiteTest` (selected section, taps, none on sign-in, the rail's sync badge); `ShopMotionTest`, `ProductListResultTest` and `SessionNavigationTest` follow the flag's removal. Goldens: `shopNavigation_phone_light` and `shopNavigation_tablet_light` replace `adaptiveNavigationShell_tablet_light`; the product list's phone goldens lose the two shortcuts.
+- The shell's three detekt baseline entries are gone with it.
+- Insets: `NavigationSuiteScaffold` consumes the bar's bottom inset (and the rail's start inset) for its content, and the screens' own `Scaffold`s skip insets already consumed, so nothing pads twice for the system navigation bar (read from the library, not yet seen on a device).
+- On purpose: the selected section is the brand blue (`primary`, `primaryContainer`), as the rail was, not Material's default `secondary`, which in this theme is the success green. The rail lost its divider; per Material's rail spec its own surface separates it from the content.
+- Categories and Settings lost their `onBack` parameter, which the app always passed as null now; their phone goldens lose the back arrow, and the two tests for it are gone.
 
 ---
 

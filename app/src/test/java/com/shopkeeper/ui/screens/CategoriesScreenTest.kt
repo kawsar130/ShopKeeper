@@ -48,7 +48,6 @@ class CategoriesScreenTest {
     val composeTestRule = createComposeRule()
 
     private val actions = mutableListOf<CategoriesAction>()
-    private var backs = 0
     private var state by mutableStateOf(CategoriesUiState())
 
     private val products = listOf(
@@ -72,7 +71,7 @@ class CategoriesScreenTest {
         state = initial
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                CategoriesScreen(state = state, onAction = { actions += it }, onBack = { backs++ })
+                CategoriesScreen(state = state, onAction = { actions += it })
             }
         }
     }
@@ -184,16 +183,6 @@ class CategoriesScreenTest {
         inDialog(string(R.string.action_cancel)).performClick()
 
         assertEquals(listOf<CategoriesAction>(CategoriesAction.DialogDismissed), actions)
-    }
-
-    @Test
-    fun `the top bar's back button calls onBack`() {
-        show(loaded)
-
-        composeTestRule.onNodeWithContentDescription(string(R.string.action_back)).performClick()
-
-        assertEquals(1, backs)
-        assertEquals(emptyList<CategoriesAction>(), actions)
     }
 
     @Test

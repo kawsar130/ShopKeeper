@@ -48,9 +48,7 @@ private fun ProductListScreenPopulatedPreview() {
                 currencySymbol = "৳"
             ),
             onAction = {},
-            onOpenForm = {},
-            onOpenCategories = {},
-            onOpenSettings = {}
+            onOpenForm = {}
         )
     }
 }
@@ -62,9 +60,7 @@ private fun ProductListScreenEmptyPreview() {
         ProductListScreen(
             state = ProductListUiState(isLoading = false),
             onAction = {},
-            onOpenForm = {},
-            onOpenCategories = {},
-            onOpenSettings = {}
+            onOpenForm = {}
         )
     }
 }
@@ -76,9 +72,7 @@ private fun ProductListScreenDownloadingPreview() {
         ProductListScreen(
             state = ProductListUiState(isLoading = false, syncStatus = SyncStatus.Syncing, isDownloading = true),
             onAction = {},
-            onOpenForm = {},
-            onOpenCategories = {},
-            onOpenSettings = {}
+            onOpenForm = {}
         )
     }
 }

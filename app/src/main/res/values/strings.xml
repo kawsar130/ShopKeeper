@@ -53,8 +53,6 @@
     <string name="products_est_profit">Est. Profit</string>
     <string name="products_valuation_label">Total Inventory Value</string>
     <string name="products_low_stock_warning">Low Stock Alert</string>
-    <string name="products_view_categories">Categories</string>
-    <string name="products_settings">Settings</string>
 
     <!-- Add / Edit Product Dialog -->
     <string name="dialog_add_title">Add New Product</string>

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -33,7 +32,6 @@ class SettingsScreenTest {
     val composeTestRule = createComposeRule()
 
     private val actions = mutableListOf<SettingsAction>()
-    private var backs = 0
 
     private val owner = SettingsUiState(
         shopName = "Corner Shop",
@@ -47,7 +45,7 @@ class SettingsScreenTest {
     private fun show(state: SettingsUiState) {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                SettingsScreen(state = state, onAction = { actions += it }, onBack = { backs++ })
+                SettingsScreen(state = state, onAction = { actions += it })
             }
         }
     }
@@ -129,15 +127,5 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithText(string(R.string.dialog_delete_account_ack)).assertIsNotEnabled()
         composeTestRule.onNodeWithText(string(R.string.dialog_delete_account_confirm)).assertDoesNotExist()
         composeTestRule.onNodeWithText(string(R.string.action_cancel)).assertDoesNotExist()
-    }
-
-    @Test
-    fun `the top bar's back button calls onBack`() {
-        show(owner)
-
-        composeTestRule.onNodeWithContentDescription(string(R.string.action_back)).performClick()
-
-        assertEquals(1, backs)
-        assertEquals(emptyList<SettingsAction>(), actions)
     }
 }

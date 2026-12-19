@@ -47,8 +47,6 @@
     <string name="products_est_profit">Ganancia Est.</string>
     <string name="products_valuation_label">Valor Total de Inventario</string>
     <string name="products_low_stock_warning">Alerta de Poco Stock</string>
-    <string name="products_view_categories">Categorías</string>
-    <string name="products_settings">Ajustes</string>
     <string name="dialog_add_title">Agregar Nuevo Producto</string>
     <string name="dialog_edit_title">Editar Producto</string>
     <string name="product_code_label">Código de Producto</string>

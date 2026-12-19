@@ -50,8 +50,9 @@ object ShopMotion {
     enum class Kind { Forward, Back, Fade }
 
     /**
-     * Steps below the product list: Products 0, Categories and Settings 1, Staff 2. Sign-in and shop
-     * setup are a flow of their own, not a level. The product form is a dialog over the list, which
+     * Steps below the product list: Products 0, Categories and Settings 1 (sections of their own, so
+     * moving among them fades), Staff 2. Sign-in and shop setup are a flow of their own, not a
+     * level. The product form is a dialog over the list, which
      * the NavHost does not animate. A new screen gets its level here.
      */
     private fun depth(destination: Destination?): Int? = when (destination) {
@@ -63,14 +64,15 @@ object ShopMotion {
 
     /**
      * Going one level deeper slides forward, coming back slides back. Everything else fades:
-     * sign-in and shop setup, logout, and switching sections on the tablet side rail (where
+     * sign-in and shop setup, logout, and switching sections in the bottom bar or rail (where
      * Products, Categories and Settings sit side by side rather than one inside another).
      */
-    fun kind(from: Destination?, to: Destination?, sideRailShown: Boolean): Kind {
-        val fromDepth = depth(from) ?: return Kind.Fade
-        val toDepth = depth(to) ?: return Kind.Fade
-        if (sideRailShown && fromDepth <= 1 && toDepth <= 1) return Kind.Fade
+    fun kind(from: Destination?, to: Destination?): Kind {
+        val fromDepth = depth(from)
+        val toDepth = depth(to)
         return when {
+            fromDepth == null || toDepth == null -> Kind.Fade
+            fromDepth <= 1 && toDepth <= 1 -> Kind.Fade
             toDepth > fromDepth -> Kind.Forward
             toDepth < fromDepth -> Kind.Back
             else -> Kind.Fade

@@ -46,8 +46,6 @@
     <string name="products_est_profit">আনুমানিক লাভ</string>
     <string name="products_valuation_label">মোট ইনভেন্টরি মূল্য</string>
     <string name="products_low_stock_warning">স্বল্প স্টক সতর্কতা</string>
-    <string name="products_view_categories">ক্যাটাগরি</string>
-    <string name="products_settings">সেটিংস</string>
     <string name="dialog_add_title">নতুন পণ্য যোগ করুন</string>
     <string name="dialog_edit_title">পণ্য সম্পাদনা করুন</string>
     <string name="product_code_label">পণ্য কোড</string>

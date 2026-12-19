@@ -7,8 +7,8 @@ import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.data.model.SyncStatus
-import com.shopkeeper.ui.navigation.AdaptiveNavigationShell
 import com.shopkeeper.ui.navigation.Destination
+import com.shopkeeper.ui.navigation.ShopNavigationSuite
 import com.shopkeeper.ui.screens.CategoriesScreen
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.viewmodel.CategoriesUiState
@@ -76,8 +76,7 @@ class ScreensScreenshotTest {
                         productCount = sampleProducts.size,
                         currencySymbol = "$"
                     ),
-                    onAction = {},
-                    onBack = {}
+                    onAction = {}
                 )
             }
         }
@@ -95,8 +94,7 @@ class ScreensScreenshotTest {
                         productCount = sampleProducts.size,
                         currencySymbol = "$"
                     ),
-                    onAction = {},
-                    onBack = {}
+                    onAction = {}
                 )
             }
         }
@@ -115,8 +113,7 @@ class ScreensScreenshotTest {
                         productCount = sampleProducts.size,
                         currencySymbol = "৳"
                     ),
-                    onAction = {},
-                    onBack = {}
+                    onAction = {}
                 )
             }
         }
@@ -135,8 +132,7 @@ class ScreensScreenshotTest {
                         productCount = sampleProducts.size,
                         currencySymbol = "€"
                     ),
-                    onAction = {},
-                    onBack = {}
+                    onAction = {}
                 )
             }
         }
@@ -153,8 +149,7 @@ class ScreensScreenshotTest {
                         groups = CategoryGroups.build(emptyList(), listOf("All", "General")),
                         currencySymbol = "$"
                     ),
-                    onAction = {},
-                    onBack = {}
+                    onAction = {}
                 )
             }
         }
@@ -171,8 +166,7 @@ class ScreensScreenshotTest {
                         groups = CategoryGroups.build(emptyList(), listOf("All", "General")),
                         currencySymbol = "$"
                     ),
-                    onAction = {},
-                    onBack = {}
+                    onAction = {}
                 )
             }
         }
@@ -191,9 +185,7 @@ class ScreensScreenshotTest {
                         productCount = sampleProducts.size,
                         currencySymbol = "$"
                     ),
-                    onAction = {},
-                    // The tablet rail is the way back, so the app shows no back arrow (MainActivity).
-                    onBack = null
+                    onAction = {}
                 )
             }
         }
@@ -212,26 +204,21 @@ class ScreensScreenshotTest {
                         productCount = sampleProducts.size,
                         currencySymbol = "$"
                     ),
-                    onAction = {},
-                    // The tablet rail is the way back, so the app shows no back arrow (MainActivity).
-                    onBack = null
+                    onAction = {}
                 )
             }
         }
         composeTestRule.onRoot().captureScreenshot()
     }
 
-    @Test
-    @Config(qualifiers = DeviceQualifiers.TABLET)
-    fun adaptiveNavigationShell_tablet_light() {
+    /** The shop's navigation around a section: a rail on a tablet, a bottom bar on a phone (P2-15). */
+    private fun captureNavigation() {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                AdaptiveNavigationShell(
+                ShopNavigationSuite(
                     currentDestination = Destination.Categories,
                     syncStatus = SyncStatus.Success(),
-                    onNavigateToProducts = {},
-                    onNavigateToCategories = {},
-                    onNavigateToSettings = {},
+                    onNavigate = {},
                     onRefreshSync = {}
                 ) {
                     CategoriesScreen(
@@ -241,15 +228,20 @@ class ScreensScreenshotTest {
                             productCount = sampleProducts.size,
                             currencySymbol = "$"
                         ),
-                        onAction = {},
-                        // The tablet rail is the way back, so the app shows no back arrow (MainActivity).
-                        onBack = null
+                        onAction = {}
                     )
                 }
             }
         }
         composeTestRule.onRoot().captureScreenshot()
     }
+
+    @Test
+    @Config(qualifiers = DeviceQualifiers.TABLET)
+    fun shopNavigation_tablet_light() = captureNavigation()
+
+    @Test
+    fun shopNavigation_phone_light() = captureNavigation()
 
     private fun captureCategoriesDialog(dialog: CategoryDialog) {
         composeTestRule.setContent {
@@ -262,8 +254,7 @@ class ScreensScreenshotTest {
                         currencySymbol = "$",
                         dialog = dialog
                     ),
-                    onAction = {},
-                    onBack = {}
+                    onAction = {}
                 )
             }
         }
@@ -321,18 +312,17 @@ class ScreensScreenshotTest {
     )
 
     @Test
-    fun categoryScreen_categoryOpen_light() = captureOpenCategory(darkTheme = false, onBack = {})
+    fun categoryScreen_categoryOpen_light() = captureOpenCategory(darkTheme = false)
 
     @Test
-    fun categoryScreen_categoryOpen_dark() = captureOpenCategory(darkTheme = true, onBack = {})
+    fun categoryScreen_categoryOpen_dark() = captureOpenCategory(darkTheme = true)
 
-    // The tablet rail is the way back, so the app shows no back arrow (MainActivity).
     @Test
     @Config(qualifiers = DeviceQualifiers.TABLET)
-    fun categoryScreen_categoryOpen_tablet_light() = captureOpenCategory(darkTheme = false, onBack = null)
+    fun categoryScreen_categoryOpen_tablet_light() = captureOpenCategory(darkTheme = false)
 
     /** Opens the Beverages card, as a tap on its header does, and captures the screen once it settles. */
-    private fun captureOpenCategory(darkTheme: Boolean, onBack: (() -> Unit)?) {
+    private fun captureOpenCategory(darkTheme: Boolean) {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = darkTheme) {
                 CategoriesScreen(
@@ -342,8 +332,7 @@ class ScreensScreenshotTest {
                         productCount = openCategoryProducts.size,
                         currencySymbol = "$"
                     ),
-                    onAction = {},
-                    onBack = onBack
+                    onAction = {}
                 )
             }
         }

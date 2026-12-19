@@ -62,7 +62,6 @@ import kotlinx.coroutines.launch
  * The Categories destination: owns the [CategoriesViewModel], shows its messages and hands the
  * product list's part to the caller (ADR-0007 part 1).
  *
- * @param onBack null where the tablet rail is the way back.
  * @param onShowOnProductList leave for the product list, filtered to a category and, when a
  *   product was tapped, searched for its code.
  * @param onCategoryRename a category was renamed: the product list's filter follows it.
@@ -70,7 +69,6 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun CategoriesRoute(
-    onBack: (() -> Unit)?,
     onShowOnProductList: (category: String, code: String?) -> Unit,
     onCategoryRename: (oldName: String, newName: String) -> Unit,
     onCategoryDelete: (name: String) -> Unit,
@@ -99,7 +97,6 @@ fun CategoriesRoute(
     CategoriesScreen(
         state = state,
         onAction = viewModel::onAction,
-        onBack = onBack,
         modifier = modifier,
         snackbarHostState = snackbarHostState
     )
@@ -113,13 +110,12 @@ fun CategoriesRoute(
 fun CategoriesScreen(
     state: CategoriesUiState,
     onAction: (CategoriesAction) -> Unit,
-    onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { ShopTopBar(title = stringResource(R.string.categories_title), onBack = onBack) },
+        topBar = { ShopTopBar(title = stringResource(R.string.categories_title)) },
         snackbarHost = { ShopSnackbarHost(snackbarHostState) }
     ) { padding ->
         CategoriesContent(state = state, onAction = onAction, modifier = Modifier.padding(padding))

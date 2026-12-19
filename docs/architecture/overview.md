@@ -69,7 +69,7 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 
 ## Presentation layer
 
-- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and shows `ShopNavHost` (`ui/navigation/ShopNavHost.kt`), which holds the navigation rail and registers every screen. Every screen draws its own scaffold.
+- **Activity:** one activity, `MainActivity`. It installs the splash screen, which stays up until the first real screen is ready, and shows `ShopNavHost` (`ui/navigation/ShopNavHost.kt`), which holds the shop's bottom bar or rail (`ShopNavigationSuite`) and registers every screen. Every screen draws its own scaffold.
 - **ViewModels:** one per screen (Phase 2):
   - On the [screen contract](#screen-contract), each obtained with `hiltViewModel()` in its route, with one UiState, Actions and Effects:
     - `StaffViewModel`: the Staff screen.
@@ -83,11 +83,11 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 - **Navigation:** typed destinations in `ui/navigation/Destinations.kt` (`Destination.SignIn`, `ShopSetup`, `Products`, `ProductForm`, `Categories`, `Settings`, `Staff`), in two nested graphs: `AuthGraph` (sign-in, shop setup) and `MainGraph` (the shop).
   - Only the session state moves the user between them. `sessionTargetFor(SessionState)` picks the target, and `FollowSession` in `ui/navigation/SessionNavigation.kt` shows it with a fresh back stack and drops the sections' saved state. Screens never navigate between graphs; signing in, picking a shop and logging out only change what is saved, and the session follows. Logging out goes to sign-in at once (`SessionState.SigningOut`), which shows it as busy.
   - `SessionNavHost` (`ui/navigation/SessionNavHost.kt`) holds the graphs, `FollowSession` and the screen transitions; `ShopNavHost` passes the screens in.
-  - Inside the shop, routes navigate with `navController.navigate(Destination.X)`, and the rail uses `openShopSection`. Code that needs the current screen uses `NavDestination.toDestination()`, never a route string (AGENTS.md rule 12).
-  - On medium and wide windows (600dp and up, from the window size class: `isWideWindow()`), `AdaptiveNavigationShell` shows a navigation rail for the shop's screens.
+  - Inside the shop, routes navigate with `navController.navigate(Destination.X)`, and the bottom bar or rail uses `openShopSection`. Code that needs the current screen uses `NavDestination.toDestination()`, never a route string (AGENTS.md rule 12).
+  - `ShopNavigationSuite` (`ui/navigation/ShopNavigationSuite.kt`, Material's `NavigationSuiteScaffold`) shows the shop's three sections, Products, Categories and Settings: a bottom bar on phones and a rail on medium and wide windows (600dp and up, from the window size class: `isWideWindow()`). Sign-in and shop setup show neither. Categories and Settings are sections of their own, so they have no back arrow; Staff opens from Settings and has one.
 - **Motion:** all screen transitions and expand/collapse animations come from `ShopMotion` (`ui/theme/Motion.kt`):
   - Each screen has a level in `ShopMotion.depth`: Products 0, Categories and Settings 1, Staff 2.
-  - Going deeper slides forward, and coming back slides back. Everything else fades.
+  - Going deeper slides forward, and coming back slides back. Everything else fades, including switching sections in the bottom bar or rail.
 - **User-facing text:**
   - Composables use `stringResource`.
   - ViewModels emit `UiText.StringResource`, never raw strings or `UiText.DynamicString`.

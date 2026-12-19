@@ -229,8 +229,7 @@ class TalkBackSemanticsTest {
                         productCount = 1,
                         currencySymbol = "$"
                     ),
-                    onAction = {},
-                    onBack = null
+                    onAction = {}
                 )
             }
         }
@@ -257,8 +256,7 @@ class TalkBackSemanticsTest {
                         productCount = 1,
                         currencySymbol = "$"
                     ),
-                    onAction = {},
-                    onBack = null
+                    onAction = {}
                 )
             }
         }

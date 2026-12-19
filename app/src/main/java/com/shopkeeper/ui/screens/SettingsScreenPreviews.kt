@@ -23,8 +23,7 @@ private fun SettingsScreenPreview() {
     ShopKeeperTheme {
         SettingsScreen(
             state = previewState,
-            onAction = {},
-            onBack = {}
+            onAction = {}
         )
     }
 }
@@ -35,8 +34,7 @@ private fun SettingsScreenStaffPreview() {
     ShopKeeperTheme(darkTheme = true) {
         SettingsScreen(
             state = previewState.copy(isOwner = false, email = "ana@cornershop.test", language = AppLanguage.BENGALI),
-            onAction = {},
-            onBack = {}
+            onAction = {}
         )
     }
 }
@@ -47,8 +45,7 @@ private fun SettingsScreenLogoutPreview() {
     ShopKeeperTheme {
         SettingsScreen(
             state = previewState.copy(pendingCount = 3, dialog = SettingsDialog.Logout),
-            onAction = {},
-            onBack = {}
+            onAction = {}
         )
     }
 }

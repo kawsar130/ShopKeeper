@@ -75,7 +75,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | `Emphasized` | Material 3 emphasized easing. |
 | `SlideDistance` | 30dp, how far a screen slides. |
 | `depth(destination)` | Each screen's level, by `Destination` type: Products 0, Categories and Settings 1, Staff 2. Sign-in and setup have no level. The `when` is exhaustive, so a new screen needs a level to compile. |
-| `kind(from, to, sideRailShown)` | `Forward`, `Back` or `Fade` for a navigation step. |
+| `kind(from, to)` | `Forward`, `Back` or `Fade` for a navigation step; switching sections fades. |
 | `screenEnter` / `screenExit` | Screen transitions, set once on the `NavHost`. |
 | `expandIn()` / `collapseOut()` | Collapsible sections and error banners, with `AnimatedVisibility`. |
 | `iconIn()` / `iconOut()` | Small icons appearing and disappearing. |
@@ -94,11 +94,10 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 
 ## Adaptive layout
 
-- Medium and expanded widths (600dp and up, read from the window size class by `isWideWindow()` in `ui/util/WindowWidth.kt`, never from the configuration's screen width) show a navigation rail (`AdaptiveNavigationShell`) and wider grids.
+- Medium and expanded widths (600dp and up, read from the window size class by `isWideWindow()` in `ui/util/WindowWidth.kt`, never from the configuration's screen width) show a navigation rail and wider grids; phones show a bottom bar. Both come from `ShopNavigationSuite` (Material's `NavigationSuiteScaffold`). The rail starts with the app's mark and the sync badge; on phones the badge is in the product list's top bar.
 - Content is capped so it doesn't stretch across a tablet: the sign-in and shop setup cards at 480dp (`AuthCardMaxWidth`), Settings and Staff at 760dp, the product search at 840dp. Put `widthIn(max = …)` before `fillMaxWidth()`; the other way round the cap never applies.
 - A screen whose content can be taller than the window scrolls as a whole (Staff and the setup cards use `verticalScroll`), so nothing gets squeezed in landscape or with large text. The app draws edge to edge, so the window doesn't shrink for the keyboard: a screen with a text field keeps clear of it with `consumeWindowInsets(padding).imePadding()` on its content (Staff does).
 - Screenshot tests cover phone, foldable (`DeviceQualifiers.FOLDABLE`) and tablet (`DeviceQualifiers.TABLET`).
-- P2-15 slice 2 adds a bottom bar on phones (`NavigationSuiteScaffold`).
 
 ## When to add a component
 

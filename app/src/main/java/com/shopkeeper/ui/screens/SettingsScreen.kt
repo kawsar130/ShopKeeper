@@ -47,12 +47,10 @@ import kotlinx.coroutines.launch
  * sheet and the Google account picker, applies a language, and hands logout and a deleted
  * account to the session (ADR-0007 part 1).
  *
- * @param onBack null where the tablet rail is the way back.
  * @param onDeletionFinish runs once the account and its data are deleted.
  */
 @Composable
 fun SettingsRoute(
-    onBack: (() -> Unit)?,
     onOpenStaff: () -> Unit,
     onLogOut: () -> Unit,
     onDeletionFinish: () -> Unit,
@@ -97,7 +95,6 @@ fun SettingsRoute(
     SettingsScreen(
         state = state.copy(language = LanguageManager.getCurrentLanguage()),
         onAction = viewModel::onAction,
-        onBack = onBack,
         modifier = modifier,
         snackbarHostState = snackbarHostState
     )
@@ -111,13 +108,12 @@ fun SettingsRoute(
 fun SettingsScreen(
     state: SettingsUiState,
     onAction: (SettingsAction) -> Unit,
-    onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { ShopTopBar(title = stringResource(R.string.settings_title), onBack = onBack) },
+        topBar = { ShopTopBar(title = stringResource(R.string.settings_title)) },
         snackbarHost = { ShopSnackbarHost(snackbarHostState) }
     ) { padding ->
         SettingsContent(

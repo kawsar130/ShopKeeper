@@ -51,13 +51,13 @@ private val previewState = CategoriesUiState(
 @Preview(name = "Categories")
 @Composable
 private fun CategoriesScreenPreview() {
-    ShopKeeperTheme { CategoriesScreen(state = previewState, onAction = {}, onBack = {}) }
+    ShopKeeperTheme { CategoriesScreen(state = previewState, onAction = {}) }
 }
 
 @Preview(name = "Categories, dark, on a tablet", uiMode = Configuration.UI_MODE_NIGHT_YES, widthDp = 900)
 @Composable
 private fun CategoriesScreenTabletPreview() {
-    ShopKeeperTheme(darkTheme = true) { CategoriesScreen(state = previewState, onAction = {}, onBack = null) }
+    ShopKeeperTheme(darkTheme = true) { CategoriesScreen(state = previewState, onAction = {}) }
 }
 
 @Preview(name = "Rename that merges")
@@ -73,8 +73,7 @@ private fun CategoriesScreenRenamePreview() {
                     mergesInto = true
                 )
             ),
-            onAction = {},
-            onBack = {}
+            onAction = {}
         )
     }
 }

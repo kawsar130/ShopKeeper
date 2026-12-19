@@ -19,7 +19,8 @@ import com.shopkeeper.R
 
 /**
  * The top bar of the shop's inner screens (Categories, Settings, Staff): a title, an optional back
- * arrow and a divider below. Pass [onBack] as null where the tablet rail already offers the way back.
+ * arrow and a divider below. Staff passes [onBack]; Categories and Settings are
+ * sections of the bottom bar or rail and have no back arrow.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
