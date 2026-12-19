@@ -597,8 +597,18 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - Put `widthIn(max = …)` before `fillMaxWidth()`. The other way round the cap never applies; `SettingsScreen` and `ProductListScreen` still have it (Staff was fixed in its migration).
 
 **Done when**
-- [ ] The goldens cover compact, medium (foldable) and expanded (tablet) for the product list, categories and settings.
-- [ ] `grep -rn screenWidthDp app/src/main` returns nothing.
+- [x] The goldens cover compact, medium (foldable) and expanded (tablet) for the product list, categories and settings. *Slice 1 added `productList_populated_foldable` and `settingsScreen_owner_foldable`; Categories already had both.*
+- [x] `grep -rn screenWidthDp app/src/main` returns nothing.
+
+**As built, slice 1 (size classes and layout)**
+- `isWideWindow()` (`ui/util/WindowWidth.kt`) reads `currentWindowAdaptiveInfo().windowSizeClass` from `material3-adaptive` (its version comes from the Compose BOM). It replaces the three width checks in `ShopNavHost`, `AdaptiveNavigationShell` and `ProductTopBar`. `material3-window-size-class` was unused and is gone.
+- The sign-in card and every shop setup card are at most 480dp wide (`AuthCardMaxWidth`), centred. New goldens: `authScreen_ready_tablet`, `shopSetupScreen_chooseShop_tablet`.
+- The setup shop list is as tall as its shops, and the whole card scrolls, so Create and Log out stay reachable (U-24). An account has a few shops, so the list is a plain `Column`.
+- Staff scrolls as a whole (`verticalScroll`), so the form and the staff stay reachable in landscape, and it keeps clear of the keyboard (`imePadding`; the app is edge to edge, so the window doesn't shrink for it). Not the planned `LazyColumn`: with two cards it gains nothing, and the email field would lose focus once scrolled out of view. The staff card now ends after its last member instead of stretching to the bottom of the screen; its rows are a plain `Column` that eases to its new height (`ShopMotion.sizeChange()`) in place of `animateItem`.
+- Tests: `StaffScreenTest` scrolls to the last of 12 members' remove button on a phone in landscape; `ShopSetupScreenTest` scrolls to Create and Log out with 10 shops at 200% text (U-24).
+- `AdaptiveNavigationShell`'s two detekt baseline entries name its full signature, so they were updated for the new default (`isWideWindow()`); slice 2 replaces the shell and removes them. The two lint baseline entries for `screenWidthDp` are gone.
+- Already right, no change: Settings and the product list put `widthIn(max = …)` before `fillMaxWidth()`; the note above predates their migrations.
+- Left for slice 2: replace `AdaptiveNavigationShell` with `NavigationSuiteScaffold`, which adds a bottom bar on phones.
 
 ---
 

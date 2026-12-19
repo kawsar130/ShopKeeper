@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -107,7 +108,10 @@ fun AuthScreen(
         contentAlignment = Alignment.Center
     ) {
         ShopCard(
+            // The cap first: after fillMaxWidth() it would never apply. A sign-in card wider than a phone
+            // reads badly on a tablet.
             modifier = Modifier
+                .widthIn(max = AuthCardMaxWidth)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             shape = MaterialTheme.shapes.extraLarge
@@ -270,3 +274,6 @@ private fun AuthErrorBanner(error: UiText?, suggestDemoMode: Boolean) {
         }
     }
 }
+
+/** The widest the sign-in and shop setup cards grow, so they stay phone-sized on a tablet (P2-15). */
+internal val AuthCardMaxWidth = 480.dp

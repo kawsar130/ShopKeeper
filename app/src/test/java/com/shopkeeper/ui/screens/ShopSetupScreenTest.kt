@@ -18,6 +18,7 @@ import com.shopkeeper.ui.viewmodel.SetupStep
 import com.shopkeeper.ui.viewmodel.ShopSetupAction
 import com.shopkeeper.ui.viewmodel.ShopSetupUiState
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -110,6 +111,22 @@ class ShopSetupScreenTest {
         composeTestRule.onNodeWithText(string(R.string.action_logout)).assertIsDisplayed().performClick()
 
         assertEquals(listOf<ShopSetupAction>(ShopSetupAction.CreateInsteadClicked), actions)
+        assertEquals(1, logOuts)
+    }
+
+    @Test
+    @Config(fontScale = 2.0f)
+    fun `with many shops and the largest text, Create and Log out can still be scrolled to`() {
+        // The whole card scrolls (U-24): before, only a 200dp list did, and these buttons were squeezed away.
+        val shops = (1..10).map { ShopInfo(shopId = "$it", shopName = "Shop $it", ownerEmail = "me@cornershop.test") }
+        show(ShopSetupUiState(step = SetupStep.ChooseShop, shops = shops.toPersistentList()))
+
+        composeTestRule.onNodeWithText(string(R.string.setup_create_shop_button)).performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.action_logout))
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+
         assertEquals(1, logOuts)
     }
 }

@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -25,6 +24,7 @@ import com.shopkeeper.ui.screens.SettingsRoute
 import com.shopkeeper.ui.screens.ShopSetupRoute
 import com.shopkeeper.ui.screens.StaffRoute
 import com.shopkeeper.ui.screens.components.ShopFormDialogProperties
+import com.shopkeeper.ui.util.isWideWindow
 import com.shopkeeper.ui.viewmodel.SessionState
 import com.shopkeeper.ui.viewmodel.SessionViewModel
 
@@ -42,7 +42,7 @@ fun ShopNavHost(sessionViewModel: SessionViewModel, modifier: Modifier = Modifie
     val session by sessionViewModel.state.collectAsStateWithLifecycle()
     val isStartupDone by sessionViewModel.isStartupDone.collectAsStateWithLifecycle()
     val syncStatus by sessionViewModel.syncStatus.collectAsStateWithLifecycle()
-    val isExpandedOrMedium = LocalConfiguration.current.screenWidthDp >= 600
+    val isExpandedOrMedium = isWideWindow()
 
     // Tells Android (startup metrics, Play vitals, Macrobenchmark) when real content is on screen.
     ReportDrawnWhen { isStartupDone }

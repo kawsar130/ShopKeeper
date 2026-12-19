@@ -112,4 +112,8 @@ class SettingsScreenScreenshotTest {
     @Test
     @Config(qualifiers = DeviceQualifiers.TABLET)
     fun settingsScreen_owner_tablet() = capture(owner, onBack = null)
+
+    @Test
+    @Config(qualifiers = DeviceQualifiers.FOLDABLE)
+    fun settingsScreen_owner_foldable() = capture(owner, onBack = null)
 }

@@ -108,6 +108,11 @@ class ProductListScreenScreenshotTest {
     @Config(qualifiers = DeviceQualifiers.TABLET)
     fun productList_populated_tablet() = capture(populated)
 
+    /** Medium width (an unfolded foldable): the rail has the shortcuts, as on a tablet. */
+    @Test
+    @Config(qualifiers = DeviceQualifiers.FOLDABLE)
+    fun productList_populated_foldable() = capture(populated)
+
     @Test
     fun productList_emptyShop_light() = capture(emptyShop)
 

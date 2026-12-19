@@ -3,7 +3,9 @@ package com.shopkeeper.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,11 +50,17 @@ fun ShopSetupScreen(
             .padding(ShopSpacing.LargePlus),
         contentAlignment = Alignment.Center
     ) {
-        when (state.step) {
-            SetupStep.Loading -> LoadingCard()
-            SetupStep.LookupFailed -> LookupFailedCard(state = state, onAction = onAction, onLogOut = onLogOut)
-            SetupStep.ChooseShop -> ChooseShopCard(state = state, onAction = onAction, onLogOut = onLogOut)
-            SetupStep.CreateShop -> CreateShopCard(state = state, onAction = onAction, onCancel = onLogOut)
+        // The cap first: after fillMaxWidth() it would never apply. Same width as the sign-in card.
+        Box(
+            modifier = Modifier.widthIn(max = AuthCardMaxWidth).fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            when (state.step) {
+                SetupStep.Loading -> LoadingCard()
+                SetupStep.LookupFailed -> LookupFailedCard(state = state, onAction = onAction, onLogOut = onLogOut)
+                SetupStep.ChooseShop -> ChooseShopCard(state = state, onAction = onAction, onLogOut = onLogOut)
+                SetupStep.CreateShop -> CreateShopCard(state = state, onAction = onAction, onCancel = onLogOut)
+            }
         }
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -126,6 +127,9 @@ object ShopMotion {
 
     /** A section closing inside a screen. */
     fun collapseOut(): ExitTransition = shrinkVertically(tween(MEDIUM_MILLIS, easing = Emphasized)) + fadeOut(tween(SHORT_MILLIS))
+
+    /** A block growing or shrinking in place as rows come and go (the Staff list). */
+    fun <T> sizeChange(): FiniteAnimationSpec<T> = tween(MEDIUM_MILLIS, easing = Emphasized)
 
     /** A small icon appearing (the search field's clear button). */
     fun iconIn(): EnterTransition = fadeIn(tween(SHORT_MILLIS * 2)) + scaleIn(tween(SHORT_MILLIS * 2), initialScale = 0.8f)

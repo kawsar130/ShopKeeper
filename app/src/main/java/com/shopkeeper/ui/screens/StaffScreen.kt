@@ -1,20 +1,23 @@
 package com.shopkeeper.ui.screens
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Group
@@ -33,6 +36,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -53,6 +57,7 @@ import com.shopkeeper.ui.screens.components.ShopSectionHeader
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.screens.components.ShopTopBar
+import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.theme.caption
 import com.shopkeeper.ui.util.ObserveEffects
@@ -110,7 +115,12 @@ fun StaffScreen(
         topBar = { ShopTopBar(title = stringResource(R.string.staff_title), onBack = onBack) },
         snackbarHost = { ShopSnackbarHost(snackbarHostState) }
     ) { padding ->
-        StaffContent(state = state, onAction = onAction, modifier = Modifier.padding(padding))
+        // Edge to edge, the window doesn't shrink for the keyboard: the content keeps clear of it itself.
+        StaffContent(
+            state = state,
+            onAction = onAction,
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding).imePadding()
+        )
     }
     StaffDialogs(state = state, onAction = onAction)
 }
@@ -126,12 +136,16 @@ private fun StaffContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
+        // One scrolling column, so the form and the staff stay reachable in landscape or with the keyboard
+        // open (P2-15). Not a LazyColumn: with two cards it would gain nothing, and the field would lose
+        // focus (and the keyboard) once scrolled out of view. widthIn before fillMaxWidth: the other way
+        // round the fill wins and the cap never applies.
         Column(
-            // widthIn before fillMaxWidth: the other way round the fill wins and the cap never applies.
             modifier = Modifier
                 .widthIn(max = 760.dp)
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
+                .verticalScroll(rememberScrollState())
                 .padding(ShopSpacing.Large),
             verticalArrangement = Arrangement.spacedBy(ShopSpacing.Large)
         ) {
@@ -147,8 +161,7 @@ private fun StaffContent(
             StaffListCard(
                 staff = state.staff,
                 canRemove = state.isOwner,
-                onRemove = { onAction(StaffAction.RemoveClicked(it)) },
-                modifier = Modifier.weight(1f)
+                onRemove = { onAction(StaffAction.RemoveClicked(it)) }
             )
         }
     }
@@ -247,7 +260,7 @@ private fun StaffListCard(
             Spacer(modifier = Modifier.height(ShopSpacing.Small))
 
             if (staff.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     ShopEmptyState(
                         icon = Icons.Default.PeopleOutline,
                         title = stringResource(R.string.staff_empty_title),
@@ -255,17 +268,16 @@ private fun StaffListCard(
                     )
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                // A shop has a handful of staff, so the rows are a plain Column; it eases to its new height
+                // as a member is added or removed.
+                Column(
+                    modifier = Modifier.animateContentSize(ShopMotion.sizeChange()),
                     verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
                 ) {
-                    items(staff, key = { it.email }) { member ->
-                        StaffRow(
-                            member = member,
-                            canRemove = canRemove,
-                            onRemove = { onRemove(member) },
-                            modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
-                        )
+                    staff.forEach { member ->
+                        key(member.email) {
+                            StaffRow(member = member, canRemove = canRemove, onRemove = { onRemove(member) })
+                        }
                     }
                 }
             }

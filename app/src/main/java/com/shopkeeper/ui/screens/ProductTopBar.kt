@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +34,7 @@ import com.shopkeeper.ui.screens.components.SyncStatusIndicator
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
+import com.shopkeeper.ui.util.isWideWindow
 
 // The product list's top bar: title, count, sync badge and actions. Split from ProductListScreen.kt (P2-09).
 
@@ -87,7 +87,7 @@ fun ProductTopBarContent(
                 )
             }
 
-            val isExpandedOrMedium = LocalConfiguration.current.screenWidthDp >= 600
+            val isExpandedOrMedium = isWideWindow()
             if (!isExpandedOrMedium) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

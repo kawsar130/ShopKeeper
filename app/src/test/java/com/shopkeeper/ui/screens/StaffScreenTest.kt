@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -19,6 +20,7 @@ import com.shopkeeper.ui.util.UiText
 import com.shopkeeper.ui.viewmodel.StaffAction
 import com.shopkeeper.ui.viewmodel.StaffUiState
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -165,6 +167,21 @@ class StaffScreenTest {
     }
 
     @Test
+    @Config(qualifiers = LANDSCAPE_PHONE)
+    fun `in landscape with many staff, the last member's remove button can be scrolled to`() {
+        // The screen scrolls as a whole (P2-15): a phone on its side shows only the form at first.
+        val many = (1..12).map { StaffMember(email = "member$it@cornershop.test") }
+        show(StaffUiState(isOwner = true, staff = many.toPersistentList()))
+
+        composeTestRule.onNodeWithContentDescription(string(R.string.action_remove_staff_named, many.last().email))
+            .performScrollTo()
+            .assertIsDisplayed()
+            .performClick()
+
+        assertEquals(listOf<StaffAction>(StaffAction.RemoveClicked(many.last())), actions)
+    }
+
+    @Test
     fun `the back button goes back without an action`() {
         show(ownerWithStaff)
 
@@ -174,3 +191,7 @@ class StaffScreenTest {
         assertEquals(emptyList<StaffAction>(), actions)
     }
 }
+
+/** A Pixel 7 on its side: wide, and only 411dp tall. */
+private const val LANDSCAPE_PHONE =
+    "w914dp-h411dp-normal-long-notround-land-420dpi-finger-keyshidden-nokeys-navhidden-nonav"
