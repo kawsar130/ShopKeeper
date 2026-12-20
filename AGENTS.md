@@ -27,6 +27,7 @@ ShopKeeper is an offline-first Android inventory app for small shops. The owner 
 | `docs/specs/` | Feature specs, written before a feature is built ([how and when](docs/specs/README.md), template `_template.md`) |
 | `docs/archive/` | Old sprint plans, V2 specs and reports. Historical only: do not follow their commands, versions or plans. |
 | `.claude/` | Claude Code project settings (`settings.json`, `hooks/`), skills (`skills/`: `add-product-field`, `room-migration`, `record-screenshots`, `release`, each a short entry point to its playbook) and agents (`agents/`): **`android-reviewer`** reviews a change against these rules; **`test-writer`** writes tests the way [testing](docs/architecture/testing.md) describes; **`migration-reviewer`** checks that Room, `firestore.rules` and their tests change together. Other tools can use the agent files as checklists. |
+| `.agents/skills/`, `skills-lock.json` | Google's Firebase skills (`firebase-firestore`, `firestore-rules-creation`, `firebase-security-rules-auditor`, `firebase-auth-basics`, `firebase-crashlytics`), installed with `npx skills` and linked into `.claude/skills/`. Vendor guidance only: these rules win where they disagree. |
 
 ## 3. Rules
 
