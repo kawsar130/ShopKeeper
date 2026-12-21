@@ -18,6 +18,8 @@ Each skill says when to use it and then sends you through its playbook in `docs/
 - **`record-screenshots`:** a UI change that should change a golden, a new screenshot test, or a screenshot failure.
 - **`release`:** publishing a version. Runs only when the user asks (`/release`), because it pushes a tag.
 
+Google's Firebase skills (`firebase-firestore`, `firestore-rules-creation`, `firebase-security-rules-auditor`, `firebase-auth-basics`, `firebase-crashlytics`) are links into `.agents/skills/`, pinned in `skills-lock.json`. They are generic: AGENTS.md wins. A `firestore.rules` change still needs an ADR first and passing `firestore-tests/`; never deploy the rules (any `firebase deploy`, including through `npx firebase-tools`) unless the user asks.
+
 ## Project agents (`.claude/agents/`)
 
 - **`android-reviewer`:** before opening a PR, ask it to review the branch. It reads AGENTS.md and reports findings as `path:line` with the rule broken. Read-only.
