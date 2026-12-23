@@ -194,6 +194,27 @@ class SessionNavigationTest {
     }
 
     @Test
+    fun `choosing Products with the product form open returns to the list`() {
+        startApp(signedIn)
+        tap { navigate(Destination.ProductForm()) }
+        assertEquals(Destination.ProductForm(), showing())
+
+        tap { openShopSection(Destination.Products) }
+
+        assertEquals(listOf(Destination.Products), backStack())
+    }
+
+    @Test
+    fun `every shop screen but the product list and its form ends the splash itself`() {
+        // A new shop screen belongs here too: without it, a restore on that screen never leaves the splash.
+        assertEquals(
+            listOf(Destination.Categories, Destination.Settings, Destination.Staff),
+            Destination.all.filter { showsWithoutProductList(it) }
+        )
+        assertFalse(showsWithoutProductList(null))
+    }
+
+    @Test
     fun `signing out from shop setup returns to sign-in`() {
         startApp(newAccount)
         assertEquals(Destination.ShopSetup, showing())

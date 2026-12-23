@@ -39,8 +39,8 @@ data class CategoryGroup(
     val buyingTotalMinor: Long,
     val sellingTotalMinor: Long
 ) {
-    /** "General" collects uncategorized products and cannot be renamed into or deleted. */
-    val isGeneral: Boolean get() = name.equals(GENERAL, ignoreCase = true)
+    /** "General" collects uncategorized products and can be neither renamed nor deleted. */
+    val isGeneral: Boolean get() = CatalogRules.isGeneral(name)
 }
 
 /** Builds the Categories screen's groups, as a plain function so tests and screenshots use the real code. */
@@ -139,10 +139,10 @@ enum class CategoryNameProblem(@StringRes val message: Int) {
 /** The checks on a new or renamed category name, as plain functions (ADR-0007 part 8). */
 object CategoryNameValidator {
     fun forNew(input: String, existing: Collection<String>): CategoryNameProblem? {
-        val name = input.trim()
+        val name = CatalogRules.storedName(input)
         return when {
             name.isEmpty() -> CategoryNameProblem.Empty
-            name.equals(ALL, ignoreCase = true) -> CategoryNameProblem.Reserved
+            name == CatalogRules.ALL_CATEGORIES -> CategoryNameProblem.Reserved
             existing.any { it.equals(name, ignoreCase = true) } -> CategoryNameProblem.Exists
             else -> null
         }
@@ -150,16 +150,15 @@ object CategoryNameValidator {
 
     /** Renaming onto another existing category is allowed: it merges the two. */
     fun forRename(input: String): CategoryNameProblem? {
-        val name = input.trim()
+        val name = CatalogRules.storedName(input)
         return when {
             name.isEmpty() -> CategoryNameProblem.Empty
-            name.equals(ALL, ignoreCase = true) -> CategoryNameProblem.Reserved
+            name == CatalogRules.ALL_CATEGORIES -> CategoryNameProblem.Reserved
             else -> null
         }
     }
 }
 
-private const val ALL = "All"
 private const val GENERAL = "General"
 
 /**
@@ -218,7 +217,10 @@ class CategoriesViewModel @Inject constructor(
 
             CategoriesAction.AddClicked -> openDialog(DIALOG_ADD, subject = "", input = "")
 
-            is CategoriesAction.RenameClicked -> openDialog(DIALOG_RENAME, subject = action.name, input = action.name)
+            // The screen offers no Rename for General; every uncategorized product belongs to it.
+            is CategoriesAction.RenameClicked -> if (!CatalogRules.isGeneral(action.name)) {
+                openDialog(DIALOG_RENAME, subject = action.name, input = action.name)
+            }
 
             is CategoriesAction.DeleteClicked -> openDialog(DIALOG_DELETE, subject = action.name, input = "")
 
@@ -258,14 +260,19 @@ class CategoriesViewModel @Inject constructor(
     }
 
     private fun rename(oldName: String, input: String) {
-        val newName = input.trim()
+        // Unchanged, or a dialog on General saved by an older version: nothing to do.
+        if (input.trim() == oldName || CatalogRules.isGeneral(oldName)) {
+            closeDialog()
+            return
+        }
+        // Typing "সাধারণ" merges into General rather than making a second one.
+        val newName = CatalogRules.storedName(input)
         val problem = CategoryNameValidator.forRename(newName)
         if (problem != null) {
             savedState[KEY_ERROR] = problem.message
             return
         }
         closeDialog()
-        if (newName == oldName) return
         viewModelScope.launch {
             // Products (Room) and the custom list (DataStore) change together, even if the screen
             // closes in between.

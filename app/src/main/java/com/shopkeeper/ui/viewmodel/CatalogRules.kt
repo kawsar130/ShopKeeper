@@ -17,8 +17,30 @@ object CatalogRules {
     private const val ALL = ALL_CATEGORIES
     private const val GENERAL = "General"
 
+    // What the screens call "All" and "General", in every language the app is translated into. A shop's
+    // phones can use different languages, so a typed name is checked against all of them, not only this
+    // phone's. DisplayNamesTest keeps them in step with strings.xml.
+    private val ALL_NAMES = listOf(ALL, "সব", "Todos")
+    private val GENERAL_NAMES = listOf(GENERAL, "সাধারণ")
+
     private fun String.isAll() = equals(ALL, ignoreCase = true)
-    private fun String.isGeneral() = equals(GENERAL, ignoreCase = true)
+
+    /**
+     * The name to store for a category name the owner typed: trimmed, and "All" or "General" when it is
+     * what the app calls those in any of its languages ("সাধারণ" is General). Only for typed names: a
+     * category already stored under such a name keeps it, so its products stay visible.
+     */
+    fun storedName(typed: String): String {
+        val name = typed.trim()
+        return when {
+            ALL_NAMES.any { it.equals(name, ignoreCase = true) } -> ALL
+            GENERAL_NAMES.any { it.equals(name, ignoreCase = true) } -> GENERAL
+            else -> name
+        }
+    }
+
+    /** Whether [category] is the built-in "General", which can be neither renamed nor deleted. */
+    fun isGeneral(category: String): Boolean = category.trim().equals(GENERAL, ignoreCase = true)
 
     /**
      * Filter chips on the product list: "All" first, then every category used by a product or
@@ -39,7 +61,7 @@ object CatalogRules {
     fun managedCategories(categories: Collection<String>, products: Collection<Product> = emptyList()): List<String> {
         val others = (categories + products.map { it.category })
             .map { it.trim() }
-            .filter { it.isNotBlank() && !it.isAll() && !it.isGeneral() }
+            .filter { it.isNotBlank() && !it.isAll() && !isGeneral(it) }
             .distinctBy { it.lowercase() }
             .sortedWith(String.CASE_INSENSITIVE_ORDER)
         return listOf(GENERAL) + others
@@ -53,32 +75,23 @@ object CatalogRules {
     data class PickerSearch(val matches: List<String>, val createName: String?, val isReserved: Boolean = false)
 
     /**
-     * What "All" and "General" are called in the app language, so a search for "সাধারণ" finds
-     * General and never offers to create a second category that looks the same on screen.
-     */
-    data class ReservedLabels(val all: String = ALL, val general: String = GENERAL)
-
-    /**
      * The category picker's search over [categories] (from [managedCategories]). A blank search
      * lists them all. Otherwise it lists those containing [query] and offers to create the trimmed
      * query, unless that name is already listed (ignoring case) or reserved ("All", "General").
      * Searching a reserved name that matches nothing lists every category, so the sheet is never empty.
      * A search for "All" is flagged [PickerSearch.isReserved] so the sheet can say why nothing is offered.
-     * The reserved names also match in the app language ([labels]).
+     * The reserved names also match as the app's other languages call them ([storedName]).
      */
-    fun pickerSearch(
-        categories: List<String>,
-        query: String,
-        labels: ReservedLabels = ReservedLabels()
-    ): PickerSearch {
+    fun pickerSearch(categories: List<String>, query: String): PickerSearch {
         val name = query.trim()
         if (name.isEmpty()) return PickerSearch(categories, createName = null)
         val matches = categories.filter {
-            it.contains(name, ignoreCase = true) || (it.isGeneral() && labels.general.contains(name, ignoreCase = true))
+            it.contains(name, ignoreCase = true) ||
+                (isGeneral(it) && GENERAL_NAMES.any { general -> general.contains(name, ignoreCase = true) })
         }
-        val isReserved = name.isAll() || name.equals(labels.all, ignoreCase = true)
-        val isGeneral = name.isGeneral() || name.equals(labels.general, ignoreCase = true)
-        val canCreate = !isReserved && !isGeneral && categories.none { it.equals(name, ignoreCase = true) }
+        val stored = storedName(name)
+        val isReserved = stored == ALL
+        val canCreate = !isReserved && stored != GENERAL && categories.none { it.equals(name, ignoreCase = true) }
         return when {
             canCreate -> PickerSearch(matches, createName = name)
             matches.isEmpty() -> PickerSearch(categories, createName = null, isReserved = isReserved)
@@ -100,13 +113,15 @@ object CatalogRules {
 
     /**
      * Renaming [oldName] to [newName] would merge it into another existing category (ignoring
-     * case). Renaming a category to itself, or only changing its letter case, is not a clash.
+     * case, and "General" in any of the app's languages). Renaming a category to itself, or only
+     * changing its letter case, is not a clash.
      */
     fun renameClashes(newName: String, oldName: String, categories: Collection<String>): Boolean {
-        val trimmed = newName.trim()
-        return trimmed.isNotBlank() &&
-            !trimmed.equals(oldName, ignoreCase = true) &&
-            categories.any { it.equals(trimmed, ignoreCase = true) }
+        val typed = newName.trim()
+        val stored = storedName(typed)
+        return typed.isNotBlank() &&
+            !typed.equals(oldName, ignoreCase = true) &&
+            categories.any { it.equals(stored, ignoreCase = true) }
     }
 
     /**

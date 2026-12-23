@@ -46,7 +46,7 @@ Every navigation destination `X` has these parts:
     - Compose interaction tests for the main actions (P2-18).
 
 ## Consequences
-- Every screen has the same parts in the same places, so a new screen starts as a copy of a known shape (the `add-a-screen` playbook in P2-16).
+- Every screen has the same parts in the same places, so a new screen starts as a copy of a known shape ([add-a-screen playbook](../playbooks/add-a-screen.md)).
 - `XScreen` can be previewed and screenshot-tested with any state, including error and empty states, without a ViewModel or fakes.
 - More types per screen: a UiState, an Action and an Effect type, and a Route function. Small screens pay this too; we accept it for the sameness.
 - Splitting the shared ViewModels moves logic that is tested today (`ProductViewModel`, `SettingsViewModel`). Each split keeps its tests passing and stays inside the coverage floors.
@@ -60,7 +60,7 @@ In place now:
 - **Added by P2-02 (AGENTS.md rule 12):** Konsist `navigation uses typed destinations, not route strings` (no `route: String` property, no `.route` read, and no string literal passed to `navigate(…)`, `composable(…)`, `popUpTo(…)` or `navigation(…)` in `ui/`) and `every destination is listed and has a screen`; P2-05 added `main activity only hosts the app` (no composables or ViewModel calls in `MainActivity.kt`, under 120 lines); `SessionNavigationTest` for the graph choice, which runs the app's own `SessionNavHost`.
 - **detekt Compose rules (`config/detekt/detekt.yml`):**
   - `ViewModelForwarding` (none baselined since the product list migrated). An empty baseline does not prove every screen is done, because it misses ViewModels passed through provider lambdas; the P2-04 Konsist rule below covers those.
-  - `UnstableCollections` (6 baselined after Categories migrated, removed by P2-13).
+  - `UnstableCollections` (no baseline entries since P2-13).
   - `ModifierMissing` (none baselined since P2-05 moved `MainAppNavHost` to `ShopNavHost` and gave `ShopSnackbarHost` a modifier).
   - `ViewModelInjection`, `MutableParams` and `ComposableParamOrder`, with nothing baselined.
 

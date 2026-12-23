@@ -41,6 +41,7 @@ import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.util.AppLanguage
 import com.shopkeeper.ui.viewmodel.CategoriesUiState
 import com.shopkeeper.ui.viewmodel.CategoryGroups
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -162,7 +163,8 @@ class TalkBackSemanticsTest {
             ShopKeeperTheme(darkTheme = false) {
                 CategoryPickerBottomSheet(
                     selectedCategory = "Electrical",
-                    availableCategories = listOf("General", "Electrical", "Groceries", "Hardware", "Stationery"),
+                    availableCategories =
+                        persistentListOf("General", "Electrical", "Groceries", "Hardware", "Stationery"),
                     onCategorySelected = {}
                 )
             }
@@ -263,8 +265,8 @@ class TalkBackSemanticsTest {
 
         composeTestRule.onNodeWithContentDescription("Rename Electrical").assertExists()
         composeTestRule.onNodeWithContentDescription("Delete Electrical").assertExists()
-        composeTestRule.onNodeWithContentDescription("Rename General").assertExists()
-        // "General" cannot be deleted, so it has no delete button.
+        // "General" is built in: it can be neither renamed nor deleted, so it has no buttons.
+        composeTestRule.onNodeWithContentDescription("Rename General").assertDoesNotExist()
         composeTestRule.onNodeWithContentDescription("Delete General").assertDoesNotExist()
     }
 

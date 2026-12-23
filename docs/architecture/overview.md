@@ -101,6 +101,7 @@ Everything is `@Singleton`. `SyncWorker` is a `@HiltWorker`.
 - `XRoute` gets its own ViewModel with `hiltViewModel()`, collects `state` and `effects`, and calls `XScreen`. Navigation goes up as lambdas.
 - `XScreen(state, onAction, modifier)` is stateless, previewable and screenshot-tested.
 - One `@Immutable` `XUiState`, one `sealed interface XAction` handled by `onAction`, and one-time `XEffect`s sent through `Channel(Channel.BUFFERED)`. Snackbars carry a `UserMessage`.
+- Collections a composable takes are `ImmutableList`/`ImmutableMap` (detekt `UnstableCollections`, no baseline entries), and `app/compose_compiler_config.conf` tells the Compose compiler that the domain models are stable, so an equal list or model alone doesn't cause a redraw. A model must stay immutable: `val`s only, and no list that changes after creation. To check a composable, see [the compiler report](testing.md#compose-compiler-report).
 - One ViewModel per destination. The product form becomes its own dialog destination, and the only shared ViewModel is an app-level `SessionViewModel` (session state, splash, graph choice, logout, the shell's sync status).
 - ViewModels take no `Context`, callbacks or `File`. Routes are `@Serializable`, and only the session state picks the graph.
 

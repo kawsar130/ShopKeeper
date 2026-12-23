@@ -54,6 +54,8 @@ Room checks the migrated schema against the exported JSON in `app/schemas/`. See
 - Inside a dialog, match with `hasAnyAncestor(isDialog())` when the same text is also on the screen behind it.
 - Pin the screen with `@Config(sdk = [33], qualifiers = RobolectricDeviceQualifiers.Pixel7)`: Robolectric's default screen is 320dp wide and short, and whether a button is reachable can depend on it.
 
+A new screen gets a ViewModel test, screenshots and an interaction test; the [add-a-screen playbook](../playbooks/add-a-screen.md) lists them in order.
+
 Examples: `SpecCodeInputRowTest` (one component); `ProductListScreenTest`, `CategoriesScreenTest` and the other `*ScreenTest` files in `ui/screens/` (whole screens).
 
 **Screenshots (Roborazzi).**
@@ -61,7 +63,7 @@ Examples: `SpecCodeInputRowTest` (one component); `ProductListScreenTest`, `Cate
 - Render one stateless composable in `ShopKeeperTheme(darkTheme = …)`, then call `composeTestRule.onRoot().captureScreenshot()` (`ScreenshotTestUtils.kt`). That helper applies a small tolerance, so font rendering differences between macOS and Linux CI don't fail the test.
 - Cover light and dark. Add `bn` and `es` (`@Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)`) wherever text length matters. Add `DeviceQualifiers.FOLDABLE` or `TABLET` where the layout changes.
 
-Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScreenshotTest` (whole screens). See the [screenshot playbook](../playbooks/record-screenshots.md).
+Examples: `CanonicalComponentsScreenshotTest` (shared components), `StaffScreenScreenshotTest` (a whole screen). See the [screenshot playbook](../playbooks/record-screenshots.md).
 
 **Architecture rules.** The rules in AGENTS.md are checked by three test classes. AGENTS.md names the test for each rule.
 - **`ArchitectureRulesTest`** and **`DesignSystemRulesTest`** use [Konsist](https://docs.konsist.lemonappdev.com/) to read the parsed Kotlin sources: imports, declarations, and the code inside functions. `DesignSystemRulesTest` holds the theme, shared-component and list-animation rules (AGENTS.md rules 4, 5 and 11), `ArchitectureRulesTest` the rest; both read the sources once through `KonsistSources`, which also has `assertOnlyKnown`.
@@ -97,6 +99,25 @@ Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScree
 - **Coverage floor:** `koverVerifyDataLayer` or `koverVerifyViewModels` names the rule, today's percentage and the floor. Add tests for the code you changed; never lower a floor. The full report is `./gradlew :app:koverHtmlReportProdDebug`.
 - **Flaky test:** fix it or delete it. Never retry it until it passes.
 - **`UncaughtExceptionsBeforeTest`:** an earlier test left a coroutine running, and it failed after that test ended. The test that fails is not the cause; the `Suppressed:` stack trace in its report names the code that threw. The usual causes are above: a `viewModelScope` not cancelled, or a repository whose startup check outlived its database.
+
+## Compose compiler report
+
+Shows which composables can skip redrawing and which parameters are stable:
+
+```bash
+./gradlew :app:compileProdDebugKotlin --rerun -PcomposeCompilerReports=true
+```
+
+Read `app/build/compose_compiler/app-composables.txt`. Every composable is `skippable` (strong skipping is on by default), so look at the parameters: one without `stable` is compared by identity, or checked at run time, and an equal value in a new object can redraw. That matters in lists (`ProductCard`, `CategoryChips`), much less elsewhere. Without `--rerun`, an incremental compile overwrites the report with only the files it recompiled.
+
+## Baseline Profile and startup benchmark
+
+Both need a phone or emulator (API 33+) and uninstall `com.shopkeeper.dev` when they finish. They never touch `com.shopkeeper`.
+
+1. **Sign in first.** Install the dev app (`./gradlew assembleDevDebug`, then `adb install`), sign in to a shop with products, and wait for the list. The recording scrolls and searches; it edits nothing. Without a session it falls back to Demo Mode, which never syncs, so the profile silently loses the Firestore and gRPC code that a real shop runs at startup.
+2. **Record:** `./gradlew :app:generateBaselineProfile`.
+3. **Check it was signed in:** `grep -c syncRemoteProducts app/src/main/generated/baselineProfiles/baseline-prof.txt` must not be 0.
+4. **Measure:** `./gradlew :baselineprofile:connectedDevBenchmarkReleaseAndroidTest`, on `main` and on your branch, one after the other on the same phone. It starts the app in Demo Mode, so it cannot show a profile that lost the syncing code; step 3 can. Runs differ by 10 to 20 ms, so treat a smaller difference as none.
 
 ## Coverage (Kover)
 

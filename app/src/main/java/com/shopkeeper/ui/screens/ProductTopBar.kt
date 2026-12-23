@@ -31,6 +31,8 @@ import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.util.isWideWindow
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 // The product list's top bar: title, count, the sync badge (on phones), search and the category filter.
 // Split from ProductListScreen.kt (P2-09).
@@ -43,7 +45,7 @@ fun ProductTopBarContent(
     syncStatus: SyncStatus,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    categories: List<String>,
+    categories: ImmutableList<String>,
     selectedCategory: String,
     onCategorySelected: (String) -> Unit,
     onRefreshSync: () -> Unit,
@@ -137,7 +139,7 @@ fun ProductTopBarEmptyPreview() {
             syncStatus = SyncStatus.Idle,
             searchQuery = "",
             onSearchQueryChange = {},
-            categories = emptyList(),
+            categories = persistentListOf(),
             selectedCategory = "All",
             onCategorySelected = {},
             onRefreshSync = {}
@@ -156,7 +158,7 @@ fun ProductTopBarWithProductsPreview() {
             syncStatus = SyncStatus.Idle,
             searchQuery = "",
             onSearchQueryChange = {},
-            categories = listOf("All", "Groceries", "Electronics", "Clothing"),
+            categories = persistentListOf("All", "Groceries", "Electronics", "Clothing"),
             selectedCategory = "All",
             onCategorySelected = {},
             onRefreshSync = {}

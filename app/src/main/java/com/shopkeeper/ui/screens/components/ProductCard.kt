@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -22,7 +21,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -161,67 +159,11 @@ fun ProductCard(
 
             Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
-            // Price Tag Box
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Medium),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // SELLING PRICE
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.selling_price_uppercase),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                        Spacer(modifier = Modifier.height(ShopSpacing.ExtraSmall))
-                        Text(
-                            text = formatPrice(product.salesPriceMinor, currencySymbol, appLocale()),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.secondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .padding(horizontal = ShopSpacing.Medium)
-                            .width(1.dp)
-                            .height(42.dp)
-                            .background(MaterialTheme.colorScheme.outline)
-                    )
-
-                    // BUYING PRICE
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.buying_price_uppercase),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(ShopSpacing.ExtraSmall))
-                        Text(
-                            text = formatPrice(product.purchasePriceMinor, currencySymbol, appLocale()),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
+            PriceBox(
+                salesPriceMinor = product.salesPriceMinor,
+                purchasePriceMinor = product.purchasePriceMinor,
+                currencySymbol = currencySymbol
+            )
 
             Spacer(modifier = Modifier.height(ShopSpacing.Medium))
 
@@ -263,9 +205,7 @@ fun ProductCard(
                         text = stockText,
                         color = stockTextColor,
                         fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        style = MaterialTheme.typography.labelMedium
                     )
                 }
 
@@ -294,9 +234,7 @@ fun ProductCard(
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = profitTextColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        color = profitTextColor
                     )
                 }
             }

@@ -94,7 +94,10 @@ fun NavController.openShopSection(section: Destination) {
         "Not a section of the shop: $section"
     }
     val current = currentBackStackEntry?.destination.toDestination()
-    val alreadyOpen = current == section || (section == Destination.Settings && current == Destination.Staff)
+    // A screen opened from Categories or Settings (Staff) counts as that section being open. Products is
+    // the root, so choosing it always returns to the list, also from a screen opened over it.
+    val alreadyOpen = current == section ||
+        (section != Destination.Products && ShopSection.of(current) == ShopSection.of(section))
     if (alreadyOpen) return
 
     val keepsState = section != Destination.Products

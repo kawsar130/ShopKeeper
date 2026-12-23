@@ -58,7 +58,10 @@ import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.categoryLabel
 import com.shopkeeper.ui.viewmodel.CatalogRules
-import com.shopkeeper.ui.viewmodel.ProductDraft
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.delay
 
 /**
@@ -70,10 +73,10 @@ import kotlinx.coroutines.delay
 @Composable
 fun CategoryPickerBottomSheet(
     selectedCategory: String,
-    availableCategories: List<String>,
+    availableCategories: ImmutableList<String>,
     onCategorySelected: (String) -> Unit,
     modifier: Modifier = Modifier,
-    categoryItemCounts: Map<String, Int> = emptyMap(),
+    categoryItemCounts: ImmutableMap<String, Int> = persistentMapOf(),
     onCategoryCreated: ((String) -> Unit)? = null
 ) {
     var isSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -142,12 +145,8 @@ fun CategoryPickerBottomSheet(
             modifier = Modifier.fillMaxWidth()
         ) {
             // Never offers a reserved name ("All", "General") and never leaves the list empty.
-            val labels = CatalogRules.ReservedLabels(
-                all = categoryLabel(CatalogRules.ALL_CATEGORIES),
-                general = categoryLabel(ProductDraft.DEFAULT_CATEGORY)
-            )
-            val search = remember(cleanCategories, searchQuery, labels) {
-                CatalogRules.pickerSearch(cleanCategories, searchQuery, labels)
+            val search = remember(cleanCategories, searchQuery) {
+                CatalogRules.pickerSearch(cleanCategories, searchQuery)
             }
             val filteredCategories = search.matches
             val newCategoryName = search.createName
@@ -332,9 +331,9 @@ fun CategoryPickerRowPreview() {
     ShopKeeperTheme {
         CategoryPickerBottomSheet(
             selectedCategory = "Electrical",
-            availableCategories = listOf("General", "Electrical", "Groceries", "Hardware", "Stationery"),
+            availableCategories = persistentListOf("General", "Electrical", "Groceries", "Hardware", "Stationery"),
             onCategorySelected = {},
-            categoryItemCounts = mapOf(
+            categoryItemCounts = persistentMapOf(
                 "General" to 5,
                 "Electrical" to 14,
                 "Groceries" to 28,

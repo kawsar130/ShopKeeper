@@ -1,11 +1,13 @@
 package com.shopkeeper.ui.util
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.shopkeeper.R
 import com.shopkeeper.ui.screens.components.ALL_WORLD_CURRENCIES
 import com.shopkeeper.ui.screens.components.currencyRows
 import com.shopkeeper.ui.screens.components.matching
+import com.shopkeeper.ui.viewmodel.CatalogRules
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -34,6 +36,22 @@ class DisplayNamesTest {
         assertEquals(R.string.products_filter_all, categoryLabelRes("All"))
         assertEquals(R.string.category_default_general, categoryLabelRes("General"))
         assertNull(categoryLabelRes("Groceries"))
+    }
+
+    @Test
+    fun `a name typed as any language shows All or General is stored as All or General`() {
+        // Fails when a language is added, or a translation changes, without CatalogRules following.
+        AppLanguage.entries.filter { it != AppLanguage.SYSTEM }.forEach { language ->
+            val config = Configuration(context.resources.configuration)
+            config.setLocale(Locale.forLanguageTag(language.code))
+            val localized = context.createConfigurationContext(config)
+            val all = localized.getString(R.string.products_filter_all)
+            val general = localized.getString(R.string.category_default_general)
+
+            assertEquals("$language: $all", "All", CatalogRules.storedName(" ${all.uppercase()} "))
+            assertEquals("$language: $general", "General", CatalogRules.storedName(general))
+        }
+        assertEquals("Groceries", CatalogRules.storedName(" Groceries "))
     }
 
     @Test
