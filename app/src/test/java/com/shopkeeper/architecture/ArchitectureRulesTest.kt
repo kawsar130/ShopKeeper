@@ -264,7 +264,8 @@ class ArchitectureRulesTest {
         // Screens are data objects; a screen with arguments (the product form) is a data class.
         val declared = Regex("""data (?:object|class) (\w+)(?:\([^)]*\))? : Destination\b""").findAll(destinations)
             .map { it.groupValues[1] }.toSet()
-        val listed = Regex("""val all: List<Destination> = listOf\((.*)\)""").find(destinations)
+        // The list may wrap onto the next line once it outgrows one; "()" is the only bracket inside it.
+        val listed = Regex("""val all: List<Destination> =\s*listOf\(((?:[^()]|\(\))*)\)""").find(destinations)
             ?.groupValues?.get(1)?.split(",")?.map { it.trim().removeSuffix("()") }?.toSet().orEmpty()
         // A dialog destination (the product form) registers with dialog<…> instead of composable<…>.
         val registered = uiFiles.flatMap { file ->

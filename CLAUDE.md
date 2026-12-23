@@ -13,6 +13,7 @@ AGENTS.md (imported above) holds every project rule. This file adds only what is
 
 Each skill says when to use it and then sends you through its playbook in `docs/playbooks/`; it has no steps of its own, so fix the playbook, not the skill, when a step changes.
 
+- **`add-screen`:** a new screen (navigation destination), built to the screen contract with its tests and screenshots. Runs the `android-reviewer` agent before the PR.
 - **`add-product-field`:** a new optional product field (Room, Firestore, UI). Runs the `migration-reviewer` agent before the PR.
 - **`room-migration`:** any `@Entity` change. Runs the `migration-reviewer` agent before the PR.
 - **`record-screenshots`:** a UI change that should change a golden, a new screenshot test, or a screenshot failure.
