@@ -15,7 +15,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
@@ -163,17 +162,15 @@ class CategoriesScreenTest {
     }
 
     @Test
-    fun `General's Rename button asks to rename the stored General`() {
-        show(loaded)
+    fun `the merge warning names the category the products really go to`() {
+        show(
+            loaded.copy(
+                dialog = CategoryDialog.Rename(oldName = "Kitchen", input = "সাধারণ", error = null, mergesInto = true)
+            )
+        )
+
         val general = string(R.string.category_default_general)
-
-        // Shown translated, but the action carries the stored name. (That it has no Delete button is in
-        // TalkBackSemanticsTest.)
-        composeTestRule.onNodeWithContentDescription(string(R.string.category_action_rename_named, general))
-            .performScrollTo()
-            .performClick()
-
-        assertEquals(listOf<CategoriesAction>(CategoriesAction.RenameClicked("General")), actions)
+        composeTestRule.onNodeWithText(string(R.string.category_dialog_rename_merge_warning, general)).assertExists()
     }
 
     @Test

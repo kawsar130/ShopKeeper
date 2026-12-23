@@ -299,6 +299,35 @@ class CanonicalComponentsScreenshotTest {
         unit = "pcs"
     )
 
+    // Prices with many digits: none may be cut (U-26).
+    private fun productCardLongPrice(currencySymbol: String, salesPriceMinor: Long, purchasePriceMinor: Long) {
+        composeTestRule.setContent {
+            ShopKeeperTheme(darkTheme = false) {
+                Surface(modifier = Modifier.padding(16.dp)) {
+                    ProductCard(
+                        product = sampleInStockProduct.copy(
+                            salesPriceMinor = salesPriceMinor,
+                            purchasePriceMinor = purchasePriceMinor
+                        ),
+                        currencySymbol = currencySymbol,
+                        onEditClick = {},
+                        onDeleteClick = {}
+                    )
+                }
+            }
+        }
+        composeTestRule.onRoot().captureScreenshot()
+    }
+
+    /** The largest system font size (200%): the prices stack and the badges wrap. */
+    @Test
+    @Config(fontScale = 2.0f)
+    fun productCard_longPrice_fontScale2() = productCardLongPrice("$", 1_250_050L, 990_025L)
+
+    @Test
+    @Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)
+    fun productCard_longPrice_bengali() = productCardLongPrice("৳", 123_456_750L, 98_765_425L)
+
     @Test
     fun productCard_inStock_light() {
         composeTestRule.setContent {

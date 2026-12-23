@@ -162,6 +162,62 @@ class CategoriesViewModelTest {
     }
 
     @Test
+    fun `General and All cannot be added again under their names in another language`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onAction(CategoriesAction.AddClicked)
+
+        vm.onAction(CategoriesAction.InputChanged(" সাধারণ "))
+        vm.onAction(CategoriesAction.DialogConfirmed)
+        assertEquals(text(R.string.category_name_exists_error), vm.error())
+
+        listOf("সব", "todos").forEach { all ->
+            vm.onAction(CategoriesAction.InputChanged(all))
+            vm.onAction(CategoriesAction.DialogConfirmed)
+            assertEquals(all, text(R.string.category_name_reserved), vm.error())
+        }
+        coVerify(exactly = 0) { session.saveCustomCategory(any()) }
+    }
+
+    @Test
+    fun `renaming to General in Bangla merges into General`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onAction(CategoriesAction.RenameClicked("Snacks"))
+        vm.onAction(CategoriesAction.InputChanged("সাধারণ"))
+        assertTrue((vm.dialog() as CategoryDialog.Rename).mergesInto)
+
+        vm.onAction(CategoriesAction.DialogConfirmed)
+
+        coVerify { repository.reassignCategory("Snacks", "General") }
+        coVerify { session.renameCustomCategory("Snacks", "General") }
+    }
+
+    @Test
+    fun `a category already stored under a reserved name can be left unchanged`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onAction(CategoriesAction.RenameClicked("সব"))
+
+        vm.onAction(CategoriesAction.DialogConfirmed)
+
+        assertNull("Closed, without an error", vm.dialog())
+        coVerify(exactly = 0) { repository.reassignCategory(any(), any()) }
+    }
+
+    @Test
+    fun `General cannot be renamed, not even from a dialog an older version saved`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onAction(CategoriesAction.RenameClicked("General"))
+        assertNull(vm.dialog())
+
+        vm.onAction(CategoriesAction.RenameClicked("Snacks"))
+        vm.onAction(CategoriesAction.InputChanged("Treats"))
+        savedState["categories_dialog_subject"] = "General"
+        vm.onAction(CategoriesAction.DialogConfirmed)
+
+        assertNull(vm.dialog())
+        coVerify(exactly = 0) { repository.reassignCategory(any(), any()) }
+    }
+
+    @Test
     fun `renaming moves the products, keeps the filter in step and says how many moved`() = runTest(dispatcher) {
         val vm = viewModel()
         vm.onAction(CategoriesAction.RenameClicked("Snacks"))

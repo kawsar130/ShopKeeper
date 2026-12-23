@@ -222,20 +222,24 @@ private fun CategoryCardActions(
             )
         }
 
-        IconButton(
-            onClick = { onAction(CategoriesAction.RenameClicked(group.name)) },
-            modifier = Modifier.size(40.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Edit,
-                contentDescription = stringResource(R.string.category_action_rename_named, categoryLabel(group.name)),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-
-        // "General" collects uncategorized products, so it cannot be deleted.
+        // "General" is built in, collects uncategorized products and is named in the app language, so it can
+        // be neither renamed nor deleted.
         if (!group.isGeneral) {
+            IconButton(
+                onClick = { onAction(CategoriesAction.RenameClicked(group.name)) },
+                modifier = Modifier.size(40.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = stringResource(
+                        R.string.category_action_rename_named,
+                        categoryLabel(group.name)
+                    ),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
             IconButton(
                 onClick = { onAction(CategoriesAction.DeleteClicked(group.name)) },
                 modifier = Modifier.size(40.dp)

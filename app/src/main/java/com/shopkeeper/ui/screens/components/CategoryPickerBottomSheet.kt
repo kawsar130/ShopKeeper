@@ -58,7 +58,6 @@ import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.categoryLabel
 import com.shopkeeper.ui.viewmodel.CatalogRules
-import com.shopkeeper.ui.viewmodel.ProductDraft
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.persistentListOf
@@ -146,12 +145,8 @@ fun CategoryPickerBottomSheet(
             modifier = Modifier.fillMaxWidth()
         ) {
             // Never offers a reserved name ("All", "General") and never leaves the list empty.
-            val labels = CatalogRules.ReservedLabels(
-                all = categoryLabel(CatalogRules.ALL_CATEGORIES),
-                general = categoryLabel(ProductDraft.DEFAULT_CATEGORY)
-            )
-            val search = remember(cleanCategories, searchQuery, labels) {
-                CatalogRules.pickerSearch(cleanCategories, searchQuery, labels)
+            val search = remember(cleanCategories, searchQuery) {
+                CatalogRules.pickerSearch(cleanCategories, searchQuery)
             }
             val filteredCategories = search.matches
             val newCategoryName = search.createName

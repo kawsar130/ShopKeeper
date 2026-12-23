@@ -265,8 +265,8 @@ class TalkBackSemanticsTest {
 
         composeTestRule.onNodeWithContentDescription("Rename Electrical").assertExists()
         composeTestRule.onNodeWithContentDescription("Delete Electrical").assertExists()
-        composeTestRule.onNodeWithContentDescription("Rename General").assertExists()
-        // "General" cannot be deleted, so it has no delete button.
+        // "General" is built in: it can be neither renamed nor deleted, so it has no buttons.
+        composeTestRule.onNodeWithContentDescription("Rename General").assertDoesNotExist()
         composeTestRule.onNodeWithContentDescription("Delete General").assertDoesNotExist()
     }
 

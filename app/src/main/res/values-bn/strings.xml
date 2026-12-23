@@ -87,7 +87,7 @@
     <string name="category_dialog_add_placeholder">যেমন: পানীয়, স্টেশনারি</string>
     <string name="category_dialog_rename_title">ক্যাটাগরির নাম পরিবর্তন করুন</string>
     <string name="category_dialog_rename_label">নতুন ক্যাটাগরির নাম</string>
-    <string name="category_dialog_rename_merge_warning">A category named \"%1$s\" already exists. Renaming will merge all products into \"%1$s\".</string>
+    <string name="category_dialog_rename_merge_warning">\"%1$s\" নামের একটি ক্যাটাগরি ইতিমধ্যে আছে। নাম পরিবর্তন করলে সব পণ্য \"%1$s\" ক্যাটাগরিতে একত্রিত হবে।</string>
     <string name="category_dialog_delete_title">ক্যাটাগরি মুছে ফেলবেন?</string>
     <string name="category_dialog_delete_empty_desc">"%1$s" ক্যাটাগরি মুছে ফেলবেন? এতে বর্তমানে কোনো পণ্য নেই।</string>
     <plurals name="category_dialog_delete_with_products_desc">
@@ -97,7 +97,7 @@
     <string name="category_dialog_reassign_label">পণ্য স্থানান্তর করুন</string>
     <string name="category_dialog_reassign_and_delete_confirm">স্থানান্তর ও মুছুন</string>
     <string name="category_cannot_delete_general">ডিফল্ট "সাধারণ" ক্যাটাগরি মুছে ফেলা যাবে না।</string>
-    <string name="category_name_reserved">\"All\" নামটি সংরক্ষিত: এটি সব ক্যাটাগরি দেখায়।</string>
+    <string name="category_name_reserved">\"সব\" নামটি সংরক্ষিত: এটি সব ক্যাটাগরি দেখায়।</string>
     <string name="category_name_empty_error">ক্যাটাগরির নাম খালি রাখা যাবে না।</string>
     <string name="category_name_exists_error">এই নামের একটি ক্যাটাগরি ইতিমধ্যে বিদ্যমান।</string>
     <string name="category_name_same_error">নতুন নামটি বর্তমান নামের অনুরূপ।</string>
