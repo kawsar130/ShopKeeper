@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.2.0] - 2026-12-23
+
+### Summary
+The first release since 1.0.0. Version 1.1.0 was only a number in the code and was never published.
+
+**What you will notice**
+- **Units, low-stock alerts and categories.** A product has a unit (pcs, kg, box or your own) and its own low-stock level, and categories can be added, renamed and deleted.
+- **Stock adds up across phones.** Changes made on several phones, offline too, are combined instead of the last phone overwriting the others.
+- **Now in Bangla and Spanish.** Screens, prices, digits, dates and units follow the app language. Some technical error details and the CSV headers are still in English.
+- **Easier to move around.** Phones have a bottom bar for Products, Categories and Settings; tablets and other wide windows have a side rail.
+- **Your work is kept.** A half-filled product form survives rotation, and changes that are not uploaded yet stay on the phone after logout. (Demo Mode is still cleared at logout.)
+- **Amounts show in full** on the product and category cards, at large text sizes too.
+- **Easier to read and to use with TalkBack,** in the light and the dark theme.
+
+**Before you update from 1.0.0**
+- **You may have to uninstall 1.0.0 first.** It was very likely signed with a different key, and Android then refuses to update over it. Uninstalling deletes whatever has not been uploaded, so first:
+  - go online, tap Sync Now in Settings and wait for "Sync complete";
+  - use Export to CSV and save the file outside the app. It is only a record: the app cannot import it.
+- **Demo Mode products are never uploaded,** even though 1.0.0 says "Sync complete" there. Uninstalling deletes them for good.
+- **Update every phone of a shop.** Editing a product on a phone still on 1.0.0 can overwrite the others' stock changes, and resets the product's unit and low-stock level.
+
 ### Fixed
 - **The Categories screen shows its totals in full.** A category's Buying total was cut short ("Buying: $…") from about four digits on, and its Selling total and the prices in an opened category could be too. The two totals now have a row of their own, and the Selling total, until now just a green number, says what it is. Long product names there take up to two lines, and at large font sizes the Add Category button moves below the counts instead of breaking its label.
 - **"General" can't be added twice under another name.** The Add and Rename dialogs on the Categories screen knew the built-in names only in English, so a Bangla shop could add a category "সাধারণ" that looked the same as General. Both dialogs and the category sheet now know "All" and "General" in every language of the app, whichever language the phone uses, and renaming a category to "সাধারণ" merges it into General. General itself is built in, so it can no longer be renamed. Renaming it was also a way to move all its products to another category at once; that is now done per product. A shop that already has a second "সাধারণ" can delete it and move its products to General.
@@ -151,7 +174,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **No Google account on the phone**: sign-in and account deletion now say how to add one instead of showing a raw Credential Manager error.
 - **Firestore rules rejected every product write**: `isValidProductData` now allows the `unit`, `lowStockThreshold`, `isDeleted` and `deletedAt` fields written since Room schema v4. `FirestoreRulesSchemaTest` fails the build if the client writes a key the rules do not allow.
 - **Edits lost during a cloud push**: `pushPendingChanges` no longer writes the pre-push copy back over the row. Edits or deletions made while a push is in flight stay pending and are uploaded next (`ProductRepositorySyncRaceTest`).
-- **Google Play target API**: `compileSdk` and `targetSdk` raised from 34 to 36; `versionCode` 2, `versionName` 1.1.0.
+- **Google Play target API**: `compileSdk` and `targetSdk` raised from 34 to 36.
 - **Product form buttons unreachable on Android 15+**: with targetSdk 35+, Compose 1.6 sized dialogs to a screen height that includes the system bars, so a tall Add/Edit Product form ran past the bottom of the screen. Dialogs are now capped to the real window height (`dialogMaxHeight()`).
 - **Wrong text when deleting a product**: the confirmation said "Remove access for …?" (the staff-removal text). It now has its own message in English, Bengali and Spanish.
 - **Plural counts**: "1 Products" and "1 items" now read "1 Product" and "1 item". The translation parity test also checks `<plurals>`.

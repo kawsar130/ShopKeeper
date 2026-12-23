@@ -22,6 +22,7 @@ Use this to publish a new version of the app. The details behind each step (work
      - rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`;
      - add a new, empty `## [Unreleased]` above it;
      - keep the `---` line between version sections.
+   - The two docs that name the current version: the Releases table in `ROADMAP.md` and the supported versions in `SECURITY.md`.
 3. **Merge it** once `Test, Lint & Release Compilation` and `Firestore Rules (Emulator)` pass.
 4. **Tag the release PR's merge commit** by its SHA, so a PR merged right after it cannot end up in the release:
    ```bash
