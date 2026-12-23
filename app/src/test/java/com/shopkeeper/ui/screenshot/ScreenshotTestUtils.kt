@@ -46,6 +46,9 @@ object DeviceQualifiers {
     /** Standard Compact phone display (Pixel 7 portrait, ~411dp x 914dp). */
     const val PHONE = "w411dp-h914dp-normal-long-notround-port-420dpi-finger-keyshidden-nokeys-navhidden-nonav"
 
+    /** A small phone, the narrowest common width (360dp): where long amounts run out of room first. */
+    const val SMALL_PHONE = "w360dp-h740dp-normal-long-notround-port-xhdpi-finger-keyshidden-nokeys-navhidden-nonav"
+
     /** Medium display: Foldable device unfolded (e.g. Pixel Fold inner display, ~673dp x 841dp). */
     const val FOLDABLE = "w673dp-h841dp-normal-long-notround-port-420dpi-finger-keyshidden-nokeys-navhidden-nonav"
 

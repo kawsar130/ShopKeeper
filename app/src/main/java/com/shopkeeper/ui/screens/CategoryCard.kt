@@ -4,8 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
+import com.shopkeeper.ui.screens.components.EndOrBelow
 import com.shopkeeper.ui.screens.components.IconBadge
 import com.shopkeeper.ui.screens.components.ShopCard
 import com.shopkeeper.ui.theme.ShopMotion
@@ -145,22 +146,17 @@ private fun CategoryCardHeader(
     } else {
         Modifier.clickable(onClick = onToggle)
     }
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .then(toggleModifier)
             .padding(ShopSpacing.Large),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
     ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ShopSpacing.Medium)
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             IconBadge(icon = Icons.Default.Category)
-
-            Column(modifier = Modifier.weight(1f, fill = false)) {
+            Spacer(modifier = Modifier.width(ShopSpacing.Medium))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = categoryLabel(group.name),
                     fontWeight = FontWeight.Bold,
@@ -170,58 +166,56 @@ private fun CategoryCardHeader(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = stringResource(
-                        R.string.detail_pair,
-                        pluralStringResource(R.plurals.category_item_count, count, count),
-                        stringResource(R.string.buying_price_prefix, money(currencySymbol, group.buyingTotalMinor))
-                    ),
+                    text = pluralStringResource(R.plurals.category_item_count, count, count),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            CategoryCardActions(group = group, isExpanded = isExpanded, onAction = onAction)
         }
-
-        CategoryCardActions(
-            group = group,
-            currencySymbol = currencySymbol,
-            isExpanded = isExpanded,
-            onAction = onAction
-        )
+        CategoryTotals(group = group, currencySymbol = currencySymbol)
     }
 }
 
-/** The Selling total, rename and delete, and the expand arrow, at the end of a category's header. */
+/** The Buying and Selling totals, with the card's full width, so neither loses digits or breaks in two. */
 @Composable
-private fun CategoryCardActions(
-    group: CategoryGroup,
-    currencySymbol: String,
-    isExpanded: Boolean,
-    onAction: (CategoriesAction) -> Unit
-) {
-    val count = group.products.size
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall),
-        modifier = Modifier.padding(start = ShopSpacing.Small)
+private fun CategoryTotals(group: CategoryGroup, currencySymbol: String) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall),
+        itemVerticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
+        Text(
+            text = stringResource(R.string.buying_price_prefix, money(currencySymbol, group.buyingTotalMinor)),
+            style = MaterialTheme.typography.fieldLabel,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // The least gap to the Selling total: SpaceBetween has none of its own.
+            modifier = Modifier.padding(end = ShopSpacing.Small)
+        )
+        Text(
+            text = stringResource(R.string.selling_price_prefix, money(currencySymbol, group.sellingTotalMinor)),
+            style = MaterialTheme.typography.fieldLabel,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier
                 .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.secondaryContainer)
                 .padding(horizontal = ShopSpacing.Small, vertical = ShopSpacing.ExtraSmall)
-        ) {
-            Text(
-                text = money(currencySymbol, group.sellingTotalMinor),
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.fieldLabel,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+        )
+    }
+}
 
+/** Rename and delete, and the expand arrow, at the end of a category's header. */
+@Composable
+private fun CategoryCardActions(group: CategoryGroup, isExpanded: Boolean, onAction: (CategoriesAction) -> Unit) {
+    val count = group.products.size
+    if (group.isGeneral && count == 0) return
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall),
+        modifier = Modifier.padding(start = ShopSpacing.ExtraSmall)
+    ) {
         // "General" is built in, collects uncategorized products and is named in the app language, so it can
         // be neither renamed nor deleted.
         if (!group.isGeneral) {
@@ -270,56 +264,54 @@ private fun CategoryCardActions(
 
 @Composable
 private fun CategoryProductRow(product: Product, currencySymbol: String, onClick: () -> Unit) {
-    Row(
+    EndOrBelow(
+        start = {
+            Column {
+                Text(
+                    text = product.name,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(
+                        R.string.detail_pair,
+                        formatProductCode(product.code),
+                        stringResource(R.string.quantity_prefix, product.quantity)
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        end = {
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = stringResource(
+                        R.string.selling_price_prefix,
+                        money(currencySymbol, product.salesPriceMinor)
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+                Text(
+                    text = stringResource(
+                        R.string.buying_price_prefix,
+                        money(currencySymbol, product.purchasePriceMinor)
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Medium),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = product.name,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = stringResource(
-                    R.string.detail_pair,
-                    formatProductCode(product.code),
-                    stringResource(R.string.quantity_prefix, product.quantity)
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        Spacer(modifier = Modifier.width(ShopSpacing.Small))
-
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = stringResource(R.string.selling_price_prefix, money(currencySymbol, product.salesPriceMinor)),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.secondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = stringResource(R.string.buying_price_prefix, money(currencySymbol, product.purchasePriceMinor)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
+            .padding(horizontal = ShopSpacing.Large, vertical = ShopSpacing.Medium)
+    )
 }
 
 /** A price with the shop's currency symbol, in the app language (`formatPrice`). */

@@ -321,16 +321,35 @@ class ScreensScreenshotTest {
     @Config(qualifiers = DeviceQualifiers.TABLET)
     fun categoryScreen_categoryOpen_tablet_light() = captureOpenCategory(darkTheme = false)
 
+    // A wholesaler's prices on a small phone: every total and price shows all its digits (U-27).
+    private val wholesaleProducts = openCategoryProducts.map {
+        it.copy(purchasePriceMinor = it.purchasePriceMinor * 113 + 27, salesPriceMinor = it.salesPriceMinor * 113 + 53)
+    }
+
+    @Test
+    @Config(qualifiers = "bn-" + DeviceQualifiers.SMALL_PHONE)
+    fun categoryScreen_largeTotals_bengali() {
+        captureOpenCategory(darkTheme = false, products = wholesaleProducts, currencySymbol = "৳")
+    }
+
+    @Test
+    @Config(qualifiers = DeviceQualifiers.SMALL_PHONE, fontScale = 2.0f)
+    fun categoryScreen_largeTotals_fontScale2() = captureOpenCategory(darkTheme = false, products = wholesaleProducts)
+
     /** Opens the Beverages card, as a tap on its header does, and captures the screen once it settles. */
-    private fun captureOpenCategory(darkTheme: Boolean) {
+    private fun captureOpenCategory(
+        darkTheme: Boolean,
+        products: List<Product> = openCategoryProducts,
+        currencySymbol: String = "$"
+    ) {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = darkTheme) {
                 CategoriesScreen(
                     state = CategoriesUiState(
                         isLoaded = true,
-                        groups = CategoryGroups.build(openCategoryProducts, sampleCategories),
-                        productCount = openCategoryProducts.size,
-                        currencySymbol = "$"
+                        groups = CategoryGroups.build(products, sampleCategories),
+                        productCount = products.size,
+                        currencySymbol = currencySymbol
                     ),
                     onAction = {}
                 )

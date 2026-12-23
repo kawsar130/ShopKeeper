@@ -59,6 +59,8 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 | `CategoryPickerBottomSheet` | Choosing or creating a category in the product form. |
 | `CurrencySelector`, `CurrencyPickerDialog` | Choosing the shop currency. |
 | `ProductCard` | One product in the list: prices, profit, stock state, edit and delete. |
+| `PriceBox` | The product card's Selling and Buying Price: side by side, or stacked when either doesn't fit. |
+| `EndOrBelow` | Text with an amount at its end, which moves to its own line when it doesn't fit beside the text. Used by the product rows in an opened category. |
 | `ShopTopBar` | The top bar of the shop's inner screens: title, optional back arrow, divider below. Used by Staff, Settings and Categories. |
 | `SyncStatusIndicator` | The sync status badge in the top bar and Settings. |
 | `ShopSnackbarHost`, `ShopSnackbar` | Snackbars. Show messages with `snackbarHostState.showUserMessage(message, context)`, so the icon and colour follow `UserMessage.Kind`. |
@@ -90,14 +92,14 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 - Icons that carry meaning have a `contentDescription` from `strings.xml`. Decorative icons pass `null`.
 - Buttons and fields set a minimum height (`Modifier.heightIn(min = 48.dp)`), never a fixed one, so they grow with the system font size. The one exception is the stock quantity box in `QuantityUnitRow`: it is 48dp to line up with its steppers plus however much its text line grows with the font size, because `OutlinedTextField`'s own 56dp minimum would take over otherwise.
 - `icon buttons are at least 40dp` (`DesignSystemRulesTest`) checks the sizes set in each icon button's arguments. The 200% font goldens (`productForm_edit_fontScale2`, `settingsScreen_owner_fontScale2`) show that nothing clips at the largest system font size.
-- Text that can grow (labels, amounts) wraps rather than ending in "…" where a cut would hide information, such as a price.
+- Text that can grow (labels, amounts) wraps rather than ending in "…" where a cut would hide information, such as a price. An amount must not break in two either: give it enough width of its own (`PriceBox`, `EndOrBelow`, or a full-width `FlowRow` as in the category totals), and check it at 360dp and 200% text (`DeviceQualifiers.SMALL_PHONE`).
 
 ## Adaptive layout
 
 - Medium and expanded widths (600dp and up, read from the window size class by `isWideWindow()` in `ui/util/WindowWidth.kt`, never from the configuration's screen width) show a navigation rail and wider grids; phones show a bottom bar. Both come from `ShopNavigationSuite` (Material's `NavigationSuiteScaffold`). The rail starts with the app's mark and the sync badge; on phones the badge is in the product list's top bar.
 - Content is capped so it doesn't stretch across a tablet: the sign-in and shop setup cards at 480dp (`AuthCardMaxWidth`), Settings and Staff at 760dp, the product search at 840dp. Put `widthIn(max = …)` before `fillMaxWidth()`; the other way round the cap never applies.
 - A screen whose content can be taller than the window scrolls as a whole (Staff and the setup cards use `verticalScroll`), so nothing gets squeezed in landscape or with large text. The app draws edge to edge, so the window doesn't shrink for the keyboard: a screen with a text field keeps clear of it with `consumeWindowInsets(padding).imePadding()` on its content (Staff does).
-- Screenshot tests cover phone, foldable (`DeviceQualifiers.FOLDABLE`) and tablet (`DeviceQualifiers.TABLET`).
+- Screenshot tests cover phone, small phone (`DeviceQualifiers.SMALL_PHONE`, for long amounts and large text), foldable (`DeviceQualifiers.FOLDABLE`) and tablet (`DeviceQualifiers.TABLET`).
 
 ## When to add a component
 
