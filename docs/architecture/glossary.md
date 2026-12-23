@@ -19,7 +19,7 @@ Terms used in the code, the docs and the UI. When a term appears in code, its na
 | **Unit** | What stock is counted in: `pcs`, `kg`, … | `Product.unit` |
 | **Low-stock threshold** | When stock is between 1 and this number, the product shows a low-stock warning. 0 turns the warning off. | `lowStockThreshold`, `Product.isLowStock` |
 | **Oversold** | Negative stock, which can happen when sales from several phones are merged. Allowed down to −1,000,000. | `quantity < 0` |
-| **Category** | A free-text label on a product. `General` is the default and cannot be deleted. `All` is a filter value on the product list, not a category. Custom categories with no products are stored only on the phone (finding A-12). | `Product.category`, `CatalogRules`, `customCategoriesFlow` |
+| **Category** | A free-text label on a product. `General` is the default and can be neither renamed nor deleted. `All` is a filter value on the product list, not a category. Custom categories with no products are stored only on the phone (finding A-12). | `Product.category`, `CatalogRules`, `customCategoriesFlow` |
 | **Pending (sync)** | A product row with changes not yet uploaded to the cloud. | `isPendingSync` |
 | **Tombstone** | A product the user deleted whose deletion is not uploaded yet. Hidden from the UI; removed after the upload. Its code is rewritten to `__del__<id>__<code>` so the code can be reused. | `isDeleted`, `isDeletedLocally` |
 | **Stock delta** | The stock change made on this phone that the cloud has not confirmed. Uploaded as a change, so changes from several phones add up. | `quantityDelta` |

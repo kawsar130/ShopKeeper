@@ -35,6 +35,7 @@ import com.shopkeeper.ui.screens.components.ShopErrorBanner
 import com.shopkeeper.ui.screens.components.ShopTextField
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.util.categoryLabel
+import com.shopkeeper.ui.viewmodel.CatalogRules
 import com.shopkeeper.ui.viewmodel.CategoriesAction
 import com.shopkeeper.ui.viewmodel.CategoryDialog
 import kotlinx.collections.immutable.ImmutableList
@@ -105,7 +106,11 @@ private fun RenameCategoryDialog(dialog: CategoryDialog.Rename, onAction: (Categ
         if (dialog.mergesInto) {
             Spacer(modifier = Modifier.height(ShopSpacing.Medium))
             ShopErrorBanner(
-                message = stringResource(R.string.category_dialog_rename_merge_warning, trimmed),
+                message = stringResource(
+                    R.string.category_dialog_rename_merge_warning,
+                    // Where the products really go: "সাধারণ" typed on any phone is General.
+                    categoryLabel(CatalogRules.storedName(trimmed))
+                ),
                 icon = Icons.Default.WarningAmber
             )
         }

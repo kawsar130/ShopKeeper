@@ -189,16 +189,32 @@ class CategoryCrudLogicTest {
     }
 
     @Test
-    fun `the picker matches the reserved names in the app language too`() {
-        val bangla = CatalogRules.ReservedLabels(all = "সব", general = "সাধারণ")
-
-        val general = CatalogRules.pickerSearch(pickerCategories, " সাধারণ ", bangla)
+    fun `the picker matches the reserved names in every language of the app`() {
+        val general = CatalogRules.pickerSearch(pickerCategories, " সাধারণ ")
         assertNull("General already exists, under its Bangla name", general.createName)
         assertEquals(listOf("General"), general.matches)
 
-        val all = CatalogRules.pickerSearch(pickerCategories, "সব", bangla)
-        assertNull(all.createName)
-        assertTrue(all.isReserved)
+        listOf("সব", "todos").forEach { query ->
+            val all = CatalogRules.pickerSearch(pickerCategories, query)
+            assertNull(query, all.createName)
+            assertTrue(query, all.isReserved)
+        }
+    }
+
+    @Test
+    fun `a category already stored under a translated name keeps its place`() {
+        val stored = listOf("সব", "Todos", "সাধারণ")
+
+        assertTrue(CatalogRules.managedCategories(stored).containsAll(stored))
+        assertTrue(CatalogRules.filterChips(stored, emptyList()).containsAll(stored))
+    }
+
+    @Test
+    fun `renaming to General in any language merges into General`() {
+        val existing = listOf("General", "Hardware", "সাধারণ")
+        assertTrue(CatalogRules.renameClashes(" সাধারণ ", oldName = "Hardware", categories = existing))
+        assertFalse("Its own name is not a merge", CatalogRules.renameClashes("সাধারণ", "সাধারণ", existing))
+        assertTrue(CatalogRules.renameClashes("General", oldName = "সাধারণ", categories = existing))
     }
 
     @Test
