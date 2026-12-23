@@ -13,6 +13,9 @@ import org.junit.runner.RunWith
  * Run with a phone or emulator connected (API 28+; API 33+ needs no root):
  *   ./gradlew :app:generateBaselineProfile
  * The result is written to app/src/main/generated/baselineProfiles/.
+ *
+ * Sign in to a shop with products in the dev app first. The recording keeps that session; without one it
+ * uses Demo Mode, which never syncs, and the profile loses the Firestore code a real shop runs at startup.
  */
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {
