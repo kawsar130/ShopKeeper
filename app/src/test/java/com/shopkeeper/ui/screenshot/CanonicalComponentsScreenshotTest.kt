@@ -66,6 +66,7 @@ import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.screens.components.SyncStatusIndicator
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.util.UserMessage
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -1048,7 +1049,7 @@ class CanonicalComponentsScreenshotTest {
             ShopKeeperTheme(darkTheme = darkTheme) {
                 CategoryPickerBottomSheet(
                     selectedCategory = "Groceries",
-                    availableCategories = listOf("General", "Electrical", "Groceries", "Hardware"),
+                    availableCategories = persistentListOf("General", "Electrical", "Groceries", "Hardware"),
                     onCategorySelected = {}
                 )
             }

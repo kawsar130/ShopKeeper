@@ -30,8 +30,8 @@ import com.shopkeeper.data.export.CsvExporter
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.theme.ShopSpacing
-import com.shopkeeper.ui.util.LanguageManager
 import com.shopkeeper.ui.util.ObserveEffects
+import com.shopkeeper.ui.util.rememberAppLanguageState
 import com.shopkeeper.ui.util.rememberGoogleSignInLauncher
 import com.shopkeeper.ui.util.showUserMessage
 import com.shopkeeper.ui.util.signInAndReport
@@ -62,6 +62,7 @@ fun SettingsRoute(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val googleSignIn = rememberGoogleSignInLauncher()
+    val language = rememberAppLanguageState()
 
     // Account deletion asks for the Google account again; the picker needs the Activity, so it runs here.
     LaunchedEffect(state.isReauthenticationRequested) {
@@ -82,7 +83,7 @@ fun SettingsRoute(
                 context.startActivity(share)
             }
 
-            is SettingsEffect.ApplyLanguage -> LanguageManager.setLanguage(effect.language)
+            is SettingsEffect.ApplyLanguage -> language.choose(effect.language)
 
             SettingsEffect.OpenStaff -> onOpenStaff()
 
@@ -93,7 +94,7 @@ fun SettingsRoute(
     }
 
     SettingsScreen(
-        state = state.copy(language = LanguageManager.getCurrentLanguage()),
+        state = state.copy(language = language.current),
         onAction = viewModel::onAction,
         modifier = modifier,
         snackbarHostState = snackbarHostState

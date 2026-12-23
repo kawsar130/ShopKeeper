@@ -41,6 +41,7 @@ import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.util.AppLanguage
 import com.shopkeeper.ui.viewmodel.CategoriesUiState
 import com.shopkeeper.ui.viewmodel.CategoryGroups
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -162,7 +163,8 @@ class TalkBackSemanticsTest {
             ShopKeeperTheme(darkTheme = false) {
                 CategoryPickerBottomSheet(
                     selectedCategory = "Electrical",
-                    availableCategories = listOf("General", "Electrical", "Groceries", "Hardware", "Stationery"),
+                    availableCategories =
+                        persistentListOf("General", "Electrical", "Groceries", "Hardware", "Stationery"),
                     onCategorySelected = {}
                 )
             }

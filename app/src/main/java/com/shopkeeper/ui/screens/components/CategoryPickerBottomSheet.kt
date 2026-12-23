@@ -59,6 +59,10 @@ import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.categoryLabel
 import com.shopkeeper.ui.viewmodel.CatalogRules
 import com.shopkeeper.ui.viewmodel.ProductDraft
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.delay
 
 /**
@@ -70,10 +74,10 @@ import kotlinx.coroutines.delay
 @Composable
 fun CategoryPickerBottomSheet(
     selectedCategory: String,
-    availableCategories: List<String>,
+    availableCategories: ImmutableList<String>,
     onCategorySelected: (String) -> Unit,
     modifier: Modifier = Modifier,
-    categoryItemCounts: Map<String, Int> = emptyMap(),
+    categoryItemCounts: ImmutableMap<String, Int> = persistentMapOf(),
     onCategoryCreated: ((String) -> Unit)? = null
 ) {
     var isSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -332,9 +336,9 @@ fun CategoryPickerRowPreview() {
     ShopKeeperTheme {
         CategoryPickerBottomSheet(
             selectedCategory = "Electrical",
-            availableCategories = listOf("General", "Electrical", "Groceries", "Hardware", "Stationery"),
+            availableCategories = persistentListOf("General", "Electrical", "Groceries", "Hardware", "Stationery"),
             onCategorySelected = {},
-            categoryItemCounts = mapOf(
+            categoryItemCounts = persistentMapOf(
                 "General" to 5,
                 "Electrical" to 14,
                 "Groceries" to 28,

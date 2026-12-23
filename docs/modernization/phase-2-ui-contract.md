@@ -533,9 +533,18 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - Generate Compose compiler reports once (`-P composeCompilerReports`) and fix the unstable classes that remain on hot paths (the product list and the product card).
 
 **Done when**
-- [ ] The Compose compiler report shows `ProductCard` and the `ProductListScreen` lambdas as skippable.
-- [ ] detekt `UnstableCollections` passes without baseline entries.
+- [x] The Compose compiler report shows `ProductCard` and the `ProductListScreen` lambdas as skippable.
+- [x] detekt `UnstableCollections` passes without baseline entries.
 - [ ] The Baseline Profile is re-recorded (`./gradlew :app:generateBaselineProfile`) and the startup benchmark is no worse than before. Record both numbers in the PR.
+
+**As built**
+- The compiler report before any change already showed all 144 restartable composables it names as skippable: strong skipping is on by default in this Kotlin version. What it rated uncertain were the parameters: 34 were not proven stable, `ProductCard`'s product and the category lists among them. Now 20 are not, and none is on a scrolling path (ViewModels, navigation controllers, the session, error texts).
+- The gain is modest. Products were already stable at run time, so `ProductCard` already skipped equal ones; what is new at run time are the category lists, `ShopInfo` and `SyncStatus`, which were compared by identity.
+- `CategoryChips`, `CategoryPickerBottomSheet` and `ProductTopBarContent` take `ImmutableList`/`ImmutableMap`; the four `UnstableCollections` baseline entries are gone. Four older entries for the same functions only follow the new types in their signatures.
+- `app/compose_compiler_config.conf` marks `com.shopkeeper.data.model.*` stable.
+- The language choice is observable state (`rememberAppLanguageState`); Settings read it while drawing. This is hardening, not a bug fix: a change normally restarts the activity, which reads the choice again. `AppLanguageStateTest` covers the state on its own, without a real restart.
+- Already done by the screen migrations: the counts, the suggested code and the category grouping come from ViewModels, and no screen collects `unfilteredProducts`. The picker's and the currency list's own filtering is remembered, so it stays.
+- The report is available on demand (`-PcomposeCompilerReports=true`, see [testing](../architecture/testing.md#compose-compiler-report)).
 
 ---
 

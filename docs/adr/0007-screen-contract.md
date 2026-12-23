@@ -60,7 +60,7 @@ In place now:
 - **Added by P2-02 (AGENTS.md rule 12):** Konsist `navigation uses typed destinations, not route strings` (no `route: String` property, no `.route` read, and no string literal passed to `navigate(…)`, `composable(…)`, `popUpTo(…)` or `navigation(…)` in `ui/`) and `every destination is listed and has a screen`; P2-05 added `main activity only hosts the app` (no composables or ViewModel calls in `MainActivity.kt`, under 120 lines); `SessionNavigationTest` for the graph choice, which runs the app's own `SessionNavHost`.
 - **detekt Compose rules (`config/detekt/detekt.yml`):**
   - `ViewModelForwarding` (none baselined since the product list migrated). An empty baseline does not prove every screen is done, because it misses ViewModels passed through provider lambdas; the P2-04 Konsist rule below covers those.
-  - `UnstableCollections` (6 baselined after Categories migrated, removed by P2-13).
+  - `UnstableCollections` (no baseline entries since P2-13).
   - `ModifierMissing` (none baselined since P2-05 moved `MainAppNavHost` to `ShopNavHost` and gave `ShopSnackbarHost` a modifier).
   - `ViewModelInjection`, `MutableParams` and `ComposableParamOrder`, with nothing baselined.
 

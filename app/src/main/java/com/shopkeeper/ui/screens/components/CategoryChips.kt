@@ -11,10 +11,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import com.shopkeeper.ui.theme.ShopSpacing
 import com.shopkeeper.ui.util.categoryLabel
+import kotlinx.collections.immutable.ImmutableList
 
 @Composable
 fun CategoryChips(
-    categories: List<String>,
+    categories: ImmutableList<String>,
     selectedCategory: String,
     onCategorySelected: (String) -> Unit,
     modifier: Modifier = Modifier
