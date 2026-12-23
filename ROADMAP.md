@@ -2,14 +2,15 @@
 
 What has shipped, what is being worked on, and what is planned. Keep one line per item and link to its spec, ADR or task. Update this file in the same PR that changes an item's status.
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-23.
 
 ## Releases
 
 | Version | Status |
 | :--- | :--- |
 | 1.0.0 | Released 2026-11-08 ([GitHub release](https://github.com/kawsar130/ShopKeeper/releases/tag/v1.0.0)). Very likely signed with the debug key; see [release.md](docs/architecture/release.md#signing). |
-| 1.1.0 | On `main`, not released. `versionName` is already 1.1.0. Blocked until the release signing secrets are added. Changes: `CHANGELOG.md` under `[Unreleased]`. |
+| 1.1.0 | Never released; its changes are part of 1.2.0. |
+| 1.2.0 | Prepared on `main`, not released yet. Blocked until the release signing secrets are added ([release.md](docs/architecture/release.md#signing)). Changes: `CHANGELOG.md` under `[1.2.0]`. |
 
 ## Shipped (on `main`)
 
