@@ -54,6 +54,8 @@ Room checks the migrated schema against the exported JSON in `app/schemas/`. See
 - Inside a dialog, match with `hasAnyAncestor(isDialog())` when the same text is also on the screen behind it.
 - Pin the screen with `@Config(sdk = [33], qualifiers = RobolectricDeviceQualifiers.Pixel7)`: Robolectric's default screen is 320dp wide and short, and whether a button is reachable can depend on it.
 
+A new screen gets a ViewModel test, screenshots and an interaction test; the [add-a-screen playbook](../playbooks/add-a-screen.md) lists them in order.
+
 Examples: `SpecCodeInputRowTest` (one component); `ProductListScreenTest`, `CategoriesScreenTest` and the other `*ScreenTest` files in `ui/screens/` (whole screens).
 
 **Screenshots (Roborazzi).**
@@ -61,7 +63,7 @@ Examples: `SpecCodeInputRowTest` (one component); `ProductListScreenTest`, `Cate
 - Render one stateless composable in `ShopKeeperTheme(darkTheme = …)`, then call `composeTestRule.onRoot().captureScreenshot()` (`ScreenshotTestUtils.kt`). That helper applies a small tolerance, so font rendering differences between macOS and Linux CI don't fail the test.
 - Cover light and dark. Add `bn` and `es` (`@Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)`) wherever text length matters. Add `DeviceQualifiers.FOLDABLE` or `TABLET` where the layout changes.
 
-Examples: `CanonicalComponentsScreenshotTest` (shared components), `ScreensScreenshotTest` (whole screens). See the [screenshot playbook](../playbooks/record-screenshots.md).
+Examples: `CanonicalComponentsScreenshotTest` (shared components), `StaffScreenScreenshotTest` (a whole screen). See the [screenshot playbook](../playbooks/record-screenshots.md).
 
 **Architecture rules.** The rules in AGENTS.md are checked by three test classes. AGENTS.md names the test for each rule.
 - **`ArchitectureRulesTest`** and **`DesignSystemRulesTest`** use [Konsist](https://docs.konsist.lemonappdev.com/) to read the parsed Kotlin sources: imports, declarations, and the code inside functions. `DesignSystemRulesTest` holds the theme, shared-component and list-animation rules (AGENTS.md rules 4, 5 and 11), `ArchitectureRulesTest` the rest; both read the sources once through `KonsistSources`, which also has `assertOnlyKnown`.

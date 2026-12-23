@@ -93,6 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **One timing for expanding sections**: the search bar, form errors, low-stock alert, product-code rows and the search field's clear button share `ShopMotion` timing instead of mixed defaults.
 
 ### Documentation
+- **An add-a-screen playbook and skill** (P2-16). `docs/playbooks/add-a-screen.md` walks through a new screen step by step, from its destination to its tests and docs, with Staff as the worked example; the `add-screen` skill points Claude Code to it. A fresh agent following only the skill built an About screen that passed `qualityGate`. What it tripped on is in the playbook now, and three spots that named Staff or read `Destination.all` from one line were made general, so the next screen needs fewer edits.
 - **A definition of done for features**: AGENTS.md section 5 and the PR template add what a feature needs beyond any change (its spec, the screen contract, a test per action, acceptance criteria, ROADMAP).
 - **A feature spec template** (`docs/specs/_template.md`) and a short guide to when a feature needs a spec, an ADR, or both (`docs/specs/README.md`).
 - **ADR-0007: one contract for every screen.** Route and Screen, one `@Immutable` UiState, a sealed Action, effects through a buffered channel, `UserMessage`, one `hiltViewModel()` per destination, `@Serializable` routes and the tests each screen needs. It names the rule tests for each part; screens move to it in Phase 2.

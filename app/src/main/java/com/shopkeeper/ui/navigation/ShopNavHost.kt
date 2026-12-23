@@ -49,8 +49,7 @@ fun ShopNavHost(sessionViewModel: SessionViewModel, modifier: Modifier = Modifie
     // The screens compose as soon as the session is known, under the system splash (MainActivity.onCreate),
     // so the product list loads while the splash is still up, which waits for it (isStartupDone).
     // A shop restored on another screen (after process death) has no product list to wait for.
-    val restoredOnAnotherShopScreen =
-        currentDestination in setOf(Destination.Categories, Destination.Settings, Destination.Staff)
+    val restoredOnAnotherShopScreen = showsWithoutProductList(currentDestination)
     LaunchedEffect(restoredOnAnotherShopScreen) {
         if (restoredOnAnotherShopScreen) sessionViewModel.onShopScreenShown()
     }

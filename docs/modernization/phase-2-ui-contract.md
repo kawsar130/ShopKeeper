@@ -21,7 +21,7 @@
 - [ ] P2-13 Compose stability and work out of composition
 - [x] P2-14 Accessibility fixes
 - [x] P2-15 Adaptive navigation and layout
-- [ ] P2-16 Write the `add-a-screen` playbook and skill
+- [x] P2-16 Write the `add-a-screen` playbook and skill
 - [x] P2-17 Remove dead code and noise (#106)
 - [x] P2-18 Compose interaction tests per screen
 
@@ -630,7 +630,14 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 **Content:** destination type → graph entry → `ShopMotion.depth` → UiState/Action/Effect → ViewModel + test → `XScreen` + previews → Route → strings in 3 locales → Roborazzi tests → Compose interaction test → AGENTS.md entry if the screen adds a component. Use the Staff screen as the worked example.
 
 **Done when**
-- [ ] A new session following only the skill can add a trivial "About" screen that passes `qualityGate` without further guidance. Try it, then delete the screen.
+- [x] A new session following only the skill can add a trivial "About" screen that passes `qualityGate` without further guidance. Try it, then delete the screen. *Done 2026-12-20: a fresh agent in its own worktree, given only the skill, built the About screen (opened from Settings) and passed `qualityGate` on its third run; the worktree was then deleted.*
+
+**As built**
+- `docs/playbooks/add-a-screen.md` (twelve steps, with Staff as the worked example) and `.claude/skills/add-screen/SKILL.md`, linked from AGENTS.md, CLAUDE.md, ADR-0007 and `testing.md`.
+- The trial found what the first draft missed, and the playbook now covers it: changing the screen the new one opens from (its tests, its screenshots, and its ViewModel sitting at detekt's limits); a screen with no actions; `BuildConfig` being off; the docs that list every screen; dark previews; and an `OutOfMemoryError` under `qualityGate` that is really a set of changed goldens (also in `record-screenshots.md`, which now says each screen has its own screenshot test file).
+- It also found three places that would have broken for the next screen, fixed here so a new screen needs fewer edits:
+  - `every destination is listed and has a screen` read `Destination.all` only from one line; it now accepts the list wrapped.
+  - `openShopSection` and the splash's wait after process death (`ShopNavHost`) named Staff. Both now ask `ShopSection.of`, the splash through `showsWithoutProductList`, so a new screen can't be left waiting for a product list that isn't there. `SessionNavigationTest` covers both; nothing changes for today's screens.
 
 ---
 

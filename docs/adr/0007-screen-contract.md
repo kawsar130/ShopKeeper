@@ -46,7 +46,7 @@ Every navigation destination `X` has these parts:
     - Compose interaction tests for the main actions (P2-18).
 
 ## Consequences
-- Every screen has the same parts in the same places, so a new screen starts as a copy of a known shape (the `add-a-screen` playbook in P2-16).
+- Every screen has the same parts in the same places, so a new screen starts as a copy of a known shape ([add-a-screen playbook](../playbooks/add-a-screen.md)).
 - `XScreen` can be previewed and screenshot-tested with any state, including error and empty states, without a ViewModel or fakes.
 - More types per screen: a UiState, an Action and an Effect type, and a Route function. Small screens pay this too; we accept it for the sameness.
 - Splitting the shared ViewModels moves logic that is tested today (`ProductViewModel`, `SettingsViewModel`). Each split keeps its tests passing and stays inside the coverage floors.

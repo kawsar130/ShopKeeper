@@ -35,3 +35,13 @@ internal enum class ShopSection(
         }
     }
 }
+
+/**
+ * Whether [destination] is a shop screen that shows without the product list. The splash waits for the
+ * list, so when the app is restored on such a screen (after process death) the screen itself has to end
+ * it. The product form is a dialog over the list, which draws under it.
+ */
+internal fun showsWithoutProductList(destination: Destination?): Boolean = when (destination) {
+    Destination.Products, is Destination.ProductForm -> false
+    else -> ShopSection.of(destination) != null
+}

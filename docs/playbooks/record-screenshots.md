@@ -24,7 +24,7 @@ Fix the code, not the golden. A failure can also come from a dependency update (
 
 1. **Pick the file:**
    - shared components go in `app/src/test/java/com/shopkeeper/ui/screenshot/CanonicalComponentsScreenshotTest.kt`;
-   - whole screens go in `ScreensScreenshotTest.kt`.
+   - a screen has its own file, `XScreenScreenshotTest.kt` (`StaffScreenScreenshotTest`); `ScreensScreenshotTest.kt` holds the Categories screen and the shop's navigation.
 2. **Write the test:**
    ```kotlin
    @Test
@@ -45,5 +45,6 @@ Fix the code, not the golden. A failure can also come from a dependency update (
 
 ## Notes
 
+- **`OutOfMemoryError` under `qualityGate`:** when several goldens changed, the full run can report them as `OutOfMemoryError` instead of diffs. Run `./gradlew verifyRoborazziProdDebug --tests '*ThatScreenshotTest*'` alone to get the normal compare images.
 - The comparison tolerates small rendering differences (`ROBORAZZI_CROSS_PLATFORM_OPTIONS`), so goldens recorded on macOS pass on Linux CI. Don't loosen it to make a test pass.
-- **Goldens in the README.** The README shows `productCard_inStock_light`, `categoryScreen_populated_light` and `adaptiveNavigationShell_tablet_light`. When you re-record them, check the README still looks right.
+- **Goldens in the README.** The README shows `productCard_inStock_light`, `categoryScreen_populated_light` and `shopNavigation_tablet_light`. When you re-record them, check the README still looks right.
