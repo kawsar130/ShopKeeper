@@ -201,6 +201,18 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+composeCompiler {
+    // Types the compiler may treat as stable, so an equal value never redraws a composable.
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose_compiler_config.conf"))
+
+    // Stability and skipping reports, only when asked (docs/architecture/testing.md):
+    // ./gradlew :app:compileProdDebugKotlin --rerun -PcomposeCompilerReports=true
+    if (providers.gradleProperty("composeCompilerReports").orNull == "true") {
+        reportsDestination = layout.buildDirectory.dir("compose_compiler")
+        metricsDestination = layout.buildDirectory.dir("compose_compiler")
+    }
+}
+
 baselineProfile {
     // Record only when asked (./gradlew :app:generateBaselineProfile), never as part of a build.
     automaticGenerationDuringBuild = false

@@ -99,7 +99,7 @@ All live in `ui/screens/components/`.
 ./gradlew recordRoborazziProdDebug --tests '*SomeScreenshotTest*'  # re-record goldens you changed on purpose; look at each image before committing
 ./gradlew assembleDevDebug     # installable dev build (com.shopkeeper.dev)
 (cd firestore-tests && npm ci && npm test)   # firestore.rules on the emulator (Node 24.12+, Java 21+)
-./gradlew :app:generateBaselineProfile        # after changing startup, the product list or search (device or emulator API 33+); commit app/src/main/generated/baselineProfiles/
+./gradlew :app:generateBaselineProfile        # after changing startup, the product list or search (device or emulator API 33+); sign in to the dev app first (docs/architecture/testing.md); commit app/src/main/generated/baselineProfiles/
 ```
 
 Avoid the generic `./gradlew test` and `./gradlew build`; they run every variant and are slow.

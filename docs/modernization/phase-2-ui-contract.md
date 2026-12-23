@@ -18,7 +18,7 @@
 - [x] P2-10 Fix localization of text, money, numbers and dates
 - [x] P2-11 Lists: keys and `animateItem` everywhere
 - [x] P2-12 Touch targets and fixed heights
-- [ ] P2-13 Compose stability and work out of composition
+- [x] P2-13 Compose stability and work out of composition
 - [x] P2-14 Accessibility fixes
 - [x] P2-15 Adaptive navigation and layout
 - [x] P2-16 Write the `add-a-screen` playbook and skill
@@ -533,9 +533,28 @@ Each new component gets a Roborazzi test in `CanonicalComponentsScreenshotTest` 
 - Generate Compose compiler reports once (`-P composeCompilerReports`) and fix the unstable classes that remain on hot paths (the product list and the product card).
 
 **Done when**
-- [ ] The Compose compiler report shows `ProductCard` and the `ProductListScreen` lambdas as skippable.
-- [ ] detekt `UnstableCollections` passes without baseline entries.
-- [ ] The Baseline Profile is re-recorded (`./gradlew :app:generateBaselineProfile`) and the startup benchmark is no worse than before. Record both numbers in the PR.
+- [x] The Compose compiler report shows `ProductCard` and the `ProductListScreen` lambdas as skippable.
+- [x] detekt `UnstableCollections` passes without baseline entries.
+- [x] The Baseline Profile is re-recorded (`./gradlew :app:generateBaselineProfile`) and the startup benchmark is no worse than before. Record both numbers in the PR.
+
+**As built**
+- The compiler report before any change already showed all 144 restartable composables it names as skippable: strong skipping is on by default in this Kotlin version. What it rated uncertain were the parameters: 34 were not proven stable, `ProductCard`'s product and the category lists among them. Now 20 are not, and none is on a scrolling path (ViewModels, navigation controllers, the session, error texts).
+- The gain is modest. Products were already stable at run time, so `ProductCard` already skipped equal ones; what is new at run time are the category lists, `ShopInfo` and `SyncStatus`, which were compared by identity.
+- `CategoryChips`, `CategoryPickerBottomSheet` and `ProductTopBarContent` take `ImmutableList`/`ImmutableMap`; the four `UnstableCollections` baseline entries are gone. Four older entries for the same functions only follow the new types in their signatures.
+- `app/compose_compiler_config.conf` marks `com.shopkeeper.data.model.*` stable.
+- The language choice is observable state (`rememberAppLanguageState`); Settings read it while drawing. This is hardening, not a bug fix: a change normally restarts the activity, which reads the choice again. `AppLanguageStateTest` covers the state on its own, without a real restart.
+- Already done by the screen migrations: the counts, the suggested code and the category grouping come from ViewModels, and no screen collects `unfilteredProducts`. The picker's and the currency list's own filtering is remembered, so it stays.
+- Baseline Profile and startup (2026-12-23, Motorola edge 50 fusion, Android 16; median of 10 cold starts to the product list):
+
+  | | `main` before | This change |
+  |---|---|---|
+  | With the Baseline Profile | 509 ms | 497 ms |
+  | Without it | 622 ms | 628 ms |
+
+  No worse; the differences are within run-to-run noise.
+- The first recording was made in Demo Mode and lost the Firestore and gRPC code, because a demo shop never syncs. The benchmark, also in Demo Mode, looked fine. It was discarded and recorded again signed in; [testing](../architecture/testing.md#baseline-profile-and-startup-benchmark) now says so and how to check.
+- Seen on the phone on the way: the bottom bar and the rail (landscape), the Staff screen with the keyboard open, Bangla numbers and 200% text are right. One flaw is recorded as U-26.
+- The report is available on demand (`-PcomposeCompilerReports=true`, see [testing](../architecture/testing.md#compose-compiler-report)).
 
 ---
 

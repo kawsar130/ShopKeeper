@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +35,7 @@ class CategoryPickerBottomSheetTest {
             ShopKeeperTheme(darkTheme = false) {
                 CategoryPickerBottomSheet(
                     selectedCategory = "General",
-                    availableCategories = listOf("General", "Snacks"),
+                    availableCategories = persistentListOf("General", "Snacks"),
                     onCategorySelected = { chosen += it }
                 )
             }
