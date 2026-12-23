@@ -61,7 +61,7 @@ Examples: `SpecCodeInputRowTest` (one component); `ProductListScreenTest`, `Cate
 **Screenshots (Roborazzi).**
 - Annotate with `@RunWith(RobolectricTestRunner::class)`, `@GraphicsMode(GraphicsMode.Mode.NATIVE)` and `@Config(sdk = [33], qualifiers = RobolectricDeviceQualifiers.Pixel7)`.
 - Render one stateless composable in `ShopKeeperTheme(darkTheme = …)`, then call `composeTestRule.onRoot().captureScreenshot()` (`ScreenshotTestUtils.kt`). That helper applies a small tolerance, so font rendering differences between macOS and Linux CI don't fail the test.
-- Cover light and dark. Add `bn` and `es` (`@Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)`) wherever text length matters. Add `DeviceQualifiers.FOLDABLE` or `TABLET` where the layout changes.
+- Cover light and dark. Add `bn` and `es` (`@Config(qualifiers = "bn-" + RobolectricDeviceQualifiers.Pixel7)`) wherever text length matters. Add `DeviceQualifiers.FOLDABLE` or `TABLET` where the layout changes, and `SMALL_PHONE` (360dp) where long amounts or large text could run out of room.
 
 Examples: `CanonicalComponentsScreenshotTest` (shared components), `StaffScreenScreenshotTest` (a whole screen). See the [screenshot playbook](../playbooks/record-screenshots.md).
 

@@ -5,8 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -192,14 +192,17 @@ private enum class CategoriesContentType { HEADER, CATEGORY, SPACER }
 /** How many categories and products there are, and the add button. */
 @Composable
 private fun CategoriesHeader(categoryCount: Int, productCount: Int, onAdd: () -> Unit) {
-    Row(
+    // At large text sizes the button moves below the counts instead of breaking its label.
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = ShopSpacing.ExtraSmall),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small),
+        itemVerticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
+        // The padding is the least gap to the button: SpaceBetween has none of its own.
+        Column(modifier = Modifier.padding(end = ShopSpacing.Small)) {
             Text(
                 text = pluralStringResource(R.plurals.category_count, categoryCount, categoryCount),
                 fontWeight = FontWeight.Bold,
