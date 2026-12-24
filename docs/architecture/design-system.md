@@ -92,7 +92,7 @@ Use these instead of writing a new one. If one almost fits, extend it, and add a
 - Icons that carry meaning have a `contentDescription` from `strings.xml`. Decorative icons pass `null`.
 - Buttons and fields set a minimum height (`Modifier.heightIn(min = 48.dp)`), never a fixed one, so they grow with the system font size. The one exception is the stock quantity box in `QuantityUnitRow`: it is 48dp to line up with its steppers plus however much its text line grows with the font size, because `OutlinedTextField`'s own 56dp minimum would take over otherwise.
 - `icon buttons are at least 40dp` (`DesignSystemRulesTest`) checks the sizes set in each icon button's arguments. The 200% font goldens (`productForm_edit_fontScale2`, `settingsScreen_owner_fontScale2`) show that nothing clips at the largest system font size.
-- Text that can grow (labels, amounts) wraps rather than ending in "…" where a cut would hide information, such as a price. An amount must not break in two either: give it enough width of its own (`PriceBox`, `EndOrBelow`, or a full-width `FlowRow` as in the category totals), and check it at 360dp and 200% text (`DeviceQualifiers.SMALL_PHONE`).
+- Text that can grow (labels, amounts) wraps rather than ending in "…" where a cut would hide information, such as a price. An amount must not break in two either: give it enough width of its own (`PriceBox`, `EndOrBelow`, or a full-width `FlowRow` as in the category totals), and check it at 360dp and 200% text (`DeviceQualifiers.SMALL_PHONE`). Where two texts sit at the ends of a `Row` or `FlowRow`, use `SpaceBetweenWithGap` (`ui/theme/`): plain `SpaceBetween` has no minimum gap, so they can touch.
 
 ## Adaptive layout
 

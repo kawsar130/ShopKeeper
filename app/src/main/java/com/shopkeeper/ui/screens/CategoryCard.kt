@@ -46,6 +46,7 @@ import com.shopkeeper.ui.screens.components.IconBadge
 import com.shopkeeper.ui.screens.components.ShopCard
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
+import com.shopkeeper.ui.theme.SpaceBetweenWithGap
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.util.appLocale
 import com.shopkeeper.ui.util.categoryLabel
@@ -182,16 +183,14 @@ private fun CategoryCardHeader(
 private fun CategoryTotals(group: CategoryGroup, currencySymbol: String) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = SpaceBetweenWithGap,
         verticalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = stringResource(R.string.buying_price_prefix, money(currencySymbol, group.buyingTotalMinor)),
             style = MaterialTheme.typography.fieldLabel,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            // The least gap to the Selling total: SpaceBetween has none of its own.
-            modifier = Modifier.padding(end = ShopSpacing.Small)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
             text = stringResource(R.string.selling_price_prefix, money(currencySymbol, group.sellingTotalMinor)),

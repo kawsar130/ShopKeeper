@@ -54,6 +54,7 @@ import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopMotion
 import com.shopkeeper.ui.theme.ShopSpacing
+import com.shopkeeper.ui.theme.SpaceBetweenWithGap
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
 import com.shopkeeper.ui.util.categoryLabel
@@ -275,7 +276,7 @@ fun CategoryPickerBottomSheet(
                                     isSheetOpen = false
                                 }
                                 .padding(vertical = ShopSpacing.Large, horizontal = ShopSpacing.Small),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = SpaceBetweenWithGap,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(

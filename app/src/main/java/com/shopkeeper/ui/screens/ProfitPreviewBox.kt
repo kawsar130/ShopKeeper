@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shopkeeper.R
 import com.shopkeeper.ui.theme.ShopSpacing
+import com.shopkeeper.ui.theme.SpaceBetweenWithGap
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.util.appLocale
 import com.shopkeeper.ui.util.formatPercent
@@ -88,7 +89,7 @@ private fun ProfitLine(profit: ProfitPreview, currencySymbol: String) {
     // A FlowRow, so at large text sizes the amount moves under the label instead of squeezing it away.
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = SpaceBetweenWithGap,
         verticalArrangement = Arrangement.spacedBy(ShopSpacing.ExtraSmall),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
