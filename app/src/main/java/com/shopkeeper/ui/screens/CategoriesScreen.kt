@@ -47,6 +47,7 @@ import com.shopkeeper.ui.screens.components.ShopEmptyState
 import com.shopkeeper.ui.screens.components.ShopSnackbarHost
 import com.shopkeeper.ui.screens.components.ShopTopBar
 import com.shopkeeper.ui.theme.ShopSpacing
+import com.shopkeeper.ui.theme.SpaceBetweenWithGap
 import com.shopkeeper.ui.theme.bodyCompact
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.fieldText
@@ -197,12 +198,11 @@ private fun CategoriesHeader(categoryCount: Int, productCount: Int, onAdd: () ->
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = ShopSpacing.ExtraSmall),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = SpaceBetweenWithGap,
         verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small),
         itemVerticalAlignment = Alignment.CenterVertically
     ) {
-        // The padding is the least gap to the button: SpaceBetween has none of its own.
-        Column(modifier = Modifier.padding(end = ShopSpacing.Small)) {
+        Column {
             Text(
                 text = pluralStringResource(R.plurals.category_count, categoryCount, categoryCount),
                 fontWeight = FontWeight.Bold,

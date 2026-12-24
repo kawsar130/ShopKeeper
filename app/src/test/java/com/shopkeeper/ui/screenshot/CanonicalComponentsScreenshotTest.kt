@@ -40,6 +40,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
@@ -300,10 +301,15 @@ class CanonicalComponentsScreenshotTest {
     )
 
     // Prices with many digits: none may be cut (U-26).
-    private fun productCardLongPrice(currencySymbol: String, salesPriceMinor: Long, purchasePriceMinor: Long) {
+    private fun productCardLongPrice(
+        currencySymbol: String,
+        salesPriceMinor: Long,
+        purchasePriceMinor: Long,
+        outerPadding: Dp = 16.dp
+    ) {
         composeTestRule.setContent {
             ShopKeeperTheme(darkTheme = false) {
-                Surface(modifier = Modifier.padding(16.dp)) {
+                Surface(modifier = Modifier.padding(outerPadding)) {
                     ProductCard(
                         product = sampleInStockProduct.copy(
                             salesPriceMinor = salesPriceMinor,
@@ -318,6 +324,10 @@ class CanonicalComponentsScreenshotTest {
         }
         composeTestRule.onRoot().captureScreenshot()
     }
+
+    /** The badges fit side by side only with less than the least gap between them, so they wrap (U-29). */
+    @Test
+    fun productCard_longPrice_light() = productCardLongPrice("$", 7_300_055L, 6_000_013L, outerPadding = 0.dp)
 
     /** The largest system font size (200%): the prices stack and the badges wrap. */
     @Test

@@ -36,6 +36,7 @@ import com.shopkeeper.R
 import com.shopkeeper.data.model.Product
 import com.shopkeeper.ui.theme.ShopKeeperTheme
 import com.shopkeeper.ui.theme.ShopSpacing
+import com.shopkeeper.ui.theme.SpaceBetweenWithGap
 import com.shopkeeper.ui.theme.fieldLabel
 import com.shopkeeper.ui.theme.shopColors
 import com.shopkeeper.ui.util.appLocale
@@ -192,7 +193,7 @@ fun ProductCard(
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = SpaceBetweenWithGap,
                 verticalArrangement = Arrangement.spacedBy(ShopSpacing.Small)
             ) {
                 Box(
